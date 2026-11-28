@@ -36,6 +36,26 @@ const DreamGoals=(()=>{
   const homeReady=!homeExpenses||(income>=amount(homeExpenses*12)&&reserve>=amount(homeExpenses*6));
   return {months:records.length,income,expenses,reserve,required,ready,homeExpenses,homeReady};
  }
+ function accumulation(f){
+  const ratio=f.expenses>0?Math.max(0,f.income/f.expenses):0;
+  return {ratio,covered:f.months?amount(Math.max(0,Math.min(f.income,f.expenses))/f.months):0,
+   gap:f.months?amount(Math.max(0,f.expenses-f.income)/f.months):0,
+   reserveMonths:f.required>0?6*f.reserve/f.required:0};
+ }
+ const milestoneNames={first:'第一次收到资产净收入',25:'资产净收入覆盖 25% 必要支出',50:'资产净收入覆盖 50% 必要支出',
+  75:'资产净收入覆盖 75% 必要支出',100:'资产净收入覆盖全部必要支出'};
+ function recordAccumulation(s,receipt){
+  if(s.gameProgress?.phase==='fast')return;
+  const f=freedom(s),ratio=accumulation(f).ratio;
+  const reached=['first','25','50','75','100'].filter(id=>id==='first'?receipt.dreamFinance.income>0:ratio>=Number(id)/100);
+  const earned=s.accumulationMilestones??=[];
+  for(const id of reached){
+   if(earned.includes(id))continue;
+   earned.push(id);
+   (s.achievements??=[]).push(milestoneNames[id]);
+   (receipt.accumulationMilestones??=[]).push(milestoneNames[id]);
+  }
+ }
  function recordMonth(s,receipt){
   if(!selected(s))return;
   const ledger=receipt.ledger||[];
@@ -44,6 +64,7 @@ const DreamGoals=(()=>{
    expenses:receipt.expenses,
    income:amount(receipt.passive+(receipt.dividends||0)+(receipt.bondInterest||0)+(receipt.cafeDividend||0)+(receipt.dreamMapIncome||0)+cdInterest)
   };
+  recordAccumulation(s,receipt);
  }
  function transfer(s,value,direction){
   if(!selected(s)||!['deposit','withdraw'].includes(direction)||
@@ -63,5 +84,5 @@ const DreamGoals=(()=>{
   }
   return true;
  }
- return {goals,selected,balance,progress,freedom,recordMonth,transfer};
+ return {goals,selected,balance,progress,freedom,accumulation,milestoneNames,recordMonth,transfer};
 })();

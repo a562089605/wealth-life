@@ -183,7 +183,18 @@ function resumeTownMove(){
  openTownLanding();
 }
 function previewTownPayday(){
- const move=townState().movement,m=calcMetrics(),mapForecast=townMonthForecast(),remaining=roundCash(m.remainingCF+mapForecast);showEvent(move.returnReason==='home'?'回家结算':'发薪日','核对本月收支','地图浮动收益按平均值估算，以月底实际到账为准。',[['本月税前工资',priceText(m.grossSalary)],...(m.schoolSkillAllowance?[['其中：技能津贴',priceText(m.schoolSkillAllowance)]]:[]),...(m.schoolAnnualBonus?[['其中：年度绩效奖',priceText(m.schoolAnnualBonus)]]:[]),['基础持续收支结余',priceText(m.monthlyCF)],['地图资产预计本月净收付',priceText(mapForecast)],['尚待月末收付',priceText(remaining)],['预计结算后现金',priceText(state.cash+remaining)]],[['确认结算本月',()=>{if(state.month>=move.payExpected)return resumeTownMove();clearModals();pending=false;state.turn={month:state.month,index:9,startCash:state.turn?.month===state.month?state.turn.startCash:state.cash};save();settleMonth()},true],['查看/支付贷款月供',openLoanPayments,false]]);
+ const move=townState().movement,m=calcMetrics(),mapForecast=townMonthForecast(),remaining=roundCash(m.remainingCF+mapForecast);
+ const settle=(allocate=false)=>{
+  if(state.town?.movement!==move||state.month>=move.payExpected)return resumeTownMove();
+  if(allocate)move.allocateSlowLane=true;
+  else delete move.allocateSlowLane;
+  clearModals();pending=false;
+  state.turn={month:state.month,index:9,startCash:state.turn?.month===state.month?state.turn.startCash:state.cash};
+  save();settleMonth();
+ };
+ const actions=[['确认结算本月',settle,true],['查看/支付贷款月供',openLoanPayments,false]];
+ if(canAllocateSlowLane())actions.splice(1,0,['结算并分配资金',()=>settle(true),false]);
+ showEvent(move.returnReason==='home'?'回家结算':'发薪日','核对本月收支','地图浮动收益按平均值估算，以月底实际到账为准。',[['本月税前工资',priceText(m.grossSalary)],...(m.schoolSkillAllowance?[['其中：技能津贴',priceText(m.schoolSkillAllowance)]]:[]),...(m.schoolAnnualBonus?[['其中：年度绩效奖',priceText(m.schoolAnnualBonus)]]:[]),['基础持续收支结余',priceText(m.monthlyCF)],['地图资产预计本月净收付',priceText(mapForecast)],['尚待月末收付',priceText(remaining)],['预计结算后现金',priceText(state.cash+remaining)]],actions);
  $('eventClose').hidden=true;
  if(move.returnReason!=='home')$('eventTitle').closest('.event').dataset.townPayday='';
 }
