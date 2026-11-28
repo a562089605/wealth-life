@@ -72,9 +72,10 @@ function settleTownProjects(s,settlement){
   settlement.netCF=roundCash(settlement.netCF+flow.amount);
  }
 }
-function showTownProject(id,title,description,rows,actions){
+function showTownProject(id,title,description,rows,actions,firstOffer=false){
  showEvent('大机会',title,description,[],actions);
- const art=id==='orchard'?'assets/confirmed-20261128/orchard.webp':'assets/finance/big-'+id+'.webp';
+ const art=id==='orchard'?'assets/confirmed-20261128/orchard.webp':firstOffer?
+  'assets/confirmed-20261128/town-project-'+id+'.webp':'assets/finance/big-'+id+'.webp';
  $('eventData').innerHTML='<div class="town-opportunity town-market-card"><img class="town-opportunity-art" src="'+art+'" alt=""><dl>'+
   rows.map(([label,value])=>'<div><dt>'+batchEscape(label)+'</dt><dd>'+batchEscape(value)+'</dd></div>').join('')+'</dl></div>';
  $('eventData').style.display='block';
@@ -160,7 +161,7 @@ function openTownProjectOffer(move,id){
   if(state.cash<p.cost)actions.push(['申请贷款',()=>fund(p.cost),false]);
  }
  actions.push([({chamber:'不认购',vending:'不买'})[id]||'放弃',()=>choose(null),false]);
- showTownProject(id,p.name,p.description,rows,actions);
+ showTownProject(id,p.name,p.description,rows,actions,true);
 }
 function openTownProjectDecision(item){
  const p=TOWN_PROJECTS[item.id],owner=state,chosenSlot=slot,status=item.status,month=state.month;

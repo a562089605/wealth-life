@@ -141,3 +141,9 @@
  background:url("assets/confirmed-20261128/retry-emblem.webp") center / contain no-repeat;
  mix-blend-mode:multiply;
 }
+
+/* Long opportunity details scroll independently of the action buttons. */
+.event.event-active > #eventData:has(.town-market-card) {
+ scrollbar-width:thin;
+ scrollbar-color:#a9955c #f6ead0;
+}

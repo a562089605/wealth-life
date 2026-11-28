@@ -139,9 +139,7 @@ function openTownMarketTrade(move,dealId,quote=null){
  showEvent('地图专用',title,selling&&deal.unit?'有买家想按当前报价收购你持有的'+deal.name+'。':'',[],[[accept,()=>settle(true),true],[decline,()=>settle(false),false]]);
  const data=$('eventData');
  const valleyBuyer=selling&&dealId==='valley-stock';
- const art=valleyBuyer?'assets/confirmed-20261128/valley-buyer.webp':
-  !selling&&dealId==='school-flat'?'assets/confirmed-20261128/school-flat-purchase.webp':
-  'assets/finance/map-'+dealId+(selling&&!deal.lease?'-sell':'-buy')+'.webp';
+ const art='assets/confirmed-20261128/'+(valleyBuyer?'valley-buyer':dealId+(selling?'-buyer':'-purchase'))+'.webp';
  data.innerHTML='<div class="town-opportunity town-market-card'+(valleyBuyer?' town-valley-buyer':'')+'"><img class="town-opportunity-art" src="'+art+'" alt=""><h3>'+deal.name+'</h3><dl></dl></div>';
  data.style.display='block';
  const list=data.querySelector('dl');
@@ -312,13 +310,13 @@ function openTownLeaseOffer(move,holding){
   ['原价续租装修补贴',priceText(cost)]
  ],[['翻新续租',()=>choose(true,true),true,state.cash<renovation.cost],
     ['原价续租',()=>choose(true),false,state.cash<cost]],
- 'assets/finance/scene-station-renovation.webp',renewalNote,
+ 'assets/confirmed-20261128/station-shop-renovation.webp',renewalNote,
  '租客拿来一张门面草图。他想换掉褪色的遮阳棚，也愿意在新租约里多付一些租金。'),false]);
- const scene=earlyExit?['map-school-flat-early-exit.webp','租客因工作调动，希望月底搬走。']:
-  renewing?['scene-station-renewal.webp','便利店的租客想继续做车站的生意。他愿意再签一年，希望你补贴一笔店面整理费。']:
-  station?['scene-station-application.webp','一位曾在站前摆摊的店主看中了空出来的铺面。他想把生意搬进室内，开一家便利店。']:
-  ['scene-school-application.webp','附近小学的一位老师来看房。她想找个步行就能上班的住处，愿意先签一年。'];
- renderLeaseCard(title,rows,actions,station||earlyExit?'assets/finance/'+scene[0]:'assets/confirmed-20261128/school-flat-lease-application.webp',
+ const scene=earlyExit?['school-flat-early-exit.webp','租客因工作调动，希望月底搬走。']:
+  renewing?['station-shop-renewal.webp','便利店的租客想继续做车站的生意。他愿意再签一年，希望你补贴一笔店面整理费。']:
+  station?['station-shop-application.webp','一位曾在站前摆摊的店主看中了空出来的铺面。他想把生意搬进室内，开一家便利店。']:
+  ['school-flat-lease-application.webp','附近小学的一位老师来看房。她想找个步行就能上班的住处，愿意先签一年。'];
+ renderLeaseCard(title,rows,actions,'assets/confirmed-20261128/'+scene[0],
   earlyExit?'本月租金照常结算。':renewing?renewalNote:'签约后，从本月月底开始收租。',scene[1]);
 }
 function townFlowerOrderCandidate(move){
@@ -356,11 +354,12 @@ function openTownFlowerOrder(move,holding){
    result.delivered?'花束已按时验收，市集已结款。':'花束未能按时通过验收，花材费已经支出。',
    [['到账',priceText(result.delivered?reward:0)],[result.delivered?'本次净赚':'本次净亏',priceText(result.delivered?reward-cost:cost)]],
    [['继续',finish,true]]);
+  showConfirmedEventArt(result.outcome,result.delivered?'flower-holiday-success':'flower-holiday-failure');
  }
  showEvent('地图专用',title,'',[],[['参与订单',()=>resolve(true),true,state.cash<cost],['不参与',()=>resolve(false),false]]);
  const rows=[['你分摊的花材费',priceText(cost)],['基础交付成功率',Math.round(chance*100)+'%'],
   ['成功额外到账',priceText(reward)],['未成功额外到账',priceText(0)]];
- $('eventData').innerHTML='<div class="town-opportunity town-market-card"><img class="town-opportunity-art" src="assets/finance/map-flower-holiday-order.webp" alt=""><h3>街角花店</h3>'+
+ $('eventData').innerHTML='<div class="town-opportunity town-market-card"><img class="town-opportunity-art" src="assets/confirmed-20261128/flower-holiday-order.webp" alt=""><h3>街角花店</h3>'+
   '<p>镇上的节日市集订了一批花束。店主想请你分摊花材费，花束按时验收后才结款。</p><dl>'+
   rows.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+
   '</dl><p>月度分成照常。</p></div>';
