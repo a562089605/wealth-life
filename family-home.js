@@ -187,12 +187,26 @@
   };el('wlLoanAmount').focus();
  }
  function status(message){let p=overlay?.querySelector('.family-status');if(p){p.textContent=message;p.hidden=false;p.focus();}}
+ const studioRedrawHotspots={
+  "cook":[[70.728,8.029,4.444,91.111],[79.709,8.029,4.444,91.111],[88.69,8.029,4.444,91.111]],
+  "corner":[[77.97,8.899,4.444,91.111],[87.821,8.899,4.444,91.111]],
+  "cinema":[[77.97,8.899,4.444,91.111],[87.821,8.899,4.444,91.111]],
+  "tea":[[78.287,11.65,4.444,91.111],[90.89,5.83,4.444,91.111]],
+  "gaming":[[75.218,11.65,4.444,91.111],[87.821,8.899,4.444,91.111]],
+  "keepsake":[[77.97,8.899,4.444,91.111],[87.821,8.899,4.444,91.111]],
+  "rain":[[77.97,8.899,4.444,91.111],[87.821,8.899,4.444,91.111]],
+  "fridge":[[77.97,8.899,4.444,91.111],[87.821,8.899,4.444,91.111]],
+  "keys":[[77.97,8.899,4.444,91.111],[87.821,8.899,4.444,91.111]],
+  "call":[[81.038,8.899,4.444,91.111],[90.89,5.83,4.444,91.111]],
+  "noise":[[77.97,8.899,4.444,91.111],[87.821,8.899,4.444,91.111]]
+ };
  function showCard(r,animate){
   dispose();const pool=poolOf(r),followup=followupPending(r),c=followup?(pool===P?P.followupCard(r):S.toolboxCard(r)):pool.cards.find(c=>c.id===r.cardId);if(!c)return;activeKey=r.month+':'+(pool===F?'':poolName(pool)+':')+r.cardId+(followup?':followup':'');
   const studioMorning=!followup&&pool===U&&c.id==='morning';
   const confirmed=followup?null:pool===P&&c.id==='flowers'?'apartment-flowers':pool===S&&c.id==='cook'?'shared-cook':pool===F&&c.id==='lamplight'?'family-lamplight':null;
-  const hotspots=studioMorning?[[69.3,12.4,3.7,92.6],[82.8,13.4,3.7,92.6]]:c.hotspots;
-  const face=studioMorning?'assets/confirmed-20261128/studio-morning-crayon.webp':confirmed?'assets/confirmed-20261128/'+confirmed+'.webp':(pool===U||pool===P)?c.art:pool===S?(c.art||'assets/shared/'+c.id+'-20261102.webp'):(c.art||asset(c.id));
+  const studioRedraw=pool===U&&Object.hasOwn(studioRedrawHotspots,c.id);
+  const hotspots=studioMorning?[[69.3,12.4,3.7,92.6],[82.8,13.4,3.7,92.6]]:studioRedraw?studioRedrawHotspots[c.id]:c.hotspots;
+  const face=studioMorning?'assets/confirmed-20261128/studio-morning-crayon.webp':studioRedraw?'assets/confirmed-20261128/studio-'+c.id+'-crayon.webp':confirmed?'assets/confirmed-20261128/'+confirmed+'.webp':(pool===U||pool===P)?c.art:pool===S?(c.art||'assets/shared/'+c.id+'-20261102.webp'):(c.art||asset(c.id));
   const back=pool===P?'assets/apartment/back-20261104.webp':pool===U?'assets/studio/back-20261103.webp':pool===S?'assets/shared/back-20261102.webp':asset('back');
   // Before any animation or skip control is shown, persist the exact selected card.
   if(!r.presented&&commit(()=>{r.presented=true;})===false){activeKey=null;return;}
@@ -214,7 +228,7 @@
   }
   final.querySelector('.family-face').dataset.card=c.id;
   const chosenSlot=slot,token=activeKey;final.querySelector('.family-face').dataset.pool=poolName(pool);
-  final.querySelectorAll('[data-family-choice]').forEach(b=>{const i=Number(b.dataset.familyChoice),miss=followup?[]:pool.missing(state,r,i,currentCareerTime().free,necessaryPetCareHours());b.setAttribute('aria-disabled',String(!!miss.length&&!deferredPlan(pool,r,i)&&!((pool===S||pool===U||pool===P)?sharedPlan(r,i):r.cardId==='care'&&carePlan(r,i))));if(!confirmed&&hotspots?.[i]){const [top,height,left,width]=hotspots[i];b.style.top=top+'%';b.style.height=height+'%';if(left!=null)b.style.left=left+'%';if(width!=null)b.style.width=width+'%';}b.onclick=()=>{if(slot!==chosenSlot||activeKey!==token||state.month!==r.month)return;const fresh=record(pool,r.month);if(fresh?.cardId!==r.cardId)return;if(followup){if(!followupPending(fresh))return;const ok=commit(()=>{if(!(pool===P?P.claimFollowup(state,r.month):S.claimToolbox(state,r.month)))return false;if(state.homeArrival)state.homeArrival.status='completed';return true;});if(ok!==true){status(pool===P?'暂未保存，后续未结算，请重试。':'暂未保存，奖励未领取，请重试。');return;}dispose();baseRoom();if(pool===U||pool===P)priority();return;}if(fresh.status!=='pending')return;selected(fresh,i);};});
+  final.querySelectorAll('[data-family-choice]').forEach(b=>{const i=Number(b.dataset.familyChoice),miss=followup?[]:pool.missing(state,r,i,currentCareerTime().free,necessaryPetCareHours());b.setAttribute('aria-disabled',String(!!miss.length&&!deferredPlan(pool,r,i)&&!((pool===S||pool===U||pool===P)?sharedPlan(r,i):r.cardId==='care'&&carePlan(r,i))));if(!confirmed&&hotspots?.[i]){if(studioRedraw)b.style.minHeight='0';const [top,height,left,width]=hotspots[i];b.style.top=top+'%';b.style.height=height+'%';if(left!=null)b.style.left=left+'%';if(width!=null)b.style.width=width+'%';}b.onclick=()=>{if(slot!==chosenSlot||activeKey!==token||state.month!==r.month)return;const fresh=record(pool,r.month);if(fresh?.cardId!==r.cardId)return;if(followup){if(!followupPending(fresh))return;const ok=commit(()=>{if(!(pool===P?P.claimFollowup(state,r.month):S.claimToolbox(state,r.month)))return false;if(state.homeArrival)state.homeArrival.status='completed';return true;});if(ok!==true){status(pool===P?'暂未保存，后续未结算，请重试。':'暂未保存，奖励未领取，请重试。');return;}dispose();baseRoom();if(pool===U||pool===P)priority();return;}if(fresh.status!=='pending')return;selected(fresh,i);};});
   const reveal=()=>{if(!overlay)return;for(const t of timers)clearTimeout(t);timers.clear();overlay.classList.add('revealed');overlay.querySelector('.family-stage').hidden=true;final.hidden=false;(final.querySelector('.family-fallback')||final.querySelector('button'))?.focus({preventScroll:true});};
   overlay.querySelector('.family-skip').onclick=reveal;
   if(!animate||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){reveal();return;}
