@@ -18,11 +18,12 @@
   {id:'fridge',title:"冰箱里哪格是我的？",desc:"两个人都备了饭，饭盒快把冰箱的公共层塞满了。",art:'assets/shared/fridge-20261124-shared-five1.webp',choices:[choice("拿便签一起分格", 1, {"stress":-3}), choice("先把自己的饭盒叠好")]},
   {id:'internet',title:"今晚网断了",desc:"两个人都有事要上网，重启路由器也没用。",art:'assets/shared/internet-20261124-shared-five1.webp',choices:[choice("联系宽带客服，共同排查", 1, {"stress":-2}), choice("买临时流量，先把自己的事做完", 0, {"cash":-10,"stress":-1}), choice("先处理能离线做的事", 0, {"fallback":true})]},
   {id:'interview',title:"客厅借我二十分钟",desc:"室友临时要视频面试，问能不能借客厅一会儿。",art:'assets/shared/interview-20261124-shared-five1.webp',choices:[choice("这会儿先让给室友", 1, {"happiness":3}), choice("按原安排使用，提醒室友试试卧室")]},
-  {id:'electric',title:"电费怎么突然高了？",desc:"最近空调用得多，室友拿着电费账单来找你。",art:'assets/shared/electric-20261124-shared-five1.webp',choices:[choice("一起对账，商量下月怎么用", 1, {"stress":-3}), choice("先按原来的方式分摊")]}
+  {id:'electric',title:"电费怎么突然高了？",desc:"最近空调用得多，室友拿着电费账单来找你。",art:'assets/shared/electric-20261124-shared-five1.webp',choices:[choice("一起对账，商量下月怎么用", 1, {"stress":-3}), choice("先按原来的方式分摊")]},
+  {id:'deposit-handover',title:'押金怎么退',desc:'舍友搬走前，发现入住照片里就有这道划痕。验房原本约在你上班的时候，她问能不能改到你下班后。',art:'assets/shared/deposit-handover.webp',choices:[choice('约到下班后，陪舍友一起验房',1,{roommateAffinity:3}),choice('那天要上班，不好意思')]}
  ];
  // Confirmed artwork has different button heights; normalized hit regions follow each image.
  const boxes={cook:[[1438,1578],[1605,1747]],movie:[[1438,1578],[1606,1740]],ride:[[1438,1578],[1606,1740]],quilt:[[1440,1600],[1633,1739]],games:[[1440,1600],[1633,1739]],meal:[[1440,1600],[1634,1740]],toolbox:[[1408,1578],[1605,1793]],chat:[[1408,1600],[1634,1767]],clean:[[1408,1578],[1606,1788]],noise:[[1408,1600],[1630,1788]],leak:[[1408,1578],[1606,1789]],guest:[[1408,1600],[1630,1787]]};
- for(const c of cards){const height=['quilt','games'].includes(c.id)?1843:1844;c.hotspots=boxes[c.id]?.map(([top,bottom])=>[top/height*100,(bottom-top)/height*100])??[[70.4,13,3.8,92.4],[84.5,13,3.8,92.4]];}
+ for(const c of cards){const height=['quilt','games'].includes(c.id)?1843:1844;c.hotspots=c.id==='deposit-handover'?[[72.8,14.3,3.8,92.4],[88,9.4,3.8,92.4]]:boxes[c.id]?.map(([top,bottom])=>[top/height*100,(bottom-top)/height*100])??[[70.4,13,3.8,92.4],[84.5,13,3.8,92.4]];}
  const roommateNames=['林小禾','陈雨桐','许佳宁','周晓棠'];
  function syncRoommate(s,random=Math.random){
   if(s.housing!=='shared'){
@@ -30,18 +31,24 @@
    delete s.roommate;
    return true;
   }
-  if(s.roommate)return false;
-  const name=roommateNames[Math.floor(random()*roommateNames.length)];
-  s.roommate={name,affinity:20};
+  const current=s.roommate;
+  if(current&&current.replaceAfter==null){
+   if(current.movedInMonth==null){current.movedInMonth=s.month;return true;}
+   return false;
+  }
+  if(current&&s.month<=current.replaceAfter)return false;
+  const names=roommateNames.filter(name=>name!==current?.name);
+  s.roommate={name:names[Math.floor(random()*names.length)],affinity:20,movedInMonth:s.month};
   return true;
  }
  function data(s){return s.sharedEvents??={version:1,seen:{},records:{}};}
- function eligible(s){const seen=s.sharedEvents?.seen||{},pool=cards.filter(c=>seen[c.id]==null||s.month-seen[c.id]>6),unseen=pool.filter(c=>seen[c.id]==null);return unseen.length?unseen:pool;}
- function draw(s,random=Math.random){const d=data(s);if(d.records[s.month])return d.records[s.month];const r=d.records[s.month]={pool:'shared',month:s.month,status:'none',cardId:null};if(s.housing!=='shared')return r;const pool=eligible(s);if(random()>=.5||!pool.length)return r;const c=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];r.cardId=c.id;r.status='pending';r.presented=false;d.seen[c.id]=s.month;return r;}
+ function eligible(s){const seen=s.sharedEvents?.seen||{},pool=cards.filter(c=>c.id!=='deposit-handover'&&(seen[c.id]==null||s.month-seen[c.id]>6)),unseen=pool.filter(c=>seen[c.id]==null);return unseen.length?unseen:pool;}
+ function draw(s,random=Math.random){const d=data(s);if(d.records[s.month])return d.records[s.month];const r=d.records[s.month]={pool:'shared',month:s.month,status:'none',cardId:null};if(s.housing!=='shared')return r;syncRoommate(s,random);const roommate=s.roommate;const departing=s.month-roommate.movedInMonth>=12;const pool=eligible(s);if(!departing&&(random()>=.5||!pool.length))return r;const c=departing?cards.find(c=>c.id==='deposit-handover'):pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];if(departing)r.roommateName=roommate.name;r.cardId=c.id;r.status='pending';r.presented=false;d.seen[c.id]=s.month;return r;}
  function missing(s,r,index,free,reserve=0){const card=cards.find(c=>c.id===r?.cardId),o=card?.choices[index];if(!o||r.status!=='pending'||r.month!==s.month)return ['此选项已失效'];
+  if(r.cardId==='deposit-handover'&&(s.housing!=='shared'||s.roommate?.name!==r.roommateName))return ['舍友已更换'];
   if(o.fallback)return card.choices.some((c,i)=>!c.fallback&&!missing(s,r,i,free,reserve).length)?['仍有可用选项']:[];
   const a=[];if(s.cash+(o.cash||0)<0)a.push('现金不足');if(free<o.hours)a.push('自由时间不足');else if(o.hours&&free-o.hours<reserve)a.push('需保留必要宠物照护时间');return a;}
- function resolve(s,month,id,index,free,reserve=0){const r=s.sharedEvents?.records[month];if(!r||r.cardId!==id||missing(s,r,index,free,reserve).length)return false;const o=cards.find(c=>c.id===id).choices[index];r.status='resolved';r.choice=index;r.hours=o.hours;r.effects={};for(const k of ['cash','energy','stress','happiness']){if(!o[k])continue;const before=s[k]||0;s[k]=k==='cash'?Math.round((before+o[k])*100)/100:Math.max(0,Math.min(100,before+o[k]));r.effects[k]=s[k]-before;}if(o.cash)(s.financeLedger??=[]).push({kind:o.cash>0?'sharedIncome':'sharedExpense',month,id,amount:Math.abs(o.cash)});if(id==='toolbox'&&index===1){const shop=!s.retired&&!s.unemployedMonths&&['咖啡师 Barista','咖啡师','Barista','值班主管 Shift Lead','值班主管','Shift Lead'].includes(s.job);r.followup={status:'pending',variant:shop?'shop':'neighbor'};}return true;}
+ function resolve(s,month,id,index,free,reserve=0){const r=s.sharedEvents?.records[month];if(!r||r.cardId!==id||missing(s,r,index,free,reserve).length)return false;const o=cards.find(c=>c.id===id).choices[index];r.status='resolved';r.choice=index;r.hours=o.hours;r.effects={};if(id==='deposit-handover'){const before=s.roommate.affinity;s.roommate.affinity=Math.min(100,before+(o.roommateAffinity||0));s.roommate.replaceAfter=month;r.roommateAffinity=s.roommate.affinity;r.effects.roommateAffinity=s.roommate.affinity-before;}for(const k of ['cash','energy','stress','happiness']){if(!o[k])continue;const before=s[k]||0;s[k]=k==='cash'?Math.round((before+o[k])*100)/100:Math.max(0,Math.min(100,before+o[k]));r.effects[k]=s[k]-before;}if(o.cash)(s.financeLedger??=[]).push({kind:o.cash>0?'sharedIncome':'sharedExpense',month,id,amount:Math.abs(o.cash)});if(id==='toolbox'&&index===1){const shop=!s.retired&&!s.unemployedMonths&&['咖啡师 Barista','咖啡师','Barista','值班主管 Shift Lead','值班主管','Shift Lead'].includes(s.job);r.followup={status:'pending',variant:shop?'shop':'neighbor'};}return true;}
  function used(s){return Object.values(s.sharedEvents?.records||{}).filter(r=>r.month===s.month&&r.status==='resolved').reduce((n,r)=>n+(r.hours||0),0);}
  function plan(s,r,index,free,reserve=0,rates={}){const o=cards.find(c=>c.id===r?.cardId)?.choices[index];if(!o||r.status!=='pending'||r.month!==s.month||!Number.isFinite(free)||free<0||!Number.isFinite(reserve)||reserve<0)return null;if(o.fallback&&missing(s,r,index,free,reserve).length)return null;const hours=o.hours?Math.max(0,o.hours+reserve-free):0;if(hours&&(!rates.working||hours>(rates.availableWorkHours||0)))return null;const round=n=>Math.round(n*100)/100;return {hours,wages:round(hours*(rates.wageRate||0)),tips:round(hours*(rates.tipRate||0)),cost:Math.max(0,-(o.cash||0))};}
  function resolveWithLeave(s,month,index,free,reserve,rates){const r=s.sharedEvents?.records[month],p=plan(s,r,index,free,reserve,rates);if(!p||!resolve(s,month,r.cardId,index,free+p.hours,reserve))return false;if(p.hours)r.leave={hours:p.hours,wages:p.wages,tips:p.tips,job:s.job};return true;}

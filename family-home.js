@@ -87,7 +87,7 @@
  // Migrated themes belong to the family housing pool, not a second map/age draw.
  const eligibleBefore=eventEligible;eventEligible=function(name){if(['父母需要帮助','父母照护'].includes(name))return false;if(state?.housing==='family'&&['家电损坏','家用电器损坏'].includes(name))return false;return eligibleBefore(name);};
  const incidentBefore=requireIncident;requireIncident=function(name,...args){if(state?.housing==='family'&&['家电损坏','家用电器损坏'].includes(name))return finish();return incidentBefore(name,...args);};
- function effectText(o,hideEmpty=false){const a=[];if(o.cash)a.push('现金 '+(o.cash>0?'+':'−')+money(Math.abs(o.cash)));if(o.hours)a.push('自由时间 −'+o.hours+'小时');for(const [k,label]of [['health','健康度'],['energy','能量'],['happiness','幸福度'],['stress','压力']])if(o[k])a.push(label+' '+(o[k]>0?'+':'−')+Math.abs(o[k]));return a.join(' · ')||(hideEmpty?'':'不消耗时间 · 属性不变');}
+ function effectText(o,hideEmpty=false){const a=[];if(o.cash)a.push('现金 '+(o.cash>0?'+':'−')+money(Math.abs(o.cash)));if(o.hours)a.push('自由时间 −'+o.hours+'小时');for(const [k,label]of [['roommateAffinity','舍友亲密度'],['health','健康度'],['energy','能量'],['happiness','幸福度'],['stress','压力']])if(o[k])a.push(label+' '+(o[k]>0?'+':'−')+Math.abs(o[k]));return a.join(' · ')||(hideEmpty?'':'不消耗时间 · 属性不变');}
  function selected(r,index){
   if(!activeKey)return;
   if(deferredPlan(poolOf(r),r,index))return previewDeferred(poolOf(r),r,index);
@@ -216,7 +216,7 @@
   if(roomArt)overlay.style.setProperty('--family-room-art','url("'+roomArt+'")');
   document.body.append(overlay);document.body.classList.add('family-event-open');
   const final=overlay.querySelector('.family-revealed');
-  final.innerHTML='<div class="family-face'+(confirmed?' confirmed-family-face':'')+'">'+(confirmed?'<h2>'+esc(c.title)+'</h2>':'')+'<img src="'+face+'" alt="'+(confirmed?'':esc(c.title+'。'+c.desc))+'">'+(confirmed?'<p>'+esc(c.desc)+'</p>':'')+c.choices.map((o,i)=>{if(o.fallback)return '';const text=effectText(o,pool!==F),label=o.label+(text?'；'+text:'');return '<button type="button" class="family-choice family-choice-'+i+'" data-family-choice="'+i+'" aria-label="'+esc(label)+'"><span'+(confirmed?'':' class="family-sr"')+'>'+esc(label)+'</span></button>';}).join('')+'</div><div class="family-accessible"><h2>'+esc(c.title)+'</h2><p>'+esc(c.desc)+'</p></div>';
+  final.innerHTML=(r.roommateName?'<p class="family-status">即将搬走的舍友：'+esc(r.roommateName)+'</p>':'')+'<div class="family-face'+(confirmed?' confirmed-family-face':'')+'">'+(confirmed?'<h2>'+esc(c.title)+'</h2>':'')+'<img src="'+face+'" alt="'+(confirmed?'':esc(c.title+'。'+c.desc))+'">'+(confirmed?'<p>'+esc(c.desc)+'</p>':'')+c.choices.map((o,i)=>{if(o.fallback)return '';const text=effectText(o,pool!==F),label=o.label+(text?'；'+text:'');return '<button type="button" class="family-choice family-choice-'+i+'" data-family-choice="'+i+'" aria-label="'+esc(label)+'"><span'+(confirmed?'':' class="family-sr"')+'>'+esc(label)+'</span></button>';}).join('')+'</div><div class="family-accessible"><h2>'+esc(c.title)+'</h2><p>'+esc(c.desc)+'</p></div>';
   const fallbackIndex=c.choices.findIndex(o=>o.fallback);
   if(fallbackIndex>=0&&!pool.missing(state,r,fallbackIndex,currentCareerTime().free,necessaryPetCareHours()).length){
    const fallback=document.createElement('button');
