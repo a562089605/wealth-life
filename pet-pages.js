@@ -184,37 +184,39 @@
   const ctx=panel('取名与费用'),e=textNode('div','','pet-illustrated pet-adoption-redraw');
   ctx.node.append(e);
   const header=textNode('div','','pet-adoption-header');
-  action(ctx,header,'返回选择',()=>selection(id)).classList.add('pet-adoption-back');
+  const back=action(ctx,header,'←',()=>selection(id));
+  back.classList.add('pet-adoption-back');
+  back.setAttribute('aria-label','返回选择');
   const cash=textNode('div','','pet-adoption-balance');
   cash.append(textNode('span','可用现金'),textNode('strong',money(state.cash)));
-  header.append(textNode('span',calendar(state.month)),cash);
+  header.append(cash);
+  const title=textNode('h1','领养'+q.name,'pet-adoption-title');
+  const date=textNode('p',calendar(state.month),'pet-adoption-date');
   const art=textNode('img','','pet-page-art');
-  art.src=id==='dog'?'assets/confirmed-20261128/pet-dog-adoption.webp':'assets/pets/adoption-redraw/'+id+'.webp';
-  art.width=941;art.height=604;art.alt=q.name+' · 取名与费用';
-  e.append(header,art);
+  art.src='assets/pets/adoption-a/'+id+'.webp';
+  art.alt=q.name;
+  e.append(header,title,date,art);
   const form=textNode('div','','pet-adoption-form');
   const label=textNode('label','给它取个名字');label.htmlFor='petNameInput';
   const input=textNode('input','');input.id='petNameInput';input.required=true;input.maxLength=24;
   input.autocomplete='off';input.placeholder='请输入宠物名字';
   const bill=textNode('dl','','pet-adoption-bill');
   const rows=[
-   ['领养'+(q.setup||id==='crocodile'?'及初始设备':'费用'),q.initialFee,7,'',''],
-   ['每月基础费用',q.monthly,Object.keys(adoptionNotes).indexOf(id),'包含'+adoptionNotes[id]+'等。',''],
-   ['本次支付',q.total,8,'含首月基础费用','pet-adoption-total'],
-   ['支付后现金',state.cash-q.total,9,'','pet-adoption-remaining']
+   ['领养'+(q.setup?'及初始设备':'费用'),q.initialFee,'',''],
+   ['每月基础费用',q.monthly,'包含'+adoptionNotes[id]+'等。',''],
+   ['本次支付',q.total,'含首月基础费用','pet-adoption-total'],
+   ['支付后现金',state.cash-q.total,'','pet-adoption-remaining']
   ];
-  for(const [title,amount,icon,note,style] of rows){
+  for(const [title,amount,note,style] of rows){
    const row=textNode('div','','pet-adoption-row '+style);
    const label=textNode('dt',title);
    if(note)label.append(textNode('small',note));
-   const picture=textNode('span','','pet-adoption-icon');
-   picture.style.backgroundPositionX=(icon*100/9)+'%';
-   picture.setAttribute('aria-hidden','true');
-   label.prepend(picture);
    row.append(label,textNode('dd',priceText(amount)));
    bill.append(row);
   }
-  form.append(label,input,bill);e.append(form);
+  const fees=textNode('section','','pet-adoption-fees');
+  fees.append(textNode('h2','费用结算'),bill);
+  form.append(label,input,fees);e.append(form);
   const status=message(form);
   action(ctx,form,'确认领养'+q.name,b=>{const name=input.value.trim().slice(0,24);if(!name){status.textContent='请先给它取个名字。';input.setAttribute('aria-invalid','true');input.focus();return;}input.removeAttribute('aria-invalid');status.textContent='';const fresh=A.quote(state,id);if(!fresh||fresh.owned||state.cash<fresh.total||fresh.total!==q.total)return;b.disabled=true;
    const result=A.confirm(state,id,()=>{ensurePetCare(state);backup();const k=key(slot),raw=localStorage.getItem(k),bk=k+'_before_pet_entry_20261104';if(raw&&!localStorage.getItem(bk))localStorage.setItem(bk,raw);return save();},name);
