@@ -332,6 +332,7 @@
  overflow:hidden;
  border-color:#a97b41;
 }
+.insurance-approved-pet.insurance-approved-fixed-back > .pet-policy-bill {bottom:10.8%}
 .pet-policy-details {
  flex:1 1 auto;
  min-height:0;
@@ -350,10 +351,10 @@
  min-height:38px;
  margin:0;
  border:0;
- border-top:1px solid #aa8047;
+ border-top:1px solid #ad88474d;
  border-radius:0;
- background:#f5d789 url('assets/finance/paper.webp') center !important;
- background-blend-mode:multiply;
+ background:#f8e9c0 url('assets/finance/paper.webp') center !important;
+ background-blend-mode:soft-light;
  box-shadow:none;
  color:#304529;
  font-size:clamp(15px,5cqw,22px);
