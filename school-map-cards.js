@@ -2,6 +2,8 @@
  'use strict';
 
  const artRoot = 'assets/school-career/map/';
+ const vicePrincipalArt = 'assets/school-career/vice-principal/';
+ const playerStats = ['energy', 'stress', 'happiness'];
  const skills = [['communication', '沟通协调'], ['instruction', '教学设计'], ['administration', '学校管理']];
  const stats = [
   ['hours', '自由时间', ' 小时'], ['energy', '能量', ''], ['stress', '压力', ''],
@@ -22,6 +24,19 @@
   }, save) ? card : null;
  }
 
+ function addMapTime(school, hours) {
+  if (!hours) return;
+  if (school.mapTime?.month !== state.month) school.mapTime = {month:state.month, hours:0};
+  school.mapTime.hours += hours;
+ }
+
+ function changeStat(stat, change) {
+  if (!change) return 0;
+  const before = state[stat];
+  state[stat] = Math.max(0, Math.min(100, before + change));
+  return state[stat] - before;
+ }
+
  function accept(move, card, option) {
   const free = currentCareerTime().free;
   const effects = option.effects;
@@ -37,12 +52,9 @@
      const time = recordForcedEventTime(state, {id, month:state.month, hours, available:free});
      state.forcedTimeReturn = {month:state.month, id, debt:time.debt, reasons:['职业事件耗尽自由时间']};
     }
-    if (school.mapTime?.month !== state.month) school.mapTime = {month:state.month, hours:0};
-    school.mapTime.hours += used;
+    addMapTime(school, used);
    }
-   for (const stat of ['energy','stress','happiness']) {
-    if (effects[stat]) state[stat] = Math.max(0, Math.min(100, state[stat] + effects[stat]));
-   }
+   for (const stat of playerStats) changeStat(stat, effects[stat]);
    for (const [skill] of skills) {
     if (!effects[skill]) continue;
     (school.skills ??= {})[skill] = Math.min(
@@ -52,10 +64,18 @@
    if (option.announcement) {
     const isClosed = Math.random() < 0.5;
     const result = isClosed ? option.announcement.closed : option.announcement.open;
-    const stress = state.stress;
-    state.stress = Math.max(0, Math.min(100, stress + result.stress));
+    const followup = result.effects;
+    const applied = {};
+    if (followup.hours) {
+     addMapTime(school, followup.hours);
+     applied.hours = -followup.hours;
+    }
+    for (const stat of playerStats) {
+     const change = changeStat(stat, followup[stat]);
+     if (change) applied[stat] = change;
+    }
     move.schoolAnnouncement = {closed:isClosed, story:result.story,
-     stress:state.stress - stress, choice:option.label};
+     effects:applied, art:result.art, choice:option.label};
    } else {
     complete(move, card, option.label);
    }
@@ -83,7 +103,9 @@
  function renderAnnouncement(move, card) {
   const result = move.schoolAnnouncement;
   const owner = state, chosenSlot = slot, month = state.month;
-  const rows = result.stress ? [['压力', (result.stress > 0 ? '+' : '−') + Math.abs(result.stress)]] : [];
+  const effects = result.effects ?? {stress:result.stress};
+  const rows = stats.filter(([key]) => effects[key]).map(([key, label, unit]) =>
+   [label, (effects[key] > 0 ? '+' : '−') + Math.abs(effects[key]) + unit]);
   showEvent('县市政府公告', result.closed ? '明天停课' : '明天照常上课', result.story, rows,
    [['继续', () => {
     if (state !== owner || slot !== chosenSlot || state.month !== month ||
@@ -94,7 +116,23 @@
     clearModals();
     finish();
    }, true]]);
+  if (result.art) {
+   const box = $('eventData');
+   box.prepend(cardArt(vicePrincipalArt + result.art + '.webp'));
+   box.firstElementChild.style.gridColumn = '1 / -1';
+   box.closest('.event').classList.add('coffee-painted-event', 'career-event-live');
+  }
   $('eventClose').hidden = true;
+ }
+
+ function cardArt(src) {
+  const art = document.createElement('div');
+  const image = document.createElement('img');
+  art.className = 'career-hero career-event-hero';
+  image.src = src;
+  image.alt = '';
+  art.append(image);
+  return art;
  }
 
  function renderCard(move, card) {
@@ -102,13 +140,9 @@
   if ($('eventTitle').textContent !== card.title) return;
   $('actions').replaceChildren();
   const box = $('eventData');
-  const art = document.createElement('div');
-  const image = document.createElement('img');
-  art.className = 'career-hero career-event-hero';
-  image.src = card.id === 'group-discussion' ? 'assets/confirmed-20261128/group-discussion.webp' : artRoot + card.id + '.webp';
-  image.alt = '';
-  art.append(image);
-  box.replaceChildren(art);
+  const src = card.art ? vicePrincipalArt + card.art + '.webp'
+   : card.id === 'group-discussion' ? 'assets/confirmed-20261128/group-discussion.webp' : artRoot + card.id + '.webp';
+  box.replaceChildren(cardArt(src));
   box.style.display = 'block';
   const owner = state, chosenSlot = slot, month = state.month;
   const free = currentCareerTime().free;
