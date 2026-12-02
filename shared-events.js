@@ -23,6 +23,18 @@
  // Confirmed artwork has different button heights; normalized hit regions follow each image.
  const boxes={cook:[[1438,1578],[1605,1747]],movie:[[1438,1578],[1606,1740]],ride:[[1438,1578],[1606,1740]],quilt:[[1440,1600],[1633,1739]],games:[[1440,1600],[1633,1739]],meal:[[1440,1600],[1634,1740]],toolbox:[[1408,1578],[1605,1793]],chat:[[1408,1600],[1634,1767]],clean:[[1408,1578],[1606,1788]],noise:[[1408,1600],[1630,1788]],leak:[[1408,1578],[1606,1789]],guest:[[1408,1600],[1630,1787]]};
  for(const c of cards){const height=['quilt','games'].includes(c.id)?1843:1844;c.hotspots=boxes[c.id]?.map(([top,bottom])=>[top/height*100,(bottom-top)/height*100])??[[70.4,13,3.8,92.4],[84.5,13,3.8,92.4]];}
+ const roommateNames=['林小禾','陈雨桐','许佳宁','周晓棠'];
+ function syncRoommate(s,random=Math.random){
+  if(s.housing!=='shared'){
+   if(!s.roommate)return false;
+   delete s.roommate;
+   return true;
+  }
+  if(s.roommate)return false;
+  const name=roommateNames[Math.floor(random()*roommateNames.length)];
+  s.roommate={name,affinity:20};
+  return true;
+ }
  function data(s){return s.sharedEvents??={version:1,seen:{},records:{}};}
  function eligible(s){const seen=s.sharedEvents?.seen||{},pool=cards.filter(c=>seen[c.id]==null||s.month-seen[c.id]>6),unseen=pool.filter(c=>seen[c.id]==null);return unseen.length?unseen:pool;}
  function draw(s,random=Math.random){const d=data(s);if(d.records[s.month])return d.records[s.month];const r=d.records[s.month]={pool:'shared',month:s.month,status:'none',cardId:null};if(s.housing!=='shared')return r;const pool=eligible(s);if(random()>=.5||!pool.length)return r;const c=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];r.cardId=c.id;r.status='pending';r.presented=false;d.seen[c.id]=s.month;return r;}
@@ -41,5 +53,5 @@
  function toolboxPending(r){return r?.cardId==='toolbox'&&r.status==='resolved'&&r.choice===1&&r.followup?.status==='pending'&&!!toolboxStories[r.followup.variant];}
  function toolboxCard(r){return toolboxPending(r)?{id:'toolbox',title:'工具派上用场',...toolboxStories[r.followup.variant],choices:[choice('收下这份惊喜',0,{cash:50,happiness:2})]}:null;}
  function claimToolbox(s,month){const r=s.sharedEvents?.records[month];if(month!==s.month||!toolboxPending(r))return false;const before=s.happiness||0;s.cash=Math.round((s.cash+50)*100)/100;s.happiness=Math.max(0,Math.min(100,before+2));r.followup.status='resolved';r.followup.effects={cash:50,happiness:s.happiness-before};(s.financeLedger??=[]).push({kind:'sharedIncome',month,id:'toolbox',source:'toolboxFollowup',amount:50});return true;}
- const api={cards,data,eligible,draw,missing,resolve,used,plan,resolveWithLeave,leave,toolboxPending,toolboxCard,claimToolbox};root.SharedEvents=api;if(typeof module!=='undefined')module.exports=api;
+ const api={cards,syncRoommate,data,eligible,draw,missing,resolve,used,plan,resolveWithLeave,leave,toolboxPending,toolboxCard,claimToolbox};root.SharedEvents=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window!=='undefined'?window:globalThis);

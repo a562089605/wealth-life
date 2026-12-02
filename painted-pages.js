@@ -40,9 +40,10 @@
   const expense=kind==='family'?'家用':kind==='own'?'房贷':'房租';
   const art=kind==='family'?'assets/pages/family-current-redraw.webp':housingArt(kind);
   const monthly='<div class="housing-monthly"><span>本月'+expense+'</span><strong>'+esc(money(state.housingCost||0))+'</strong></div>';
+  const roommate=kind==='shared'&&state.roommate?'<div class="housing-monthly"><span>舍友 · '+esc(state.roommate.name)+'</span><strong>亲密度 '+esc(state.roommate.affinity)+'/100</strong></div>':'';
   const payment=q.housing>0?action('rent-pay','交本月'+expense+' · '+money(q.housing),'housing-primary'):'<p role="status" class="housing-paid">✓ 本月'+expense+'已支付</p>';
   return '<h1>当前住房</h1><h2>'+esc(housingName())+'</h2><div class="housing-hero" style="background-image:url('+art+')"></div>'+
-   (kind==='family'?'<section class="housing-family-bill">'+monthly+payment+'</section>':monthly+payment)+
+   (kind==='family'?'<section class="housing-family-bill">'+monthly+payment+'</section>':monthly+payment)+roommate+
    action('housing-list','更换住房',kind==='family'?'housing-primary':'')+
    (kind==='own'&&window.OwnerHousing?action('owner-home','管理自住房'):'')+action('life','返回生活');
  }
