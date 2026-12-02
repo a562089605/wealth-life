@@ -253,7 +253,7 @@
   paper.prepend(heading);
   const identity=textNode('div',null,'pet-coupon-identity');
   const photo=textNode('span',null,'pet-coupon-thumb'+(id==='dog'?' pet-coupon-art':''));
-  const cleanArt=method=>'assets/pets/clean-care-'+method+'.webp';
+  const cleanArt=method=>'assets/pets/clean-care-a-'+method+'.webp';
   photo.style.backgroundImage='url("'+(id==='dog'?cleanArt('portrait'):asset('clean-'+id))+'")';
   const petInfo=textNode('div');
   petInfo.append(textNode('strong',petName(p)+' · '+c.name),

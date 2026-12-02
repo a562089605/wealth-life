@@ -272,3 +272,55 @@
  height:100%;
  object-fit:cover;
 }
+
+.pet-paper.pet-coupon-paper {
+  border: 1px solid #b08a49;
+  border-radius: 23px;
+  background-color: #fff7e4;
+  color: #233e27;
+}
+.pet-coupon-heading {
+  display: grid;
+  justify-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin-bottom: 12px;
+}
+.pet-coupon-paper .pet-coupon-heading h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: clamp(27px, 8vw, 39px);
+}
+.pet-coupon-heading h2::before,
+.pet-coupon-heading h2::after {
+  content: "";
+  width: clamp(22px, 7vw, 38px);
+  height: 20px;
+  background: url("assets/approved-skills/leaf.webp") center / contain no-repeat;
+  mix-blend-mode: multiply;
+}
+.pet-coupon-heading h2::after { transform: scaleX(-1); }
+.pet-coupon-date { text-align: center; }
+.pet-coupon-identity { background: #fff7e5; border-color: #bda573; }
+.pet-coupon-identity p { background: #f6e2b3; }
+.pet-coupon-option { border-color: #bda573; background: #fff7e4; }
+.pet-coupon-option.selected { background: #e8edc9; }
+.pet-coupon-thumb.pet-coupon-art { background-size: cover; }
+.pet-coupon-summary { border-radius: 999px; background: #f8e3a9; }
+.pet-coupon-paper > .pet-solid-button {
+  border-color: #b58e43;
+  border-radius: 999px;
+  background: #f4d275;
+}
+.pet-coupon-paper > .pet-solid-button:disabled {
+  border-color: #b8ad89;
+  background: #e8dfc5;
+  color: #686551;
+  opacity: 1;
+}
+.pet-coupon-navigation .pet-solid-button {
+  border-width: 1px;
+  border-radius: 999px;
+  background: #fff7e4;
+}
