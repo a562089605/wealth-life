@@ -131,15 +131,18 @@
   const p=state.pets?.[index],q=PetInsurance.quote(state,index);
   if(!p||!q)return openOverview();
   const ctx=panel('宠物保险'),held=q.held,paper=InsuranceApproved.pet(ctx.node,'pet','宠物保险');
-  const detail=(label,value)=>{
-   const row=textNode('div','','stat');row.append(textNode('span',label),textNode('strong',value));paper.append(row);
+  paper.classList.add('pet-policy-bill');
+  const details=textNode('div','','pet-policy-details');
+  paper.append(details);
+  const detail=(label,value,style='')=>{
+   const row=textNode('div','','stat '+style);row.append(textNode('span',label),textNode('strong',value));details.append(row);
   };
   detail('宠物',petName(p));
   detail('本月保障',petInsuranceStatus(p));
   detail('月保费',priceText(q.monthly));
-  detail(held?'医疗赔付':'本次支付',held?(q.coverage===null?'待核对':Math.round(q.coverage*100)+'%'):priceText(q.due));
-  paper.append(textNode('p',held&&q.coverage!==1?'普通医疗按原比例 · 疏忽治疗最多赔50%':'普通医疗全赔 · 疏忽治疗赔50% · 物损自付'));
-  const status=message(paper);
+  detail(held?'医疗赔付':'本次支付',held?(q.coverage===null?'待核对':Math.round(q.coverage*100)+'%'):priceText(q.due),held?'':'pet-policy-total');
+  details.append(textNode('p',held&&q.coverage!==1?'普通医疗按原比例 · 疏忽治疗最多赔50%':'普通医疗全赔 · 疏忽治疗赔50% · 物损自付'));
+  const status=message(details);
   if(q.policyKey==='pet')status.textContent='旧版共用保单，按原合同续保。';
   else if(held&&(held.pricingVersion!==3||q.monthly!==q.baseMonthly))status.textContent='本月原保费保留；下月起按 '+priceText(q.baseMonthly)+'/月单宠标准续保。';
   if(held?.stopMonth!==undefined)status.textContent='本月保障保留，'+calendar(held.stopMonth)+'起停止续保和保障。';
@@ -148,7 +151,7 @@
   if(held&&window.HomeInsurance){
    const bill=HomeInsurance.premiumBill();
    const reopen=()=>{if(state===ctx.owner&&slot===ctx.chosenSlot&&state.month===ctx.month)openPetInsurance(index);};
-   action(ctx,paper,bill.total?'缴纳保费':'本月保费已缴',()=>{close();HomeInsurance.openPremiumPayment(reopen);},bill.total<=0);
+   action(ctx,details,bill.total?'缴纳保费':'本月保费已缴',()=>{close();HomeInsurance.openPremiumPayment(reopen);},bill.total<=0);
   }
   const label=held?(held.stopMonth!==undefined?'已安排下月停保':'下月停保'):'确认投保';
   const button=action(ctx,paper,label,b=>{
@@ -162,7 +165,7 @@
    if(!result.ok){b.disabled=false;status.textContent=result.reason==='cash'?'现金不足，尚未投保。':'暂未完成，请返回核对或重试。';return;}
    render();openPetInsurance(index);
   },held?held.stopMonth!==undefined:state.cash<q.due);
-  button.classList.add('primary');
+  button.classList.add('pet-policy-action');
   InsuranceApproved.petBack(paper,action(ctx,paper,'返回宠物资料',()=>openDetail(index)));
   focusFirst(ctx);
  }

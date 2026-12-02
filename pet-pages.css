@@ -324,3 +324,49 @@
   border-radius: 999px;
   background: #fff7e4;
 }
+
+.insurance-approved-body.pet-policy-bill {
+ display:flex;
+ flex-direction:column;
+ padding:0;
+ overflow:hidden;
+ border-color:#a97b41;
+}
+.pet-policy-details {
+ flex:1 1 auto;
+ min-height:0;
+ overflow:auto;
+ overscroll-behavior:contain;
+ padding:6px 7px;
+}
+.pet-policy-bill .pet-policy-details .stat:nth-child(even) {background:#f8eed4}
+.pet-policy-bill .pet-policy-details .stat.pet-policy-total {
+ border-color:#b68b47;
+ background:#f7dfa2;
+}
+.pet-policy-details p {margin:5px 0 2px}
+.pet-policy-bill button.pet-policy-action {
+ flex:none;
+ min-height:38px;
+ margin:0;
+ border:0;
+ border-top:1px solid #aa8047;
+ border-radius:0;
+ background:#f5d789 url('assets/finance/paper.webp') center !important;
+ background-blend-mode:multiply;
+ box-shadow:none;
+ color:#304529;
+ font-size:clamp(15px,5cqw,22px);
+}
+.pet-policy-action::before,.pet-policy-action::after {
+ content:"";
+ display:inline-block;
+ width:1.15em;
+ height:.7em;
+ margin:0 .45em;
+ vertical-align:middle;
+ background:url('assets/approved-skills/leaf.webp') center / contain no-repeat;
+ mix-blend-mode:multiply;
+}
+.pet-policy-action::after {transform:scaleX(-1)}
+.pet-policy-bill button.pet-policy-action:focus-visible {outline-offset:-3px}
