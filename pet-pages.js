@@ -96,19 +96,23 @@
    if(spec(p)==='dog'){art.src='assets/pets/treatment-dog.webp';art.alt='兽医为柯基检查';art.width=974;art.height=300;}
    paper.append(art,textNode('p',petName(p)+' · '+(cfg(p)?.name||p.type),'pet-treatment-name'));
   }
-  paper.append(textNode('p','健康度 '+healthValue(p)+' / 100','pet-health-heading'),textNode('p',healthLabel(p),'pet-health-current'));
+  if(q)paper.append(textNode('p','健康度 '+healthValue(p)+' / 100 · '+healthLabel(p),'pet-treatment-state'));
+  else paper.append(textNode('p','健康度 '+healthValue(p)+' / 100','pet-health-heading'),textNode('p',healthLabel(p),'pet-health-current'));
   const tiers=document.createElement('dl');tiers.className='pet-health-tiers';for(const [range,meaning]of [['50–100','常规生病风险'],['31–49','生病事件占比50%'],['1–30','生病事件占比75%'],['0','需要就医，治疗后恢复80']])tiers.append(textNode('dt',range),textNode('dd',meaning));paper.append(tiers);
   paper.append(textNode('p','生病占比按该宠物可抽事件计算，仍受每月次数上限限制。清洁护理每次恢复20，上限100。'));
   if(q){
    const notes=textNode('div','','pet-treatment-notes');
-   notes.append(tiers,tiers.nextElementSibling);
+   const risk=textNode('div','','pet-treatment-risk');
+   risk.append(tiers,tiers.nextElementSibling);
+   notes.append(risk);
    const settlement=textNode('section','','pet-treatment-settlement');
    settlement.append(textNode('h3','疏忽照护治疗'));
    paper.append(settlement);
    const bill=document.createElement('dl');bill.className='pet-health-tiers pet-treatment-bill';for(const [label,v]of [['治疗总费',priceText(q.total)],['保险报销'+Math.round(q.coverage*100)+'%',priceText(q.insurancePaid)],['实际自付',priceText(q.due)],['本人自由时间',q.hours+' 小时'],['治疗截止',calendar(q.deadlineMonth)+'末'],['治疗后健康','80 / 100']])bill.append(textNode('dt',label),textNode('dd',v));settlement.append(bill);notes.append(textNode('p','三个月内未完成治疗，宠物将离世。待就医期间暂停新的普通宠物地图事件，完成治疗后恢复。疏忽照护治疗保险最多赔付50%。需先完成治疗，再安排清洁护理。'));
-   const status=message(settlement);action(ctx,settlement,'确认治疗 · '+priceText(q.due),b=>{if(paying||!validPet(ctx,p,index))return;paying=true;b.disabled=true;const result=PetHealth.confirmVet(state,index,q.token,()=>{backup();return save();},{free:currentCareerTime().free});paying=false;
+   const status=message(settlement);const confirm=action(ctx,paper,'确认治疗 · '+priceText(q.due),b=>{if(paying||!validPet(ctx,p,index))return;paying=true;b.disabled=true;const result=PetHealth.confirmVet(state,index,q.token,()=>{backup();return save();},{free:currentCareerTime().free});paying=false;
     if(!result.ok){b.disabled=false;status.textContent=result.reason==='cash'?'现金不足，尚未治疗。':result.reason==='time'?'自由时间不足，尚未治疗。':'暂未完成，请重试。';return;}render();openDetail(index);
    },state.cash<q.due||currentCareerTime().free<q.hours);
+   confirm.classList.add('pet-treatment-confirm');
    paper.append(notes);
    if(currentCareerTime().free<q.hours)status.textContent='需要'+q.hours+'小时自由时间，当前剩余'+currentCareerTime().free+'小时。';
    if(state.cash<q.due){status.textContent='现金不足，可向银行申请贷款。';action(ctx,paper,'前往银行贷款',()=>{close();openBankLoan(Math.max(1,Math.ceil(q.due-state.cash)),{after:()=>{if(state===ctx.owner&&slot===ctx.chosenSlot&&state.month===ctx.month)openHealth(index);}});});action(ctx,paper,'查看筹款方式',()=>{close();showFundingOptions(q.due,()=>{if(state===ctx.owner&&slot===ctx.chosenSlot&&state.month===ctx.month)openHealth(index);});});}

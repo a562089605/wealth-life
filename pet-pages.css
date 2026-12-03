@@ -406,13 +406,6 @@
  text-align:center;
  overflow-wrap:anywhere;
 }
-.pet-treatment .pet-health-heading,.pet-treatment .pet-health-current {
- display:inline;
- margin:0;
- font-size:14px;
-}
-.pet-treatment > .pet-health-heading {display:block;text-align:center}
-.pet-treatment > .pet-health-current {display:block;text-align:center;margin-bottom:8px}
 .pet-treatment-settlement {border:1px solid #a99d63;border-radius:15px;overflow:hidden;background:#f8efcf}
 .pet-treatment-settlement h3 {
  margin:0;
@@ -436,15 +429,6 @@
 .pet-treatment-bill dd {text-align:right}
 .pet-treatment-bill > :nth-child(5),.pet-treatment-bill > :nth-child(6) {background:#f6dfa2;font-weight:700}
 .pet-treatment-settlement .pet-message {padding:0 10px}
-.pet-treatment-settlement .pet-solid-button {
- margin:0;
- border:0;
- border-top:1px solid #ad88474d;
- border-radius:0;
- background:#f4dea6 url('assets/finance/paper.webp') center;
- background-blend-mode:soft-light;
- font:700 21px/1.2 WealthHand,serif;
-}
 .pet-treatment-notes {font-size:13px}
 .pet-treatment-notes .pet-health-tiers {gap:3px 10px;margin:9px 0 5px;padding:7px 10px}
 .pet-treatment-notes p {margin:6px 0}
@@ -454,3 +438,91 @@
  border-width:1px;
  font:700 18px/1.15 WealthHand,serif;
 }
+.pet-treatment-state {
+ width:fit-content;
+ margin:4px auto 10px;
+ padding:2px 12px;
+ border:1px solid #b39d53;
+ border-radius:999px;
+ background:#faf0cc;
+ text-align:center;
+}
+.pet-treatment > .pet-treatment-confirm {
+ margin:7px 0;
+ border:1px solid #b68a43;
+ border-radius:999px;
+ background:#f3ce72 url('assets/finance/paper.webp') center;
+ background-blend-mode:multiply;
+ font:700 21px/1.15 WealthHand,serif;
+}
+.pet-treatment-risk {
+ display:grid;
+ grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);
+ align-items:start;
+ gap:9px;
+}
+.pet-treatment-risk .pet-health-tiers,.pet-treatment-risk > p {margin:3px 0}
+.pet-treatment-risk > p {padding-left:9px;border-left:1px solid #b39d53}
+.pet-treatment-notes > p {padding-top:7px;border-top:1px solid #b39d5355}
+@media(max-width:340px) {
+ .pet-treatment-risk {grid-template-columns:1fr}
+ .pet-treatment-risk > p {padding-left:0;border-left:0}
+}
+.pet-paper.pet-treatment {
+ position:relative;
+ isolation:isolate;
+ padding:14px clamp(12px,4vw,23px) 18px;
+ border:0;
+ border-radius:28px;
+ background-color:#fff3d7;
+}
+.pet-treatment::before {
+ content:"";
+ position:absolute;
+ inset:0;
+ z-index:-1;
+ border:21px solid transparent;
+ border-image:url('assets/approved-skills/frame.webp') 28 / 21px round;
+ filter:hue-rotate(12deg) saturate(.85) brightness(1.12);
+ mix-blend-mode:multiply;
+ pointer-events:none;
+}
+.pet-treatment > h2 {font-size:clamp(30px,9vw,43px);gap:12px}
+.pet-treatment > h2::before,.pet-treatment > h2::after {width:40px;height:27px}
+.pet-treatment .pet-treatment-hero {border-radius:10px}
+.pet-treatment-name {min-width:42%;background:#e2e8b6}
+.pet-treatment-state {border-color:#9c984b}
+.pet-treatment-settlement {
+ padding:0 8px 7px;
+ border:1px solid #b4ae69;
+ border-radius:21px;
+ background:#e8ebc1;
+}
+.pet-treatment-settlement h3 {
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:9px;
+ background:transparent;
+}
+.pet-treatment-settlement h3::before,.pet-treatment-settlement h3::after {
+ content:"";
+ width:20px;
+ height:18px;
+ background:url('assets/approved-skills/leaf.webp') center/contain no-repeat;
+ mix-blend-mode:multiply;
+}
+.pet-treatment-settlement h3::after {transform:scaleX(-1)}
+.pet-treatment .pet-treatment-bill {
+ margin:0;
+ padding:2px 7px;
+ border-radius:12px;
+ background:#fff4d2;
+}
+.pet-treatment-bill > :nth-child(5) {border-radius:12px 0 0 12px}
+.pet-treatment-bill > :nth-child(6) {border-radius:0 12px 12px 0}
+.pet-treatment > .pet-treatment-confirm {
+ border:2px solid #b88b42;
+ box-shadow:inset 0 0 0 1px #fff2c0;
+}
+.pet-treatment-nav .pet-solid-button {border-color:#c1a166}
