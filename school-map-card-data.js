@@ -482,8 +482,8 @@ const schoolMapCards = {
   "小学校长": [
     {
       "id": "principal-accessible-stage",
-      "title": "这次我自己上台",
-      "story": "上学期，你在校务会议提议改善礼堂的无障碍动线，后来由总务处安排施工。今天的晨会，一位坐轮椅的孩子沿着新坡道上台，第一次在晨会上念出自己写的故事。",
+      "title": "午间故事广播会",
+      "story": "上个月，几个班的学生联名给你写信，提议在午间广播里增设「午间故事广播会」，让大家轮流读自己写的故事。你和负责广播的老师商量，先试办一个月，每周五午饭后播五分钟。今天是第一期。广播里，一个孩子深吸一口气，说：「大家好，今天要读的故事，是我自己写的。」",
       "options": [
         {
           "label": "继续",
@@ -492,29 +492,31 @@ const schoolMapCards = {
             "happiness": 4
           }
         }
-      ]
+      ],
+      "image": "assets/school-career/principal/story-radio.webp"
     },
     {
       "id": "principal-press-visit",
-      "title": "课照班可以拍吗？",
-      "story": "地方电视台想报道课后照顾班的成语配对游戏，问明天能否进班拍摄。记者今天就要确认安排，你怎么回复？",
+      "title": "施工声撞上了考试",
+      "story": "学校隔壁正在翻修。施工负责人说，明天上午要拆旧墙，正好撞上六年级的统一测验。校内还有两间离工地较远的教室可以借用，但接下来几周也有班级要考试。你怎么安排？",
       "options": [
         {
-          "label": "今天受访，请老师示范",
-          "description": "你接受访问，请老师在空教室示范。今天就能敲定安排，课照班照常上课。",
+          "label": "先把明天的考场换好",
+          "description": "请教务处把考场移到离工地较远的教室，今天就通知老师和学生。",
           "effects": {
             "stress": -2
           }
         },
         {
-          "label": "保留示范时段，另问拍摄意愿",
-          "description": "先和记者敲定示范时段。放学后留一小时向家长说明拍摄内容与播出用途，并回答问题。若截稿前孩子愿意、家长也书面同意，再另约拍摄；否则照原约拍老师示范。",
+          "label": "换考场，再商量后续施工时段",
+          "description": "先把明天的考场换好。放学后，你留一小时和施工负责人对照接下来几周的考试日程，商量能否把噪声较大的工序错开。",
           "effects": {
             "hours": 1,
             "communication": 4
           }
         }
-      ]
+      ],
+      "image": "assets/school-career/principal/construction-exam.webp"
     },
     {
       "id": "principal-teacher-vacancy",
@@ -528,49 +530,52 @@ const schoolMapCards = {
             "stress": 4
           }
         }
-      ]
+      ],
+      "image": "assets/school-career/principal/teacher-vacancy.webp"
     },
     {
       "id": "principal-campus-budget",
-      "title": "这笔钱先用在哪里？",
-      "story": "总务处确认，两案都能用这笔校园改善经费，这学期只够先做一项。现有饮水机检验合格，但高年级下课常排队。操场旁也缺一处遮阳休息区。你要先做哪一项？",
+      "title": "先装饮水机，还是先搭遮阳棚？",
+      "story": "校园改善经费这学期只够先做一项。现有饮水机检验合格，但高年级学生下课常要排队。操场旁也缺一个能坐下来乘凉的地方。你会先做哪一项？",
       "options": [
         {
           "label": "增设一处饮水站",
-          "description": "请总务处确认走廊的给排水和通行空间，再选点分散排队人潮。操场遮阳留待下次编预算。",
+          "description": "你和总务处核对管线、走廊宽度和排队动线，在高年级教室附近增设一个接水点。学生可以分两处接水，原来的队伍短了。操场遮阳留待下次编预算。",
           "effects": {
             "administration": 3
           }
         },
         {
-          "label": "先做操场遮阳区",
-          "description": "各年级下课和体育课后都有地方乘凉。饮水维持原有配置，高年级仍要排队。",
+          "label": "增设操场遮阳区",
+          "description": "在操场边加装遮阳棚和长椅。看到学生上完体育课能坐在阴凉处歇一会儿，你觉得这笔钱花得值。原来的饮水机还要排队。",
           "effects": {
             "happiness": 2
           }
         }
-      ]
+      ],
+      "image": "assets/school-career/principal/campus-budget.webp"
     },
     {
       "id": "principal-homework-trial",
-      "title": "孩子的功课，谁来订？",
-      "story": "亲师座谈时，有家长说孩子每天写功课写到很晚。教务处汇总后发现，同年级各班的作业量也差很多。老师同意先试四周，你要怎么订全校的试行原则？",
+      "title": "家长反映作业太多",
+      "story": "家长座谈会上，几位家长反映，孩子最近常常写作业写到很晚。会后，你请教务处收集五年级一周的作业安排和学生的实际用时，发现有几天各科作业集中在一起，部分练习题也在反复考同一个知识点。你打算先怎么处理？",
       "options": [
         {
-          "label": "同年级先守同一上限",
-          "description": "各年级共订每日书写作业的预计时间上限，并事先告知家长。孩子超时可先停笔，由家长在联络簿注明。",
+          "label": "协调各科作业量",
+          "description": "请年级组长和各科老师一起核对下周的作业，把费时的任务分到不同天，再检查每天的总量。",
           "effects": {
             "administration": 3
           }
         },
         {
-          "label": "各班先找出最耗时的一项",
-          "description": "第一周记录作业时间，后三周各班调整最耗时的一项。试行结束时，你和教务处对照前后的作业样本与实际用时。",
+          "label": "先精简重复练习",
+          "description": "请教务处和数学组一起看学生的作业，保留能看出学生是否掌握的题，减少重复练习。下周再对照实际用时和错题情况。",
           "effects": {
             "instruction": 3
           }
         }
-      ]
+      ],
+      "image": "assets/school-career/principal/homework-feedback.webp"
     }
   ]
 };

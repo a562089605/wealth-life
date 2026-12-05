@@ -140,8 +140,8 @@
   if ($('eventTitle').textContent !== card.title) return;
   $('actions').replaceChildren();
   const box = $('eventData');
-  const src = card.art ? vicePrincipalArt + card.art + '.webp'
-   : card.id === 'group-discussion' ? 'assets/confirmed-20261128/group-discussion.webp' : artRoot + card.id + '.webp';
+  const src = card.image ?? (card.art ? vicePrincipalArt + card.art + '.webp'
+   : card.id === 'group-discussion' ? 'assets/confirmed-20261128/group-discussion.webp' : artRoot + card.id + '.webp');
   box.replaceChildren(cardArt(src));
   box.style.display = 'block';
   const owner = state, chosenSlot = slot, month = state.month;
