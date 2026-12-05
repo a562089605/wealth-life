@@ -206,9 +206,9 @@
   const confirmed=followup?null:pool===P&&c.id==='flowers'?'apartment-flowers':pool===S&&c.id==='cook'?'shared-cook':pool===F&&c.id==='lamplight'?'family-lamplight':null;
   const studioRedraw=pool===U&&Object.hasOwn(studioRedrawHotspots,c.id);
   const hotspots=studioMorning?[[69.3,12.4,3.7,92.6],[82.8,13.4,3.7,92.6]]:studioRedraw?studioRedrawHotspots[c.id]:c.hotspots;
-  const liveShared=pool===S&&c.live;
-  const live=confirmed||liveShared;
-  const face=liveShared?c.art:studioMorning?'assets/confirmed-20261128/studio-morning-crayon.webp':studioRedraw?'assets/confirmed-20261128/studio-'+c.id+'-crayon.webp':confirmed?'assets/confirmed-20261128/'+confirmed+'.webp':(pool===U||pool===P)?c.art:pool===S?(c.art||'assets/shared/'+c.id+'-20261102.webp'):(c.art||asset(c.id));
+  const liveHousing=(pool===S||pool===P)&&c.live;
+  const live=confirmed||liveHousing;
+  const face=liveHousing?c.art:studioMorning?'assets/confirmed-20261128/studio-morning-crayon.webp':studioRedraw?'assets/confirmed-20261128/studio-'+c.id+'-crayon.webp':confirmed?'assets/confirmed-20261128/'+confirmed+'.webp':(pool===U||pool===P)?c.art:pool===S?(c.art||'assets/shared/'+c.id+'-20261102.webp'):(c.art||asset(c.id));
   const back=pool===P?'assets/apartment/back-20261104.webp':pool===U?'assets/studio/back-20261103.webp':pool===S?'assets/shared/back-20261102.webp':asset('back');
   // Before any animation or skip control is shown, persist the exact selected card.
   if(!r.presented&&commit(()=>{r.presented=true;})===false){activeKey=null;return;}
@@ -218,7 +218,7 @@
   if(roomArt)overlay.style.setProperty('--family-room-art','url("'+roomArt+'")');
   document.body.append(overlay);document.body.classList.add('family-event-open');
   const final=overlay.querySelector('.family-revealed');
-  final.innerHTML=(r.roommateName?'<p class="family-status">即将搬走的舍友：'+esc(r.roommateName)+'</p>':'')+'<div class="family-face'+(live?' confirmed-family-face':'')+(liveShared?' shared-live-face':'')+'">'+(live?'<h2>'+esc(c.title)+'</h2>':'')+(face?'<img src="'+face+'" alt="'+(live?'':esc(c.title+'。'+c.desc))+'">':'')+(live?'<p>'+esc(c.desc)+'</p>':'')+c.choices.map((o,i)=>{if(o.fallback)return '';const text=effectText(o,pool!==F),label=o.label+(text?'；'+text:'');return '<button type="button" class="family-choice family-choice-'+i+'" data-family-choice="'+i+'" aria-label="'+esc(label)+'"><span'+(live?'':' class="family-sr"')+'>'+esc(liveShared?o.label:label)+'</span>'+(liveShared&&text?'<small class="shared-live-effects">'+esc(text)+'</small>':'')+'</button>';}).join('')+'</div><div class="family-accessible"><h2>'+esc(c.title)+'</h2><p>'+esc(c.desc)+'</p></div>';
+  final.innerHTML=(r.roommateName?'<p class="family-status">即将搬走的舍友：'+esc(r.roommateName)+'</p>':'')+'<div class="family-face'+(live?' confirmed-family-face':'')+(liveHousing?' shared-live-face':'')+'">'+(live?'<h2>'+esc(c.title)+'</h2>':'')+(face?'<img src="'+face+'" alt="'+(live?'':esc(c.title+'。'+c.desc))+'">':'')+(live?'<p>'+esc(c.desc)+'</p>':'')+c.choices.map((o,i)=>{if(o.fallback)return '';const text=effectText(o,pool!==F),label=o.label+(text?'；'+text:'');return '<button type="button" class="family-choice family-choice-'+i+'" data-family-choice="'+i+'" aria-label="'+esc(label)+'"><span'+(live?'':' class="family-sr"')+'>'+esc(liveHousing?o.label:label)+'</span>'+(liveHousing&&o.description?'<small class="shared-live-effects">'+esc(o.description)+'</small>':'')+(liveHousing&&text?'<small class="shared-live-effects">'+esc(text)+'</small>':'')+'</button>';}).join('')+'</div><div class="family-accessible"><h2>'+esc(c.title)+'</h2><p>'+esc(c.desc)+'</p></div>';
   const fallbackIndex=c.choices.findIndex(o=>o.fallback);
   if(fallbackIndex>=0&&!pool.missing(state,r,fallbackIndex,currentCareerTime().free,necessaryPetCareHours()).length){
    const fallback=document.createElement('button');
