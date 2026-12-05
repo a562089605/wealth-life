@@ -526,3 +526,47 @@
  box-shadow:inset 0 0 0 1px #fff2c0;
 }
 .pet-treatment-nav .pet-solid-button {border-color:#c1a166}
+
+.pet-paper.pet-treatment {background-color:#fff8e8}
+.pet-treatment::before {
+ border-image:url('assets/pets/treatment-frame.webp') 70 / 35px stretch;
+ filter:none;
+}
+.pet-treatment > h2::before,.pet-treatment > h2::after,
+.pet-treatment-settlement h3::before,.pet-treatment-settlement h3::after {
+ background-image:url('assets/pets/treatment-leaf.webp');
+}
+.pet-treatment-settlement {background:#e7ebcb}
+.pet-treatment .pet-treatment-bill {background:#fff7df}
+.pet-treatment-bill dt {
+ display:flex;
+ align-items:center;
+ gap:6px;
+}
+.pet-treatment-bill dt::before {
+ content:"";
+ flex:0 0 20px;
+ height:18px;
+ background:url('assets/pets/treatment-icons.webp') no-repeat 0 var(--treatment-icon,0%) / 100% 600%;
+ mix-blend-mode:multiply;
+}
+.pet-treatment-bill dt:nth-of-type(2) {--treatment-icon:20%}
+.pet-treatment-bill dt:nth-of-type(3) {--treatment-icon:40%}
+.pet-treatment-bill dt:nth-of-type(4) {--treatment-icon:60%}
+.pet-treatment-bill dt:nth-of-type(5) {--treatment-icon:80%}
+.pet-treatment-bill dt:nth-of-type(6) {--treatment-icon:100%}
+.pet-treatment-confirm::before,.pet-treatment-confirm::after {
+ content:"";
+ display:inline-block;
+ width:clamp(16px,5vw,28px);
+ height:16px;
+ margin:0 6px;
+ vertical-align:middle;
+ background:url('assets/pets/treatment-leaf.webp') center/contain no-repeat;
+ mix-blend-mode:multiply;
+}
+.pet-treatment-confirm::after {transform:scaleX(-1)}
+@media(max-width:340px) {
+ .pet-treatment-confirm::before,.pet-treatment-confirm::after {display:none}
+ .pet-treatment-bill dt::before {flex-basis:16px;height:14px}
+}

@@ -93,7 +93,7 @@
    paper.classList.add('pet-treatment');
    paper.querySelector('h2').textContent='宠物治疗';
    const art=spec(p)==='dog'?textNode('img','','pet-treatment-hero'):portrait(asset('success-'+spec(p)));
-   if(spec(p)==='dog'){art.src='assets/pets/treatment-dog.webp';art.alt='兽医为柯基检查';art.width=974;art.height=300;}
+   if(spec(p)==='dog'){art.src='assets/pets/treatment-clinic.webp';art.alt='兽医为柯基检查';art.width=974;art.height=322;}
    paper.append(art,textNode('p',petName(p)+' · '+(cfg(p)?.name||p.type),'pet-treatment-name'));
   }
   if(q)paper.append(textNode('p','健康度 '+healthValue(p)+' / 100 · '+healthLabel(p),'pet-treatment-state'));
