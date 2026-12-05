@@ -23,9 +23,9 @@ H.syncNewContacts(s,{people:[copy(legacy)]},{random:()=>0});eq(legacy,{id:'old',
 const missing={people:[{id:'missing'}]};H.syncNewContacts(missing,copy(missing));eq(missing.people[0].interestProfile,undefined);
 const idlessPrior={people:[{name:'旧无编号联系人',origin:'work'}]},idlessState={people:[{id:'relationship-legacy-1',name:'旧无编号联系人',origin:'work'}]};H.syncNewContacts(idlessState,idlessPrior);eq(idlessState.people[0].interestProfile,undefined);
  eq(H.interestRows(legacy),[{name:'摄影',xp:999,level:9}]);eq(H.interestRows({interestProfile:{version:2,skills:{烘焙:150}}}),[{name:'烘焙',xp:150,level:2}]);
-// Independent seeded sampling checks the two-stage distribution and unique four-interest pool.
+// Independent seeded sampling checks the two-stage distribution and unique five-interest pool.
 let n=19473;const rand=()=>((n=(Math.imul(1664525,n)+1013904223)>>>0)/4294967296);let one=0,total=0;const bins=[0,0,0,0,0,0],skills={};
 for(let i=0;i<30000;i++){const p={};H.generate(p,rand);const rows=H.interestRows(p);if(rows.length===1)one++;a.ok(rows.length===1||rows.length===2);a.equal(new Set(rows.map(r=>r.name)).size,rows.length);for(const r of rows){total++;bins[r.level]++;skills[r.name]=(skills[r.name]||0)+1;a.ok(Number.isInteger(r.xp)&&r.xp>=0&&r.xp<=800);}}
-a.ok(Math.abs(one/30000-.5)<.015);for(let i=0;i<6;i++)a.ok(Math.abs(bins[i]/total-[.10,.25,.30,.20,.10,.05][i])<.015);for(const count of Object.values(skills))a.ok(Math.abs(count/total-.25)<.015);eq(Object.keys(skills).sort(),['咖啡品鉴','摄影','烘焙','绘画']);
+a.ok(Math.abs(one/30000-.5)<.015);for(let i=0;i<6;i++)a.ok(Math.abs(bins[i]/total-[.10,.25,.30,.20,.10,.05][i])<.015);for(const count of Object.values(skills))a.ok(Math.abs(count/total-.20)<.015);eq(Object.keys(skills).sort(),['个人阅读','咖啡品鉴','摄影','烘焙','绘画']);
 const manifest=JSON.parse(fs.readFileSync('design/hobbies-20261113/manifest.json'));eq(manifest.runtimeResources.length,6);for(const r of manifest.runtimeResources){eq(crypto.createHash('sha256').update(fs.readFileSync(r.file)).digest('hex'),r.sha256);eq(crypto.createHash('sha256').update(fs.readFileSync(r.sourceFile)).digest('hex'),r.sourceSHA256);}
 console.log('PASS '+checks+' assertions plus 30,000-contact sampling: exact eight quotes, repeat/time/energy gates, cap, rollback, stale tokens, old fields/career preserved, frozen new contacts, distribution and six approved art hashes.');

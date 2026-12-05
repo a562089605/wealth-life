@@ -566,7 +566,165 @@
         }
       ],
       "art": "assets/hobbies/events/drawing-town.webp"
+    },
+  {
+    "id": "reading-thought",
+    "title": "想起你",
+    "scene": "朋友发来一张书页的照片。页边写着：「你上次说，你好像总在等生活开始。我读到这里，突然想起你。」\n过了一会儿，对方又发来一条消息：「书我给你留着。那天的话，你还没说完呢。」",
+    "file": "assets/hobbies/events/crayon/reading-thought.webp",
+    "sha256": "1fb1c43271089f78faf25fb7f3c17b93089989309f7f5916550809f707766aed",
+    "hobby": "personalReading",
+    "options": [
+      {
+        "label": "明天我们就见面！",
+        "effects": {
+          "happiness": 3,
+          "intimacy": 3
+        }
+      }
+    ],
+    "art": "assets/hobbies/events/crayon/reading-thought.webp"
+  },
+  {
+    "id": "reading-spoiler",
+    "title": "还差三页",
+    "scene": "你和朋友约好读完这本推理小说再聊。眼看就要揭晓凶手，你翻过一页，发现最后三页被撕掉了。\n你拍了张照片发过去：「我这本缺了结局。」\n朋友秒回一条语音。你刚点开，就听见：「啊？就是管家啊。」",
+    "file": "assets/hobbies/events/crayon/reading-spoiler.webp",
+    "sha256": "0e1947c8a678aa27a960f9b8f25d01cc187fda481f125b97d0abd04790cf9d5c",
+    "hobby": "personalReading",
+    "options": [
+      {
+        "label": "……我还没问呢。",
+        "effects": {
+          "happiness": -2,
+          "energy": -1,
+          "intimacy": 1
+        }
+      }
+    ],
+    "art": "assets/hobbies/events/crayon/reading-spoiler.webp"
+  },
+  {
+    "id": "reading-restock",
+    "title": "终于补货了",
+    "scene": "等了整整一个月，那本畅销书终于到货。你和{person}刚约好下班去买，{person}就收到出差通知。\n「我得直接去车站。等我回来，估计又卖光了。」",
+    "file": "assets/hobbies/events/crayon/reading-restock.webp",
+    "sha256": "cf18ab425770ccfc0c1ff56d72872b1b1900ae8ee81df8e61ae9224c8b853a62",
+    "hobby": "personalReading",
+    "options": [
+      {
+        "label": "我帮你也买一本，等你回来给你。",
+        "effects": {
+          "cash": -30,
+          "happiness": 2,
+          "intimacy": 4
+        }
+      },
+      {
+        "label": "我先买一本，读完借你。",
+        "effects": {
+          "cash": -15,
+          "happiness": 2,
+          "intimacy": 1
+        }
+      }
+    ],
+    "art": "assets/hobbies/events/crayon/reading-restock.webp"
+  },
+  {
+    "id": "reading-bookshop",
+    "title": "找了好久的那本书",
+    "scene": "你在旧书店翻到了那本一直没买到的书。封面有折痕，书页里还有铅笔批注。书友说：「隔壁街那家店可能还有新书，但他们半小时后就关门了。」",
+    "file": "assets/hobbies/events/crayon/reading-bookshop.webp",
+    "sha256": "08ed4dc3376e27d90c26b36638b98aa6903095b8bb86533e2f3c603fb5dcc842",
+    "hobby": "personalReading",
+    "options": [
+      {
+        "label": "就这本吧，我还想看看别人读到了什么。",
+        "effects": {
+          "cash": -15,
+          "hours": 1,
+          "xp": 5,
+          "happiness": 4
+        }
+      },
+      {
+        "label": "陪我去隔壁街看看？",
+        "effects": {
+          "hours": 1,
+          "energy": -1,
+          "intimacy": 3
+        },
+        "note": "60% 找到新书，可选 $25 买下\n扑空则幸福度 −1"
+      }
+    ],
+    "art": "assets/hobbies/events/crayon/reading-bookshop.webp",
+    "followup": {
+      "choice": 1,
+      "weights": [
+        3,
+        2
+      ],
+      "outcomes": [
+        {
+          "id": "found",
+          "title": "找到新书了",
+          "scene": "店员正准备打烊，柜台上还留着一本新书。",
+          "art": "assets/hobbies/events/crayon/reading-bookshop.webp",
+          "file": "assets/hobbies/events/crayon/reading-bookshop.webp",
+          "sha256": "08ed4dc3376e27d90c26b36638b98aa6903095b8bb86533e2f3c603fb5dcc842",
+          "options": [
+            {
+              "label": "花 $25 买下。",
+              "effects": {
+                "cash": -25
+              }
+            },
+            {
+              "label": "这次先不买了。",
+              "effects": {}
+            }
+          ]
+        },
+        {
+          "id": "missed",
+          "title": "还是来晚了",
+          "scene": "店里已经没有那本书了。你和书友并肩往回走。",
+          "art": "assets/hobbies/events/crayon/reading-bookshop.webp",
+          "file": "assets/hobbies/events/crayon/reading-bookshop.webp",
+          "sha256": "08ed4dc3376e27d90c26b36638b98aa6903095b8bb86533e2f3c603fb5dcc842",
+          "label": "下次再找吧。",
+          "effects": {
+            "happiness": -1
+          }
+        }
+      ]
     }
+  },
+  {
+    "id": "reading-film",
+    "title": "你喜欢的书拍成电影了",
+    "scene": "你最喜欢的那本书拍成了电影。预告片里，主角推开门，门后却站着一个原著里早就离开的人。书友发来消息：「今晚首映。要不要去看看他们到底改成什么样了？」",
+    "file": "assets/hobbies/events/crayon/reading-film.webp",
+    "sha256": "a776872587ce11c35506eceadafbaee207deb1dd2828d8124bdfbc979e30e949",
+    "hobby": "personalReading",
+    "options": [
+      {
+        "label": "走，看完出来一起聊。",
+        "effects": {
+          "cash": -15,
+          "hours": 2,
+          "happiness": 4,
+          "intimacy": 3
+        }
+      },
+      {
+        "label": "你先去吧，看完告诉我值不值得看。别剧透啊！",
+        "effects": {}
+      }
+    ],
+    "art": "assets/hobbies/events/crayon/reading-film.webp"
+  }
   ]
 };
  root.SharedInterestCardData=data;

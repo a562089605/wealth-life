@@ -96,3 +96,16 @@
 .interest-illustrated-event .interest-effect-icon {width:29px;height:23px;object-fit:contain;mix-blend-mode:multiply;grid-row:1 / span 2}
 .interest-illustrated-event .interest-stats dt,.interest-illustrated-event .interest-stats dd {font-size:clamp(12px,3.6vw,16px);margin:0;line-height:1.15}
 .interest-illustrated-event .interest-stats dd {color:#624219}
+
+.interest-reading .interest-story {white-space:pre-line}
+.interest-reading .interest-option {border:0;padding:0;background:none}
+.interest-reading .interest-action {
+  display:flex;
+  flex-direction:column;
+  text-align:center;
+  gap:3px;
+  padding:8px 12px;
+}
+.interest-reading .interest-action[data-choice-letter]::before {content:none}
+.interest-reading-effects {font-size:.85em;white-space:pre-line}
+.interest-reading-effects:empty {display:none}

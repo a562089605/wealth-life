@@ -12,7 +12,7 @@
   pourOver:{name:'手冲咖啡',kind:'specialist',cost:35,hours:2,energy:2,xp:10,happiness:0,stress:0,art:'pour-over-confirmed',action:'开始练习',description:'练习研磨、水温与注水，找到一杯咖啡的好风味。'}
  };
  const hobbies=Object.keys(activities).filter(id=>activities[id].kind==='hobby');
- const contactHobbies=['tasting','baking','photography','drawing'];
+ const contactHobbies=['tasting','baking','photography','drawing','personalReading'];
  const hobbyByName=name=>hobbies.find(id=>activities[id].name===name);
  const copy=x=>JSON.parse(JSON.stringify(x));
  const level=xp=>thresholds.reduce((lv,t,i)=>xp>=t?i:lv,0);

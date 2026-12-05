@@ -1,18 +1,18 @@
 const a=require('node:assert/strict'),fs=require('node:fs'),crypto=require('node:crypto'),path=require('node:path');
 const D=require('../shared-interest-card-data'),S=require('../shared-interest-selection'),H=require('../hobby-learning');
 const root=path.resolve(__dirname,'..');
-a.equal(D.cards.length,20);a.equal(D.naturalDrawEnabled,true);a.equal(D.triggerProbability,null);
+a.equal(D.cards.length,25);a.equal(D.naturalDrawEnabled,true);a.equal(D.triggerProbability,null);
 let artwork=0;
 for(const c of D.cards){
  a.equal(D.cards.filter(x=>x.hobby===c.hobby).length,5);
  for(const x of [c,...(c.followup?.outcomes||[])]){
   a.equal(crypto.createHash('sha256').update(fs.readFileSync(path.join(root,x.file))).digest('hex'),x.sha256);artwork++;
  }
- for(const q of [...c.options,...(c.followup?.outcomes||[])])for(const [k,v]of Object.entries(q.effects)){
+ for(const q of [...c.options,...(c.followup?.outcomes||[])])for(const [k,v]of Object.entries(q.effects||{})){
   a.ok(Number.isFinite(v));if(k==='hours')a.ok(v>=1);
  }
 }
-a.equal(artwork,23);
+a.equal(artwork,30);
 const s={month:1,hobbyLearning:{xp:{tasting:50,baking:49,photography:800,drawing:50}},people:[
  {id:'a',relation:0,interestProfile:{version:2,skills:{咖啡品鉴:0,摄影:800}}},
  {id:'b',relation:0,interestProfile:{version:2,skills:{咖啡品鉴:100}}},
@@ -39,4 +39,4 @@ a.ok(photos>5700&&photos<6300);
 a.ok(fs.readFileSync(path.join(root,'index.html'),'utf8').includes('shared-interest-selection.js'));
 a.equal(D.naturalDrawEnabled,true);
 a.equal(H.activities.drawing.cost,25);
-console.log(JSON.stringify({ok:true,mainCards:20,followups:3,artworkHashes:artwork,sampleDraws:12000,photographyDraws:photos,naturalDrawEnabled:true}));
+console.log(JSON.stringify({ok:true,mainCards:25,followups:5,artworkHashes:artwork,sampleDraws:12000,photographyDraws:photos,naturalDrawEnabled:true}));
