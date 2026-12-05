@@ -15,10 +15,17 @@
   const card=el('div','','pet-map-card');wrap.append(card);const picture=el('img','','pet-map-art');picture.alt=q.title;
   const art=P.cardForRecord(r),medical=q.medical??['unwell','injury'].includes(r.id);
   const gift=art?.id==='dog-surprise';
-  const illustrated=!!art&&!gift;
-  const inlineMedical=!!art&&medical&&r.id==='unwell'&&r.forced;
+  const dogClinic=art?.id==='dog-unwell';
+  const illustrated=!!art&&!gift&&!dogClinic;
+  const inlineMedical=illustrated&&medical&&r.id==='unwell'&&r.forced;
   if(inlineMedical){card.classList.add('pet-map-inline-medical');card.style.setProperty('--pet-art-height',(art.buttonBox[1]*1.5)+'cqw');}
-  if(gift){
+  if(dogClinic){
+   card.classList.add('pet-map-dog-clinic');
+   card.dataset.card=art.id;
+   picture.src='assets/pets/events/dog-unwell-clinic.webp';picture.alt='';
+   card.append(el('p','生活事件卡 · 宠物','pet-map-clinic-category'),el('h2',q.title),picture,
+    el('p','你发现家里的柯基精神不太好，食欲也比平时差。带它去看看医生，确认一下状况吧。','pet-map-clinic-story'));
+  }else if(gift){
    card.classList.add('pet-map-generic','storybook-card');
    const hero=el('div','','storybook-event-art');
    picture.src='assets/confirmed-20261128/dog-surprise.webp';picture.alt='';hero.append(picture);
@@ -29,7 +36,17 @@
   }
   const status=el('p','','pet-message');status.setAttribute('role','status');
   const controls=illustrated?card:el('div','','pet-map-summary');if(controls!==card)card.append(controls);
-  if(!illustrated){
+  if(dogClinic){
+   controls.append(el('h3','本次看诊预计消耗'));
+   const stats=el('dl','','pet-map-clinic-stats');
+   const signed=n=>(n<0?'−':'+')+Math.abs(n);
+   const rows=[['预计自付',priceText(q.cost)],['自由时间','减少'+q.hours+'小时'],['能量',signed(q.energy||0)],['压力',signed(q.stress||0)]];
+   for(const [label,value] of rows){
+    const row=el('div','');
+    row.append(el('dt',label),el('dd',value));stats.append(row);
+   }
+   controls.append(stats,el('p','本次保险承担 '+priceText(q.gross-q.cost)+' · 自付 '+priceText(q.cost),'pet-map-clinic-coverage'));
+  }else if(!illustrated){
    if(['unwell','injury'].includes(r.id)&&q.coverage!==null)controls.append(el('p','宠物保险已生效','pet-map-insurance'));
    const stats=el('dl','','storybook-values'),rows=[];
    if(q.cost)rows.push([medical?'预计自付':'本次费用',priceText(q.cost)]);
@@ -58,7 +75,7 @@
    pay.className='pet-solid-button pet-map-inline-pay';
    pay.removeAttribute('style');
    card.insertBefore(el('p','本次保险承担 '+priceText(q.gross-q.cost)+' · 自付 '+priceText(q.cost),'pet-map-coverage'),pay);
-  }else if(art&&medical&&q.cost!==q.gross)wrap.append(el('p','本次保险承担 '+priceText(q.gross-q.cost)+' · 自付 '+priceText(q.cost),'pet-map-coverage'));
+  }else if(!dogClinic&&art&&medical&&q.cost!==q.gross)wrap.append(el('p','本次保险承担 '+priceText(q.gross-q.cost)+' · 自付 '+priceText(q.cost),'pet-map-coverage'));
   function refresh(){const now=record()?.quote;pay.disabled=!valid()||!now||state.cash<now.cost||!r.forced&&currentCareerTime().free<now.hours;}
   pay.onclick=()=>{if(!valid()||pay.disabled)return;pay.disabled=true;const free=currentCareerTime().free;
    const ok=P.atomic(state,()=>P.execute(state,k,{free,forcedTime:x=>recordForcedEventTime(state,x), keepMoveOpen:!!window.mapLifeAppointmentDue?.(current())}),persist);
