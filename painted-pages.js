@@ -34,7 +34,7 @@
   if(list){
    const options=Object.entries(housingTitles).filter(([key])=>key!==kind);
    return '<h1>更换住房</h1><div class="housing-alternatives">'+options.map(([key,name])=>
-    '<button type="button" data-painted="housing-'+key+'"><span class="housing-thumbnail" style="background-image:url('+housingArt(key)+')"></span><strong>'+esc(name)+'</strong><span aria-hidden="true">›</span></button>'
+    '<button type="button" data-painted="housing-'+key+'"><span class="housing-thumbnail" style="background-image:url('+(key==='rent1'?housingArt(key):window.confirmedFinanceArt?.url('housing-change-'+key)||housingArt(key))+')"></span><strong>'+esc(name)+'</strong><span aria-hidden="true">›</span></button>'
    ).join('')+'</div>'+(window.OwnerHousing&&kind!=='own'?action('owner-home',state.pendingHomePurchase?'查看自住房入住预约':'查看自住房'):'')+action('current-home','返回当前住房');
   }
   const expense=kind==='family'?'家用':kind==='own'?'房贷':'房租';

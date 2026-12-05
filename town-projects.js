@@ -75,7 +75,7 @@ function settleTownProjects(s,settlement){
 function showTownProject(id,title,description,rows,actions,firstOffer=false){
  showEvent('大机会',title,description,[],actions);
  const art=id==='orchard'?'assets/confirmed-20261128/orchard.webp':firstOffer?
-  'assets/confirmed-20261128/town-project-'+id+'.webp':'assets/finance/big-'+id+'.webp';
+  'assets/confirmed-20261128/town-project-'+id+'.webp':confirmedFinanceArt.url('town-project-'+id+'-decision');
  $('eventData').innerHTML='<div class="town-opportunity town-market-card"><img class="town-opportunity-art" src="'+art+'" alt=""><dl>'+
   rows.map(([label,value])=>'<div><dt>'+batchEscape(label)+'</dt><dd>'+batchEscape(value)+'</dd></div>').join('')+'</dl></div>';
  $('eventData').style.display='block';
@@ -170,10 +170,12 @@ function openTownProjectDecision(item){
   if(option==='repair'&&state.cash<p.repair)return;
   if(option==='restock'&&(item.restockMonth===month||state.energy<p.energy||currentCareerTime().free<p.hours))return;
   let description='';
+  let scene;
   const result=CareerLearningRules.atomic(state,()=>{
    if(option==='repair'||option==='sell'){
     if(option==='repair'&&!spendConfirmed('opportunity',p.repair,{offer:item.id}))return false;
     const repaired=option==='repair'&&townMarketRoll({id:item.moveId})%100<p.chance*100;
+    if(repaired)scene='town-project-truck-repair-success';
     const price=repaired?p.payout:p.sale;
     const net=price-p.cost-(option==='repair'?p.repair:0);
     townProjectCredit(state,item.id,price);
@@ -184,13 +186,18 @@ function openTownProjectDecision(item){
     delete item.due;
     if(option==='restock'){
      townProjectTime(p.hours,p.energy);
+     scene='town-project-vending-restocked';
      item.restockMonth=month;
      description='已补货，本月净收入 '+priceText(p.selfMonthly)+'。';
-    }else description='从本月底开始结算，月净收入 '+priceText(p.monthly)+'。';
+    }else{
+     if(item.id==='postoffice')scene='town-project-postoffice-rent';
+     description='从本月底开始结算，月净收入 '+priceText(p.monthly)+'。';
+    }
    }
    return {};
   },save);
   showEvent('大机会',p.name,result.ok?description:result.reason,[],[['继续',finish,true]]);
+  if(result.ok&&$('eventTitle').textContent===p.name)confirmedFinanceArt.apply(scene);
  }
  const restocked=item.restockMonth===month;
  const canRestock=!restocked&&currentCareerTime().free>=p.hours&&state.energy>=p.energy;

@@ -1,0 +1,45 @@
+.event:has(.confirmed-finance-illustration) {
+ color:#25452c;
+ border:2px solid #bfa25d;
+ background:#fff2d8 url("./assets/finance/paper.webp") repeat;
+}
+.event:has(.confirmed-finance-illustration) #eventTitle {
+ color:#24472e;
+ font-family:WealthHand,serif;
+}
+.event #eventData:has(.confirmed-finance-illustration) {
+ display:grid;
+ align-content:start;
+ scrollbar-gutter:stable;
+}
+.confirmed-finance-illustration {
+ display:block;
+ width:100%;
+ max-height:clamp(112px,25dvh,236px);
+ object-fit:contain;
+ grid-column:1/-1;
+ border-radius:14px;
+}
+.event:has(.confirmed-finance-illustration) #eventData > .stat {
+ border-color:#c3bd8c;
+ background:#f4edce;
+}
+.event:has(.confirmed-finance-illustration) #eventData > .stat:nth-of-type(even) {
+ background:#e8edce;
+}
+.event:has(.confirmed-finance-illustration) #eventData .value {
+ overflow-wrap:anywhere;
+ font-variant-numeric:tabular-nums;
+}
+.event:has(.confirmed-finance-illustration) #actions button.primary:not(:disabled) {
+ color:#29442c;
+ background:#f4d581;
+}
+.event:has(.confirmed-finance-illustration) #actions button.secondary:not(:disabled) {
+ color:#29442c;
+ background:#e6eac3;
+}
+.event:has(.confirmed-finance-illustration) #actions button:disabled {
+ color:#5f6056;
+ background:#e1dfd5;
+}
