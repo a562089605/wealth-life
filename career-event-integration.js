@@ -18,7 +18,9 @@
 
   let draw=unsavedCoffeeDraws.get(state);
   if(!draw||draw.cycle!==state.month||draw.slot!==slot){
-   const q=context(),eventId=sampleCoffeeEvent(q.calendarMonth),definition=eventId&&D['barista-'+eventId];
+   const q=context(),sampled=sampleCoffeeEvent(q.calendarMonth);
+   const eventId=sampled==='cut'&&window.RelationshipLifeCards.showedExtraShifts(state)?null:sampled;
+   const definition=eventId&&D['barista-'+eventId];
    const record={id:'barista-'+state.month,version:2,cycle:state.month,calendarMonth:q.calendarMonth,eventId,status:eventId?'pending':'none',quoteContext:q,cutFlowVersion:2,serviceXpAtMonthEnd:true,quotes:definition?definition.options.map(o=>({...E.quote(state,o.effects,q),label:o.label})):null,extraWages:0,extraTips:0,workHoursDelta:0,choice:null};
    draw={cycle:state.month,slot,record};
    unsavedCoffeeDraws.set(state,draw);
