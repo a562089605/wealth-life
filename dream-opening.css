@@ -45,3 +45,131 @@
 .dream-welcome .dream-career{margin:0 auto 6px;background:#e8edc9}
 .dream-welcome-goal{font-weight:800}
 .dream-encouragement{border-top:1px solid #a28d62;padding-top:10px}
+
+/* Keep the opening dream picker focused on the next step. */
+body:has(#dreamOpening) {
+ background: #f5eddb url('assets/dream-opening/paper.webp');
+}
+body:has(#dreamOpening) main {
+ max-width: 510px !important;
+ padding: max(12px, env(safe-area-inset-top)) 16px 20px !important;
+}
+#home:has(#dreamOpening),
+#newGame:has(#dreamOpening),
+#wlJob:has(#dreamOpening) {
+ margin: 0 !important;
+ padding: 0 !important;
+ background: transparent !important;
+ border: 0 !important;
+ box-shadow: none !important;
+}
+#home:has(#dreamOpening) > :not(:has(#dreamOpening)),
+#newGame:has(#dreamOpening) > :not(:has(#dreamOpening)) {
+ display: none !important;
+}
+#wlJob #dreamOpening {
+ padding: 0;
+ border: 0;
+ border-radius: 0;
+ background: transparent;
+ box-shadow: none;
+}
+#wlJob #dreamOpening .dream-back {
+ min-height: 44px;
+ padding: 0 6px;
+ border: 0;
+ background: transparent;
+ box-shadow: none;
+ color: #486348;
+}
+#wlJob #dreamOpening h2 {
+ margin: 4px 0 10px;
+ font-family: "Noto Serif CJK SC", "Songti SC", "STSong", serif;
+ font-size: clamp(28px, 8vw, 37px);
+ line-height: 1.35;
+ color: #254734;
+}
+#wlJob #dreamOpening .dream-career {
+ margin-bottom: 20px;
+ background: #e6ead3;
+ font-size: 12px;
+}
+#dreamOpening .dream-options {
+ gap: 10px;
+ margin: 0;
+}
+#dreamOpening .dream-option {
+ display: grid;
+ grid-template-rows: auto auto auto;
+ justify-items: center;
+ justify-content: stretch;
+ gap: 3px;
+ padding: 8px 6px 11px;
+ border: 1px solid #d2bb8f;
+ border-radius: 16px;
+ background: #fff9ea;
+ box-shadow: 0 2px 0 #ccb68b33;
+ text-align: center;
+}
+#dreamOpening .dream-option strong {
+ font-size: clamp(14px, 4vw, 18px);
+}
+#dreamOpening .dream-option > span:not(.dream-illustration) {
+ color: #675940;
+ font-size: 13px;
+ font-variant-numeric: tabular-nums;
+ white-space: nowrap;
+}
+#dreamOpening .dream-illustration {
+ grid-row: 1;
+ position: static;
+ width: clamp(63px, 21vw, 88px);
+ max-width: 100%;
+ opacity: 1;
+}
+#dreamOpening .dream-option:has(:checked) {
+ border-color: #456749;
+ background: #eef1d9;
+ box-shadow: inset 0 0 0 1px #456749;
+}
+#dreamOpening .dream-option:has(:checked)::after {
+ display: grid;
+ place-items: center;
+ top: 7px;
+ right: 7px;
+ width: 22px;
+ height: 22px;
+ border-radius: 50%;
+ background: #456749;
+ color: #fff9ea;
+}
+#wlJob #dreamOpening .dream-primary {
+ margin-top: 14px;
+ border-color: #9a7436;
+ background: #f1c967;
+ color: #26432b;
+ box-shadow: 0 4px 15px #55432e26;
+}
+#wlJob #dreamOpening .dream-primary:disabled {
+ position: static;
+ opacity: 1;
+ border-color: #d1c19f;
+ background: #eee2c6;
+ color: #645944;
+ box-shadow: none;
+}
+body:has(#dreamOpening) .wl-home-brand {
+ display: none !important;
+}
+
+#dreamOpening .dream-description {
+ margin: 14px 0 0;
+ padding: 12px 15px;
+ border-left: 3px solid #789268;
+ border-radius: 8px;
+ background: #fff9ea;
+ color: #354f36;
+ text-align: left;
+ font-size: 14px;
+ line-height: 1.7;
+}

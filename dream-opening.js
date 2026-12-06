@@ -1,6 +1,6 @@
 (function(){
  const illustrations={
-  dreamHome:['自己的房子',0],dreamBookshop:['咖啡书店',1],dreamFilm:['拍自己的电影',2],
+  dreamHome:['买下自己的第一套房',0],dreamBookshop:['咖啡书店',1],dreamFilm:['拍自己的电影',2],
   dreamRest:['躺平',3],dreamSchool:['捐一座学校',4],dreamTravel:['环球旅行',5],
   dreamPark:['建造游乐园',6],dreamCruise:['环球邮轮',7],dreamScholarship:['助学基金',8],
   dreamRetire:['提前退休',9]
@@ -45,10 +45,17 @@
    item.append(radio,name,amount,icon);
    list.append(item);
   }
+  const homeDescription=make('p','我想买一套带阳台的小房子。搬进去的第一天，把窗边留给一张小桌，阳台种上两盆薄荷。下班回来，拧开门锁，终于可以按自己的喜好，慢慢把这里布置成家。','dream-description');
+  homeDescription.hidden=true;
+  homeDescription.setAttribute('aria-live','polite');
   const confirm=make('button','确认梦想，开始新人生','dream-primary');
   confirm.type='button';
   confirm.disabled=true;
-  list.onchange=()=>{confirm.disabled=!list.querySelector(':checked');};
+  list.onchange=()=>{
+   const selected=list.querySelector(':checked');
+   confirm.disabled=!selected;
+   homeDescription.hidden=selected?.value!=='dreamHome';
+  };
   confirm.onclick=()=>{
    const selected=list.querySelector(':checked');
    if(!selected||starting)return;
@@ -63,7 +70,7 @@
     else confirm.disabled=false;
    }
   };
-  panel.append(back,title,heading,list,confirm);
+  panel.append(back,title,heading,list,homeDescription,confirm);
   $('wlJob').replaceChildren(panel);
   back.focus();
  }
