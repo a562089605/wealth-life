@@ -454,3 +454,7 @@
 }
 
 .order-reference-card .illustrated-partner-option .partner-option-copy b.order-net-gain { color: #365d36; }
+
+.career-event-live.barista-reviewed-card #eventData > .career-event-option:nth-of-type(1){background:#ffedac;border-color:#d7b45c}
+.career-event-live.barista-reviewed-card #eventData > .career-event-option:nth-of-type(2){background:#e9efcf;border-color:#9ba86e}
+.barista-reviewed-card .career-event-option .career-event-effects > div{background:transparent;padding:4px 0}
