@@ -204,7 +204,7 @@
    modal.classList.remove('partner-painted-card','partner-reference-card','order-reference-card','bakery-result-card','career-choice-required');
    delete modal.dataset.partnerEvent;
   }
-  modal.classList.remove('career-event-live','career-weekend-rush','career-choice-required','manager-career-card');
+  modal.classList.remove('career-event-live','career-weekend-rush','career-choice-required','manager-career-card','barista-reviewed-card');
  }
  const previousShow=showEvent;
  showEvent=function(...args){restoreEventHeader();return previousShow(...args);};
