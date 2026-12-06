@@ -458,3 +458,23 @@
 .career-event-live.barista-reviewed-card #eventData > .career-event-option:nth-of-type(1){background:#ffedac;border-color:#d7b45c}
 .career-event-live.barista-reviewed-card #eventData > .career-event-option:nth-of-type(2){background:#e9efcf;border-color:#9ba86e}
 .barista-reviewed-card .career-event-option .career-event-effects > div{background:transparent;padding:4px 0}
+
+.career-event-live .teacher-skill-card-art {aspect-ratio:1.65}
+.career-event-live .teacher-skill-card-art img {width:100%;height:100%;object-fit:cover;transform:none}
+#game .career-event-live #eventData:has(.teacher-skill-card-art) > .career-event-option {
+ background:#515b27;
+ border-color:#68733c;
+ color:#fff6de;
+ text-align:center;
+}
+#game .career-event-live #eventData:has(.teacher-skill-card-art) .career-event-effects {
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:center;
+ gap:4px 14px;
+ margin-top:6px;
+ font-size:16px;
+}
+#game .career-event-live #eventData:has(.teacher-skill-card-art) .career-event-effects:empty {display:none}
+#game .career-event-live #eventData:has(.teacher-skill-card-art) .career-event-effects > div {background:none;padding:0;gap:5px}
+#game .career-event-live #eventData:has(.teacher-skill-card-art) .career-event-effects strong {color:inherit;font-size:inherit}

@@ -142,7 +142,9 @@
   const box = $('eventData');
   const src = card.image ?? (card.art ? vicePrincipalArt + card.art + '.webp'
    : card.id === 'group-discussion' ? 'assets/confirmed-20261128/group-discussion.webp' : artRoot + card.id + '.webp');
-  box.replaceChildren(cardArt(src));
+  const art = cardArt(src);
+  if (card.id.startsWith('teacher-')) art.classList.add('teacher-skill-card-art');
+  box.replaceChildren(art);
   box.style.display = 'block';
   const owner = state, chosenSlot = slot, month = state.month;
   const free = currentCareerTime().free;
