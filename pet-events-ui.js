@@ -14,6 +14,7 @@
   const wrap=el('div','','pet-map-wrap');node.append(wrap);wrap.append(el('p',q.petName,'pet-map-name'));
   const card=el('div','','pet-map-card');wrap.append(card);const picture=el('img','','pet-map-art');picture.alt=q.title;
   const art=P.cardForRecord(r),medical=q.medical??['unwell','injury'].includes(r.id);
+  const insurancePaid=medical&&q.gross>q.cost?'保险承担 '+priceText(q.gross-q.cost):'';
   const dogClinic=art?.id==='dog-unwell';
   const clinic=art?.kind==='unwell';
   const illustrated=!!art&&!clinic;
@@ -40,7 +41,8 @@
     const row=el('div','');
     row.append(el('dt',label),el('dd',value));stats.append(row);
    }
-   controls.append(stats,el('p','本次保险承担 '+priceText(q.gross-q.cost)+' · 自付 '+priceText(q.cost),'pet-map-clinic-coverage'));
+   controls.append(stats);
+   if(insurancePaid)controls.append(el('p',insurancePaid,'pet-map-clinic-coverage'));
   }else if(!illustrated){
    if(['unwell','injury'].includes(r.id)&&q.coverage!==null)controls.append(el('p','宠物保险已生效','pet-map-insurance'));
    const stats=el('dl','','storybook-values'),rows=[];
@@ -65,12 +67,16 @@
   }
   const pay=el('button',q.button,illustrated?'pet-hit pet-map-confirm':'pet-solid-button');pay.type='button';controls.append(pay);
   if(illustrated)['left','top','width','height'].forEach((k,i)=>pay.style[k]=art.buttonBox[i]+'%');
-  if(illustrated&&q.contact){const c=q.contact;wrap.append(el('p','新朋友：'+c.name+' · '+(c.gender==='female'?'女':'男')+' · '+c.age+'岁 · '+c.job,'pet-map-contact'));}
+  if(illustrated&&q.contact){
+   const c=q.contact,contact=el('p','','pet-map-contact-inlaid');
+   contact.append(el('strong','新增联系人'),el('span',c.name+' · '+(c.gender==='female'?'女':'男')+' · '+c.age+'岁 · '+c.job));
+   card.append(contact);
+  }
   if(inlineMedical){
    pay.className='pet-solid-button pet-map-inline-pay';
    pay.removeAttribute('style');
-   card.insertBefore(el('p','本次保险承担 '+priceText(q.gross-q.cost)+' · 自付 '+priceText(q.cost),'pet-map-coverage'),pay);
-  }else if(!clinic&&art&&medical&&q.cost!==q.gross)wrap.append(el('p','本次保险承担 '+priceText(q.gross-q.cost)+' · 自付 '+priceText(q.cost),'pet-map-coverage'));
+   if(insurancePaid)card.insertBefore(el('p',insurancePaid,'pet-map-coverage'),pay);
+  }else if(illustrated&&insurancePaid)card.append(el('p',insurancePaid,'pet-map-coverage-inlaid'));
   function refresh(){const now=record()?.quote;pay.disabled=!valid()||!now||state.cash<now.cost||!r.forced&&currentCareerTime().free<now.hours;}
   pay.onclick=()=>{if(!valid()||pay.disabled)return;pay.disabled=true;const free=currentCareerTime().free;
    const ok=P.atomic(state,()=>P.execute(state,k,{free,forcedTime:x=>recordForcedEventTime(state,x), keepMoveOpen:!!window.mapLifeAppointmentDue?.(current())}),persist);
