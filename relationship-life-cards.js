@@ -69,9 +69,9 @@
   if(c.aircon&&opts.hasAirConditioner!==true)return false;
   return true;
  }
- function mapCandidates(s){
+ function mapCandidates(s,opts={}){
   return regularCandidates(s).concat(Object.values(cards).filter(c=>!c.regular).flatMap(c=>
-   (s.people||[]).filter(p=>eligible(s,p,c)).map(p=>({kind:c.id,personId:p.id}))));
+   (s.people||[]).filter(p=>eligible(s,p,c,opts)).map(p=>({kind:c.id,personId:p.id}))));
  }
  function atomic(s,fn,save){const before=copy(s);try{const result=fn();if(result===false||save()===false)throw Error('save');return result;}catch(e){for(const k of Object.keys(s))delete s[k];Object.assign(s,before);return false;}}
  function makeStudent(s,id,courseId){const gender=Math.random()<.5?'female':'male',names=gender==='female'?['林悦','陈曦','许宁','苏晴','江月']:['林泽','陈远','许言','周明','江川'];let name=names.find(n=>!s.people?.some(p=>p.name===n))||'同学'+((s.people?.length||0)+1);return {id,name,gender,origin:'school',relationshipRole:'classmate',status:'同学',job:'学生',education:s.education,studyProjectId:courseId,relation:10,metMonth:s.month,lastContactMonth:s.month,city:s.city};}

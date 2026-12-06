@@ -80,3 +80,39 @@ vm.runInContext('Math.random=()=>0',ctx);
 ctx.retry();
 assert.equal(opened,'interest','save retry preserves the selected category and card');
 console.log('PASS town life category odds, excluded pools, saved resume, appointments and save retry');
+
+function seedAircon(housing, lease, currentLandlord=true){
+  seed({pet:false,relationship:false,interest:false,daily:false});
+  Object.assign(ctx.state,{
+    housing,housingLease:lease,
+    relationshipHome:{landlordId:currentLandlord?'landlord':'another-landlord'},
+    people:[{id:'landlord',status:'房东',relation:10}]
+  });
+}
+function rollAircon(){
+  vm.runInContext('{const rolls=[.4,.9,.4];Math.random=()=>rolls.shift();}',ctx);
+  ctx.openTownLanding();
+  return opened;
+}
+for(const housing of ['shared','studio','rent1']){
+  seedAircon(housing);
+  assert.equal(rollAircon(),'relationship');
+  assert.equal(ctx.state.town.movement.relationshipLifeCard.kind,'landlord-aircon');
+}
+for(const [housing,lease,currentLandlord] of [
+  ['family'],['own'],['studio',{key:'studio',hasAirConditioner:false}],['studio',undefined,false]
+]){
+  seedAircon(housing,lease,currentLandlord);
+  rollAircon();
+  assert.notEqual(ctx.state.town.movement.relationshipLifeCard?.kind,'landlord-aircon');
+}
+seedAircon('studio');
+saveWorks=false;
+assert.equal(rollAircon(),null);
+assert.equal(ctx.state.town.movement.relationshipLifeCard,undefined);
+saveWorks=true;
+vm.runInContext('Math.random=()=>.9',ctx);
+ctx.retry();
+assert.equal(ctx.state.town.movement.relationshipLifeCard.kind,'landlord-aircon');
+assert.equal(ctx.state.town.movement.relationshipLifeCard.airconOutcome,'success');
+console.log('PASS aircon rental eligibility and locked outcome on save retry');

@@ -109,13 +109,24 @@
   const petOpts={free:currentCareerTime().free,names:NPC_NAMES,jobs:NPC_JOBS,selected:true};
   const relationships=window.RelationshipLifeCards;
   const interests=window.SharedInterestSelection;
-  const contacts=window.RelationshipLifePages?.canOpen()?relationships.mapCandidates(state):[];
+  const standardAirConditionedRental=['shared','studio','rent1'].includes(state.housing);
+  const lease=state.housingLease;
+  const hasAirConditioner=standardAirConditionedRental&&
+   (lease?.key!==state.housing||lease.hasAirConditioner!==false);
+  const relationshipOpts={save,hasAirConditioner};
+  const contacts=window.RelationshipLifePages?.canOpen()?relationships.mapCandidates(state,relationshipOpts):[];
   const categories=[
    [window.hasMapLifeCard(),()=>window.openMapLife(move)],
    [P.canDraw(state,petOpts),()=>attemptPet()],
-   [contacts.length,()=>{const card=pick(contacts);return saveSelection(
-    ()=>relationships.saveCard(state,card.kind,card.personId,move.id,{save}),
-    ()=>window.RelationshipLifePages.open());}],
+   [contacts.length,()=>{
+    const card=pick(contacts);
+    const opts=card.kind==='landlord-aircon'
+     ? {...relationshipOpts,airconOutcome:Math.random()<.5?'success':'failure'}
+     : relationshipOpts;
+    return saveSelection(
+     ()=>relationships.saveCard(state,card.kind,card.personId,move.id,opts),
+     ()=>window.RelationshipLifePages.open());
+   }],
    [interests.groups(state).length,()=>{const {card,personId}=interests.choose(state);return saveSelection(
     ()=>window.SharedInterestCards.saveCard(state,card.id,personId,move.id,{save}).ok,
     ()=>window.SharedInterestPages.open());}]
