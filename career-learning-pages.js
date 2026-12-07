@@ -586,7 +586,7 @@
   p.content.append(p.message);p.message.textContent=notice||'';const miss=R.missing(state);p.button(pending?'已确认，下个月生效':miss.length?'条件尚未满足':'确认晋升，下个月生效',b=>{b.disabled=true;const r=R.promote(state,token,save);if(!r.ok){p.message.textContent=r.reason;b.disabled=false;return;}render();promotion('晋升安排已保存，下个月生效。');},{primary:true,disabled:!!pending||!!miss.length});p.button('返回我的职业',career).classList.add('career-back');compactCareer(p,true);
  }
  const generalCareerMarket=openCareerMarket;
- function opportunities(){if(!window.CafeEquity?.requiresManagement(state)){close();const offers=window.CafeEquity?.hasDelegatedControl(state)?CAREERS:CAREERS.filter(c=>c.acceptsGeneralDegree);return generalCareerMarket(offers,career);}const p=panel('其他工作机会','adjustment',career);p.content.append(node('p','暂时没有新的工作机会。','career-note'));p.button('返回我的职业',career).classList.add('career-back');compactCareer(p);}
+ function opportunities(){close();const offers=window.CafeEquity?.hasDelegatedControl(state)?CAREERS:CAREERS.filter(c=>c.acceptsGeneralDegree);return generalCareerMarket(offers,career);}
  function adjustment(){return resignation();}
  function resignation(){const job=state.job,scheduled=state.pendingResignation,p=panel('辞职确认','resignation',career);p.content.append(node('p',job||'未就业'),node('h2','确定离开当前工作吗？'),node('p','本月仍正常结算应得工资，辞职从下个月开始生效。'),p.message);
   const keepsShares=window.CafeEquity?.position(state).some(a=>a.managing&&a.shares>0&&a.trade?.target!==0||a.trade?.buy&&a.trade.from===0);

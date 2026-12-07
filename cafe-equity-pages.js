@@ -34,20 +34,24 @@
  function trade(id,kind,target,mode,returnTo=career){
   const a=E.position(state).find(x=>x.id===id),shares=a?.shares||0,first=kind==='purchase',selling=kind==='sell';
   const back=first?invitation:()=>holdings(id,returnTo),p=page(kind,back);
-  const targets=selling?[0]:(E.purchaseTargets?.(a)??E.tiers.filter(tier=>
-   tier>shares&&(!shares||a.managing||tier===E.controlShare)));
+  const targets=selling?[0]:E.purchaseTargets(a);
   target??=targets[0];
-  if(first&&(target<E.controlShare||!mode))mode='manage';
+  if(first&&(!mode||target<E.controlShare&&mode==='shareholder'))mode='keep';
   const q=E.quote(state,id,target,mode);
   if(!selling){
    const options=p.box('目标持股');
    if(first)options.classList.add('cafe-equity-tiers');
    select(p,options,targets.map(tier=>[tier,pct(tier)]),target,tier=>trade(id,kind,tier,mode,returnTo));
   }
-  if(first&&target===E.controlShare){
+  if(first){
    const roles=p.box('管理身份');
-   const choices=[['manage','自己管理门店 · 基础年薪 $70,000.00'],['shareholder','请店长管理 · 可另找工作']];
+   const choices=[['keep','继续当受雇店长'],['manage','在店管理合伙人 · 基础年薪 $70,000.00']];
+   if(target===E.controlShare)choices.push(['shareholder','请店长管理 · 可另找工作']);
    select(p,roles,choices,mode,x=>trade(id,kind,target,x,returnTo));
+  }
+  if(selling&&a?.managing&&state.pendingResignation?.from!==state.job){
+   const roles=p.box('交割后工作安排');
+   select(p,roles,[['manager','卖出并留任店长'],['leave','卖出并离职']],q.mode??'manager',x=>trade(id,kind,target,x,returnTo));
   }
   const moneyBox=p.box(selling?'交易明细':'交割摘要');
   if(!first){
@@ -62,15 +66,15 @@
    p.row(moneyBox,'交割时间','次月');
    if(q.buy){
     const managing=first?q.mode==='manage':a?.handover?.managing??a?.managing;
-    p.row(moneyBox,'交割后身份',managing?'在店管理合伙人':'股东（由店长管理）');
+    p.row(moneyBox,'交割后身份',managing?'在店管理合伙人':first&&q.mode==='keep'?'受雇店长兼股东':'股东（由店长管理）');
    }
-   if(selling&&a?.managing)p.row(moneyBox,'交割后职位','受雇店长');
+   if(selling&&a?.managing)p.row(moneyBox,'交割后职位',q.mode==='leave'?'离开门店':'受雇店长');
   }
   if(first){
    const agreement=p.box('这家店的合伙协议');
    const note=document.createElement('p');
    note.className='career-note';
-   note.textContent='实际担任店长满 1 个月后可入股，整月疗养和失业期间不累计。在职时，持股低于 '+pct(E.controlShare)+' 的合伙人负责门店管理。离职后可保留股份，由店长管理。持股达到 '+pct(E.controlShare)+' 后可自己管理或请店长管理。在店管理有岗位工资，分红取决于门店利润和营运储备，有些月份可能没有分红。';
+   note.textContent='实际担任店长满 1 个月后可入股，整月疗养和失业期间不累计。首次入股可继续担任受雇店长，按现有岗位领取工资，另按股比分红。离职后可保留股份，由店长管理。持股达到 '+pct(E.controlShare)+' 后可自己管理或请店长管理。在店管理有岗位工资，分红取决于门店利润和营运储备，有些月份可能没有分红。';
    agreement.append(note);
   }
   const insufficient=q.ok&&q.buy&&state.cash<q.amount;
@@ -89,7 +93,8 @@
   if(accounts.length>1)select(p,hold,accounts.map((item,i)=>[item.id,'门店 '+(i+1)]),a.id,selected=>holdings(selected,returnTo));
   p.row(hold,'当前持股',pct(a.shares));
   if(a.shares===E.controlShare)p.row(hold,'股东身份',a.managing?'门店老板':'门店老板（不在店管理）');
-  p.row(hold,'管理身份',a.shares?(a.managing?'自己管理':a.shares===E.controlShare?'已请店长管理':'只当股东'):'等待首次入股');
+  const employedManager=E.isStoreManager(state,a.id);
+  p.row(hold,'管理身份',a.shares?(a.managing?'自己管理':employedManager?'受雇店长兼股东':a.shares===E.controlShare?'已请店长管理':'只当股东'):'等待首次入股');
   p.row(hold,'我的股份估值',money(E.valuation(a)*a.shares/100));
   const last=a.months[state.month-1];
   const monthly=p.box('最近门店月结');
@@ -112,6 +117,7 @@
     p.row(pending,t.buy?'次月买入':'次月卖出',pct(Math.abs(t.target-t.from)));
     p.row(pending,t.buy?'已暂存股款':'锁定收款',money(t.amount));
     p.row(pending,'交割后持股',pct(t.target));
+    if(!t.buy&&a.managing)p.row(pending,'交割后职位',t.mode==='leave'||state.pendingResignation?.from===state.job?'离开门店':'受雇店长');
    }
    if(a.handover)p.row(pending,'待切换身份',a.handover.managing?'自己管理':'请店长管理');
   }
@@ -122,7 +128,7 @@
  }
  function manage(a,returnTo){
   const p=page('manage',()=>holdings(a.id,returnTo)),summary=p.box('次月安排');
-  p.row(summary,'当前身份',a.managing?'自己管理':a.shares===E.controlShare?'已请店长管理':'只当股东');
+  p.row(summary,'当前身份',a.managing?'自己管理':E.isStoreManager(state,a.id)?'受雇店长兼股东':a.shares===E.controlShare?'已请店长管理':'只当股东');
   p.row(summary,'新身份',a.managing?'请店长管理':'自己管理');
   p.row(summary,'交接时间','本月');
   p.row(summary,'生效时间','次月');

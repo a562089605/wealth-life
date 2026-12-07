@@ -130,33 +130,58 @@ function deliverAcceptedJob(s,settlement){
  delete s.pendingJobChange;
  if(s.retired||s.job!==pending.from)return;
  startAcceptedJob(s,pending.offer);
+ for(const account of window.CafeEquity?.position(s)||[])account.managing=false;
  settlement.jobChange={from:pending.from,to:s.job,effectiveMonth:s.month};
 }
 function appliedForJobThisMonth(s,name){
  const record=s.jobApplications;
  return record?.month===s.month&&Object.hasOwn(record.outcomes,name);
 }
+function pendingCareerOffer(s,name){
+ return s.jobApplications?.month===s.month?s.jobApplications.offers?.[name]:null;
+}
+function reviewCafeCareerOffer(offer){
+ showEvent('CAREER','收到录取','接受后，本月仍在店任职。下个月入职新岗位、由店长接手门店，持股和分红资格照旧。',
+  [['职位',offer.name],['年薪',priceText(offer.annualSalary)]],[['接受录取',()=>{
+   if(jobChangeBlock(state)||pendingCareerOffer(state,offer.name)!==offer)return;
+   const result=CareerLearningRules.atomic(state,()=>{
+    state.pendingJobChange={from:state.job,offer,effectiveMonth:state.month+1};
+    delete state.jobApplications.offers[offer.name];
+    state.jobApplications.outcomes[offer.name]='accepted';
+    return {};
+   },save);
+   if(!result.ok)return showEvent('CAREER','录取未保存',result.reason,[],[['返回职业市场',openCareerMarket,true]]);
+   showEvent('CAREER','已接受录取','下个月入职。',[],[['继续',()=>completeMonthlyStep(2),true]]);
+  },true],['暂不接受',openCareerMarket,false]]);
+}
 function openCareerMarket(offers=CAREERS,back=finish){syncFinance();
  const blocked=jobChangeBlock(state);
  if(blocked)return showEvent('职业市场','工作机会',blocked,[],[['返回',back,true]]);
  showEvent('职业市场','工作机会','',[],[['返回',back,true]]);
- $('eventData').innerHTML='<div class="wl-careers">'+CAREERS.map((c,i)=>({c,i})).filter(({c})=>offers.includes(c)).sort((a,b)=>careerMissing(a.c).length-careerMissing(b.c).length||a.i-b.i).map(({c,i})=>{const missing=careerMissing(c),applied=appliedForJobThisMonth(state,c.name);return '<div class="wl-panel"><h3>'+batchEscape(c.name)+'</h3><b>'+priceText(careerSalary(c))+'/年</b><p>'+batchEscape(c.edu==='associate'?'学历门槛：AA 或以上':EDU[c.edu].name)+' · 相关经验 '+c.minExp+' 年<br>'+batchEscape(missing.length?'尚缺：'+missing.join('；'):'资格符合，可申请')+'</p><button data-batch="applyCareer" data-i="'+i+'" '+(missing.length||applied?'disabled':'')+'>'+ (applied?'本月已申请，下月可再试':'确认申请 '+batchEscape(c.name))+'</button></div>'}).join('')+'</div>';$('eventData').style.display='block';
+ $('eventData').innerHTML='<div class="wl-careers">'+CAREERS.map((c,i)=>({c,i})).filter(({c})=>offers.includes(c)).sort((a,b)=>careerMissing(a.c).length-careerMissing(b.c).length||a.i-b.i).map(({c,i})=>{const missing=careerMissing(c),applied=appliedForJobThisMonth(state,c.name),offered=pendingCareerOffer(state,c.name);return '<div class="wl-panel"><h3>'+batchEscape(c.name)+'</h3><b>'+priceText(careerSalary(c))+'/年</b><p>'+batchEscape(c.edu==='associate'?'学历门槛：AA 或以上':EDU[c.edu].name)+' · 相关经验 '+c.minExp+' 年<br>'+batchEscape(missing.length?'尚缺：'+missing.join('；'):'资格符合，可申请')+'</p><button data-batch="applyCareer" data-i="'+i+'" '+(missing.length||applied&&!offered?'disabled':'')+'>'+ (offered?'查看录取':applied?'本月已申请，下月可再试':'确认申请 '+batchEscape(c.name))+'</button></div>'}).join('')+'</div>';$('eventData').style.display='block';
 }
-function applyCareer(i){if(window.CafeEquity?.requiresManagement(state))return;const c=CAREERS[i];if(!c||state.retired||jobChangeBlock(state)||appliedForJobThisMonth(state,c.name)||careerMissing(c).length)return;
+function applyCareer(i){
+ const c=CAREERS[i];if(!c||state.retired||jobChangeBlock(state)||careerMissing(c).length)return;
+ const savedOffer=pendingCareerOffer(state,c.name);
+ if(savedOffer)return reviewCafeCareerOffer(savedOffer);
+ if(appliedForJobThisMonth(state,c.name))return;
  const hired=Math.random()<careerSuccessChance(c);
  const employed=!!state.job&&!state.unemployedMonths;
  const offer=hired?{name:c.name,annualSalary:careerSalary(c),weeklyHours:c.weeklyHours??40}:null;
+ const needsDecision=employed&&window.CafeEquity?.managesStore(state);
  const result=CareerLearningRules.atomic(state,()=>{
   if(state.jobApplications?.month!==state.month)state.jobApplications={month:state.month,outcomes:{}};
-  state.jobApplications.outcomes={...state.jobApplications.outcomes,[c.name]:hired?'accepted':'declined'};
+  state.jobApplications.outcomes={...state.jobApplications.outcomes,[c.name]:hired?(needsDecision?'offered':'accepted'):'declined'};
   if(hired){
-   if(employed)state.pendingJobChange={from:state.job,offer,effectiveMonth:state.month+1};
+   if(needsDecision)(state.jobApplications.offers??={})[c.name]=offer;
+   else if(employed)state.pendingJobChange={from:state.job,offer,effectiveMonth:state.month+1};
    else startAcceptedJob(state,offer);
   }
   return {};
  },save);
  if(!result.ok)return showEvent('CAREER',hired?'录取未保存':'申请未保存',result.reason,[],[['返回职业市场',openCareerMarket,true]]);
  if(!hired)return showEvent('CAREER','这次没有录取','本月仍可申请其他符合条件的岗位，这个岗位下月可再试。',[],[['返回职业市场',openCareerMarket,true],['继续本月',finish,false]]);
+ if(needsDecision)return reviewCafeCareerOffer(offer);
  showEvent('CAREER','求职成功',employed?'已接受录取。本月按原岗位结算，下个月入职。':'已确认入职，工资从本月月末计入。',
   [['职位',offer.name],['年薪',priceText(offer.annualSalary)]],[['继续',()=>completeMonthlyStep(2),true]]);
 }

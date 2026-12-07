@@ -6,6 +6,7 @@
 
  const money=n=>Math.round((n+Number.EPSILON)*100)/100;
  const employed=s=>!!s.job&&!s.retired&&!s.unemployedMonths;
+ const isStoreManager=(s,id)=>employed(s)&&R.role(s.job)==='manager'&&E.storeKey(s)===id;
  const accounts=s=>Object.values(s.cafeEquity?.stores||{});
  const current=s=>s.cafeEquity?.stores?.[E.storeKey(s)];
  const position=s=>accounts(s).filter(a=>a.shares||a.trade||a.handover);
@@ -30,20 +31,20 @@
   const base=rows.reduce((n,x)=>n+x.baseRevenue,0);
   return base>0?money(baseValue*rows.reduce((n,x)=>n+x.revenue,0)/base):baseValue;
  }
- const requiresManagement=s=>position(s).some(a=>a.shares>0&&a.shares<controlShare&&a.managing);
+ const managesStore=s=>position(s).some(a=>a.managing);
  const hasDelegatedControl=s=>position(s).some(a=>a.shares===controlShare&&!a.managing);
- const purchaseTargets=a=>tiers.filter(tier=>tier>(a?.shares||0)&&(!a?.shares||a.managing||tier===controlShare));
+ const purchaseTargets=a=>tiers.filter(tier=>tier>(a?.shares||0));
  function quote(s,id,target,mode){
   const a=s.cafeEquity?.stores?.[id],shares=a?.shares||0;
   if(s.pendingJobChange)return {ok:false,reason:'请先完成已安排的换岗。'};
   if(a?.trade)return {ok:false,reason:'已有一笔股份交易等待交割。'};
-  if(!(target===0&&shares>0)&&!(purchaseTargets(a).includes(target)))return {ok:false,reason:shares&&!a.managing?'目前不在店管理，只能增持至 51% 或卖出全部股份。':'请选择更高的持股档位，或卖出全部股份。'};
+  if(!(target===0&&shares>0)&&!(purchaseTargets(a).includes(target)))return {ok:false,reason:'请选择更高的持股档位，或卖出全部股份。'};
   const first=!shares,buy=target>shares;
   if(first&&(id!==E.storeKey(s)||!eligible(s)))return {ok:false,reason:'实际担任店长满 1 个月后可购买门店股权。'};
-  if(first&&target<controlShare&&mode!=='manage')return {ok:false,reason:'持股低于 51% 时须自己管理门店。'};
-  if(first&&!['manage','shareholder'].includes(mode))
+  if(first&&target<controlShare&&mode==='shareholder')return {ok:false,reason:'如需在入股时交接管理，可选择 51% 持股。'};
+  if(first&&!['keep','manage','shareholder'].includes(mode))
    return {ok:false,reason:'请选择交割后的管理身份。'};
-  if(!buy)mode=a.managing?'manager':undefined;
+  if(!buy)mode=a.managing?(mode==='leave'||s.pendingResignation?.from===s.job?'leave':'manager'):undefined;
   if(!target&&a?.handover)return {ok:false,reason:'请先完成已安排的管理交接。'};
   const value=valuation(a);
   return {ok:true,id,from:shares,target,buy,mode,value,amount:money(value*Math.abs(target-shares)/100),month:s.month,
@@ -67,10 +68,11 @@
   const a=s.cafeEquity?.stores?.[id];
   if(s.pendingJobChange||!a?.shares||a.handover||a.trade?.target===0||s.retired||position(s).some(x=>x.id!==id&&(x.managing||x.handover?.managing)))return {ok:false,reason:'当前无法安排管理交接。'};
   if(a.shares<controlShare)return {ok:false,reason:'持股达到 51% 后才可切换管理方式。'};
-  if(!a.managing&&s.job&&s.pendingResignation?.from!==s.job)
+  const internal=!a.managing&&isStoreManager(s,id)&&!s.pendingResignation;
+  if(!a.managing&&s.job&&!internal&&s.pendingResignation?.from!==s.job)
    return {ok:false,reason:'请先在我的职业安排现有工作的离职。'};
   return E.transaction(s,()=>{
-   a.handover={managing:!a.managing,effectiveMonth:Math.max(s.month+1,s.pendingResignation?.effectiveCycle||0)};
+   a.handover={managing:!a.managing,effectiveMonth:Math.max(s.month+1,s.pendingResignation?.effectiveCycle||0),...(internal?{internal:true}:{})};
    return {};
   },save);
  }
@@ -148,13 +150,14 @@
       ledger(s,'cafeEquitySale',s.month-1,t.amount,a.id);
      }
      a.shares=t.target;
-     if(!t.from&&!resignedAtDelivery)job(s,a,t.mode==='manage'?'manage':'leave');
+     if(!t.from&&!resignedAtDelivery&&t.mode!=='keep')job(s,a,t.mode==='manage'?'manage':'leave');
      if(!t.target&&a.managing&&R.role(s.job)==='partner'&&!s.retired)job(s,a,t.mode==='leave'?'leave':'manager');
     }
     a.trade=null;
    }
    if(a.handover?.effectiveMonth<=s.month){
-    if(a.shares&&(!a.handover.managing||(!s.job&&!s.retired)))job(s,a,a.handover.managing?'manage':'leave');
+    const canTakeOver=a.handover.internal?isStoreManager(s,a.id):!s.job&&!s.retired;
+    if(a.shares&&(!a.handover.managing||canTakeOver))job(s,a,a.handover.managing?'manage':'leave');
     a.handover=null;
    }
    if(a.managing&&(R.role(s.job)!=='partner'||s.retired))a.managing=false;
@@ -166,7 +169,7 @@
   closeBooks(s,settlement,id);
  }
  const assetValue=s=>money(accounts(s).reduce((n,a)=>n+valuation(a)*a.shares/100+(a.trade?.buy?a.trade.amount:0),0));
- const api={controlShare,tiers,purchaseTargets,requiresManagement,hasDelegatedControl,eligible,current,position,valuation,quote,confirm,handover,closeMonth,deliver,assetValue};
+ const api={controlShare,tiers,purchaseTargets,managesStore,hasDelegatedControl,isStoreManager,eligible,current,position,valuation,quote,confirm,handover,closeMonth,deliver,assetValue};
  root.CafeEquity=api;
  if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
