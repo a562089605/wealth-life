@@ -86,7 +86,7 @@
  function closeBooks(s,settlement,storeId){
   const month=settlement.month-1,inflation=(s.cpiIndex||100)/100;
   // Local cafe demand responds less sharply than the broader market.
-  const demand=Math.max(.85,Math.min(1.15,1+((s.marketIndex||100)/100-1)*.25));
+  const demand=Math.max(.90,Math.min(1.15,1+((s.marketIndex||100)/100-1)*.25));
   const targets=new Set(accounts(s).map(a=>a.id));
   if(storeId)targets.add(storeId);
   for(const id of targets){
@@ -130,7 +130,9 @@
   for(const a of accounts(s)){
    const t=a.trade;
    if(t&&t.effectiveMonth<=s.month){
-    if(t.buy&&t.from===0&&(R.role(s.job)!=='manager'||E.storeKey(s)!==a.id||s.retired||s.unemployedMonths)){
+    const resignedAtDelivery=!s.job&&s.resignation?.effectiveCycle===t.effectiveMonth&&R.role(s.resignation.job)==='manager';
+    const canDeliverFirst=E.storeKey(s)===a.id&&!s.retired&&(resignedAtDelivery||R.role(s.job)==='manager'&&!s.unemployedMonths);
+    if(t.buy&&t.from===0&&!canDeliverFirst){
      s.cash=money(s.cash+t.amount);ledger(s,'cafeEquityRefund',s.month-1,t.amount,a.id);
     }else{
      if(t.buy)a.lots.push({shares:t.target-t.from,cost:t.amount,month:s.month});
@@ -146,7 +148,7 @@
       ledger(s,'cafeEquitySale',s.month-1,t.amount,a.id);
      }
      a.shares=t.target;
-     if(!t.from)job(s,a,t.mode==='manage'?'manage':'leave');
+     if(!t.from&&!resignedAtDelivery)job(s,a,t.mode==='manage'?'manage':'leave');
      if(!t.target&&a.managing&&R.role(s.job)==='partner'&&!s.retired)job(s,a,t.mode==='leave'?'leave':'manager');
     }
     a.trade=null;

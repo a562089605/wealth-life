@@ -68,7 +68,7 @@
    const agreement=p.box('这家店的合伙协议');
    const note=document.createElement('p');
    note.className='career-note';
-   note.textContent='实际担任店长满 1 个月后可入股，整月疗养和失业期间不累计。持股低于 '+pct(E.controlShare)+' 时需在店管理，达到 '+pct(E.controlShare)+' 后可自己管理或请店长管理。在店管理有岗位工资，分红取决于门店利润和营运储备，有些月份可能没有分红。';
+   note.textContent='实际担任店长满 1 个月后可入股，整月疗养和失业期间不累计。在职时，持股低于 '+pct(E.controlShare)+' 的合伙人负责门店管理。离职后可保留股份，由店长管理。持股达到 '+pct(E.controlShare)+' 后可自己管理或请店长管理。在店管理有岗位工资，分红取决于门店利润和营运储备，有些月份可能没有分红。';
    agreement.append(note);
   }
   const insufficient=q.ok&&q.buy&&state.cash<q.amount;
