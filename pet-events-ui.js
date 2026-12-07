@@ -6,77 +6,68 @@
  const record=()=>current()&&state.petMapEvents?.records[P.key(state,current())];
  function close(){active?.remove();active=null;document.body.classList.remove('pet-pages-open');}
  function persist(){const k=key(slot),raw=localStorage.getItem(k);for(const suffix of ['_before_pet_events_20261105','_before_pet35_20261106']){const bk=k+suffix;if(raw&&!localStorage.getItem(bk))localStorage.setItem(bk,raw);}return save();}
+ // Height through the story, as a percentage of each existing painted card.
+ const storyBottom={
+  dog:{companion:70,social:65,surprise:74.5,accident:65.5},
+  cat:{companion:68,social:66,surprise:74.5,accident:61.5},
+  crocodile:{companion:67,social:65,surprise:74.5,accident:64.5},
+  gecko:{companion:68.5,social:67,surprise:74.5,accident:67},
+  spider:{companion:67.5,social:65.5,surprise:73.5,accident:65.5},
+  tortoise:{companion:67,social:65,surprise:74.5,accident:66},
+  chameleon:{companion:66.5,social:67,surprise:75,accident:66.5}
+ };
+ function effectTile(icon,label,value,good){
+  const tile=el('div','','pet-map-effect '+(good?'pet-map-effect-good':'pet-map-effect-cost'));
+  const picture=el('img','','pet-map-effect-icon');
+  picture.src='assets/pets/event-icons/'+icon+'.webp';picture.alt='';
+  tile.append(picture,el('dt',label),el('dd',value));return tile;
+ }
  function show(){close();const r=record();if(!r||r.status!=='pending')return false;
   if(window.townHousingBlocked?.())return true;
   clearModals();window.PetPages?.close();window.PetAdoptionEntry?.close();const owner=state,chosenSlot=slot,k=r.key,q=r.quote;
   const node=el('section','','pet-pages-overlay pet-map-overlay');node.setAttribute('role','dialog');node.setAttribute('aria-modal','true');node.setAttribute('aria-label',q.title);document.body.append(node);active=node;document.body.classList.add('pet-pages-open');
   const valid=()=>active===node&&node.isConnected&&state===owner&&slot===chosenSlot&&record()?.key===k&&record()?.status==='pending'&&state.month===r.month;
-  const wrap=el('div','','pet-map-wrap');node.append(wrap);wrap.append(el('p',q.petName,'pet-map-name'));
-  const card=el('div','','pet-map-card');wrap.append(card);const picture=el('img','','pet-map-art');picture.alt=q.title;
+  const wrap=el('div','','pet-map-wrap');node.append(wrap);
+  const card=el('div','','pet-map-card');wrap.append(card);
+  const picture=el('img','','pet-map-art');picture.alt='';
   const art=P.cardForRecord(r),medical=q.medical??['unwell','injury'].includes(r.id);
-  const insurancePaid=medical&&q.gross>q.cost?'保险承担 '+priceText(q.gross-q.cost):'';
-  const dogClinic=art?.id==='dog-unwell';
   const clinic=art?.kind==='unwell';
-  const illustrated=!!art&&!clinic;
-  const inlineMedical=illustrated&&medical&&r.id==='unwell'&&r.forced;
-  if(inlineMedical){card.classList.add('pet-map-inline-medical');card.style.setProperty('--pet-art-height',(art.buttonBox[1]*1.5)+'cqw');}
-  if(clinic){
-   card.classList.add('pet-map-dog-clinic');
-   card.dataset.card=art.id;
-   picture.src=dogClinic?'assets/pets/events/dog-unwell-clinic.webp':'assets/pets/clinic/'+q.species+'.webp';
-   picture.alt='';
-   card.append(el('p','生活事件卡 · 宠物','pet-map-clinic-category'),el('h2',q.title),picture);
-   if(dogClinic)card.append(el('p','你发现家里的柯基精神不太好，食欲也比平时差。带它去看看医生，确认一下状况吧。','pet-map-clinic-story'));
-  }else if(art){picture.src=art.art;card.dataset.card=art.id;card.append(picture);}else{
-   card.classList.add('pet-map-generic','storybook-card');card.append(el('p','生活事件卡·宠物','pet-map-category'),el('h2',q.title));const hero=el('div','','pet-map-portrait');picture.src='assets/pets/success-'+q.species+'-20261104.webp';hero.append(picture);card.append(hero,el('p',q.petName+(r.id==='unwell'?'有些不舒服，带它去看看医生吧。':r.id==='injury'?'玩耍时受伤了，带它去处理伤口吧。':'不小心弄坏了家里的东西，需要收拾和更换。')));
-  }
-  const status=el('p','','pet-message');status.setAttribute('role','status');
-  const controls=illustrated?card:el('div','','pet-map-summary');if(controls!==card)card.append(controls);
-  if(clinic){
-   controls.append(el('h3','本次看诊预计消耗'));
-   const stats=el('dl','','pet-map-clinic-stats');
-   const signed=n=>(n<0?'−':'+')+Math.abs(n);
-   const rows=[['预计自付',priceText(q.cost)],['自由时间','减少'+q.hours+'小时'],['能量',signed(q.energy||0)],['压力',signed(q.stress||0)]];
-   for(const [label,value] of rows){
-    const row=el('div','');
-    row.append(el('dt',label),el('dd',value));stats.append(row);
+  if(art)card.dataset.card=art.id;
+  if(art&&!clinic){
+   const painted=el('div','','pet-map-painted');
+   painted.style.setProperty('--pet-story-bottom',storyBottom[art.species][art.kind]*1.5+'cqw');
+   picture.src=art.art;picture.alt=q.title;
+   painted.append(picture);card.append(painted);
+  }else{
+   card.append(el('p','生活事件卡 · 宠物','pet-map-category'),el('h2',q.title));
+   if(clinic){
+    picture.src=q.species==='dog'?'assets/pets/events/dog-unwell-clinic.webp':'assets/pets/clinic/'+q.species+'.webp';
+    card.append(picture);
+    if(q.species==='dog')card.append(el('p','你发现家里的柯基精神不太好，食欲也比平时差。带它去看看医生，确认一下状况吧。','pet-map-story'));
+   }else{
+    const hero=el('div','','pet-map-portrait');
+    picture.src='assets/pets/success-'+q.species+'-20261104.webp';hero.append(picture);
+    card.append(hero,el('p',q.petName+(r.id==='unwell'?'有些不舒服，带它去看看医生吧。':r.id==='injury'?'玩耍时受伤了，带它去处理伤口吧。':'不小心弄坏了家里的东西，需要收拾和更换。'),'pet-map-story'));
    }
-   controls.append(stats);
-   if(insurancePaid)controls.append(el('p',insurancePaid,'pet-map-clinic-coverage'));
-  }else if(!illustrated){
-   if(['unwell','injury'].includes(r.id)&&q.coverage!==null)controls.append(el('p','宠物保险已生效','pet-map-insurance'));
-   const stats=el('dl','','storybook-values'),rows=[];
-   if(q.cost)rows.push([medical?'预计自付':'本次费用',priceText(q.cost)]);
-   const signed=n=>(n<0?'−':'+')+Math.abs(n);
-   for(const [label,value] of [['幸福度',q.happiness],['压力',q.stress],['能量',q.energy]]){
-    if(value)rows.push([label,signed(value)]);
-   }
-   if(q.hours)rows.push(['自由时间',signed(-q.hours)+' 小时']);
-   for(const [label,value] of rows){
-    const row=el('div','');row.setAttribute('data-stat',label);
-    row.append(el('dt',label),el('dd',value));stats.append(row);
-   }
-   if(rows.length)controls.append(stats);
-   if(q.contact){const c=q.contact;controls.append(el('p','新朋友：'+c.name+' · '+(c.gender==='female'?'女':'男')+' · '+c.age+'岁 · '+c.job),el('p','初始亲密度 10'));}
   }
-  if(illustrated){
-   const summary=[['自由时间',q.hours+'小时'],['能量',q.energy||0],['幸福度',q.happiness||0],['压力',q.stress||0]];
-   if(q.gross)summary.unshift([medical?'预计自付':'本次费用',priceText(q.cost)]);
-   card.append(el('p',summary.map(([k,v])=>k+' '+v).join('；'),'pet-map-accessible'));
-   if(medical&&(inlineMedical||q.cost!==(art.printedCost??art.cost))){const display=inlineMedical||art.printedCost===undefined?priceText(q.cost):priceText(q.cost).replace(/\.00$/,'');const amount=el('span',display,'pet-map-medical-price');const box=art.priceBox;['left','top','width','height'].forEach((k,i)=>amount.style[k]=box[i]+'%');if(inlineMedical){amount.style.setProperty('--pet-price-top',(box[1]*1.5)+'cqw');amount.style.height=(box[3]*1.5)+'cqw';}if(r.id==='injury'||r.id==='accident')amount.classList.add('pet-map-injury-price');card.append(amount);}
-  }
-  const pay=el('button',q.button,illustrated?'pet-hit pet-map-confirm':'pet-solid-button');pay.type='button';controls.append(pay);
-  if(illustrated)['left','top','width','height'].forEach((k,i)=>pay.style[k]=art.buttonBox[i]+'%');
-  if(illustrated&&q.contact){
-   const c=q.contact,contact=el('p','','pet-map-contact-inlaid');
+  if(clinic)card.append(el('h3','本次看诊预计消耗'));
+  const effects=el('dl','','pet-map-effects');
+  const signed=n=>(n<0?'−':'+')+Math.abs(n);
+  if(q.gross||q.cost||clinic)effects.append(effectTile('cash',medical?'预计自付':'现金',medical?priceText(q.cost):'−'+priceText(q.cost).replace(/\.00$/,''),q.cost===0));
+  if(q.hours)effects.append(effectTile('time','自由时间','−'+q.hours+'h',false));
+  if(q.energy)effects.append(effectTile('energy','能量',signed(q.energy),q.energy>0));
+  if(q.happiness)effects.append(effectTile('happiness','幸福度',signed(q.happiness),q.happiness>0));
+  if(q.stress)effects.append(effectTile('stress','压力',signed(q.stress),q.stress<0));
+  if(q.contact)effects.append(effectTile('relation','亲密度',signed(q.contact.relation??10),true));
+  if(effects.childElementCount)card.append(effects);
+  if(q.contact){
+   const c=q.contact,contact=el('p','','pet-map-note');
    contact.append(el('strong','新增联系人'),el('span',c.name+' · '+(c.gender==='female'?'女':'男')+' · '+c.age+'岁 · '+c.job));
    card.append(contact);
   }
-  if(inlineMedical){
-   pay.className='pet-solid-button pet-map-inline-pay';
-   pay.removeAttribute('style');
-   if(insurancePaid)card.insertBefore(el('p',insurancePaid,'pet-map-coverage'),pay);
-  }else if(illustrated&&insurancePaid)card.append(el('p',insurancePaid,'pet-map-coverage-inlaid'));
+  if(medical&&q.gross>q.cost)card.append(el('p','保险承担 '+priceText(q.gross-q.cost),'pet-map-note'));
+  const status=el('p','','pet-message');status.setAttribute('role','status');
+  const pay=el('button',q.button,'pet-solid-button pet-map-pay');pay.type='button';card.append(pay);
   function refresh(){const now=record()?.quote;pay.disabled=!valid()||!now||state.cash<now.cost||!r.forced&&currentCareerTime().free<now.hours;}
   pay.onclick=()=>{if(!valid()||pay.disabled)return;pay.disabled=true;const free=currentCareerTime().free;
    const ok=P.atomic(state,()=>P.execute(state,k,{free,forcedTime:x=>recordForcedEventTime(state,x), keepMoveOpen:!!window.mapLifeAppointmentDue?.(current())}),persist);
