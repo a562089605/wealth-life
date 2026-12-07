@@ -92,9 +92,10 @@
   const p=page('holdings',returnTo),hold=p.box('我的持股'),t=a.trade;
   if(accounts.length>1)select(p,hold,accounts.map((item,i)=>[item.id,'门店 '+(i+1)]),a.id,selected=>holdings(selected,returnTo));
   p.row(hold,'当前持股',pct(a.shares));
-  if(a.shares===E.controlShare)p.row(hold,'股东身份',a.managing?'门店老板':'门店老板（不在店管理）');
+  if(a.shares===E.controlShare)p.row(hold,'股东身份','控股股东');
   const employedManager=E.isStoreManager(state,a.id);
-  p.row(hold,'管理身份',a.shares?(a.managing?'自己管理':employedManager?'受雇店长兼股东':a.shares===E.controlShare?'已请店长管理':'只当股东'):'等待首次入股');
+  if(a.managing||employedManager)p.row(hold,'当前岗位',a.managing?'在店管理合伙人':'受雇店长');
+  else p.row(hold,'管理身份',a.shares?(a.shares===E.controlShare?'已请店长管理':'只当股东'):'等待首次入股');
   p.row(hold,'我的股份估值',money(E.valuation(a)*a.shares/100));
   const last=a.months[state.month-1];
   const monthly=p.box('最近门店月结');
