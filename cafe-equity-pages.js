@@ -97,6 +97,7 @@
    p.row(monthly,'我的分红到账',money(last.dividend));
    if(last.deferredDividend)p.row(monthly,'次月补发（含 10% 奖励）',money(roundCash(last.deferredDividend*1.10)));
    if(last.deferredPaid)p.row(monthly,'本月已补发（含奖励）',money(last.deferredPaid));
+   if(last.recoveryManagementCost)p.row(monthly,'疗养期间代管成本',money(last.recoveryManagementCost));
    if(last.payoutShortfall)p.row(monthly,'补发分红资金缺口',money(last.payoutShortfall));
    if(last.fundingRepaid)p.row(monthly,'本月已归还补发款',money(last.fundingRepaid));
    if(last.dividendFundingDue)p.row(monthly,'尚待归还补发款',money(last.dividendFundingDue));

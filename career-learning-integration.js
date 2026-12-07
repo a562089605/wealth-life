@@ -16,14 +16,29 @@
   const legacyOvertime=k==='barista'&&event?.cycle===cycle&&event.status==='resolved'&&!event.serviceXpAtMonthEnd?Math.max(0,event.workHoursDelta||0):0;
   const workedHours=Math.max(0,hours+(x.workHoursDelta||0)-legacyOvertime);
   const factor=Math.max(0,Math.min(1,(hours+Math.min(0,x.workHoursDelta||0))/hours)),gains=k==='barista'?{service:workedHours/8}:{service:roundCash((k==='partner'?10:15)*factor),management:roundCash(15*factor)};coffeeSkillGain(gains);p[k==='barista'?'baristaMonths':k==='shiftLead'?'shiftMonths':k==='partner'?'partnerMonths':'managerMonths']=(p[k==='barista'?'baristaMonths':k==='shiftLead'?'shiftMonths':k==='partner'?'partnerMonths':'managerMonths']||0)+1;p.normalMonths++;const trust=R.trust(state.coffee.managerTrust);state.coffee.managerTrust=R.trust(trust+(p.normalMonths%2===0?1:0));s.coffeeGrowth={...gains,managerTrust:state.coffee.managerTrust-trust};
-  const pending=p.pending;if(pending&&state.month>=pending.effectiveCycle){const next=R.role(pending.to);if(R.working(state)&&state.job===pending.from&&next){state.annualSalary=R.promotedPay(state,next);state.job=R.roles[next].name;state.workHoursPerWeek=R.roles[next].weekly;state.salary=roundCash(state.annualSalary/12);state.careerStartedAt=state.month;p[next==='shiftLead'?'shiftMonths':'managerMonths']=0;(state.timeline??=[]).push('晋升'+R.roles[next].name+'，下个月起按新岗位结算');s.coffeePromotion={job:state.job,salary:state.salary};}p.pending=null;}
  };
+ function deliverCoffeePromotion(settlement){
+  const progression=state.coffee?.progression,pending=progression?.pending;
+  if(!pending||state.month<pending.effectiveCycle)return;
+  progression.pending=null;
+  const next=R.role(pending.to);
+  if(!R.working(state)||state.job!==pending.from||!next)return;
+  const role=R.roles[next];
+  state.annualSalary=R.promotedPay(state,next);
+  state.job=role.name;
+  state.workHoursPerWeek=role.weekly;
+  state.salary=roundCash(state.annualSalary/12);
+  state.careerStartedAt=state.month;
+  progression[next==='shiftLead'?'shiftMonths':'managerMonths']=0;
+  (state.timeline??=[]).push('晋升'+role.name+'，本月起按新岗位结算');
+  settlement.coffeePromotion={job:state.job,salary:state.salary};
+ }
  // Old pending job-event quotes remain frozen; new ordinary work does not grant specialist XP.
  const courseGuard=coffeeCourseMissing;coffeeCourseMissing=function(c){return c.id==='management'?R.courseMissing(state,{free:currentCareerTime().free,reserve:necessaryPetCareHours(),recovery:isRecoveryMonth(state)}):['该课程已调整，请从职业技能页面查看。'];};
  const oldCourse=completeCoffeeCourse;completeCoffeeCourse=function(id,count,cycle){if(id!=='management'||cycle!=null&&cycle!==state.month||count!=null&&count!==R.courseRows(state).length)return false;const result=R.course(state,R.courseToken(state),{free:currentCareerTime().free,reserve:necessaryPetCareHours(),recovery:isRecoveryMonth(state),save});if(result.ok){render();CareerPages.management('本次课程已保存。');}return result.ok;};
  function leave(){return [window.FamilyEvents,window.SharedEvents,window.StudioEvents,window.ApartmentEvents].filter(Boolean).reduce((a,p)=>{const l=p.leave(state);a.hours+=l.hours;a.wages+=l.wages;a.tips+=l.tips;return a;},{hours:0,wages:0,tips:0});}
  const priorIncome=coffeeMonthlyIncome;coffeeMonthlyIncome=function(){const role=R.role(state?.job);if(!['manager','partner'].includes(role))return priorIncome();coffeeCareerData();if(!R.working(state))return null;const t=currentCareerTime(),l=leave(),calendar=coffeeCalendar(),tips=role==='partner'?0:coffeeSeason(calendar.month).tips*1.5,bonus=role==='partner'||l.hours>0||state.unpaidLeave?.month===state.month&&state.unpaidLeave.hours>0?0:500,base=roundCash(state.salary||0),total=roundCash(Math.max(0,base+tips+bonus-l.wages-l.tips));return {cycle:state.month,year:calendar.year,calendarMonth:calendar.month,role,season:coffeeSeason(calendar.month).name,baseWages:base,baseTips:tips,fixedBonus:bonus,extraWages:roundCash(-l.wages),extraTips:roundCash(-l.tips),eventWages:roundCash(-l.wages),eventBonus:0,total,recurring:total,baseWeeklyHours:45,workHoursDelta:-l.hours,freeHours:t.free,baseFreeHours:80,...(l.hours?{familyLeave:l}:{})};};
- const finalBefore=finalizeCoffeeMonth;finalizeCoffeeMonth=function(s){finalBefore(s);const leaving=state.pendingResignation;if(leaving&&state.month>=leaving.effectiveCycle){if(state.job===leaving.from){state.job=null;state.salary=0;state.annualSalary=0;state.unemployedMonths=0;if(state.coffee?.progression)state.coffee.progression.pending=null;s.resignation={job:leaving.from,effectiveCycle:state.month};}delete state.pendingResignation;}if(state.homeArrival&&s.careerIncome){const d=R.payData(state);d.receipts??={};d.receipts[s.month-1]??={shown:false,settlement:copy({month:s.month,careerIncome:s.careerIncome})};}};
+ const finalBefore=finalizeCoffeeMonth;finalizeCoffeeMonth=function(s){finalBefore(s);const leaving=state.pendingResignation;if(leaving&&state.month>=leaving.effectiveCycle){if(state.job===leaving.from){state.job=null;state.salary=0;state.annualSalary=0;state.unemployedMonths=0;if(state.coffee?.progression)state.coffee.progression.pending=null;s.resignation={job:leaving.from,effectiveCycle:state.month};}delete state.pendingResignation;}deliverCoffeePromotion(s);if(state.homeArrival&&s.careerIncome){const d=R.payData(state);d.receipts??={};d.receipts[s.month-1]??={shown:false,settlement:copy({month:s.month,careerIncome:s.careerIncome})};}};
  // Preserve existing stage/skill records while enabling the confirmed manager job.
  const oldOpen=openGame;openGame=function(){if(state?.coffee)state.coffee.managerTrust=R.trust(state.coffee.managerTrust);return oldOpen();};
  coffeeProgressMarkup=function(){const k=R.role(state?.job);if(!k)return '';return '<section class="wl-panel"><h3>咖啡店 · 职业发展</h3><p>技能用于晋升，工资按岗位及最高学历计算。</p><button data-confirmed-career>查看我的职业</button></section>';};
