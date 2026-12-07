@@ -14,7 +14,7 @@
    return s.month-s.careerStartedAt;
   return s.coffee?.progression?.managerMonths||0;
  }
- const eligible=s=>R.role(s.job)==='manager'&&employed(s)&&!s.pendingResignation&&managerMonths(s)>=1;
+ const eligible=s=>R.role(s.job)==='manager'&&employed(s)&&!s.pendingResignation&&!s.pendingJobChange&&managerMonths(s)>=1;
  function account(s,id){
   s.cafeEquity??={stores:{}};
   if(s.cafeEquity.stores[id])return s.cafeEquity.stores[id];
@@ -39,6 +39,7 @@
  const purchaseTargets=a=>tiers.filter(tier=>tier>(a?.shares||0)&&(!a?.shares||a.managing||tier===controlShare));
  function quote(s,id,target,mode){
   const a=s.cafeEquity?.stores?.[id],shares=a?.shares||0;
+  if(s.pendingJobChange)return {ok:false,reason:'请先完成已安排的换岗。'};
   if(a?.trade)return {ok:false,reason:'已有一笔股份交易等待交割。'};
   if(!(target===0&&shares>0)&&!(purchaseTargets(a).includes(target)))return {ok:false,reason:shares&&!a.managing?'目前不在店管理，只能增持至 51% 或卖出全部股份。':'请选择更高的持股档位，或卖出全部股份。'};
   const first=!shares,buy=target>shares;
@@ -68,7 +69,7 @@
  }
  function handover(s,id,save){
   const a=s.cafeEquity?.stores?.[id];
-  if(!a?.shares||a.handover||a.trade?.target===0||s.retired||position(s).some(x=>x.id!==id&&(x.managing||x.handover?.managing)))return {ok:false,reason:'当前无法安排管理交接。'};
+  if(s.pendingJobChange||!a?.shares||a.handover||a.trade?.target===0||s.retired||position(s).some(x=>x.id!==id&&(x.managing||x.handover?.managing)))return {ok:false,reason:'当前无法安排管理交接。'};
   if(a.shares<controlShare)return {ok:false,reason:'持股达到 51% 后才可切换管理方式。'};
   if(!a.managing&&s.job&&s.pendingResignation?.from!==s.job)
    return {ok:false,reason:'请先在我的职业安排现有工作的离职。'};

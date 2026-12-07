@@ -126,6 +126,7 @@
    }});
  }
  function career(){if(SchoolCareer.role(state.job)){if(showReadySchoolPromotion(schoolWork))return;return schoolWork();}coffeeCareerData();const k=R.role(state.job),p=panel('我的职业','career',room,state.month,true),work=p.box('工作'),x=coffeeMonthlyIncome();work.classList.add('career-job-summary');p.row(work,'岗位',state.job||'未就业');p.row(work,'工资',money(x?.baseWages??(state.job&&!state.retired&&!state.unemployedMonths?state.salary:0))+'/月');p.row(work,'时间',state.job&&!state.retired?(state.workHoursPerWeek||R.roles[k]?.weekly||40)+'小时/周':'—');p.row(work,'小费',money(x?.baseTips||0)+'/月');
+  if(state.pendingJobChange)p.row(work,'下个月入职',state.pendingJobChange.offer.name);
   if(k==='manager'){
    p.section.classList.add('career-store-manager');
    p.section.querySelector('.career-scene img').src=CareerEventData.cards['manager-equipment'].art;
@@ -547,7 +548,33 @@
  }
  function promotion(notice=''){if(typeof notice!=='string')notice='';coffeeCareerData();const next=R.next(state);if(!next)return career();const p=panel(next==='manager'?'晋升店长':'晋升值班主管',next==='manager'?'manager-promotion':'shift-promotion',career),box=p.box('晋升条件'),token=R.promotionToken(state),pending=state.coffee.progression.pending;
   if(next==='manager')p.section.classList.add('career-manager-promotion');
-  for(const r of R.requirements(state)){let value=r.id==='trust'?r.value+' / '+r.target:r.unit?r.value+' / '+r.target+r.unit:'Lv.'+r.value+' / Lv.'+r.target;if(r.id==='service')value+='（'+((r.target-1)*100)+' XP）';if(r.id==='specialty')value=r.detail+'；拉花 Lv.'+r.levels.latte+'｜手冲咖啡 Lv.'+r.levels.pourOver+(r.value>=r.target?' · 已满足':' · 尚未满足');p.row(box,r.label,value,r.value>=r.target);}
+  function xpProgress(current,target,perPractice,practiceLabel){
+   const remaining=Math.max(0,roundCash(target-current));
+   const xp=current+' / '+target+' XP';
+   if(!remaining)return xp;
+   const estimate=perPractice?' · 约 '+Math.ceil(remaining/perPractice)+' 次'+practiceLabel:'';
+   return xp+' · 还差 '+remaining+' XP'+estimate;
+  }
+  function specialtyProgress(id,target){
+   return xpProgress(HobbyLearning.xp(state,id),HobbyLearning.thresholds[target],HobbyLearning.activities[id].xp,'练习');
+  }
+  for(const r of R.requirements(state)){
+   if(r.id==='specialty'){
+    p.row(box,r.label,r.detail,r.value>=r.target);
+    for(const [id,label] of [['latte','拉花'],['pourOver','手冲咖啡']]){
+     p.row(box,label,'Lv.'+r.levels[id]+' · '+specialtyProgress(id,r.target),r.levels[id]>=r.target);
+    }
+    continue;
+   }
+   let value=r.unit?r.value+' / '+r.target+r.unit:r.id==='trust'?r.value+' / '+r.target:'Lv.'+r.value+' / Lv.'+r.target;
+   if(r.id==='service'||r.id==='management'){
+    const current=Math.max(0,Number(state.coffee.skills[r.id]?.xp)||0);
+    value+=' · '+xpProgress(current,R.skillTargetXP(r.target),r.id==='management'?R.managementCourseXP:0,'管理课');
+   }else if(r.id==='latte'||r.id==='pourOver'){
+    value+=' · '+specialtyProgress(r.id,r.target);
+   }
+   p.row(box,r.label,value,r.value>=r.target);
+  }
   const cfg=R.roles[next],pay=p.box('晋升后待遇');p.row(pay,'岗位基础年薪',money(cfg.base));p.row(pay,'晋升后预计年薪',money(R.promotionAnnual(state,next)));const calendarMonth=coffeeCalendar().month,tips=next==='manager'?coffeeSeason(calendarMonth).tips*1.5:shiftBaseTips(calendarMonth);p.row(pay,'本季基础小费',money(tips)+'/月');if(next==='manager'){p.row(pay,'固定奖金',money(500)+'/月');pay.append(node('p','当月有缺席则无固定奖金，加班不能补回。','career-note'));}p.row(pay,'每周工作',cfg.weekly+'小时');p.row(pay,'基础自由时间',(260-R.monthlyHours(cfg.weekly))+'小时/月');pay.append(node('p','工资按最高学历计算，晋升时保留当前年薪下限。','career-note'));
   p.content.append(p.message);p.message.textContent=notice||'';const miss=R.missing(state);p.button(pending?'已确认，下个月生效':miss.length?'条件尚未满足':'确认晋升，下个月生效',b=>{b.disabled=true;const r=R.promote(state,token,save);if(!r.ok){p.message.textContent=r.reason;b.disabled=false;return;}render();promotion('晋升安排已保存，下个月生效。');},{primary:true,disabled:!!pending||!!miss.length});p.button('返回我的职业',career).classList.add('career-back');compactCareer(p,true);
  }
@@ -555,7 +582,7 @@
  function opportunities(){if(!window.CafeEquity?.requiresManagement(state)){close();const offers=window.CafeEquity?.hasDelegatedControl(state)?CAREERS:CAREERS.filter(c=>c.acceptsGeneralDegree);return generalCareerMarket(offers,career);}const p=panel('其他工作机会','adjustment',career);p.content.append(node('p','暂时没有新的工作机会。','career-note'));p.button('返回我的职业',career).classList.add('career-back');compactCareer(p);}
  function adjustment(){return resignation();}
  function resignation(){const job=state.job,scheduled=state.pendingResignation,p=panel('辞职确认','resignation',career);if(window.CafeEquity?.requiresManagement(state)){p.content.append(node('p','持股低于 51% 时须自己管理门店。请先增持至 51% 或卖出股份。'));p.button('返回我的职业',career,{primary:true});return compactCareer(p);}p.content.append(node('p',job||'未就业'),node('h2','确定离开当前工作吗？'),node('p','本月仍正常结算应得工资，辞职从下个月开始生效。'),p.message);
-  p.button(scheduled?'已安排，下个月离职':'确认辞职',b=>{if(state.job!==job||!job||state.pendingResignation||window.CafeEquity?.requiresManagement(state))return;b.disabled=true;const r=R.atomic(state,()=>{state.pendingResignation={from:job,requestedCycle:state.month,effectiveCycle:state.month+1};if(state.coffee?.progression)state.coffee.progression.pending=null;return {};},save);if(!r.ok){p.message.textContent=r.reason;b.disabled=false;return;}render();career();},{disabled:!!scheduled||!job});p.button(scheduled?'返回我的职业':'继续当前工作',career,{primary:true});compactCareer(p);
+  p.button(scheduled?'已安排，下个月离职':'确认辞职',b=>{if(state.job!==job||!job||state.pendingJobChange||state.pendingResignation||window.CafeEquity?.requiresManagement(state))return;b.disabled=true;const r=R.atomic(state,()=>{state.pendingResignation={from:job,requestedCycle:state.month,effectiveCycle:state.month+1};if(state.coffee?.progression)state.coffee.progression.pending=null;return {};},save);if(!r.ok){p.message.textContent=r.reason;b.disabled=false;return;}render();career();},{disabled:!!scheduled||!!state.pendingJobChange||!job});p.button(scheduled?'返回我的职业':'继续当前工作',career,{primary:true});compactCareer(p);
  }
  function paintArrivalIncome(p){
   p.section.classList.add('career-arrival-income');
