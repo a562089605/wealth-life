@@ -7,7 +7,8 @@
  const pct=n=>n+'%';
  function page(kind,back){
   const p=CareerPages.panel(titles[kind],'partner-'+kind,back);
-  p.section.classList.add('cafe-equity-page','cafe-equity-'+kind);
+  p.section.classList.add('cafe-equity-page','career-crayon-cards','cafe-equity-'+kind);
+  p.section.querySelector('.career-scene img').src='assets/promotion-crayon/partner-scene.webp';
   return p;
  }
  function show(p){CareerPages.compactCareer(p);}

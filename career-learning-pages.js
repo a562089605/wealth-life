@@ -127,10 +127,7 @@
  }
  function career(){if(SchoolCareer.role(state.job)){if(showReadySchoolPromotion(schoolWork))return;return schoolWork();}coffeeCareerData();const k=R.role(state.job),p=panel('我的职业','career',room,state.month,true),work=p.box('工作'),x=coffeeMonthlyIncome();work.classList.add('career-job-summary');p.row(work,'岗位',state.job||'未就业');p.row(work,'工资',money(x?.baseWages??(state.job&&!state.retired&&!state.unemployedMonths?state.salary:0))+'/月');p.row(work,'时间',state.job&&!state.retired?(state.workHoursPerWeek||R.roles[k]?.weekly||40)+'小时/周':'—');p.row(work,'小费',money(x?.baseTips||0)+'/月');
   if(state.pendingJobChange)p.row(work,'下个月入职',state.pendingJobChange.offer.name);
-  if(k==='manager'){
-   p.section.classList.add('career-store-manager');
-   p.section.querySelector('.career-scene img').src=CareerEventData.cards['manager-equipment'].art;
-  }
+  if(k==='manager')p.section.classList.add('career-store-manager');
   if(window.CafeEquityPages){
    const position=CafeEquity.position(state);
    if(CafeEquity.eligible(state)&&!CafeEquity.current(state)?.shares&&!CafeEquity.current(state)?.trade)p.button('门店股权购买',CafeEquityPages.invitation,{parent:work}).classList.add('career-equity-entry');
@@ -160,6 +157,10 @@
   window.showRoomBehindPanel?.();
   p.section.classList.add('career-story-profile');
   if(k==='barista')p.section.classList.add('career-approved-profile');
+  if(['shiftLead','manager','partner'].includes(k)){
+   p.section.classList.add('career-crayon-cards','career-crayon-profile');
+   p.section.querySelector('.career-scene img').src='assets/promotion-crayon/'+k+'-scene.webp';
+  }
   compactCareer(p);
   if(k==='barista')p.section.querySelector('.career-paper').append(p.content.querySelector('.career-back'));
  }
@@ -547,7 +548,13 @@
   compactCareer(q,true);
  }
  function promotion(notice=''){if(typeof notice!=='string')notice='';coffeeCareerData();const next=R.next(state);if(!next)return career();const p=panel(next==='manager'?'晋升店长':'晋升值班主管',next==='manager'?'manager-promotion':'shift-promotion',career),box=p.box('晋升条件'),token=R.promotionToken(state),pending=state.coffee.progression.pending;
+  p.section.classList.add('career-crayon-cards','career-crayon-promotion');
   if(next==='manager')p.section.classList.add('career-manager-promotion');
+  p.section.querySelector('.career-scene img').src='assets/promotion-crayon/'+next+'-scene.webp';
+  function requirement(id,label,value,met){
+   p.row(box,label,value,met);
+   box.lastElementChild.dataset.requirement=id;
+  }
   function xpProgress(current,target,perPractice,practiceLabel){
    const remaining=Math.max(0,roundCash(target-current));
    const xp=current+' / '+target+' XP';
@@ -560,9 +567,9 @@
   }
   for(const r of R.requirements(state)){
    if(r.id==='specialty'){
-    p.row(box,r.label,r.detail,r.value>=r.target);
+    requirement(r.id,r.label,r.detail,r.value>=r.target);
     for(const [id,label] of [['latte','拉花'],['pourOver','手冲咖啡']]){
-     p.row(box,label,'Lv.'+r.levels[id]+' · '+specialtyProgress(id,r.target),r.levels[id]>=r.target);
+     requirement(id,label,'Lv.'+r.levels[id]+' · '+specialtyProgress(id,r.target),r.levels[id]>=r.target);
     }
     continue;
    }
@@ -573,9 +580,9 @@
    }else if(r.id==='latte'||r.id==='pourOver'){
     value+=' · '+specialtyProgress(r.id,r.target);
    }
-   p.row(box,r.label,value,r.value>=r.target);
+   requirement(r.id,r.label,value,r.value>=r.target);
   }
-  const cfg=R.roles[next],pay=p.box('晋升后待遇');p.row(pay,'岗位基础年薪',money(cfg.base));p.row(pay,'晋升后预计年薪',money(R.promotionAnnual(state,next)));const calendarMonth=coffeeCalendar().month,tips=next==='manager'?coffeeSeason(calendarMonth).tips*1.5:shiftBaseTips(calendarMonth);p.row(pay,'本季基础小费',money(tips)+'/月');if(next==='manager'){p.row(pay,'固定奖金',money(500)+'/月');pay.append(node('p','当月有缺席则无固定奖金，加班不能补回。','career-note'));}p.row(pay,'每周工作',cfg.weekly+'小时');p.row(pay,'基础自由时间',(260-R.monthlyHours(cfg.weekly))+'小时/月');pay.append(node('p','工资按最高学历计算，晋升时保留当前年薪下限。','career-note'));
+  const cfg=R.roles[next],pay=p.box('晋升后待遇');p.row(pay,'岗位基础年薪',money(cfg.base));p.row(pay,'晋升后预计年薪',money(R.promotionAnnual(state,next)));const calendarMonth=coffeeCalendar().month,tips=next==='manager'?coffeeSeason(calendarMonth).tips*1.5:shiftBaseTips(calendarMonth);p.row(pay,'本季基础小费',money(tips)+'/月');if(next==='manager'){p.row(pay,'固定奖金',money(500)+'/月');pay.append(node('p','当月有缺席则无固定奖金，加班不能补回。','career-note'));}p.row(pay,'每周工作',cfg.weekly+'小时');p.row(pay,'基础自由时间',(260-R.monthlyHours(cfg.weekly))+'小时/月');
   p.content.append(p.message);p.message.textContent=notice||'';const miss=R.missing(state);p.button(pending?'已确认，下个月生效':miss.length?'条件尚未满足':'确认晋升，下个月生效',b=>{b.disabled=true;const r=R.promote(state,token,save);if(!r.ok){p.message.textContent=r.reason;b.disabled=false;return;}render();promotion('晋升安排已保存，下个月生效。');},{primary:true,disabled:!!pending||!!miss.length});p.button('返回我的职业',career).classList.add('career-back');compactCareer(p,true);
  }
  const generalCareerMarket=openCareerMarket;
