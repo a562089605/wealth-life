@@ -135,7 +135,9 @@
   p.row(summary,'生效时间','次月');
   p.row(summary,'持股比例',pct(a.shares));
   if(!a.managing)p.row(summary,'基础年薪',money(70000));
-  status(p,'本月按原合同结薪，按股比分红照旧。');
+  status(p,a.managing
+   ?'本月仍按管理合伙人岗位结薪。次月起由受雇店长接手，你将离开管理岗位，停止领取岗位工资。你的 '+pct(a.shares)+' 股份照旧，有可分配利润时仍按股比分红。'
+   :'本月按原合同结薪，按股比分红照旧。');
   p.button('确认切换',()=>{
    const result=E.handover(state,a.id,save);
    if(!result.ok){p.message.textContent=result.reason;return;}
