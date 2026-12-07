@@ -451,3 +451,30 @@
 .relationship-manager-card .relationship-redraw-icon.energy::before {content:"ϟ"}
 .relationship-manager-card .relationship-redraw-icon.cash::before {content:"$"}
 .relationship-manager-card .relationship-redraw-icon.happiness::before {content:"☼"}
+
+/* Warm paper around classmate cards keeps the artwork and its hit areas aligned. */
+.relationship-classmate-card {
+ position:relative;
+ box-sizing:border-box;
+ padding:11px;
+ border-radius:18px 25px 21px 17px;
+ background:#eed6a3 url('assets/finance/paper.webp') center;
+ background-blend-mode:multiply;
+ box-shadow:inset 0 0 0 1px #85673f;
+}
+.relationship-classmate-card::after {
+ content:"";
+ position:absolute;
+ inset:4px;
+ pointer-events:none;
+ border:20px solid transparent;
+ border-image:url('assets/pets/events/dog-unwell-frame.webp') 28 / 24px round;
+}
+.relationship-classmate-card .relationship-life-canvas {
+ border-radius:9px;
+ overflow:hidden;
+}
+.relationship-classmate-card .relationship-life-message:empty {
+ margin:0;
+ padding:0;
+}
