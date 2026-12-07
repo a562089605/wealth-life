@@ -242,27 +242,33 @@
 .pet-adoption-header{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:14px}
 .pet-adoption-header .pet-adoption-back{flex:none;width:44px;min-height:44px;margin:0;padding:0;border:1px solid #a98649;border-radius:50%;background:#f0d18d;color:#523810;box-shadow:none;font:20px/1 system-ui,sans-serif}
 .pet-adoption-balance{text-align:right;overflow-wrap:anywhere}
-.pet-adoption-balance strong,.pet-adoption-row dd{font:600 1em/1.3 Georgia,serif;font-variant-numeric:tabular-nums}
+.pet-adoption-balance strong{font:600 1em/1.3 Georgia,serif;font-variant-numeric:tabular-nums}
 .pet-adoption-title{margin:0 0 3px;text-align:center;color:#173426;font:clamp(22px,9.5cqw,38px)/1.14 WealthHand,serif}
-.pet-adoption-title::before,.pet-adoption-title::after,.pet-adoption-form .pet-solid-button:not(.pet-adoption-cancel)::before,.pet-adoption-form .pet-solid-button:not(.pet-adoption-cancel)::after{content:"";display:inline-block;width:8cqw;height:.6em;margin:0 .13em;background:url('assets/approved-skills/leaf.webp') center/contain no-repeat;mix-blend-mode:multiply;filter:hue-rotate(28deg) saturate(.55)}
-.pet-adoption-title::after,.pet-adoption-form .pet-solid-button:not(.pet-adoption-cancel)::after{transform:scaleX(-1)}
+.pet-adoption-title::before,.pet-adoption-title::after{content:"";display:inline-block;width:8cqw;height:.6em;margin:0 .13em;background:url('assets/approved-skills/leaf.webp') center/contain no-repeat;mix-blend-mode:multiply;filter:hue-rotate(28deg) saturate(.55)}
+.pet-adoption-title::after{transform:scaleX(-1)}
 .pet-adoption-date{width:fit-content;margin:0 auto 7px;padding:2px 10px;border-radius:22px;background:#e8ebce;font-size:14px}
 .pet-adoption-redraw>.pet-page-art{box-sizing:border-box;aspect-ratio:2.17;object-fit:cover;border:1px solid #af8941;border-radius:14px}
 .pet-adoption-form label{display:block;margin:7px 0 3px;text-align:center;font-size:23px}
 .pet-adoption-form input{display:block;box-sizing:border-box;width:100%;min-height:44px;padding:6px 10px;border:1px solid #8c9c70;border-radius:10px;background:#fff9eb;color:inherit;font:16px/1.1 system-ui,sans-serif}
 .pet-adoption-form input[aria-invalid=true]{border-color:#8d3627}
-.pet-adoption-fees{margin:8px 0 4px;padding:4px 5px 5px;border:1px solid #a99962;border-radius:11px;background:#fff9e8}
-.pet-adoption-fees h2{width:fit-content;min-width:35%;margin:2px auto 5px;padding:1px 14px;border-radius:70% 36% 64% 39%;background:#e1e7c8;text-align:center;font:20px/1.1 WealthHand,serif}
-.pet-adoption-bill{margin:0}
-.pet-adoption-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,auto);gap:6px;align-items:center;margin:2px 0;padding:5px 8px;border-radius:6px;background:#e2ead7}
-.pet-adoption-row dt{font-size:clamp(15px,4.4cqw,18px)}
-.pet-adoption-row small{display:block;margin-top:1px;color:#465941;font:11px/1.3 system-ui,sans-serif}
-.pet-adoption-row dd{max-width:32cqw;margin:0;text-align:right;overflow-wrap:anywhere}
-.pet-adoption-total{background:#f5dd85}
-.pet-adoption-total dd{font-size:18px}
-.pet-adoption-form .pet-solid-button{margin:4px 0 0;min-height:44px;border:1px solid #ac8843;border-radius:999px;background:#f4d46d url('assets/finance/paper.webp');background-blend-mode:multiply;color:inherit;font:21px/1.2 WealthHand,serif}
-.pet-adoption-form .pet-solid-button:not(.pet-adoption-cancel)::before,.pet-adoption-form .pet-solid-button:not(.pet-adoption-cancel)::after{width:21px;margin:0 8px;vertical-align:middle}
-.pet-adoption-form .pet-adoption-cancel{border-color:transparent;background:none;box-shadow:none;font-size:17px;text-decoration:underline;text-underline-offset:3px}
+.pet-adoption-bill{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 10px;margin:16px 0 8px;text-align:center}
+.pet-adoption-row dt{font:clamp(14px,4.6cqw,19px)/1.2 WealthHand,serif}
+.pet-adoption-row dd{margin:0;font:clamp(16px,5.8cqw,23px)/1.2 WealthHand,serif;overflow-wrap:anywhere}
+.pet-adoption-row small{display:block;margin-top:3px;font:11px/1.3 system-ui,sans-serif}
+.pet-adoption-note{position:relative;padding:8px 4px;border:1px solid #bc8490;border-radius:9px;background:#fbefd1 url('assets/finance/paper.webp');box-shadow:1px 2px #6f4a2720}
+.pet-adoption-monthly{border-color:#7d9fae}
+.pet-adoption-note::before{content:"";position:absolute;top:-6px;left:50%;width:38px;height:12px;transform:translateX(-50%) rotate(-8deg);background:repeating-linear-gradient(145deg,#e6bd54 0 3px,#efd795 3px 5px)}
+.pet-adoption-monthly::before{transform:translateX(-50%) rotate(4deg);background:radial-gradient(circle,#fff2d0 1.4px,transparent 1.7px) 0 0/7px 7px,#a3ae6c}
+.pet-adoption-note dt::before{content:"";display:block;width:90px;max-width:100%;height:34px;margin:0 auto 3px;background:url('assets/pets/adoption-c/heart.webp') center/contain no-repeat;mask-image:radial-gradient(ellipse closest-side,#000 78%,transparent 100%);mix-blend-mode:multiply}
+.pet-adoption-monthly dt::before{background-image:url('assets/pets/adoption-c/bowl.webp')}
+.pet-adoption-total,.pet-adoption-remaining{grid-column:1/-1;display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:0 .45em}
+.pet-adoption-total{position:relative;isolation:isolate;margin:2px 0;padding:7px 18px;color:#fff6d9;background:#67712f url('assets/finance/paper.webp');background-blend-mode:multiply;clip-path:polygon(0 17%,8% 17%,8% 0,92% 0,92% 17%,100% 17%,96% 53%,100% 91%,92% 91%,92% 100%,8% 100%,8% 91%,0 91%,4% 53%)}
+.pet-adoption-total dd{font-size:clamp(20px,6.4cqw,26px)}
+.pet-adoption-total small{width:100%}
+.pet-adoption-remaining{align-items:center}
+.pet-adoption-remaining dd{font-size:clamp(15px,4.9cqw,20px)}
+.pet-adoption-form .pet-solid-button{margin:4px 0 0;min-height:44px;border:1px solid #435f26;border-radius:999px;background:#4d6929 url('assets/finance/paper.webp');background-blend-mode:multiply;color:#fff6d9;font:21px/1.2 WealthHand,serif}
+.pet-adoption-form .pet-adoption-cancel{background:none;color:inherit;box-shadow:none;font-size:17px}
 .pet-adoption-redraw :is(button,input):focus-visible{outline:2px solid #305f37;outline-offset:2px}
 
 .pet-detail-hero .pet-approved-dog-hero {

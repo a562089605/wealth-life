@@ -224,22 +224,22 @@
   const input=textNode('input','');input.id='petNameInput';input.required=true;input.maxLength=24;
   input.autocomplete='off';input.placeholder='请输入宠物名字';
   const bill=textNode('dl','','pet-adoption-bill');
+  bill.setAttribute('aria-label','费用结算');
   const rows=[
-   ['领养'+(q.setup?'及初始设备':'费用'),q.initialFee,'',''],
-   ['每月基础费用',q.monthly,'包含'+adoptionNotes[id]+'等。',''],
+   ['领养'+(q.setup?'及初始设备':'费用'),q.initialFee,'','pet-adoption-note'],
+   ['每月基础费用',q.monthly,'包含'+adoptionNotes[id]+'等。','pet-adoption-note pet-adoption-monthly'],
    ['本次支付',q.total,'含首月基础费用','pet-adoption-total'],
    ['支付后现金',state.cash-q.total,'','pet-adoption-remaining']
   ];
   for(const [title,amount,note,style] of rows){
    const row=textNode('div','','pet-adoption-row '+style);
    const label=textNode('dt',title);
-   if(note)label.append(textNode('small',note));
-   row.append(label,textNode('dd',priceText(amount)));
+   const value=textNode('dd',priceText(amount));
+   if(note)value.append(textNode('small',note));
+   row.append(label,value);
    bill.append(row);
   }
-  const fees=textNode('section','','pet-adoption-fees');
-  fees.append(textNode('h2','费用结算'),bill);
-  form.append(label,input,fees);e.append(form);
+  form.append(label,input,bill);e.append(form);
   const status=message(form);
   action(ctx,form,'确认领养'+q.name,b=>{const name=input.value.trim().slice(0,24);if(!name){status.textContent='请先给它取个名字。';input.setAttribute('aria-invalid','true');input.focus();return;}input.removeAttribute('aria-invalid');status.textContent='';const fresh=A.quote(state,id);if(!fresh||fresh.owned||state.cash<fresh.total||fresh.total!==q.total)return;b.disabled=true;
    const result=A.confirm(state,id,()=>{ensurePetCare(state);backup();const k=key(slot),raw=localStorage.getItem(k),bk=k+'_before_pet_entry_20261104';if(raw&&!localStorage.getItem(bk))localStorage.setItem(bk,raw);return save();},name);
