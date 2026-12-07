@@ -597,7 +597,7 @@
   if(!r||r.kind!=='landlord-introduction'||r.status!=='pending')return false;
   const q=r.quotes[0],p=panel('牵线介绍业内人士','landlord-introduction',()=>{close();showTown();});
   p.section.classList.add('landlord-intro');
-  p.section.querySelector('.career-scene img').src='assets/relationships/cards/landlord-introduction-scene.webp';
+  p.section.querySelector('.career-scene img').src='assets/relationships/cards/landlord-introduction-scene.webp?v=20261207-landlord-review1';
   const tags=node('div',null,'landlord-intro-tags'),category=node('span','关系生活卡');
   const icon=kind=>{const el=node('i',null,'landlord-intro-icon '+kind);el.setAttribute('aria-hidden','true');return el;};
   category.prepend(icon('cup'));
@@ -605,7 +605,7 @@
   const title=p.content.querySelector('h1');
   title.before(tags);
   title.replaceChildren(node('mark',title.textContent));
-  p.content.append(node('p',r.personName+'说：“我认识另一家咖啡店的合伙人，你要是有兴趣，我可以找个时间介绍你们认识。”','landlord-intro-story'));
+  p.content.append(node('p','房东说：“我认识另一家咖啡店的合伙人，你要是有兴趣，我可以找个时间介绍你们认识。”','landlord-intro-story'));
   const choice=p.button('',b=>{
    b.disabled=true;
    const result=RelationshipLifeCards.confirm(state,r.id,0,{free:Math.max(0,currentCareerTime().free-necessaryPetCareHours()),save});

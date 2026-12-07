@@ -97,7 +97,8 @@
    canvas.append(scene);
   }
   if(!redraw&&!f&&def.payMode){const live=el('div',null,'relationship-live-pay '+def.payMode),q=r.quotes[0];live.append(el('span',def.payMode==='pickup'?'额外工资':'工资＋小费'),el('strong','+'+priceText(q.cash)));canvas.append(live);}
-  wrap.append(el('p',(r.role||def.role)+'：'+r.personName,'relationship-life-person'),canvas);
+  if(def.role!=='房东')wrap.append(el('p',(r.role||def.role)+'：'+r.personName,'relationship-life-person'));
+  wrap.append(canvas);
   if(f?.key==='classmate')wrap.append(el('p','新同学：'+r.newClassmate.name+' · 初始亲密度10','relationship-life-person'));
   if(!f&&options[0]?.studyMonths&&EducationPlans.current(state.study))wrap.append(el('p','接受帮助前，需先付清剩余学费 '+EducationPlans.balance(state.study).toLocaleString('en-US',{style:'currency',currency:'USD'})+'；结清与帮助效果一并保存。','relationship-life-person'));
   const msg=el('p',null,'relationship-life-message');msg.setAttribute('role','status');
