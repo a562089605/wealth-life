@@ -26,6 +26,13 @@
   'petfriend-late':[[2.2,53.7,95.6,25.2],[2.4,80.2,95.2,17.5]],
   'petfriend-job':[[2.2,53.7,95.6,25.2],[2.4,80.2,95.2,17.5]]
  };
+ const regularArtBoxes={
+  'regular-oat-meet':[[2.2,62.5,95.6,24.2],[2.4,87.9,95.2,9.6]],
+  'regular-oat-taste':[[2.2,62.5,95.6,24.2],[2.4,87.9,95.2,9.6]],
+  'regular-americano-meet':[[2.2,62.5,95.6,24.2],[2.4,87.9,95.2,9.6]],
+  'regular-americano-peach':[[2.2,65.8,95.6,20.9],[2.4,87.9,95.2,9.6]],
+  'regular-americano-bread':[[2.2,74,95.6,23.7]]
+ };
  const metricArt={
   hours:'assets/hobby-review/stat-time.webp',
   cash:'assets/hobby-review/stat-cost.webp',
@@ -71,10 +78,11 @@
   const redrawKey=f?.key||r.kind;
   const coworkerBoxes=!f&&coworkerArtBoxes[r.kind];
   const petfriendBoxes=!f&&petfriendArtBoxes[r.kind];
-  const illustratedBoxes=coworkerBoxes||petfriendBoxes;
+  const regularBoxes=!f&&regularArtBoxes[r.kind];
+  const illustratedBoxes=coworkerBoxes||petfriendBoxes||regularBoxes;
   const redraw=!illustratedBoxes&&((!f&&r.story)||redraws[redrawKey]);
   const cardArtFolder='assets/relationships/cards/';
-  const art=illustratedBoxes?cardArtFolder+r.kind+(petfriendBoxes?'-style-a.webp':'-style-c.webp'):f?f.art:def.introduction?def.art:r.art;
+  const art=illustratedBoxes?cardArtFolder+r.kind+(regularBoxes?'-confirmed.webp':petfriendBoxes?'-style-a.webp':'-style-c.webp'):f?f.art:def.introduction?def.art:r.art;
   const outcomeArt={
    [cardArtFolder+'success-20261113.webp']:{file:'success-20261113-art.webp',bottom:56.5},
    [cardArtFolder+'failure-20261113.webp']:{file:'failure-20261113-art.webp',bottom:54.5}
@@ -82,7 +90,7 @@
   const visualBoxes={
    [cardArtFolder+'manager-01-care.webp']:[[3,57,94,23],[3,81,94,18]],
   }[art]||illustratedBoxes||(def.introduction?def.boxes:boxes);
-  const wrap=el('div',null,'relationship-life-wrap'),canvas=el('div',null,'relationship-life-canvas'),img=el('img');img.src=art;img.alt=title+'。'+(def.introduction?'我认识另一家咖啡店的合伙人，可以介绍你们认识。认识咖啡店合伙人，初始亲密度'+r.newIndustryContact?.relation+'。':'')+options.map(q=>q.label+'：'+(q.newRegular?'熟客加入关系网，初始亲密度10。':'')+(q.followup==='moving-meal'?'后续：搬完家，一起吃顿饭。':'')+[['hours','自由时间−'],['cash','金钱'],['energy','能量'],['stress','压力'],['happiness','幸福'],['intimacy','亲密度'],['studyMonths','学习剩余时间−'],['careCoupons','免费外出护理次数＋']].filter(([k])=>q[k]).map(([k,label])=>label+(q[k]>0&&!['hours','studyMonths'].includes(k)?'+':'')+q[k]+(k==='hours'?'小时':k==='studyMonths'?'个月':'')).join('，')).join('；');if(redraw){
+  const wrap=el('div',null,'relationship-life-wrap'),canvas=el('div',null,'relationship-life-canvas'),img=el('img');img.src=art;img.alt=title+'。'+(regularBoxes?(r.story||def.story||''):'')+(def.introduction?'我认识另一家咖啡店的合伙人，可以介绍你们认识。认识咖啡店合伙人，初始亲密度'+r.newIndustryContact?.relation+'。':'')+options.map(q=>q.label+'：'+(q.newRegular?'熟客加入关系网，初始亲密度10。':'')+(q.followup==='moving-meal'?'后续：搬完家，一起吃顿饭。':'')+[['hours','自由时间−'],['cash','金钱'],['energy','能量'],['stress','压力'],['happiness','幸福'],['intimacy','亲密度'],['studyMonths','学习剩余时间−'],['careCoupons','免费外出护理次数＋']].filter(([k])=>q[k]).map(([k,label])=>label+(q[k]>0&&!['hours','studyMonths'].includes(k)?'+':'')+q[k]+(k==='hours'?'小时':k==='studyMonths'?'个月':'')).join('，')).join('；');if(redraw){
    canvas.classList.add('relationship-redraw');
    if(def.role==='经理')canvas.classList.add('relationship-manager-card');
    if(!r.story||f)img.src='assets/relationships/redraw/'+redrawKey+'.webp';
@@ -103,7 +111,7 @@
    canvas.append(scene);
   }
   if(!redraw&&!f&&def.payMode){const live=el('div',null,'relationship-live-pay '+def.payMode),q=r.quotes[0];live.append(el('span',def.payMode==='pickup'?'额外工资':'工资＋小费'),el('strong','+'+priceText(q.cash)));canvas.append(live);}
-  if(!['房东','同事','经理','宠友','同学'].includes(def.role))wrap.append(el('p',(r.role||def.role)+'：'+r.personName,'relationship-life-person'));
+  if(!['房东','同事','经理','宠友','同学','熟客'].includes(def.role))wrap.append(el('p',(r.role||def.role)+'：'+r.personName,'relationship-life-person'));
   if(def.role==='同学')wrap.classList.add('relationship-classmate-card');
   wrap.append(canvas);
   if(!f&&options[0]?.studyMonths&&EducationPlans.current(state.study))wrap.append(el('p','接受帮助前，需先付清剩余学费 '+EducationPlans.balance(state.study).toLocaleString('en-US',{style:'currency',currency:'USD'})+'；结清与帮助效果一并保存。','relationship-life-person'));
