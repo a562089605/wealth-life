@@ -377,3 +377,77 @@
 .relationship-redraw-effect-text strong{font:700 clamp(14px,4.4cqw,25px)/1.1 system-ui,sans-serif;overflow-wrap:anywhere}
 .relationship-redraw-effect-text small{font-size:.65em}
 .relationship-redraw-icon img{display:block;width:clamp(21px,7cqw,36px);height:auto}
+
+/* Manager cards use the pet-event paper and frame with compact option ribbons. */
+.relationship-redraw.relationship-manager-card {
+ position:relative;
+ isolation:isolate;
+ border:0;
+ border-radius:22px;
+ padding:16px 16px 18px;
+ background:#fff5de url('assets/finance/paper.webp') center;
+ color:#25462b;
+}
+.relationship-manager-card::before {
+ content:"";
+ position:absolute;
+ inset:0;
+ pointer-events:none;
+ z-index:-1;
+ border:20px solid transparent;
+ border-image:url('assets/pets/events/dog-unwell-frame.webp') 28 / 20px round;
+ mix-blend-mode:multiply;
+}
+.relationship-redraw.relationship-manager-card .relationship-redraw-tag {
+ background:#344c39;color:#fff7e4;letter-spacing:.05em;margin-bottom:4px;
+}
+.relationship-redraw.relationship-manager-card h2 {
+ font-size:clamp(25px,7.3cqw,37px);margin:6px 0 10px;
+}
+.relationship-redraw.relationship-manager-card>img {border-radius:12px 14px 11px 13px}
+.relationship-redraw.relationship-manager-card .relationship-redraw-note {
+ font-size:13px;margin:7px 0 0;color:#586145;
+}
+.relationship-redraw.relationship-manager-card .relationship-redraw-story {
+ margin:8px 3px 14px;color:#33482d;
+}
+.relationship-redraw.relationship-manager-card .relationship-redraw-option {
+ padding:0 0 5px;overflow:hidden;border:1px solid #9c8555;
+ border-radius:13px 11px 14px 12px;background:#fff2d0;
+}
+.relationship-redraw.relationship-manager-card .relationship-redraw-option+.relationship-redraw-option {
+ border-color:#8c9c77;background:#ecf0d9;
+}
+.relationship-manager-card .relationship-redraw-label {
+ background:#665134;color:#fffae8;padding:8px 9px;text-align:left;
+ font-size:clamp(17px,5.3cqw,27px);font-weight:700;
+}
+.relationship-manager-card .relationship-redraw-option+.relationship-redraw-option .relationship-redraw-label {
+ background:#3f5846;
+}
+.relationship-redraw.relationship-manager-card .relationship-redraw-effects {
+ display:flex;flex-wrap:wrap;gap:4px;padding:0 5px;margin-top:5px;
+}
+.relationship-redraw.relationship-manager-card .relationship-redraw-metric {
+ display:flex;flex:1 1 auto;justify-content:center;gap:3px;min-height:27px;
+ background:#fffaea;border-radius:5px;padding:3px 4px;
+}
+.relationship-manager-card .relationship-redraw-effect-text {
+ display:flex;align-items:baseline;column-gap:4px;
+ font:500 clamp(10px,3.12cqw,13px)/1.25 system-ui,sans-serif;
+}
+.relationship-redraw.relationship-manager-card .relationship-redraw-effect-text strong {
+ font:700 12px/1.25 system-ui,sans-serif;
+ font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.relationship-redraw.relationship-manager-card .relationship-redraw-icon {
+ display:grid;place-items:center;flex:none;width:16px;height:17px;
+ color:#775935;font:700 14px/1 "DejaVu Sans",sans-serif;
+}
+.relationship-manager-card .relationship-redraw-icon img {display:none}
+.relationship-manager-card .relationship-redraw-icon.hours::before {content:"◷"}
+.relationship-manager-card .relationship-redraw-icon.intimacy::before {content:"♧"}
+.relationship-manager-card .relationship-redraw-icon.stress::before {content:"≈"}
+.relationship-manager-card .relationship-redraw-icon.energy::before {content:"ϟ"}
+.relationship-manager-card .relationship-redraw-icon.cash::before {content:"$"}
+.relationship-manager-card .relationship-redraw-icon.happiness::before {content:"☼"}
