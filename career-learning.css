@@ -1530,3 +1530,55 @@ body.career-pages-open{overflow:hidden}.career-overlay{position:fixed;inset:0;z-
  object-fit: cover;
  transform: none;
 }
+
+.cafe-equity-invitation.career-crayon-cards.career-fixed {
+ .career-paper {
+  height: auto;
+  max-height: min(780px, calc(100dvh - 24px));
+ }
+ .career-scroll-body { padding: 8px 6px 4px; }
+ .career-scroll-rail:has(.career-scroll-thumb[aria-disabled="true"]) { display: none; }
+ .career-scroll-viewport:has(.career-scroll-thumb[aria-disabled="false"]) .career-scroll-body { padding-right: 20px; }
+ .career-scroll-body > .cafe-equity-valuation {
+  display: block;
+  margin: 0 0 6px;
+  padding: 0;
+ }
+ .cafe-equity-valuation h2 {
+  width: fit-content;
+  margin: 0 auto 6px;
+ }
+ .cafe-equity-valuation .career-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-height: 52px;
+  padding: 9px 12px;
+ }
+ .cafe-equity-valuation .career-row > span:last-child {
+  color: #604321;
+  font-size: clamp(15px, 5vw, 23px);
+  text-align: right;
+ }
+ .career-scroll-body > .career-primary:not(:disabled) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-inline: 15px;
+  border: 1px solid #43592c;
+  background: #596c3e url("assets/finance/paper.webp");
+  background-blend-mode: multiply;
+  color: #fff6dc;
+  box-shadow: inset 0 0 0 2px #f5ecc54d, 0 2px 0 #35462230;
+ }
+ .career-scroll-body > .career-primary:not(:disabled)::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-top: 2px solid currentColor;
+  border-right: 2px solid currentColor;
+  transform: rotate(45deg);
+ }
+}

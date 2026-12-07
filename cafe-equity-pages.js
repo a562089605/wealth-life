@@ -19,7 +19,7 @@
   const ready=E.eligible(state);
   offer.classList.add('cafe-equity-valuation');
   p.row(offer,'当期整店估值',money(E.valuation(E.current(state))));
-  status(p,ready?'确认时锁价，次月起按新股比参与分红。估值和分红随经营变化。':'实际担任店长满 1 个月后可购买门店股权。');
+  if(!ready)status(p,'实际担任店长满 1 个月后可购买门店股权。');
   p.button('查看买入档位',()=>trade(id,'purchase'),{primary:true,disabled:!ready});
   show(p);
  }
