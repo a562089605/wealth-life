@@ -129,3 +129,37 @@
 /* The approved room calendar contains a sample date. Cover the entire label with the live calendar. */
 #roomView:not(.room-school-apartment) .room-date {left:23%;width:54%;top:2.9%;height:7.5%}
 #roomView.room-family .room-date {left:25%;width:50%;top:1.9%;height:7.7%}
+
+#roomView.room-teacher-illustrated .room-canvas {
+ aspect-ratio:var(--teacher-room-ratio);
+ width:min(100vw,calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))*var(--teacher-room-ratio)));
+}
+#roomView.room-teacher-illustrated .room-date {
+ left:23%;width:54%;top:3%;height:7.5%;background:#fff0d5;border-radius:5cqw;
+}
+#roomView.room-teacher-illustrated .room-date::before {display:none}
+#roomView.room-teacher-illustrated .room-status {top:12%}
+#roomView.room-teacher-illustrated .room-menu,
+#roomView.room-teacher-illustrated .room-hotspot {
+ display:grid;place-items:center;
+ min-width:44px;min-height:44px;
+ color:#194b32;background:#fff0d5;border:1px solid #a48d54;
+ font:700 clamp(12px,3.4cqw,20px)/1.15 system-ui,sans-serif;
+}
+#roomView.room-teacher-illustrated .room-menu {top:3%;right:4%;font-size:clamp(18px,5cqw,25px)}
+#roomView.room-teacher-illustrated .room-work {left:4%;top:40%;width:19%}
+#roomView.room-teacher-illustrated .room-study {left:25%;top:30%;width:19%}
+#roomView.room-teacher-illustrated .room-rest {left:53%;top:32%;width:18%}
+#roomView.room-teacher-illustrated .room-life {left:78%;top:30%;width:19%}
+#roomView.room-teacher-illustrated .room-relations {left:74%;top:59%;width:21%}
+#roomView.room-teacher-illustrated .room-finance {left:13%;top:75%;width:20%}
+#roomView.room-teacher-illustrated .room-pets {left:65%;top:83%;width:21%}
+#roomView.room-teacher-illustrated .room-leave {
+ left:15%;top:92%;width:70%;height:5.3%;
+ color:#17492e;background:#fbd44b;border-color:#94701f;font-size:clamp(15px,4cqw,22px);
+}
+#roomView.room-teacher-illustrated .room-leave::after {content:' →';display:inline}
+#roomView.room-teacher-illustrated .room-leave {display:block}
+@media(orientation:landscape) and (max-height:500px) {
+ #roomView.room-teacher-illustrated .room-canvas {width:min(100vw,416px)}
+}

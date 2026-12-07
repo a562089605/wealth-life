@@ -8,6 +8,11 @@
   studio:'assets/confirmed-20261128/room-studio.webp',
   rent1:'assets/confirmed-20261128/room-apartment.webp'
  };
+ const teacherRooms = {
+  family: {art:'assets/school-career/teacher-home-family.webp', width:911, height:1726},
+  shared: {art:'assets/school-career/teacher-home-shared.webp', width:910, height:1727},
+  studio: {art:'assets/school-career/teacher-home-studio.webp', width:922, height:1706}
+ };
  window.roomArtworkForHousing=housing=>Object.hasOwn(roomArtwork,housing)?roomArtwork[housing]:roomArtwork.rent1;
  function activeGame(){return !!state&&!el('game').classList.contains('hidden');}
  function syncRoom(){
@@ -41,7 +46,12 @@
    el('game').append(box);
   }
   const apartment=state.housing==='rent1',studio=state.housing==='studio',shared=state.housing==='shared',family=state.housing==='family';
-  const schoolApartment=apartment&&!!window.SchoolCareer?.role(state.job);
+  const school=!!window.SchoolCareer?.role(state.job);
+  const schoolApartment=school&&apartment;
+  const teacherRoom=school&&Object.hasOwn(teacherRooms,state.housing)?teacherRooms[state.housing]:null;
+  box.classList.toggle('room-teacher-illustrated',!!teacherRoom);
+  if(teacherRoom)box.style.setProperty('--teacher-room-ratio',teacherRoom.width+'/'+teacherRoom.height);
+  else box.style.removeProperty('--teacher-room-ratio');
   box.classList.toggle('room-school-apartment',schoolApartment);
   box.classList.toggle('room-apartment',apartment);
   box.classList.toggle('room-studio',studio);
@@ -49,9 +59,10 @@
   box.classList.toggle('room-family',family);
   const img=box.querySelector('.room-canvas>img');
   // Use the approved corgi scene as the default art without selecting housing.
-  const src=schoolApartment?'assets/school-career/teacher-apartment.webp':window.roomArtworkForHousing(state.housing);
+  const src=teacherRoom?.art??(schoolApartment?'assets/school-career/teacher-apartment.webp':window.roomArtworkForHousing(state.housing));
   if(img.getAttribute('src')!==src)img.setAttribute('src',src);
-  img.width=family?935:853;img.height=family?1683:1844;
+  img.width=teacherRoom?.width??(family?935:853);img.height=teacherRoom?.height??(family?1683:1844);
+  img.alt=teacherRoom?'暖色蜡笔插画：小学教师在房间阅读，柯基在地毯上休息。':'温暖的手绘房间：人物在沙发阅读，柯基在地毯上休息。';
   box.classList.toggle('room-default',!(apartment||studio||shared||family));
   el('roomHousingTitle').textContent=(family?'与家人同住':shared?'合租':studio?'Studio':apartment?'小公寓':'房屋')+' · 本月安排';
   const values=[priceText(state.cash),state.happiness??0,state.stress??0,currentCareerTime().free+'小时',state.energy??0];
