@@ -959,7 +959,6 @@ body.career-pages-open{overflow:hidden}.career-overlay{position:fixed;inset:0;z-
  scrollbar-color:#91a565 #e7d9b6;
 }
 
-.career-hobby-menu .career-paper { border-color:#87543c; }
 .career-hobby-menu .career-hobby-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 
 /* Approved barista page artwork. Player data stays in the original controls. */
@@ -1115,19 +1114,38 @@ body.career-pages-open{overflow:hidden}.career-overlay{position:fixed;inset:0;z-
 .career-approved-profile.career-fixed .career-job-summary > .career-row:nth-of-type(3) { inset-inline:36% 34%; }
 .career-approved-profile.career-fixed .career-job-summary > .career-row:nth-of-type(4) { inset-inline:68% 1%; }
 
-:is(.career-skills-room,.career-hobby-menu) .career-paper{border:5px double #375b36;background-color:#fff4d9;overflow-y:auto;overscroll-behavior:contain}
+.career-skills-room .career-paper{border:5px double #375b36;background-color:#fff4d9;overflow-y:auto;overscroll-behavior:contain}
+.career-hobby-menu .career-paper{
+ border:3px solid #a77e60;
+ border-radius:28px 25px 29px 24px;
+ background:linear-gradient(#fff9ed99,#fff9ed99),#fff8e7 url("assets/finance/paper.webp") repeat;
+ overflow-y:auto;
+ overscroll-behavior:contain;
+}
+.career-hobby-menu .career-skills-heading header button{background:#edf0d7;border-color:#a5ad7c}
+.career-hobby-menu .career-skills-heading h1{
+ background:linear-gradient(transparent 86%,#edce87 86% 94%,transparent 94%);
+}
+.career-hobby-menu :is(.career-scene,.career-thumb) img{filter:saturate(.85) contrast(.94) brightness(1.035)}
 :is(.career-skills-room,.career-hobby-menu) .career-content{flex:none;overflow:visible}
 .career-hobby-menu .career-scene{aspect-ratio:3.5;margin:0 10px;border-radius:14px}
 .career-hobby-menu .career-content{padding:8px 10px 12px}
-.career-hobby-menu .career-hobby-grid{overflow:visible;scrollbar-gutter:auto;gap:5px;padding:5px;background:#e6edbf;border-radius:13px}
-.career-hobby-menu .career-hobby-grid .career-choice{display:grid;grid-template-columns:minmax(32px,40%) minmax(0,1fr) auto;align-items:center;gap:3px;min-height:58px;padding:4px;border:1px solid #829353;border-radius:11px;background:#fff4d9;text-align:left}
+.career-hobby-menu .career-hobby-grid{overflow:visible;scrollbar-gutter:auto;gap:5px;padding:5px;background:#eff1d9;border-radius:13px}
+.career-hobby-menu .career-hobby-grid .career-choice{display:grid;grid-template-columns:minmax(32px,40%) minmax(0,1fr) auto;align-items:center;gap:3px;min-height:58px;padding:4px;border:1px solid #b7bc91;border-radius:11px;background:#fff8e7;text-align:left}
 .career-hobby-menu .career-choice .career-thumb{width:100%;height:49px;aspect-ratio:auto}
 .career-hobby-menu .career-choice .career-thumb img{width:100%;height:100%;object-fit:cover;inset:0}
 .career-hobby-menu .career-choice>span{padding:0;min-width:0}
 .career-hobby-menu .career-choice strong{font:700 clamp(13px,3.6vw,21px)/1.14 WealthHand,KaiTi,serif;overflow-wrap:anywhere}
-.career-hobby-menu .career-choice small{display:inline-block;margin-top:3px;padding:1px 4px;border-radius:9px;background:#d5e3a4;font:600 clamp(10px,2.9vw,14px)/1.2 system-ui,sans-serif;color:#294b2e}
+.career-hobby-menu .career-choice small{display:inline-block;margin-top:3px;padding:1px 4px;border-radius:9px;background:#e7edce;font:600 clamp(10px,2.9vw,14px)/1.2 system-ui,sans-serif;color:#294b2e}
 .career-hobby-menu .career-choice>.career-skills-arrow{font-size:17px;color:#365b36}
-.career-hobby-menu .career-content .career-back{background:#f9da83}
+.career-hobby-menu .career-content .career-back{
+ display:block;width:max-content;max-width:100%;margin:12px auto 0;
+ background:#e9edcf;border:1.5px solid #95a273;border-radius:999px;color:#365334;
+ font-family:WealthHand,KaiTi,serif;font-size:21px;min-height:46px;padding:6px 22px;
+}
+.career-hobby-menu .career-back::before{
+ content:"←" / "";display:inline-block;margin-inline-end:9px;color:#496644;
+}
 
 .career-approved-profile.career-fixed .career-fixed-heading::after {
  content:"";
