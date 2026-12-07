@@ -22,3 +22,11 @@
 .pet-map-wrap>.pet-solid-button{background:#fff0cb}
 .pet-map-wrap>.pet-message{background:#fff4dc;border-radius:8px;padding:8px}
 .pet-map-wrap>.pet-message:empty{display:none}
+
+
+.pet-map-corgi .pet-map-art{width:100%;margin:0;border-radius:0}
+.pet-map-corgi-crop{height:calc(var(--corgi-story) * var(--corgi-ratio));overflow:hidden}
+.pet-map-corgi-exact{border:0;padding:0;background:none}
+.pet-map-corgi-exact .pet-map-pay{position:absolute;min-height:44px;max-width:none;margin:0;padding:0;border:0;box-shadow:none;background:transparent;color:transparent;font-size:0}
+.pet-map-corgi-exact .pet-map-pay:disabled{background:#fff4d366;opacity:1}
+.pet-map-screen-reader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0;border:0}
