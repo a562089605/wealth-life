@@ -44,17 +44,32 @@
   frame.append(img);
   return frame;
  }
- function stats(items){
+ const forestActivities=new Set(['chat','walk','meal','visit']);
+ const forestStats={'自由时间':'◷','能量':'ϟ','亲密度':'♡','幸福度':'☼','本次幸福度':'☼','花费':'$'};
+ function statIcon(symbol,label){
+  const icon=node('span',symbol,'relationship-stat-icon');
+  icon.dataset.stat=label;
+  icon.setAttribute('aria-hidden','true');
+  return icon;
+ }
+ function forestAction(ctx,label,kind,handler,disabled){
+  const button=ctx.button(label,handler,'relationship-primary activity-'+kind,disabled);
+  button.setAttribute('aria-label',label);
+  return button;
+ }
+ function stats(items,forest=false){
   const list=node('dl',null,'relationship-stats');
   for(const [label,value] of items){
    const pair=node('div');
-   pair.append(node('dt',label),node('dd',value));
+   const term=node('dt',label);
+   if(forest&&forestStats[label])term.prepend(statIcon(forestStats[label],label));
+   pair.append(term,node('dd',value));
    list.append(pair);
   }
   return list;
  }
- function resources(r){
-  return stats([...(r.cost?[['花费',priceText(r.cost)]]:[]),['自由时间','−'+r.hours+' 小时'],['能量','−'+r.energy]]);
+ function resources(r,forest=false){
+  return stats([...(r.cost?[['花费',priceText(r.cost)]]:[]),['自由时间','−'+r.hours+' 小时'],['能量','−'+r.energy]],forest);
  }
  const signed=n=>n<0?'−'+Math.abs(n):'+'+n;
  function freeFor(kind){
@@ -67,15 +82,20 @@
   const ids=[id],back=()=>detail(id),ctx=panel(name,back);
   const q=R.quote(state,kind,ids,{free:freeFor(kind),recovery:recovery()});
   const token=R.token(state,kind,ids);
+  const forest=forestActivities.has(kind);
   ctx.paper.classList.add('relationship-interaction','relationship-confirm');
-  ctx.paper.append(illustration(actionArt[kind]),node('p',p.name+' · '+label(p),'relationship-subtitle'),resources(q));
+  if(forest)ctx.paper.classList.add('relationship-forest-activity');
+  ctx.paper.append(illustration(actionArt[kind]),node('p',p.name+' · '+label(p),'relationship-subtitle'),resources(q,forest));
   if(!q.ok)ctx.paper.append(node('p',q.reason,'relationship-reason'));
-  ctx.paper.append(ctx.button('确认'+name,()=>execute(ctx,kind,ids,token),'relationship-primary',!q.ok),
+  const confirm=()=>execute(ctx,kind,ids,token);
+  ctx.paper.append(forest?forestAction(ctx,'确认'+name,kind,confirm,!q.ok):ctx.button('确认'+name,confirm,'relationship-primary',!q.ok),
    ctx.button('返回联系人',back,'relationship-secondary'));
  }
  function receiptView(r){
   const pane=panel(r.outcomes.length===1?r.outcomes[0].scene:'做客记录',contacts);
+  const forest=forestActivities.has(r.kind);
   pane.paper.classList.add('relationship-interaction','relationship-receipt');
+  if(forest)pane.paper.classList.add('relationship-forest-activity');
   for(const o of r.outcomes){
    const box=node('article',null,'relationship-outcome');
    box.dataset.tone=!o.success?'quiet':o.happiness<0?'mixed':'warm';
@@ -91,19 +111,20 @@
    const scene=SOCIAL_SCENES.find(item=>item.title===o.scene);
    if(o.success&&scene)content.append(node('p',scene.desc,'relationship-scene-note'));
    content.append(stats([['亲密度',signed(o.appliedGain)],
-    ...(r.outcomes.length===1?[['幸福度',signed(r.happinessChange)]]:[])]));
+    ...(r.outcomes.length===1?[['幸福度',signed(r.happinessChange)]]:[])],forest));
    box.append(content);
    pane.paper.append(box);
   }
-  if(r.outcomes.length>1)pane.paper.append(stats([['本次幸福度',signed(r.happinessChange)]]));
-  pane.paper.append(resources(r),pane.button('返回关系网',contacts,'relationship-secondary'));
+  if(r.outcomes.length>1)pane.paper.append(stats([['本次幸福度',signed(r.happinessChange)]],forest));
+  if(!forest)pane.paper.append(resources(r));
+  pane.paper.append(pane.button('返回关系网',contacts,'relationship-secondary'));
  }
  function execute(ctx,kind,ids,token){if(!ctx.valid())return;const result=R.confirm(state,kind,ids,token,{free:freeFor(kind),recovery:recovery(),outcome,save});if(!result.ok){let message=ctx.paper.querySelector('[role=status]');if(!message){message=node('p',null,'relationship-message');message.setAttribute('role','status');ctx.paper.append(message)}message.textContent=result.reason;return;}
   receiptView(result.receipt);
   render();
  }
  function detail(id){const p=person(id);if(!p)return contacts();const ctx=panel(p.name,contacts);
-  ctx.paper.classList.add('relationship-detail','relationship-interaction','relationship-crayon');
+  ctx.paper.classList.add('relationship-detail','relationship-interaction','relationship-crayon','relationship-forest-detail');
   const heading=ctx.paper.querySelector('h1'),hero=node('div',null,'relationship-detail-hero');
   const identity=node('div',null,'relationship-detail-identity');
   heading.before(hero);
@@ -116,7 +137,25 @@
   for(const [kind,name,crop]of (p.relationshipRole==='teacher'?[['teacherChat',p.teacherLabel==='导师'?'与导师聊聊':'与老师聊聊',[60,1245,190,100]]]:[['meal','一起吃饭',[60,1100,190,105]],['chat','聊天',[60,1245,190,100]],['walk','散步交流',[60,1385,190,95]]])){const q=R.quote(state,kind,[id],{free:freeFor(kind),recovery:recovery()}),b=ctx.button('',()=>confirmInteraction(kind,id,name),'relationship-option '+kind,!q.ok),text=node('span');text.append(node('strong',name),node('small',(q.cost?priceText(q.cost)+' · ':'')+q.hours+'小时 · 能量−'+q.energy));b.append(slice(node('span',null,'relationship-option-art'),'contact-detail',...crop),text,node('span','›'));ctx.paper.append(b);if(!q.ok)ctx.paper.append(node('p',q.reason,'relationship-reason'));}
   if(p.relationshipRole!=='teacher')ctx.paper.append(ctx.button('邀请做客',()=>visit([id]),'relationship-primary',p.relation<51));ctx.paper.append(ctx.button('返回关系网',contacts,'relationship-secondary'));
  }
- function visit(ids=[]){const selected=ids.filter(id=>person(id)?.relation>=51),ctx=panel('邀请来家做客',contacts);ctx.paper.classList.add('relationship-interaction','relationship-visit');ctx.paper.append(illustration(actionArt.visit),node('p','邀请 1–5 位亲密度达到 51 的联系人。','relationship-subtitle game-rule-tip'));const list=node('div',null,'relationship-guests');for(const p of state.people.filter(p=>p.relation>=51)){const id=R.identity(p),l=node('label'),input=node('input');input.type='checkbox';input.checked=selected.includes(id);input.disabled=!input.checked&&selected.length>=5;input.onchange=()=>{if(ctx.valid())visit(input.checked?[...selected,id]:selected.filter(x=>x!==id))};l.append(input,node('span',p.name+' · '+label(p)));list.append(l);}ctx.paper.append(list,node('p','已选'+selected.length+'人 · '+priceText(30*selected.length)+' · 整场3小时 · 能量−'+2*selected.length,'relationship-ribbon'));const q=R.quote(state,'visit',selected,{free:currentCareerTime().free,recovery:recovery()}),token=R.token(state,'visit',selected);if(!q.ok)ctx.paper.append(node('p',q.reason,'relationship-reason'));ctx.paper.append(ctx.button('确认邀请',()=>execute(ctx,'visit',selected,token),'relationship-primary',!q.ok),ctx.button('返回关系网',contacts,'relationship-secondary'));
+ function visit(ids=[]){
+  const selected=ids.filter(id=>person(id)?.relation>=51),ctx=panel('邀请来家做客',contacts);
+  ctx.paper.classList.add('relationship-interaction','relationship-visit','relationship-forest-activity');
+  ctx.paper.append(illustration(actionArt.visit),node('p','邀请 1–5 位亲密度达到 51 的联系人。','relationship-subtitle game-rule-tip'));
+  const list=node('div',null,'relationship-guests');
+  for(const p of state.people.filter(p=>p.relation>=51)){
+   const id=R.identity(p),labelRow=node('label'),input=node('input');
+   input.type='checkbox';input.checked=selected.includes(id);input.disabled=!input.checked&&selected.length>=5;
+   input.onchange=()=>{if(ctx.valid())visit(input.checked?[...selected,id]:selected.filter(x=>x!==id));};
+   labelRow.append(input,node('span',p.name+' · '+label(p)));list.append(labelRow);
+  }
+  const summary=node('p',null,'relationship-ribbon relationship-visit-summary');
+  for(const [symbol,text] of [['♧','已选'+selected.length+'人'],['$',priceText(30*selected.length)],['◷','整场3小时'],['ϟ','能量−'+2*selected.length]]){
+   const item=node('span'),icon=node('i',symbol);icon.setAttribute('aria-hidden','true');item.append(icon,text);summary.append(item);
+  }
+  ctx.paper.append(list,summary);
+  const q=R.quote(state,'visit',selected,{free:currentCareerTime().free,recovery:recovery()}),token=R.token(state,'visit',selected);
+  if(!q.ok)ctx.paper.append(node('p',q.reason,'relationship-reason'));
+  ctx.paper.append(forestAction(ctx,'确认邀请','visit',()=>execute(ctx,'visit',selected,token),!q.ok),ctx.button('返回关系网',contacts,'relationship-secondary'));
  }
  $('networkBtn').onclick=function(...args){return inHouse()?contacts():previousNetwork?.apply(this,args)};openSocialPerson=function(i){return inHouse()?state.people?.[i]?detail(R.identity(state.people[i])):contacts():previousPerson(i)};doSocial=function(...args){return inHouse()?false:previousSocial.apply(this,args)};
  const previousClear=clearModals;clearModals=function(){close();return previousClear.apply(this,arguments)};

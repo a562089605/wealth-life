@@ -478,3 +478,163 @@
  margin:0;
  padding:0;
 }
+
+/* Forest contact detail and social activity views. */
+.relationship-overlay .relationship-paper.relationship-forest-detail {
+ --ink:#294633;--paper:#fff5de;--line:#b9a171;
+ position:relative;isolation:isolate;box-sizing:border-box;
+ padding:16px;color:var(--ink);background:var(--paper) url('assets/finance/paper.webp') center;
+ border:1px solid var(--line);border-radius:21px;
+}
+.relationship-paper.relationship-forest-detail::before,.relationship-paper.relationship-forest-detail::after {content:none}
+.relationship-forest-detail .relationship-detail-hero {margin:6px 0 12px;position:relative}
+.relationship-forest-detail .relationship-detail-hero h1 {color:inherit;margin:0;font-size:34px}
+.relationship-forest-detail .relationship-detail-hero .relationship-avatar {flex:none;width:86px;height:86px}
+.relationship-forest-detail .relationship-profile {margin:8px 0 12px}
+.relationship-forest-detail .relationship-profile dd {margin-inline-start:0;overflow-wrap:anywhere}
+.relationship-forest-detail .relationship-detail-actions-heading {margin:12px 0 8px}
+.relationship-forest-detail .relationship-option {min-height:55px}
+.relationship-forest-detail .relationship-option strong {font-size:22px}
+.relationship-forest-detail .relationship-option small {white-space:normal}
+.relationship-forest-detail .relationship-option:disabled {opacity:.68}
+.relationship-forest-detail .relationship-reason {margin:3px 0 7px}
+.relationship-forest-detail .relationship-secondary {margin-top:7px}
+
+.relationship-overlay .relationship-paper.relationship-forest-detail {
+ border:3px solid #6d875b;border-radius:24px 21px 27px 20px;
+ background-color:#f1edcf;box-shadow:inset 0 0 0 3px #e5e5bf;
+}
+.relationship-forest-detail .relationship-detail-hero {
+ background:radial-gradient(ellipse at 13% 5%,#80985d,#3b634c 66%,#305543);
+ display:grid;grid-template-columns:91px minmax(0,1fr);align-items:center;
+ min-height:116px;padding:12px 11px;
+ border-radius:23px 16px 20px 15px;border:1px solid #52734a;
+}
+.relationship-forest-detail .relationship-detail-identity {background:none;max-width:none}
+.relationship-forest-detail .relationship-detail-identity h1 {color:#fff8db}
+.relationship-forest-detail .relationship-detail-hero .relationship-avatar {border:3px solid #f0da8e;border-radius:43% 52% 47% 54%}
+.relationship-forest-detail .relationship-ribbon {background:#dce9a5;color:#2f4934}
+.relationship-forest-detail .relationship-profile {
+ background:#f9f7dd;border:1px solid #a0aa77;border-radius:17px 13px 15px 12px;
+}
+.relationship-forest-detail .relationship-meter {background:#dde8b4;padding:6px;border-radius:35px}
+.relationship-forest-detail .relationship-option {background:#edf1ce;border-color:#93a373;border-radius:16px 12px 16px 11px}
+.relationship-forest-detail .relationship-option.chat {background:#f4e7ad}
+.relationship-forest-detail .relationship-option:disabled {background:#edead6}
+
+.relationship-overlay .relationship-paper.relationship-forest-activity {
+ --ink:#2d4634;--line:#ac9563;
+ box-sizing:border-box;position:relative;isolation:isolate;
+ color:var(--ink);padding:15px 16px 17px;
+ background:#fff4dc url('assets/finance/paper.webp') center;
+}
+.relationship-forest-activity .relationship-illustration img {
+ display:block;width:100%;height:100%;object-fit:cover;object-position:center 55%;
+}
+.relationship-forest-activity .relationship-illustration {height:clamp(125px,39vw,175px);overflow:hidden}
+.relationship-forest-activity .relationship-subtitle {font-size:14px}
+.relationship-forest-activity .relationship-stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.relationship-forest-activity .relationship-stats>div {
+ display:flex;justify-content:space-between;align-items:baseline;
+ gap:5px;padding:7px 8px;color:var(--ink);
+}
+.relationship-forest-activity .relationship-stats dd {white-space:nowrap}
+.relationship-forest-activity .relationship-outcome-person {margin-bottom:7px}
+.relationship-forest-activity .relationship-outcome-content {padding:10px}
+.relationship-forest-activity .relationship-primary,.relationship-forest-activity .relationship-secondary {min-height:44px}
+.relationship-forest-activity .relationship-secondary {margin-top:7px}
+.relationship-overlay .relationship-paper.relationship-forest-activity {
+ border:3px solid #6d875b;border-radius:24px 21px 27px 20px;
+ background-color:#f1edcf;box-shadow:inset 0 0 0 3px #e5e5bf;
+}
+.relationship-forest-activity h1 {
+ color:#fff6dc;background:radial-gradient(ellipse at 13% 5%,#80985d,#3b634c 66%,#305543);
+ border:1px solid #52734a;border-radius:18px 13px 17px 14px;padding:8px 12px;margin:8px 0 11px;
+}
+.relationship-forest-activity .relationship-illustration {border-radius:12px 16px 11px 14px}
+.relationship-forest-activity .relationship-subtitle {
+ background:#e0e8bc;border:1px solid #a5b582;border-radius:15px 10px;
+ width:fit-content;padding:4px 10px;
+}
+.relationship-forest-activity .relationship-outcome {background:#f0f2d8;border-color:#99ad78;border-radius:14px 11px 16px 12px}
+.relationship-forest-activity .relationship-stats>div {background:#f6f7dd;border-color:#acb486;border-radius:11px 8px}
+.relationship-forest-activity .relationship-outcome .relationship-stats>div {background:#dde8b4}
+.relationship-forest-activity .relationship-primary {background:#3d6049;color:#fff6df;border-color:#52734a}
+.relationship-paper.relationship-forest-activity .relationship-illustration {width:100%;max-width:100%;min-width:0;box-sizing:border-box}
+.relationship-paper.relationship-forest-activity .relationship-illustration {height:auto;aspect-ratio:3.32}
+.relationship-paper.relationship-forest-activity .relationship-illustration img {object-position:top center}
+.relationship-forest-activity h1 {
+ background-image:repeating-linear-gradient(111deg,#fff5ca10 0 1px,transparent 1px 4px),
+ radial-gradient(ellipse at 13% 5%,#80985d,#3b634c 66%,#305543);
+}
+.relationship-forest-activity .relationship-primary,
+.relationship-forest-activity .relationship-secondary {
+ position:relative;
+ border-radius:15px 12px 16px 12px;
+ padding:9px 38px;
+}
+.relationship-forest-activity .relationship-primary {
+ background:#3d6049 url('assets/finance/paper.webp') center;
+ background-blend-mode:multiply;
+ border:1px solid #466744;
+ box-shadow:inset 0 0 0 2px #95a77980,0 2px #233c29;
+ color:#fff4d2;
+}
+.relationship-forest-activity .relationship-primary::before {
+ content:"⋯";font:800 18px/16px system-ui,sans-serif;text-align:center;
+ position:absolute;left:12px;top:50%;transform:translateY(-58%);
+ width:24px;height:17px;background:#e6d598;color:#34523b;
+ border-radius:8px 8px 7px 3px;
+}
+.relationship-forest-activity .relationship-secondary {
+ border-color:#a0a47b;background:#f4ebcf;
+ box-shadow:inset 0 0 0 2px #fff9e2;
+}
+.relationship-forest-activity .relationship-secondary::before {
+ color:#395b41;background:#dce5bf;
+}
+.relationship-forest-activity .relationship-stats>div {
+ padding:6px 7px;column-gap:3px;
+}
+.relationship-forest-activity .relationship-stats dt {
+ display:flex;gap:4px;align-items:center;min-width:0;
+}
+.relationship-stat-icon {
+ display:inline-grid;place-items:center;flex:none;width:20px;height:20px;border-radius:46% 52% 43% 49%;
+ background:#e7d9a7;color:#4d6441;font:700 14px/1 "DejaVu Sans",sans-serif;
+}
+.relationship-stat-icon[data-stat="亲密度"] {background:#ead0b4;color:#8b503a}
+.relationship-stat-icon[data-stat="幸福度"] {background:#f0dda2;color:#765b2d}
+.relationship-paper.relationship-forest-activity-polished.relationship-receipt .relationship-outcome {
+ margin-bottom:8px;
+}
+.relationship-paper.relationship-forest-activity-polished.relationship-receipt .relationship-secondary {
+ margin-top:0;
+}
+.relationship-forest-activity .relationship-primary.activity-walk::before {content:"↝"}
+.relationship-forest-activity .relationship-primary.activity-meal::before {content:"♨"}
+.relationship-forest-activity .relationship-primary.activity-visit::before {content:"⌂"}
+.relationship-forest-activity .relationship-guests {margin:9px 0;display:grid;gap:6px}
+.relationship-forest-activity .relationship-guests label {
+ display:flex;align-items:center;gap:8px;min-height:42px;padding:5px 9px;
+ background:#f6f7dd;border:1px solid #acb486;border-radius:11px 8px;color:#324c36;
+}
+.relationship-forest-activity .relationship-guests label:has(input:checked) {background:#dde8b4;border-color:#83995e}
+.relationship-forest-activity .relationship-guests input {accent-color:#42654b}
+.relationship-forest-activity.relationship-visit .relationship-ribbon {
+ padding:6px 9px;margin:7px 0 9px;background:#e6ebc7;color:#304c36;border-radius:9px;
+}
+.relationship-forest-activity.relationship-receipt .relationship-outcome+.relationship-outcome {margin-top:8px}
+.relationship-forest-activity .relationship-stats:has(>div:nth-child(3)) {
+ grid-template-columns:repeat(3,minmax(0,1fr));
+}
+.relationship-forest-activity .relationship-stats:has(>div:nth-child(3))>div {
+ flex-wrap:wrap;justify-content:flex-start;
+}
+.relationship-forest-activity .relationship-stats:has(>div:nth-child(3)) dd {margin-inline-start:auto}
+.relationship-forest-activity .relationship-stats:has(>div:only-child) {grid-template-columns:minmax(0,1fr)}
+.relationship-forest-activity.relationship-visit .relationship-ribbon.relationship-visit-summary {
+ display:flex;justify-content:center;flex-wrap:wrap;gap:6px 10px;margin-bottom:7px;
+}
+.relationship-visit-summary span {display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.relationship-visit-summary i {font:700 13px/1 system-ui;color:#547348}
