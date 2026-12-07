@@ -21,16 +21,42 @@
    social:{story:62,ratio:1.333,button:[15,86,70,11]},
    surprise:{story:75,ratio:1.46,button:[15,88,70,10]},
    accident:{story:63,ratio:1.333,button:[15,86,70,11]}
+  },
+  crocodile:{folder:'redrawn-events/crocodile',
+   companion:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]},
+   unwell:{story:76.42,ratio:1.63478,button:[13,91.22,74,6.56]},
+   social:{story:70.98,ratio:1.67826,button:[13,91.36,74,6.39]},
+   surprise:{story:79.42,ratio:1.50000,button:[13,90.43,74,7.15]},
+   accident:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]}
+  },
+  gecko:{folder:'redrawn-events/gecko',
+   companion:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]},
+   unwell:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]},
+   social:{story:70.98,ratio:1.67826,button:[13,91.36,74,6.39]},
+   surprise:{story:79.42,ratio:1.50000,button:[13,90.43,74,7.15]},
+   accident:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]}
+  },
+  spider:{folder:'redrawn-events/spider',
+   companion:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]},
+   unwell:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]},
+   social:{story:70.98,ratio:1.67826,button:[13,91.36,74,6.39]},
+   surprise:{story:79.42,ratio:1.50000,button:[13,90.43,74,7.15]},
+   accident:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]}
+  },
+  tortoise:{folder:'redrawn-events/tortoise',
+   companion:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]},
+   unwell:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]},
+   social:{story:70.98,ratio:1.67826,button:[13,91.36,74,6.39]},
+   surprise:{story:79.42,ratio:1.50000,button:[13,90.43,74,7.15]},
+   accident:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]}
+  },
+  chameleon:{folder:'redrawn-events/chameleon',
+   companion:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]},
+   unwell:{story:76.42,ratio:1.63478,button:[13,91.22,74,6.56]},
+   social:{story:70.98,ratio:1.67826,button:[13,91.36,74,6.39]},
+   surprise:{story:79.42,ratio:1.50000,button:[13,90.43,74,7.15]},
+   accident:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]}
   }
- };
- const storyBottom={
-  dog:{companion:70,social:65,surprise:74.5,accident:65.5},
-  cat:{companion:68,social:66,surprise:74.5,accident:61.5},
-  crocodile:{companion:67,social:65,surprise:74.5,accident:64.5},
-  gecko:{companion:68.5,social:67,surprise:74.5,accident:67},
-  spider:{companion:67.5,social:65.5,surprise:73.5,accident:65.5},
-  tortoise:{companion:67,social:65,surprise:74.5,accident:66},
-  chameleon:{companion:66.5,social:67,surprise:75,accident:66.5}
  };
  function effectTile(icon,label,value,good){
   const tile=el('div','','pet-map-effect '+(good?'pet-map-effect-good':'pet-map-effect-cost'));
@@ -47,7 +73,6 @@
   const card=el('div','','pet-map-card');wrap.append(card);
   const picture=el('img','','pet-map-art');picture.alt='';
   const art=P.cardForRecord(r),medical=q.medical??['unwell','injury'].includes(r.id);
-  const clinic=art?.kind==='unwell';
   const approved=approvedCards[art?.species],paint=approved?.[art?.kind];
   // Existing saved quotes and insurance can differ from the printed reference.
   const exact=paint&&q.title===art.title&&q.button===art.button&&
@@ -67,27 +92,15 @@
     crop.style.setProperty('--approved-ratio',paint.ratio);
     crop.append(picture);card.append(crop);
    }
-  }else if(art&&!clinic){
-   const painted=el('div','','pet-map-painted');
-   painted.style.setProperty('--pet-story-bottom',storyBottom[art.species][art.kind]*1.5+'cqw');
-   picture.src=art.art;picture.alt=q.title;
-   painted.append(picture);card.append(painted);
   }else{
    card.append(el('p','生活事件卡 · 宠物','pet-map-category'),el('h2',q.title));
-   if(clinic){
-    picture.src=q.species==='dog'?'assets/pets/events/dog-unwell-clinic.webp':'assets/pets/clinic/'+q.species+'.webp';
-    card.append(picture);
-    if(q.species==='dog')card.append(el('p','你发现家里的柯基精神不太好，食欲也比平时差。带它去看看医生，确认一下状况吧。','pet-map-story'));
-   }else{
-    const hero=el('div','','pet-map-portrait');
-    picture.src='assets/pets/success-'+q.species+'-20261104.webp';hero.append(picture);
-    card.append(hero,el('p',q.petName+(r.id==='unwell'?'有些不舒服，带它去看看医生吧。':r.id==='injury'?'玩耍时受伤了，带它去处理伤口吧。':'不小心弄坏了家里的东西，需要收拾和更换。'),'pet-map-story'));
-   }
+   const hero=el('div','','pet-map-portrait');
+   picture.src='assets/pets/success-'+q.species+'-20261104.webp';hero.append(picture);
+   card.append(hero,el('p',q.petName+(r.id==='unwell'?'有些不舒服，带它去看看医生吧。':r.id==='injury'?'玩耍时受伤了，带它去处理伤口吧。':'不小心弄坏了家里的东西，需要收拾和更换。'),'pet-map-story'));
   }
-  if(clinic&&!paint)card.append(el('h3','本次看诊预计消耗'));
   const effects=el('dl','','pet-map-effects');
   const signed=n=>(n<0?'−':'+')+Math.abs(n);
-  if(q.gross||q.cost||clinic)effects.append(effectTile('cash',medical?'预计自付':'现金',medical?priceText(q.cost):'−'+priceText(q.cost).replace(/\.00$/,''),q.cost===0));
+  if(q.gross||q.cost||r.id==='unwell')effects.append(effectTile('cash',medical?'预计自付':'现金',medical?priceText(q.cost):'−'+priceText(q.cost).replace(/\.00$/,''),q.cost===0));
   if(q.hours)effects.append(effectTile('time','自由时间','−'+q.hours+'h',false));
   if(q.energy)effects.append(effectTile('energy','能量',signed(q.energy),q.energy>0));
   if(q.happiness)effects.append(effectTile('happiness','幸福度',signed(q.happiness),q.happiness>0));
