@@ -315,3 +315,13 @@ body.painted-screen #game > #paintedView.painted-room-backdrop:not([hidden]) {
 .painted-scene-rest-extra {left:4%;top:18%;width:92%;height:28%}
 .painted-scene-housing-apartment-detail {left:6%;top:22%;width:88%;height:39%}
 .painted-scene-life-overview {left:52%;top:1.2%;width:46%;height:17.8%}
+
+.painted-canvas.teacher-rest {
+ width:min(100vw,calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))*868/1742));
+ aspect-ratio:868/1742;
+}
+.painted-canvas.teacher-rest .rest-stat {--stat-paper:#f8ebd1}
+.painted-canvas.teacher-rest .rest-stat::before {inset:0 2%;filter:blur(.35cqw)}
+@media(orientation:landscape) and (max-height:500px) {
+ .painted-canvas.teacher-rest {width:min(100vw,416px)}
+}

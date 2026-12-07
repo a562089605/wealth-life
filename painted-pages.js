@@ -8,13 +8,15 @@
  function button(action,label,style,disabled=false){return '<button type="button" class="painted-hotspot" data-painted="'+action+'" aria-label="'+esc(label)+'" style="'+style+'" '+(disabled?'disabled':'')+'>'+esc(label)+'</button>';}
  function patch(text,style,kind=''){return '<div class="painted-value '+kind+'" style="'+style+'">'+esc(text)+'</div>';}
  const image=name=>'<img class="painted-image" src="'+(name==='rest'?'assets/pages/rest-corgi-20261117.webp':'assets/pages/'+name+'-20261101.webp')+'" width="853" height="1844" alt="'+({rest:'休息安排：人物在绿色沙发上休息，柯基睡在旁边',housing:'四种住房选择',family:'与家人同住：阳光照进绿色格纹床铺的卧室'}[name]||'生活与住房详情')+'">';
- function stats(name){
+ function stats(name,teacherRest=false){
   const free=currentCareerTime().free+'h';
   const health=Math.round(state.health),energy=Math.round(state.energy);
   const happiness=Math.round(state.happiness),stress=Math.round(state.stress);
   if(name==='rest'){
-   return [[free,7.1],[energy,25.9],[stress,43.5],[health,61.3],[happiness,79.4]]
-    .map(([value,left])=>patch(value,'left:'+left+'%;top:60%;width:14.5%;height:2.7%','rest-stat')).join('');
+   const positions=teacherRest?[8.5,26.35,43.65,61,78.5]:[7.1,25.9,43.5,61.3,79.4];
+   const top=teacherRest?61.65:60;
+   return [free,energy,stress,health,happiness]
+    .map((value,i)=>patch(value,'left:'+positions[i]+'%;top:'+top+'%;width:14.5%;height:2.7%','rest-stat')).join('');
   }
   return patch(health,'left:26%;top:27.2%;width:15%;height:4%','life-stat life-stat-health')
    +patch(energy,'left:72%;top:27.2%;width:15%;height:4%','life-stat life-stat-energy')
@@ -79,13 +81,19 @@
   }
   const current=state.housing===detailKey;
   if(page==='detail'&&detailKey==='shared'&&!current){box.innerHTML=sharedReservation();return;}
-  let html=image(page==='life'?'life-monthly-bill':page==='detail'?detailAssets[detailKey][current?1:0]:page);
-  const approvedScene=page==='rest'&&window.SchoolCareer?.role(state.job)?'rest-extra':page==='life'?'life-overview':page==='detail'&&detailKey==='rent1'?'housing-apartment-detail':null;
+  const teacherRest=page==='rest'&&!!window.SchoolCareer?.role(state.job);
+  let html=teacherRest
+   ? '<img class="painted-image" src="assets/school-career/teacher-rest.webp" width="868" height="1742" alt="休息安排：小学教师在橄榄绿沙发上休息，柯基睡在旁边">'
+   : image(page==='life'?'life-monthly-bill':page==='detail'?detailAssets[detailKey][current?1:0]:page);
+  const approvedScene=page==='life'?'life-overview':page==='detail'&&detailKey==='rent1'?'housing-apartment-detail':null;
   if(approvedScene)html+='<img class="painted-approved-scene painted-scene-'+approvedScene+'" src="assets/confirmed-20261128/'+approvedScene+'.webp" alt="">';
   if(page==='rest'){
    const missing=restMissing();restQuote={cycle:state.month,count:monthlyRest().entries.length};
-   html+=stats(page)+button('room','返回房屋','left:3%;top:2.2%;width:25%;height:4%')+button('rest-confirm','确认休息4小时','left:11%;top:84.7%;width:78%;height:5%',!!missing.length)+button('room','返回房屋','left:11%;top:90.5%;width:78%;height:5%');
-   html+='<div class="painted-preview-cover" style="left:30%;top:96%;width:40%;height:2.5%"></div>';
+   html+=stats(page,teacherRest)
+    +button('room','返回房屋',teacherRest?'left:4%;top:3.9%;width:24%;height:3.6%':'left:3%;top:2.2%;width:25%;height:4%')
+    +button('rest-confirm','确认休息4小时',teacherRest?'left:11.6%;top:86.6%;width:76.6%;height:5.6%':'left:11%;top:84.7%;width:78%;height:5%',!!missing.length)
+    +button('room','返回房屋',teacherRest?'left:11.6%;top:92.9%;width:76.6%;height:5.3%':'left:11%;top:90.5%;width:78%;height:5%');
+   if(!teacherRest)html+='<div class="painted-preview-cover" style="left:30%;top:96%;width:40%;height:2.5%"></div>';
    if(missing.length)html+='<div class="painted-alert" role="status">'+esc(missing.join('；'))+'</div>';
   }else if(page==='life'){
    html+=patch(townCalendar(),'','painted-date')+stats(page);
@@ -159,7 +167,7 @@
    if(!occupied&&family&&booked)html+=button('cancel-move','取消预约','left:30%;top:81%;width:40%;height:3%');
    if(!occupied&&state.cash<q.total)html+='<div class="painted-alert" role="status">可用现金不足，尚需 '+esc(money(q.total-state.cash))+'</div>'+button('funding','筹措住房资金','left:18%;top:79%;width:64%;height:4%');
   }
-  box.innerHTML='<div class="painted-canvas '+page+'">'+html+'</div>';
+  box.innerHTML='<div class="painted-canvas '+page+(teacherRest?' teacher-rest':'')+'">'+html+'</div>';
  }
  function open(name){if(!state)return;window.hideRoom?.();clearModals();page=name;townVisible=false;el('game').classList.remove('v24-running');document.body.classList.remove('town-map');draw();}
  window.openLifeOverview=()=>open('life');
