@@ -163,7 +163,8 @@ body:has(#dreamOpening) .wl-home-brand {
 }
 
 #dreamOpening .dream-description {
- margin: 14px 0 0;
+ grid-column: 1 / -1;
+ margin: 0;
  padding: 12px 15px;
  border-left: 3px solid #789268;
  border-radius: 8px;
