@@ -204,7 +204,7 @@ function settleMonthUnsafe(){
  s.lastSettlement=settlement;s.history.push(settlement);
  if(typeof finalizeCoffeeMonth==='function')finalizeCoffeeMonth(settlement);
  globalThis.SchoolCareer?.deliver(s,settlement);
- globalThis.CafeEquity?.deliver(s);
+ globalThis.CafeEquity?.deliver(s,settlement);
  if(typeof completeCashAudit==='function')completeCashAudit(settlement);
  if(typeof DreamGoals!=='undefined')DreamGoals.recordMonth(s,settlement);
  const dreamWon=typeof recordSavingsVictory==='function'&&recordSavingsVictory();

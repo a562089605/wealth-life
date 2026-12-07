@@ -126,11 +126,11 @@
    if(dividend){s.cash=money(s.cash+dividend);ledger(s,'cafeDividend',month,dividend,id);settlement.cafeDividend=money((settlement.cafeDividend||0)+dividend);}
   }
  }
- function deliver(s){
+ function deliver(s,settlement){
   for(const a of accounts(s)){
    const t=a.trade;
    if(t&&t.effectiveMonth<=s.month){
-    const resignedAtDelivery=!s.job&&s.resignation?.effectiveCycle===t.effectiveMonth&&R.role(s.resignation.job)==='manager';
+    const resignedAtDelivery=!s.job&&settlement?.resignation?.effectiveCycle===t.effectiveMonth&&R.role(settlement.resignation.job)==='manager';
     const canDeliverFirst=E.storeKey(s)===a.id&&!s.retired&&(resignedAtDelivery||R.role(s.job)==='manager'&&!s.unemployedMonths);
     if(t.buy&&t.from===0&&!canDeliverFirst){
      s.cash=money(s.cash+t.amount);ledger(s,'cafeEquityRefund',s.month-1,t.amount,a.id);
