@@ -209,7 +209,7 @@
   const hotspots=studioMorning?[[69.3,12.4,3.7,92.6],[82.8,13.4,3.7,92.6]]:studioRedraw?studioRedrawHotspots[c.id]:c.hotspots;
   const liveHousing=(pool===S||pool===P)&&c.live;
   const live=confirmed||liveHousing;
-  const face=liveHousing?c.art:studioMorning?'assets/confirmed-20261128/studio-morning-crayon.webp':studioRedraw?'assets/confirmed-20261128/studio-'+c.id+'-crayon.webp':confirmed?'assets/confirmed-20261128/'+confirmed+'.webp':(pool===U||pool===P)?c.art:pool===S?(c.art||'assets/shared/'+c.id+'-20261102.webp'):(c.art||asset(c.id));
+  const face=liveHousing?c.art:confirmed?'assets/confirmed-20261128/'+confirmed+'.webp':(pool===U||pool===P)?c.art:pool===S?(c.art||'assets/shared/'+c.id+'-20261102.webp'):(c.art||asset(c.id));
   const back=pool===P?'assets/apartment/back-20261104.webp':pool===U?'assets/studio/back-20261103.webp':pool===S?'assets/shared/back-20261102.webp':asset('back');
   // Before any animation or skip control is shown, persist the exact selected card.
   if(!r.presented&&commit(()=>{r.presented=true;})===false){activeKey=null;return;}

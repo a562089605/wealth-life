@@ -5,7 +5,7 @@
   "id": "morning",
   "title": "晨光正好",
   "desc": "休息日，你睡到自然醒。阳光透过窗帘落在地板上，房间安安静静。今天不用配合谁的安排，整个早晨都属于你。",
-  "art": "assets/studio/morning-20261103.webp",
+  "art": "assets/studio/studio-label-20261207/morning.png",
   "hotspots": [
    [
     76,
@@ -41,7 +41,7 @@
   "id": "cook",
   "title": "小试牛刀",
   "desc": "你翻到一道收藏很久的菜谱，刚好厨房也空着。今天没人催你，也不用迁就别人的口味，要不要试着给自己做顿好吃的？",
-  "art": "assets/studio/cook-20261103.webp",
+  "art": "assets/studio/studio-label-20261207/cook.png",
   "hotspots": [
    [
     68,
@@ -90,7 +90,7 @@
   "id": "corner",
   "title": "属于我的小角落",
   "desc": "窗边一直空着。你想把这里布置成一个舒服的小角落，下班后可以坐下来看看书、发发呆，让房间更有自己的样子。",
-  "art": "assets/studio/corner-20261103.webp",
+  "art": "assets/studio/studio-label-20261207/corner.png",
   "hotspots": [
    [
     74,
@@ -126,7 +126,7 @@
   "id": "cinema",
   "title": "一个人的放映厅",
   "desc": "晚饭后，你翻到一部收藏很久的电影。窝进舒服的位置，今晚看什么、什么时候暂停，都由自己决定。",
-  "art": "assets/studio/cinema-20261103.webp",
+  "art": "assets/studio/studio-label-20261207/cinema.png",
   "hotspots": [
    [
     76,
@@ -162,7 +162,7 @@
   "id": "tea",
   "title": "朋友来做客",
   "desc": "朋友发来消息：“还没去过你的新家呢！”你看看小小的房间，收拾一下，正好可以准备些小零食，和朋友喝个下午茶、聊聊近况。",
-  "art": "assets/studio/tea-20261103.webp",
+  "art": "assets/studio/studio-label-20261207/tea.png",
   "hotspots": [
    [
     76,
@@ -198,7 +198,7 @@
   "id": "gaming",
   "title": "开麦，快乐加倍",
   "desc": "晚上，朋友喊你上线：“就差你了，开麦一起玩！”独住的好处这时格外明显，不用顾虑打扰同屋的人，可以自在地语音聊天，和朋友痛快玩几局。",
-  "art": "assets/studio/gaming-20261103.webp",
+  "art": "assets/studio/studio-label-20261207/gaming.png",
   "hotspots": [
    [
     76,
@@ -234,7 +234,7 @@
   "id": "keepsake",
   "title": "柜子里的小惊喜",
   "desc": "整理柜子时，你翻出一件闲置已久的小物件，保存得还不错。与其继续放着积灰，不如给它找个新去处，或者动手改造，让旧物焕发新意。",
-  "art": "assets/studio/keepsake-20261103.webp",
+  "art": "assets/studio/studio-label-20261207/keepsake.png",
   "hotspots": [
    [
     75,
@@ -270,7 +270,7 @@
   "id": "rain",
   "title": "雨落小窗",
   "desc": "回到家，窗外的雨还在下。关上房门，点亮暖黄的小灯，终于可以把外面的忙碌放下，好好陪自己待一会儿。",
-  "art": "assets/studio/rain-20261103.webp",
+  "art": "assets/studio/studio-label-20261207/rain.png",
   "hotspots": [
    [
     76,
@@ -306,7 +306,7 @@
   "id": "fridge",
   "title": "冰箱里的倒计时",
   "desc": "打开冰箱，你发现前几天买的食材还剩不少，有几样已经不太耐放。趁着还新鲜，得想办法安排一下，免得最后只能扔掉。",
-  "art": "assets/studio/fridge-20261103.webp",
+  "art": "assets/studio/studio-label-20261207/fridge.png",
   "hotspots": [
    [
     76,
@@ -342,7 +342,7 @@
   "id": "keys",
   "title": "钥匙落在屋里",
   "desc": "你出门倒垃圾，门在身后“咔哒”一声关上。摸摸口袋，才发现钥匙忘在了屋里。好在附近的朋友那里，还放着一把备用钥匙。",
-  "art": "assets/studio/keys-20261103.webp",
+  "art": "assets/studio/studio-label-20261207/keys.png",
   "hotspots": [
    [
     76,
@@ -378,7 +378,7 @@
   "id": "call",
   "title": "想找个人说说话",
   "desc": "今天发生了一件小事，你很想讲给谁听。回到家，房间安安静静，你拿起手机，翻到了熟悉的名字。",
-  "art": "assets/studio/call-20261103.webp",
+  "art": "assets/studio/studio-label-20261207/call.png",
   "hotspots": [
    [
     76,
@@ -414,7 +414,7 @@
   "id": "noise",
   "title": "门外的施工声",
   "desc": "难得想在家安静休息，隔壁却传来钻墙声。问过物业，才知道今天还有一阵施工。原定的休息计划，只好临时调整。",
-  "art": "assets/studio/noise-20261103.webp",
+  "art": "assets/studio/studio-label-20261207/noise.png",
   "hotspots": [
    [
     76,
