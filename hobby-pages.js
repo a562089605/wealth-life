@@ -26,6 +26,7 @@
   const ctx=panel(title,'assets/approved-skills/'+id+'.webp',back);
   const {content}=ctx,section=content.closest('.hobby-overlay');
   section.classList.add('approved-skill-card');
+  window.showRoomBehindPanel?.();
   const header=content.querySelector('header');
   header.querySelector('button').textContent='← '+backLabel;
   header.append(content.querySelector('h1'));

@@ -288,3 +288,10 @@
 .approved-skill-card .hobby-primary::after {right:auto;left:calc(100% + 5px)}
 .hobby-overlay.approved-skill-card {display:flex;align-items:center;padding:10px;background:#2c261d66}
 .approved-skill-card .hobby-paper {min-height:0;margin:auto}
+
+.hobby-overlay.approved-skill-card {
+ background: #f5edda url("assets/finance/paper.webp") center;
+}
+body:has(#roomView:not([hidden])) .hobby-overlay.approved-skill-card {
+ background: transparent;
+}
