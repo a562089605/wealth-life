@@ -7,12 +7,21 @@
  function close(){active?.remove();active=null;document.body.classList.remove('pet-pages-open');}
  function persist(){const k=key(slot),raw=localStorage.getItem(k);for(const suffix of ['_before_pet_events_20261105','_before_pet35_20261106']){const bk=k+suffix;if(raw&&!localStorage.getItem(bk))localStorage.setItem(bk,raw);}return save();}
  // Height through the story, as a percentage of each existing painted card.
- const approvedCorgi={
-  companion:{story:52,button:[16,89.8,68,8.4]},
-  unwell:{story:63,button:[16,87.4,68,10]},
-  social:{story:62,button:[16,87.4,68,10]},
-  surprise:{story:68,button:[15,87,70,10]},
-  accident:{story:65,button:[15,87,70,10]}
+ const approvedCards={
+  dog:{folder:'corgi-events',
+   companion:{story:52,ratio:1.502,button:[16,89.8,68,8.4]},
+   unwell:{story:63,ratio:1.417,button:[16,87.4,68,10]},
+   social:{story:62,ratio:1.417,button:[16,87.4,68,10]},
+   surprise:{story:68,ratio:1.466,button:[15,87,70,10]},
+   accident:{story:65,ratio:1.466,button:[15,87,70,10]}
+  },
+  cat:{folder:'silver-events',
+   companion:{story:69,ratio:1.502,button:[16,89,68,9]},
+   unwell:{story:64,ratio:1.333,button:[15,86,70,11]},
+   social:{story:62,ratio:1.333,button:[15,86,70,11]},
+   surprise:{story:75,ratio:1.46,button:[15,88,70,10]},
+   accident:{story:63,ratio:1.333,button:[15,86,70,11]}
+  }
  };
  const storyBottom={
   dog:{companion:70,social:65,surprise:74.5,accident:65.5},
@@ -39,23 +48,23 @@
   const picture=el('img','','pet-map-art');picture.alt='';
   const art=P.cardForRecord(r),medical=q.medical??['unwell','injury'].includes(r.id);
   const clinic=art?.kind==='unwell';
-  const corgi=art?.species==='dog'&&approvedCorgi[art.kind];
+  const approved=approvedCards[art?.species],paint=approved?.[art?.kind];
   // Existing saved quotes and insurance can differ from the printed reference.
-  const exact=corgi&&q.title===art.title&&q.button===art.button&&
+  const exact=paint&&q.title===art.title&&q.button===art.button&&
    ['cost','hours','energy','happiness','stress'].every(field=>(q[field]??0)===(art[field]??0))&&
    !(medical&&q.gross>q.cost)&&(art.kind!=='social'||q.contact&&(q.contact.relation??10)===10);
   if(art)card.dataset.card=art.id;
-  if(corgi){
-   picture.src='assets/pets/corgi-events/'+art.kind+'.webp';picture.alt=q.title;
-   card.classList.add('pet-map-corgi');
+  if(paint){
+   picture.src='assets/pets/'+approved.folder+'/'+art.kind+'.webp';picture.alt=q.title;
+   card.classList.add('pet-map-approved');
    if(exact){
-    card.classList.add('pet-map-corgi-exact');
+    card.classList.add('pet-map-approved-exact');
     card.append(picture);
    }else{
-    const crop=el('div','','pet-map-corgi-crop');
-    crop.style.setProperty('--corgi-story',corgi.story+'cqw');
+    const crop=el('div','','pet-map-approved-crop');
+    crop.style.setProperty('--approved-story',paint.story+'cqw');
     // Convert the printed story cutoff to container width for each source aspect.
-    crop.style.setProperty('--corgi-ratio',art.kind==='companion'?1.502:art.kind==='surprise'||art.kind==='accident'?1.466:1.417);
+    crop.style.setProperty('--approved-ratio',paint.ratio);
     crop.append(picture);card.append(crop);
    }
   }else if(art&&!clinic){
@@ -75,7 +84,7 @@
     card.append(hero,el('p',q.petName+(r.id==='unwell'?'有些不舒服，带它去看看医生吧。':r.id==='injury'?'玩耍时受伤了，带它去处理伤口吧。':'不小心弄坏了家里的东西，需要收拾和更换。'),'pet-map-story'));
    }
   }
-  if(clinic&&!corgi)card.append(el('h3','本次看诊预计消耗'));
+  if(clinic&&!paint)card.append(el('h3','本次看诊预计消耗'));
   const effects=el('dl','','pet-map-effects');
   const signed=n=>(n<0?'−':'+')+Math.abs(n);
   if(q.gross||q.cost||clinic)effects.append(effectTile('cash',medical?'预计自付':'现金',medical?priceText(q.cost):'−'+priceText(q.cost).replace(/\.00$/,''),q.cost===0));
@@ -86,7 +95,7 @@
   if(q.contact)effects.append(effectTile('relation','亲密度',signed(q.contact.relation??10),true));
   if(exact)effects.classList.add('pet-map-screen-reader');
   if(effects.childElementCount)card.append(effects);
-  if(q.contact&&!corgi){
+  if(q.contact&&!paint){
    const c=q.contact,contact=el('p','','pet-map-note');
    contact.append(el('strong','新增联系人'),el('span',c.name+' · '+(c.gender==='female'?'女':'男')+' · '+c.age+'岁 · '+c.job));
    card.append(contact);
@@ -95,7 +104,7 @@
   const status=el('p','','pet-message');status.setAttribute('role','status');
   const pay=el('button',q.button,'pet-solid-button pet-map-pay');pay.type='button';card.append(pay);
   if(exact){
-   for(const [index,property] of ['left','top','width','height'].entries())pay.style[property]=corgi.button[index]+'%';
+   for(const [index,property] of ['left','top','width','height'].entries())pay.style[property]=paint.button[index]+'%';
   }
   function refresh(){const now=record()?.quote;pay.disabled=!valid()||!now||state.cash<now.cost||!r.forced&&currentCareerTime().free<now.hours;}
   pay.onclick=()=>{if(!valid()||pay.disabled)return;pay.disabled=true;const free=currentCareerTime().free;
