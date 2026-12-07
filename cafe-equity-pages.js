@@ -9,6 +9,7 @@
   const p=CareerPages.panel(titles[kind],'partner-'+kind,back);
   p.section.classList.add('cafe-equity-page','career-crayon-cards','cafe-equity-'+kind);
   p.section.querySelector('.career-scene img').src='assets/promotion-crayon/partner-scene.webp';
+  if(kind==='purchase')window.showRoomBehindPanel?.();
   return p;
  }
  function show(p){CareerPages.compactCareer(p);}

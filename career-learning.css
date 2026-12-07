@@ -1582,3 +1582,10 @@ body.career-pages-open{overflow:hidden}.career-overlay{position:fixed;inset:0;z-
   transform: rotate(45deg);
  }
 }
+
+.cafe-equity-purchase.career-overlay.career-fixed {
+ background: #f9efd8 url("assets/finance/paper.webp") center;
+}
+body:has(#roomView:not([hidden])) .cafe-equity-purchase.career-overlay.career-fixed {
+ background: transparent;
+}
