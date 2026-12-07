@@ -80,7 +80,7 @@
   const current=state.housing===detailKey;
   if(page==='detail'&&detailKey==='shared'&&!current){box.innerHTML=sharedReservation();return;}
   let html=image(page==='life'?'life-monthly-bill':page==='detail'?detailAssets[detailKey][current?1:0]:page);
-  const approvedScene=page==='rest'?'rest-extra':page==='life'?'life-overview':page==='detail'&&detailKey==='rent1'?'housing-apartment-detail':null;
+  const approvedScene=page==='rest'&&window.SchoolCareer?.role(state.job)?'rest-extra':page==='life'?'life-overview':page==='detail'&&detailKey==='rent1'?'housing-apartment-detail':null;
   if(approvedScene)html+='<img class="painted-approved-scene painted-scene-'+approvedScene+'" src="assets/confirmed-20261128/'+approvedScene+'.webp" alt="">';
   if(page==='rest'){
    const missing=restMissing();restQuote={cycle:state.month,count:monthlyRest().entries.length};
