@@ -9,12 +9,8 @@
  const accounts=s=>Object.values(s.cafeEquity?.stores||{});
  const current=s=>s.cafeEquity?.stores?.[E.storeKey(s)];
  const position=s=>accounts(s).filter(a=>a.shares||a.trade||a.handover);
- function managerMonths(s){
-  if(Number.isFinite(s.careerStartedAt)&&s.careerStartedAt>=0&&s.careerStartedAt<=s.month)
-   return s.month-s.careerStartedAt;
-  return s.coffee?.progression?.managerMonths||0;
- }
- const eligible=s=>R.role(s.job)==='manager'&&employed(s)&&!s.pendingResignation&&!s.pendingJobChange&&managerMonths(s)>=1;
+ const eligible=s=>R.role(s.job)==='manager'&&employed(s)&&!s.pendingResignation&&!s.pendingJobChange&&
+  (s.coffee?.progression?.managerMonths||0)>=1;
  function account(s,id){
   s.cafeEquity??={stores:{}};
   if(s.cafeEquity.stores[id])return s.cafeEquity.stores[id];
@@ -43,7 +39,7 @@
   if(a?.trade)return {ok:false,reason:'已有一笔股份交易等待交割。'};
   if(!(target===0&&shares>0)&&!(purchaseTargets(a).includes(target)))return {ok:false,reason:shares&&!a.managing?'目前不在店管理，只能增持至 51% 或卖出全部股份。':'请选择更高的持股档位，或卖出全部股份。'};
   const first=!shares,buy=target>shares;
-  if(first&&(id!==E.storeKey(s)||!eligible(s)))return {ok:false,reason:'店长任职第二个月起可购买门店股权。'};
+  if(first&&(id!==E.storeKey(s)||!eligible(s)))return {ok:false,reason:'实际担任店长满 1 个月后可购买门店股权。'};
   if(first&&target<controlShare&&mode!=='manage')return {ok:false,reason:'持股低于 51% 时须自己管理门店。'};
   if(first&&!['manage','shareholder'].includes(mode))
    return {ok:false,reason:'请选择交割后的管理身份。'};

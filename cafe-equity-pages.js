@@ -18,7 +18,7 @@
   const ready=E.eligible(state);
   offer.classList.add('cafe-equity-valuation');
   p.row(offer,'当期整店估值',money(E.valuation(E.current(state))));
-  status(p,ready?'确认时锁价，次月起按新股比参与分红。估值和分红随经营变化。':'店长任职第二个月起可购买门店股权。');
+  status(p,ready?'确认时锁价，次月起按新股比参与分红。估值和分红随经营变化。':'实际担任店长满 1 个月后可购买门店股权。');
   p.button('查看买入档位',()=>trade(id,'purchase'),{primary:true,disabled:!ready});
   show(p);
  }
@@ -68,7 +68,7 @@
    const agreement=p.box('这家店的合伙协议');
    const note=document.createElement('p');
    note.className='career-note';
-   note.textContent='担任店长满 1 个月后可入股。持股低于 '+pct(E.controlShare)+' 时需在店管理，达到 '+pct(E.controlShare)+' 后可自己管理或请店长管理。在店管理有岗位工资，分红取决于门店利润和营运储备，有些月份可能没有分红。';
+   note.textContent='实际担任店长满 1 个月后可入股，整月疗养和失业期间不累计。持股低于 '+pct(E.controlShare)+' 时需在店管理，达到 '+pct(E.controlShare)+' 后可自己管理或请店长管理。在店管理有岗位工资，分红取决于门店利润和营运储备，有些月份可能没有分红。';
    agreement.append(note);
   }
   const insufficient=q.ok&&q.buy&&state.cash<q.amount;
