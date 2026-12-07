@@ -24,13 +24,19 @@
   const next=R.role(pending.to);
   if(!R.working(state)||state.job!==pending.from||!next)return;
   const role=R.roles[next];
-  state.annualSalary=R.promotedPay(state,next);
+  const offer=pending.teacherOffer;
+  if(offer&&next==='manager'){
+   const pay=R.payData(state);
+   pay.payFloors.manager=offer.base;
+   pay.lastAppliedMonth=state.month;
+   state.annualSalary=offer.annual;
+  }else state.annualSalary=R.promotedPay(state,next);
   state.job=role.name;
   state.workHoursPerWeek=role.weekly;
   state.salary=roundCash(state.annualSalary/12);
   state.careerStartedAt=state.month;
   progression[next==='shiftLead'?'shiftMonths':'managerMonths']=0;
-  (state.timeline??=[]).push('晋升'+role.name+'，本月起按新岗位结算');
+  (state.timeline??=[]).push((offer?'入职新店，担任':'晋升')+role.name+'，本月起按新岗位结算');
   settlement.coffeePromotion={job:state.job,salary:state.salary};
  }
  // Old pending job-event quotes remain frozen; new ordinary work does not grant specialist XP.

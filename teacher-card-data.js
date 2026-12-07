@@ -152,5 +152,18 @@ RelationshipCardData.cards.push(...[
         "label": "这次先不去了"
       }
     ]
+  },
+  {
+    id: 'teacher-05-manager-introduction',
+    title: '老师牵线当店长',
+    role: '教师',
+    minIntimacy: 0,
+    managerOffer: true,
+    art: 'assets/relationships/teacher-scenes/teacher-05-manager-introduction.webp',
+    boxes: [],
+    options: [
+      {label:'了解店长岗位',hours:0,energy:0,intimacy:0,happiness:0,stress:0,cash:0},
+      {label:'暂时不考虑，谢谢老师',hours:0,energy:0,intimacy:0,happiness:0,stress:0,cash:0}
+    ]
   }
 ]);

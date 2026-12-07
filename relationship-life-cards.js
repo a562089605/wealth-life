@@ -54,11 +54,20 @@
   const pick=choices[Math.floor(random()*choices.length)];
   return saveCard(s,pick.kind,pick.personId,moveId,opts);
  }
+ function canTakeManagerOffer(s){
+  const R=root.CareerLearningRules;
+  return R?.role(s.job)==='shiftLead'&&!s.coffee?.progression?.pending&&!R.missing(s).length;
+ }
+ function teacherAvailable(s,p){
+  return !!(s.study&&!s.study.paused&&project(s)===p.studyProjectId||
+   s.educationPlans?.graduates?.some(g=>g.id===p.studyProjectId));
+ }
  function eligible(s,p,c,opts={}){
   if(!p||!c||role(p)!==c.role||!Number.isFinite(p.relation)||p.relation<c.minIntimacy||used(s,p.id,c.id))return false;
   if(c.id==='regular-oat-taste'&&!workingInCoffee(s))return false;
   if(c.id==='manager-extra-shifts'&&showedCut(s))return false;
   if(c.regular&&(c.regularMeet||p.id!==regularId(c.regular)))return false;
+  if(c.managerOffer)return teacherAvailable(s,p)&&canTakeManagerOffer(s);
   if(c.role==='教师'&&(!s.study||s.study.paused||p.studyProjectId!==project(s)))return false;
   if(c.role==='同学'&&(!s.study||s.study.paused||!project(s)))return false;
   if(c.role==='经理'&&(!s.job||s.retired||s.unemployedMonths||p.id!==s.relationshipHome?.currentManagerId))return false;
@@ -87,6 +96,11 @@
    if(c.story)r.story=c.story;
    if(meeting)r.newRegular=regularProfile(s,c.regular);
    if(c.role==='教师')r.role=p.teacherLabel||'老师';
+   if(c.managerOffer){
+    const R=root.CareerLearningRules,annual=Math.round(R.annual(s,'manager')*130)/100;
+    r.studyProjectId=null;
+    r.managerOffer={annual,base:annual/(1+R.educationRate(s.education)),from:s.job};
+   }
    if(c.payMode)Object.assign(r.quotes[0],payQuote(s,c));
    if(c.coffeeOnly){r.sourceJob=s.job;r.role=bossLabel(s);}
    if(c.contactPets){const pet=contactPet(s);r.petIdentity=JSON.stringify([pet.careId,pet.id,pet.species,pet.type,pet.adoptMonth]);}
@@ -104,6 +118,19 @@
   if(q.studyMonths&&root.EducationPlans?.current(s.study)&&s.cash<root.EducationPlans.balance(s.study)-q.cash)return {ok:false,reason:'funds'};
   if(s.cash+q.cash<0)return {ok:false,reason:'funds'};
   const def=cards[r.kind];
+  if(def?.managerOffer){
+   if(index===0&&(!canTakeManagerOffer(s)||r.managerOffer?.from!==s.job))return {ok:false,reason:'job'};
+   return atomic(s,()=>{
+    if(index===0){
+     r.status='followup';
+     r.followup={key:'teacher-manager-offer',title:'师兄的店长报价',art:r.art,boxes:[],
+      options:[{label:'确认入职'},{label:'返回介绍卡'}]};
+     return {ok:true,followup:true};
+    }
+    finishMove(s,m,r);
+    return {ok:true};
+   },opts.save)||{ok:false,reason:'save'};
+  }
   if(def?.strictResources&&opts.free<q.hours)return {ok:false,reason:'time'};
   if(s.energy+q.energy<0)return {ok:false,reason:'energy'};
   if(r.kind==='regular-oat-taste'&&!workingInCoffee(s))return {ok:false,reason:'job'};
@@ -127,7 +154,17 @@
    if(q.followup){const k=q.followup==='aircon'?r.airconOutcome:q.followup==='moving-meal'?'moving-meal':'classmate';if(!D.followups[k]||k==='classmate'&&!r.newClassmate)throw Error('missing locked outcome');r.status='followup';r.followup={...copy(D.followups[k]),key:k};}else finishMove(s,m,r);return {ok:true,receipt:r.receipt,followup:r.status==='followup'};
   },opts.save);return result||{ok:false,reason:'save'};
  }
- function confirmFollowup(s,id,opts){const m=s.town?.movement,r=m?.relationshipLifeCard,p=s.people?.find(p=>p.id===r?.personId);if(!r||m.resolved||r.id!==id||r.status!=='followup'||r.month!==s.month||r.moveId!==m.id||!p||!r.followup||typeof opts.save!=='function')return {ok:false,reason:'stale'};
+ function confirmFollowup(s,id,opts,index=0){const m=s.town?.movement,r=m?.relationshipLifeCard,p=s.people?.find(p=>p.id===r?.personId);if(!r||m.resolved||r.id!==id||r.status!=='followup'||r.month!==s.month||r.moveId!==m.id||!p||!r.followup||typeof opts.save!=='function')return {ok:false,reason:'stale'};
+  if(r.followup.key==='teacher-manager-offer'){
+   if(index===1)return atomic(s,()=>{r.status='pending';delete r.followup;return {ok:true,followup:true};},opts.save)||{ok:false,reason:'save'};
+   if(index!==0||!canTakeManagerOffer(s)||r.managerOffer?.from!==s.job)return {ok:false,reason:'job'};
+   return atomic(s,()=>{
+    const R=root.CareerLearningRules;
+    s.coffee.progression.pending={from:s.job,to:R.roles.manager.name,effectiveCycle:s.month+1,cycle:s.month,teacherOffer:copy(r.managerOffer)};
+    finishMove(s,m,r);
+    return {ok:true,receipt:{resultText:'已确认前往师兄的咖啡店任职。当月按原岗位结算，下月起按新店长岗位发薪。'}};
+   },opts.save)||{ok:false,reason:'save'};
+  }
   if(r.studyProjectId&&project(s)!==r.studyProjectId)return {ok:false,reason:'study'};
   if(r.leaseKey&&s.relationshipHome?.leaseKey!==r.leaseKey)return {ok:false,reason:'lease'};
   return atomic(s,()=>{if(r.followup.key==='classmate'){if(!r.newClassmate||s.people.some(p=>p.id===r.newClassmate.id))throw Error('contact');s.people.push(copy(r.newClassmate));}else apply(s,p,r.followup.options[0]);r.followupReceipt={key:r.followup.key,month:s.month,newPersonId:r.newClassmate?.id};finishMove(s,m,r);return {ok:true};},opts.save)||{ok:false,reason:'save'};

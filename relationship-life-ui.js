@@ -33,6 +33,13 @@
   'regular-americano-peach':[[2.2,65.8,95.6,20.9],[2.4,87.9,95.2,9.6]],
   'regular-americano-bread':[[2.2,74,95.6,23.7]]
  };
+ const teacherStories={
+  "teacher-01-after-class-question":"下课后，你对刚才讲的一处内容还有些疑惑。老师正在整理讲义，还没有离开。",
+  "teacher-02-assignment-encouragement":"你拿回批改后的作业，看到老师在旁边写了一句：“这次的思路比之前清楚了，继续保持。”",
+  "teacher-03-revise-assignment":"作业发回来了，老师圈出了几处问题，还留了句话：“这部分再想想，改好后可以再交给我看看。”",
+  "teacher-04-campus-lecture":"老师转发了一场校园公开讲座，主题让你有些兴趣。老师也会到场，你看看时间，正好可以安排。",
+  "teacher-05-manager-introduction":"老师联系你：“你的一位师兄开了家咖啡店，正在找店长。你有兴趣的话，我帮你介绍，你们先聊聊。”"
+ };
  const metricArt={
   hours:'assets/hobby-review/stat-time.webp',
   cash:'assets/hobby-review/stat-cost.webp',
@@ -41,11 +48,11 @@
   happiness:'assets/hobby-review/stat-happiness.webp',
   stress:'assets/hobby-review/stat-stress.webp'
  };
- function drawOption(button,q,def){
+ function drawOption(button,q,def,teacherStyle){
   button.append(el('span',q.label,'relationship-redraw-label'));
   const fields=[
    ['hours','◷','自由时间','小时'],['cash','🪙',def.payMode==='pickup'?'额外工资':def.payMode==='shifts'?'工资＋小费':def.incomeKind==='bonus'?'奖金':q.cash>0?'报酬':'现金',''],
-   ['energy','⚡','能量',''],['intimacy','🌿',def.role+'亲密度',''],['happiness','♥','幸福度',''],
+   ['energy','⚡','能量',''],['intimacy','🌿',def.role==='教师'?'亲密度':def.role+'亲密度',''],['happiness','♥','幸福度',''],
    ['stress','☁','压力',''],['careCoupons','🎟','护理券','张']
   ].filter(([key])=>q[key]);
   if(fields.length){
@@ -55,9 +62,10 @@
     const value=key==='hours'?-q[key]:q[key];
     const metric=el('span',null,'relationship-redraw-metric'),mark=el('span',icon,'relationship-redraw-icon '+key),copy=el('span',null,'relationship-redraw-effect-text');
     mark.setAttribute('aria-hidden','true');
-    if(metricArt[key]){
+    const iconArt=teacherStyle?'assets/relationships/teacher-icons/'+key+'.svg':metricArt[key];
+    if(iconArt){
      const iconImage=el('img');
-     iconImage.src=metricArt[key];iconImage.alt='';mark.replaceChildren(iconImage);
+     iconImage.src=iconArt;iconImage.alt='';mark.replaceChildren(iconImage);
     }
     const amount=el('strong',(value<0?'−':'+')+(key==='cash'?priceText(Math.abs(value)):Math.abs(value)));
     if(unit)amount.append(el('small',unit));
@@ -80,6 +88,9 @@
   const petfriendBoxes=!f&&petfriendArtBoxes[r.kind];
   const regularBoxes=!f&&regularArtBoxes[r.kind];
   const illustratedBoxes=coworkerBoxes||petfriendBoxes||regularBoxes;
+  const teacherStory=f?.key==='teacher-manager-offer'
+   ? '当月按原岗位结算，下月到新店担任店长。小费和奖金按店长原规则计算。'
+   : !f&&teacherStories[r.kind];
   const redraw=!illustratedBoxes&&((!f&&r.story)||redraws[redrawKey]);
   const cardArtFolder='assets/relationships/cards/';
   const art=illustratedBoxes?cardArtFolder+r.kind+(regularBoxes?'-confirmed.webp':petfriendBoxes?'-style-a.webp':'-style-c.webp'):f?f.art:def.introduction?def.art:r.art;
@@ -90,7 +101,17 @@
   const visualBoxes={
    [cardArtFolder+'manager-01-care.webp']:[[3,57,94,23],[3,81,94,18]],
   }[art]||illustratedBoxes||(def.introduction?def.boxes:boxes);
-  const wrap=el('div',null,'relationship-life-wrap'),canvas=el('div',null,'relationship-life-canvas'),img=el('img');img.src=art;img.alt=title+'。'+(regularBoxes?(r.story||def.story||''):'')+(def.introduction?'我认识另一家咖啡店的合伙人，可以介绍你们认识。认识咖啡店合伙人，初始亲密度'+r.newIndustryContact?.relation+'。':'')+options.map(q=>q.label+'：'+(q.newRegular?'熟客加入关系网，初始亲密度10。':'')+(q.followup==='moving-meal'?'后续：搬完家，一起吃顿饭。':'')+[['hours','自由时间−'],['cash','金钱'],['energy','能量'],['stress','压力'],['happiness','幸福'],['intimacy','亲密度'],['studyMonths','学习剩余时间−'],['careCoupons','免费外出护理次数＋']].filter(([k])=>q[k]).map(([k,label])=>label+(q[k]>0&&!['hours','studyMonths'].includes(k)?'+':'')+q[k]+(k==='hours'?'小时':k==='studyMonths'?'个月':'')).join('，')).join('；');if(redraw){
+  const wrap=el('div',null,'relationship-life-wrap'),canvas=el('div',null,'relationship-life-canvas'),img=el('img');img.src=art;img.alt=title+'。'+(regularBoxes?(r.story||def.story||''):'')+(def.introduction?'我认识另一家咖啡店的合伙人，可以介绍你们认识。认识咖啡店合伙人，初始亲密度'+r.newIndustryContact?.relation+'。':'')+options.map(q=>q.label+'：'+(q.newRegular?'熟客加入关系网，初始亲密度10。':'')+(q.followup==='moving-meal'?'后续：搬完家，一起吃顿饭。':'')+[['hours','自由时间−'],['cash','金钱'],['energy','能量'],['stress','压力'],['happiness','幸福'],['intimacy','亲密度'],['studyMonths','学习剩余时间−'],['careCoupons','免费外出护理次数＋']].filter(([k])=>q[k]).map(([k,label])=>label+(q[k]>0&&!['hours','studyMonths'].includes(k)?'+':'')+q[k]+(k==='hours'?'小时':k==='studyMonths'?'个月':'')).join('，')).join('；');if(teacherStory){
+   wrap.classList.add('relationship-teacher-wrap');
+   canvas.classList.add('relationship-redraw','relationship-teacher-card');
+   const scene=el('div',null,'relationship-teacher-scene');
+   img.src='assets/relationships/teacher-scenes/'+r.kind+'.webp';img.alt='';scene.append(img);
+   if(def.managerOffer)scene.classList.add('relationship-teacher-offer-scene');
+   const heading=el('header',null,'relationship-teacher-heading'),stationery=el('img');
+   stationery.src='assets/relationships/teacher-icons/header.svg';stationery.alt='';
+   heading.append(el('h2',title),stationery);
+   canvas.append(heading,scene,el('p',teacherStory,'relationship-redraw-story'));
+  }else if(redraw){
    canvas.classList.add('relationship-redraw');
    if(def.role==='经理')canvas.classList.add('relationship-manager-card');
    if(!r.story||f)img.src='assets/relationships/redraw/'+redrawKey+'.webp';
@@ -111,13 +132,18 @@
    canvas.append(scene);
   }
   if(!redraw&&!f&&def.payMode){const live=el('div',null,'relationship-live-pay '+def.payMode),q=r.quotes[0];live.append(el('span',def.payMode==='pickup'?'额外工资':'工资＋小费'),el('strong','+'+priceText(q.cash)));canvas.append(live);}
-  if(!['房东','同事','经理','宠友','同学','熟客'].includes(def.role))wrap.append(el('p',(r.role||def.role)+'：'+r.personName,'relationship-life-person'));
+  if(!['房东','同事','经理','宠友','同学','熟客','教师'].includes(def.role))wrap.append(el('p',(r.role||def.role)+'：'+r.personName,'relationship-life-person'));
   if(def.role==='同学')wrap.classList.add('relationship-classmate-card');
   wrap.append(canvas);
   if(!f&&options[0]?.studyMonths&&EducationPlans.current(state.study))wrap.append(el('p','接受帮助前，需先付清剩余学费 '+EducationPlans.balance(state.study).toLocaleString('en-US',{style:'currency',currency:'USD'})+'；结清与帮助效果一并保存。','relationship-life-person'));
   const msg=el('p',null,'relationship-life-message');msg.setAttribute('role','status');
   const valid=()=>active===node&&node.isConnected&&state===owner&&slot===chosen&&current()?.id===id&&current()?.status===phase&&state.month===r.month;
-  options.forEach((q,i)=>{const b=el('button',null,redraw?'relationship-redraw-option':'relationship-life-hit');b.type='button';if(redraw){drawOption(b,q,def);}else{b.setAttribute('aria-label',q.label);b.append(el('span',q.label,'relationship-sr'));const box=visualBoxes[i];['left','top','width','height'].forEach((k,j)=>b.style[k]=box[j]+'%');}b.onclick=()=>{if(!valid())return;b.disabled=true;const free=currentCareerTime().free;const opts={free:def.introduction?Math.max(0,free-necessaryPetCareHours()):free,forcedTime:x=>recordForcedEventTime(state,x),graduate:()=>completeEducation(state,state.month,{},true),save};const result=f?C.confirmFollowup(state,id,opts):C.confirm(state,id,i,opts);if(!result.ok){msg.textContent=({funds:'现金不足，请先筹措费用。',time:'自由时间不足，无法完成这个选项。',energy:'能量不足，暂不能接受。',job:'当前工作或上司已变化，不能结算这张工作卡。',pet:'当前没有适用的外出宠物。',study:'学习计划已变化，当前卡片暂不能结算。',lease:'当前租约已变化，当前卡片暂不能结算。'})[result.reason]||'本次未保存，结算已恢复，请重试。';b.disabled=false;if(result.reason==='funds'&&!wrap.querySelector('.relationship-funding')){const fund=el('button','筹措本次费用','relationship-funding');fund.onclick=()=>{if(!valid())return;close();showFundingOptions(Math.max(-q.cash,q.studyMonths&&EducationPlans.current(state.study)?EducationPlans.balance(state.study):0),()=>{if(state===owner&&slot===chosen)open();});};wrap.append(fund);}return;}close();if(result.followup){open();return;}render();if(result.receipt?.resultText){
+  options.forEach((q,i)=>{const b=el('button',null,(redraw||teacherStory)?'relationship-redraw-option':'relationship-life-hit');b.type='button';if(redraw||teacherStory){drawOption(b,q,def,teacherStory);
+   if(def.managerOffer&&i===0&&r.managerOffer){
+    const pay=el('span',null,'relationship-teacher-offer-pay');
+    pay.append(el('span','新店长基础年薪'),el('strong',priceText(r.managerOffer.annual)));
+    b.append(pay);
+   }}else{b.setAttribute('aria-label',q.label);b.append(el('span',q.label,'relationship-sr'));const box=visualBoxes[i];['left','top','width','height'].forEach((k,j)=>b.style[k]=box[j]+'%');}b.onclick=()=>{if(!valid())return;b.disabled=true;const free=currentCareerTime().free;const opts={free:def.introduction?Math.max(0,free-necessaryPetCareHours()):free,forcedTime:x=>recordForcedEventTime(state,x),graduate:()=>completeEducation(state,state.month,{},true),save};const result=f?C.confirmFollowup(state,id,opts,i):C.confirm(state,id,i,opts);if(!result.ok){msg.textContent=({funds:'现金不足，请先筹措费用。',time:'自由时间不足，无法完成这个选项。',energy:'能量不足，暂不能接受。',job:'当前工作或上司已变化，不能结算这张工作卡。',pet:'当前没有适用的外出宠物。',study:'学习计划已变化，当前卡片暂不能结算。',lease:'当前租约已变化，当前卡片暂不能结算。'})[result.reason]||'本次未保存，结算已恢复，请重试。';b.disabled=false;if(result.reason==='funds'&&!wrap.querySelector('.relationship-funding')){const fund=el('button','筹措本次费用','relationship-funding');fund.onclick=()=>{if(!valid())return;close();showFundingOptions(Math.max(-q.cash,q.studyMonths&&EducationPlans.current(state.study)?EducationPlans.balance(state.study):0),()=>{if(state===owner&&slot===chosen)open();});};wrap.append(fund);}return;}close();if(result.followup){open();return;}render();if(result.receipt?.resultText){
    const resultCard=el('section',null,'relationship-life-overlay');active=resultCard;resultCard.setAttribute('role','dialog');resultCard.setAttribute('aria-modal','true');resultCard.setAttribute('aria-label',title);
    const panel=el('div',null,'relationship-life-wrap relationship-redraw');
    const next=el('button','继续','relationship-redraw-option');next.type='button';next.onclick=()=>{close();finish();};
