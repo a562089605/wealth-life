@@ -79,6 +79,7 @@
    canvas.classList.add('relationship-redraw');
    if(!r.story||f)img.src='assets/relationships/redraw/'+redrawKey+'.webp';
    if(approvedScene)img.src='assets/confirmed-20261128/coworker-bookshelf.webp';
+   if(!f&&!r.story&&['coworker-chat','coworker-snack'].includes(redrawKey))img.src='assets/relationships/redraw/'+redrawKey+'-confirmed-20261207.webp';
    img.alt='';
    canvas.append(el('p',def.regular?'熟客关系卡':'关系生活卡 · '+def.role,'relationship-redraw-tag'),el('h2',title),img);
    if(!f&&!r.story){
