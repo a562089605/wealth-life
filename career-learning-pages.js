@@ -592,45 +592,8 @@
  function afterArrival(){const a=state?.homeArrival,r=state?.careerLearning?.receipts?.[state?.month-1];if(!a||a.status!=='completed'||a.fromMonth!==state.month-1||!r||r.shown||state.requiredIncident||isRecoveryMonth(state)||state.gameOver?.final)return false;
   const result=R.atomic(state,()=>{r.shown=true;return {};},save);if(!result.ok)return false;income(r.settlement,true);return true;
  }
- function introduction(){
-  const r=state.town?.movement?.relationshipLifeCard;
-  if(!r||r.kind!=='landlord-introduction'||r.status!=='pending')return false;
-  const q=r.quotes[0],p=panel('牵线介绍业内人士','landlord-introduction',()=>{close();showTown();});
-  p.section.classList.add('landlord-intro');
-  p.section.querySelector('.career-scene img').src='assets/relationships/cards/landlord-introduction-scene.webp?v=20261207-landlord-review1';
-  const tags=node('div',null,'landlord-intro-tags'),category=node('span','关系生活卡');
-  const icon=kind=>{const el=node('i',null,'landlord-intro-icon '+kind);el.setAttribute('aria-hidden','true');return el;};
-  category.prepend(icon('cup'));
-  tags.append(category,node('span','房东'));
-  const title=p.content.querySelector('h1');
-  title.before(tags);
-  title.replaceChildren(node('mark',title.textContent));
-  p.content.append(node('p','房东说：“我认识另一家咖啡店的合伙人，你要是有兴趣，我可以找个时间介绍你们认识。”','landlord-intro-story'));
-  const choice=p.button('',b=>{
-   b.disabled=true;
-   const result=RelationshipLifeCards.confirm(state,r.id,0,{free:Math.max(0,currentCareerTime().free-necessaryPetCareHours()),save});
-   if(!result.ok){p.message.textContent=result.reason==='time'?'自由时间不足。':'本次未保存，请重试。';b.disabled=false;return;}
-   close();render();finish();
-  });
-  choice.className='landlord-intro-choice';
-  choice.setAttribute('aria-label',q.label);
-  const caption=node('span',null,'landlord-intro-caption'),effects=node('span',null,'landlord-intro-effects');
-  caption.append(node('mark',q.label));
-  for(const [kind,label,value] of [
-   ['clock','自由时间','−'+q.hours+' 小时'],
-   ['people','房东亲密度','+'+q.intimacy],
-   ['cup','认识咖啡店合伙人','初始亲密度 '+r.newIndustryContact?.relation]
-  ]){
-   const effect=node('span',null,'landlord-intro-effect');
-   effect.append(icon(kind),node('span',label),node('strong',value));
-   effects.append(effect);
-  }
-  choice.append(caption,effects);
-  p.content.append(p.message);
-  return true;
- }
  openCareerMarket=opportunities;$('jobMarketBtn').onclick=opportunities;
- window.CareerPages={panel,compactCareer,introduction,learning,education,skills,hobbies,management,career,promotion,adjustment,resignation,income,afterArrival,schoolReviewResult,showReadySchoolPromotion,close};
+ window.CareerPages={panel,compactCareer,learning,education,skills,hobbies,management,career,promotion,adjustment,resignation,income,afterArrival,schoolReviewResult,showReadySchoolPromotion,close};
  openEducation=education;openWorkAdjustment=career;openCoffeeCourses=()=>skills('career');previewCoffeePromotion=promotion;confirmCoffeePromotion=()=>R.promote(state,R.promotionToken(state),save).ok;
  $('hobbyBtn').onclick=hobbies;
  // Capture the study hotspot before the legacy listener; all other room actions remain original.
