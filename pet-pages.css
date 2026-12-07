@@ -331,52 +331,27 @@
   background: #fff7e4;
 }
 
-.insurance-approved-body.pet-policy-bill {
- display:flex;
- flex-direction:column;
- padding:0;
- overflow:hidden;
- border-color:#a97b41;
+.pet-paper.pet-policy-paper{
+ border:1px solid #b18b42;border-radius:16px;padding:14px 16px 12px;
+ background:#fff5df url('assets/finance/paper.webp') center;color:#253c20;
+ text-align:center;font:20px/1.25 WealthHand,serif;
 }
-.insurance-approved-pet.insurance-approved-fixed-back > .pet-policy-bill {bottom:10.8%}
-.pet-policy-details {
- flex:1 1 auto;
- min-height:0;
- overflow:auto;
- overscroll-behavior:contain;
- padding:6px 7px;
-}
-.pet-policy-bill .pet-policy-details .stat:nth-child(even) {background:#f8eed4}
-.pet-policy-bill .pet-policy-details .stat.pet-policy-total {
- border-color:#b68b47;
- background:#f7dfa2;
-}
-.pet-policy-details p {margin:5px 0 2px}
-.pet-policy-bill button.pet-policy-action {
- flex:none;
- min-height:38px;
- margin:0;
- border:0;
- border-top:1px solid #ad88474d;
- border-radius:0;
- background:#f8e9c0 url('assets/finance/paper.webp') center !important;
- background-blend-mode:soft-light;
- box-shadow:none;
- color:#304529;
- font-size:clamp(15px,5cqw,22px);
-}
-.pet-policy-action::before,.pet-policy-action::after {
- content:"";
- display:inline-block;
- width:1.15em;
- height:.7em;
- margin:0 .45em;
- vertical-align:middle;
- background:url('assets/approved-skills/leaf.webp') center / contain no-repeat;
- mix-blend-mode:multiply;
-}
-.pet-policy-action::after {transform:scaleX(-1)}
-.pet-policy-bill button.pet-policy-action:focus-visible {outline-offset:-3px}
+.pet-policy-paper h2{margin:0;font:clamp(29px,10cqw,44px)/1.05 WealthHand,serif;color:inherit}
+.pet-policy-paper .pet-policy-date{margin:4px 0 6px;font-size:15px}
+.pet-policy-date::before,.pet-policy-date::after{content:"";display:inline-block;width:2.1em;height:1px;margin:0 .55em;vertical-align:middle;background:#ba9141}
+.pet-policy-art{display:block;width:auto;height:auto;max-width:100%;max-height:clamp(135px,49cqw,235px);margin:auto;mask-image:linear-gradient(90deg,transparent,#000 10%,#000 90%,transparent),linear-gradient(transparent,#000 9%,#000 91%,transparent);mask-composite:intersect;mix-blend-mode:multiply}
+.pet-policy-paper .pet-policy-name{margin:4px 0 8px;font-size:clamp(18px,6cqw,25px);overflow-wrap:anywhere}
+.pet-policy-summary{display:grid;gap:4px;margin:0}
+.pet-policy-summary div{display:flex;justify-content:center;align-items:baseline;flex-wrap:wrap;gap:0 .45em}
+.pet-policy-summary dd{margin:0;font-variant-numeric:tabular-nums}
+.pet-policy-total{margin:3px 0 0;padding:6px 9px;border-radius:45% 38% 43% 34% / 24% 31% 26% 28%;background:#f2ce72 url('assets/finance/paper.webp') center;background-blend-mode:multiply;font-size:clamp(20px,7cqw,27px)}
+.pet-policy-coverage{width:fit-content;max-width:100%;margin:8px auto 10px;padding:0;list-style:none;text-align:left;font-size:clamp(15px,5cqw,20px)}
+.pet-policy-coverage li::before{content:"✓";display:inline-block;width:1.45em;color:#64733c}
+.pet-policy-coverage li:last-child::before{content:"•";color:#a77824}
+.pet-policy-paper .pet-message:empty{display:none}
+.pet-policy-paper button.pet-solid-button{min-height:44px;margin:5px 0 0;border:1px solid #a68135;border-radius:999px;font:21px/1.2 WealthHand,serif}
+.pet-policy-paper button.pet-policy-action{background:#49602b url('assets/finance/paper.webp') center;background-blend-mode:multiply;color:#fff6dd}
+.pet-policy-paper button.pet-policy-back{background:transparent;color:inherit;box-shadow:none;font-size:18px}
 
 .pet-paper.pet-treatment {
  background:#fff5dc url('assets/finance/paper.webp') center;

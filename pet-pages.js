@@ -150,18 +150,26 @@
  function openPetInsurance(index){
   const p=state.pets?.[index],q=PetInsurance.quote(state,index);
   if(!p||!q)return openOverview();
-  const ctx=panel('宠物保险'),held=q.held,paper=InsuranceApproved.pet(ctx.node,'pet','宠物保险');
-  paper.classList.add('pet-policy-bill');
+  const ctx=panel('宠物保险'),held=q.held,paper=plain(ctx,'宠物保险'),id=q.species;
+  paper.classList.add('pet-policy-paper');
+  const art=textNode('img','','pet-policy-art');
+  art.src='assets/pets/insurance-review/'+id+'.webp';
+  art.alt='';
+  paper.append(textNode('p',calendar(state.month),'pet-policy-date'),art,
+   textNode('p',petName(p)+' · '+A.pets[id].name,'pet-policy-name'));
   const details=textNode('div','','pet-policy-details');
-  paper.append(details);
+  const summary=textNode('dl','','pet-policy-summary');
+  details.append(summary);paper.append(details);
   const detail=(label,value,style='')=>{
-   const row=textNode('div','','stat '+style);row.append(textNode('span',label),textNode('strong',value));details.append(row);
+   const row=textNode('div','',style);row.append(textNode('dt',label),textNode('dd',value));summary.append(row);
   };
-  detail('宠物',petName(p));
   detail('本月保障',petInsuranceStatus(p));
   detail('月保费',priceText(q.monthly));
-  detail(held?'医疗赔付':'本次支付',held?(q.coverage===null?'待核对':Math.round(q.coverage*100)+'%'):priceText(q.due),held?'':'pet-policy-total');
-  details.append(textNode('p',held&&q.coverage!==1?'普通医疗按原比例 · 疏忽治疗最多赔50%':'普通医疗全赔 · 疏忽治疗赔50% · 物损自付'));
+  detail(held?'医疗赔付':'本次支付',held?(q.coverage===null?'待核对':Math.round(q.coverage*100)+'%'):priceText(q.due),'pet-policy-total');
+  const coverage=textNode('ul','','pet-policy-coverage');
+  const ordinary=held&&q.coverage!==1?'普通医疗按原比例':'普通医疗全赔';
+  for(const line of [ordinary,'疏忽治疗最多赔50%','物损自付'])coverage.append(textNode('li',line));
+  details.append(coverage);
   const status=message(details);
   if(q.policyKey==='pet')status.textContent='旧版共用保单，按原合同续保。';
   else if(held&&(held.pricingVersion!==3||q.monthly!==q.baseMonthly))status.textContent='本月原保费保留；下月起按 '+priceText(q.baseMonthly)+'/月单宠标准续保。';
@@ -186,7 +194,7 @@
    render();openPetInsurance(index);
   },held?held.stopMonth!==undefined:state.cash<q.due);
   button.classList.add('pet-policy-action');
-  InsuranceApproved.petBack(paper,action(ctx,paper,'返回宠物资料',()=>openDetail(index)));
+  action(ctx,paper,'返回宠物资料',()=>openDetail(index)).classList.add('pet-policy-back');
   focusFirst(ctx);
  }
  function insuranceSave(){backup();const k=key(slot),raw=localStorage.getItem(k),bk=k+'_before_pet_insurance_20261106';if(raw&&!localStorage.getItem(bk))localStorage.setItem(bk,raw);return save();}
