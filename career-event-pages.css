@@ -455,9 +455,6 @@
 
 .order-reference-card .illustrated-partner-option .partner-option-copy b.order-net-gain { color: #365d36; }
 
-.career-event-live.barista-reviewed-card #eventData > .career-event-option:nth-of-type(1){background:#ffedac;border-color:#d7b45c}
-.career-event-live.barista-reviewed-card #eventData > .career-event-option:nth-of-type(2){background:#e9efcf;border-color:#9ba86e}
-.barista-reviewed-card .career-event-option .career-event-effects > div{background:transparent;padding:4px 0}
 
 .career-event-live .teacher-skill-card-art {aspect-ratio:1.65}
 .career-event-live .teacher-skill-card-art img {width:100%;height:100%;object-fit:cover;transform:none}
@@ -832,3 +829,101 @@
  font:700 13px/1.25 system-ui,sans-serif;
  white-space:nowrap;
 }
+
+#game .event.barista-map-card {
+ padding:8px;
+ border:2px solid #d6a04d;
+ border-radius:20px;
+ background:#fff2d7 url("assets/shift-map-20261208/paper.webp");
+ color:#39291b;
+}
+.barista-map-card #eventType,
+.barista-map-card #actions:empty { display:none; }
+#game .barista-map-card #eventData { margin:0; }
+#game .barista-map-card .career-event-hero {
+ aspect-ratio:auto;
+ margin:0;
+ border:0;
+ border-radius:13px 13px 5px 5px;
+ overflow:hidden;
+}
+#game .barista-map-card .career-event-hero img {
+ display:block;
+ width:100%;
+ height:auto;
+ transform:none;
+}
+#game .barista-map-card #eventTitle {
+ position:absolute;
+ width:1px;
+ height:1px;
+ overflow:hidden;
+ clip-path:inset(50%);
+}
+#game .barista-map-card #eventDesc {
+ margin:3px 6px 6px;
+ text-align:center;
+ color:#3c3020;
+ font:600 15px/1.4 WealthHand,system-ui,sans-serif;
+}
+#game .barista-map-card .career-event-option {
+ margin:5px 0 0;
+ padding:0;
+ border:1px solid #daa84d;
+ border-radius:13px;
+ overflow:hidden;
+ background:#fff7df;
+}
+#game .barista-map-card .career-event-option:not([data-barista-option]) {
+ padding:5px 10px;
+ text-align:center;
+}
+.barista-option-label {
+ display:flex;
+ align-items:center;
+ padding:4px 8px;
+ gap:6px;
+ background:linear-gradient(90deg,#ffe6a6,#fff3ce);
+ color:#314723;
+ font:clamp(17px,4.5vw,22px)/1.2 ShiftCardHand,WealthHand,serif;
+}
+#game .barista-map-card [data-barista-option="1"] { border-color:#a6b56f; }
+[data-barista-option="1"] .barista-option-label { background:linear-gradient(90deg,#e1e9b7,#f4f4d7); }
+.barista-option-letter {
+ display:grid;
+ place-items:center;
+ flex:none;
+ width:22px;
+ height:22px;
+ border-radius:50%;
+ background:#a45b18;
+ color:#fff7de;
+ font:700 15px/1 system-ui,sans-serif;
+}
+[data-barista-option="1"] .barista-option-letter { background:#52783e; }
+#game .barista-map-card .career-event-option :is(p,small) {
+ margin:0;
+ padding:3px 8px;
+ font:13px/1.4 system-ui,sans-serif;
+}
+#game .barista-map-card .career-event-effects {
+ grid-template-columns:repeat(auto-fit,minmax(58px,1fr));
+ gap:2px;
+ margin:0;
+ padding:3px;
+}
+#game .barista-map-card .career-event-effects > div {
+ display:grid;
+ justify-items:center;
+ align-content:start;
+ gap:2px;
+ min-width:0;
+ padding:3px;
+ text-align:center;
+ background:#f8efcf;
+ color:#43331c;
+ font:600 11px/1.15 system-ui,sans-serif;
+}
+.barista-map-card .career-event-effects img { width:20px;height:20px;object-fit:contain;mix-blend-mode:multiply; }
+#game .barista-map-card .career-event-effects strong { font:700 13px/1.15 system-ui,sans-serif; }
+#game .barista-map-card .barista-effect-cost strong { color:#963a24; }
