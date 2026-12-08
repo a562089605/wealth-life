@@ -223,21 +223,28 @@
    return {cash,maturities,expenses:[...reinvestments,...purchases],skipped};
   }
 
-  function originalSection(key,label,content,total){
-   return '<section class="finance-original-section '+key+'" aria-label="'+label+'">'+
-    '<div class="finance-original-scroll" tabindex="0">'+content+'</div>'+
-    '<p class="finance-original-total"><span>'+label+'合计</span><strong>'+priceText(total)+'</strong></p></section>';
+  function overviewSection(key,title,label,content,total,icons){
+   const ornaments=icons.map(icon=>'<i class="overview-icon '+icon+'"></i>').join('');
+   const iconGroup='<span class="section-icons" aria-hidden="true">'+ornaments+'</span>';
+   const heading=key==='income'||key==='expenses'?iconGroup+title:title+iconGroup;
+   return '<section class="asset-block '+key+'"><h2>'+heading+'</h2>'+
+    '<div class="asset-rows">'+content+'</div><div class="total"><span>'+label+'合计</span><strong>'+
+    priceText(total)+'</strong></div></section>';
   }
-  function originalCard(kind,content){
-   eventCard.classList.add('finance-original','finance-original-'+kind);
-   const data=$('eventData');
+  function overviewCard(kind,content){
+   const data=$('eventData'),bills=kind==='bills';
+   const title=batchEscape($('eventTitle').textContent),month=batchEscape($('eventMonth').textContent);
+   const artName=bills?'ledger':'assets';
+   const scene='<img class="scene" src="assets/confirmed-20261128/finance-'+artName+'-character.webp" alt="">';
    data.style.display='block';
-   data.innerHTML='<img class="finance-original-art" src="'+art+kind+'-original.webp" width="640" height="853" alt="">'+content;
-   const scene=document.createElement('img');
-   scene.className='confirmed-finance-scene';scene.alt='';
-   scene.src='assets/confirmed-20261128/finance-'+(kind==='bills'?'ledger':'assets')+'-character.webp';
-   data.append(scene);
-   data.querySelectorAll('.finance-original-scroll').forEach(showDetailScroll);
+   data.innerHTML='<div class="finance-overview '+(bills?'bill-overview':'asset-overview')+'">'+
+    '<h1 aria-hidden="true">'+title+'</h1><div class="overview-month">'+month+'</div>'+
+    (bills?'<div class="bill-scene">'+scene+'</div>':scene)+content+'</div>';
+   eventCard.scrollTop=0;
+  }
+  function overviewBalance(label,amount,kind){
+   return '<div class="balance-band '+kind+'"><i class="stat-icon" aria-hidden="true"></i><div><span>'+
+    label+'</span><strong>'+priceText(amount)+'</strong></div></div>';
   }
 
   function bills(){
@@ -271,15 +278,18 @@
     section('本月逐笔流水',detailRows(entries),'本月尚无已记账流水。')+
     ((!state.housing||state.housing==='unselected')?'<p>住房待选，暂未计入住房费用。</p>':'')+
     (investing.skipped.length?section('预计跳过的定投',investing.skipped):'');
-   originalCard('bills',originalSection('income','收入',incomeRows,income)+
-    originalSection('expenses','支出',expenseRows,expenses)+
-    '<strong class="finance-original-amount balance" aria-label="本月收支结余">'+priceText(income-expenses)+'</strong>');
+   overviewCard('bills',overviewSection('income','本月收入','收入',incomeRows,income,['income-icon'])+
+    overviewSection('expenses','本月支出','支出',expenseRows,expenses,['expenses-icon'])+
+    '<div class="balance-total"><i class="overview-icon balance-icon" aria-hidden="true"></i><span>本月收支结余</span><strong>'+
+    priceText(income-expenses)+'</strong></div>');
    const buttons=$('actions');
-   const options=document.createElement('div');
-   options.className='finance-original-options';
-   options.append(...Array.from(buttons.children).slice(1,-1));
-   const scroll=$('eventData').querySelector('.expenses .finance-original-scroll');
-   scroll.append(options);
+   const optionalButtons=Array.from(buttons.children).slice(1,-1);
+   if(optionalButtons.length){
+    const options=document.createElement('div');
+    options.className='overview-options';
+    options.append(...optionalButtons);
+    $('eventData').querySelector('.expenses .asset-rows').append(options);
+   }
   }
 
   function history(){
@@ -357,11 +367,10 @@
     section('实物资产',property,'暂无实物资产。')+section('长期账户',longTerm)+depositNote;
    const debts=Object.entries(state.debt||{}).filter(([,amount])=>amount>0);
    if(state.homeMortgage>0)debts.push(['住房按揭',state.homeMortgage]);
-   originalCard('assets',
-    '<strong class="finance-original-amount liquid" aria-label="可用现金">'+priceText(state.cash)+'</strong>'+
-    '<strong class="finance-original-amount net" aria-label="净资产">'+priceText(metrics.nw)+'</strong>'+
-    originalSection('holdings','资产',holdings,metrics.assetValue)+
-    originalSection('liabilities','负债',debts.length?lines(debts):'<p>暂无负债。</p>',metrics.debtTotal));
+   overviewCard('assets','<div class="balances">'+overviewBalance('可用现金',state.cash,'cash')+
+    overviewBalance('净资产',metrics.nw,'net')+'</div>'+
+    overviewSection('holdings','资产','资产',holdings,metrics.assetValue,['pig','chart'])+
+    overviewSection('liabilities','负债','负债',debts.length?lines(debts):'<p>暂无负债。</p>',metrics.debtTotal,['bank','credit']));
   }
 
   function savings(){

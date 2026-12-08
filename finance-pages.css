@@ -2071,3 +2071,116 @@
 .finance-emergency {--confirmed-asset-banner:url("./assets/confirmed-20261128/emergency-banner.webp")}
 .finance-cd {--confirmed-asset-banner:url("./assets/confirmed-20261128/cd-banner.webp")}
 .finance-etf {--confirmed-asset-banner:url("./assets/confirmed-20261128/etf-banner.webp")}
+
+/* Scroll the complete overview as one page. Its sections grow with the ledger. */
+#game > .card.event.event-active:has(.finance-overview) {
+ top: max(8px, env(safe-area-inset-top)) !important;
+ left:50% !important;
+ right:auto !important;
+ transform:translateX(-50%);
+ width:min(520px,calc(100vw - 16px));
+ max-height:calc(100dvh - 16px - env(safe-area-inset-bottom)) !important;
+ display:block !important;
+ box-sizing:border-box;
+ padding:14px !important;
+ border:2px solid #b98449 !important;
+ border-radius:21px !important;
+ background:#fff6dd url("./assets/finance/paper.webp") center !important;
+ box-shadow:inset 0 0 0 3px #fff0ca;
+ overflow:auto !important;
+ color:#303a22;
+}
+#game > .event:has(.finance-overview) > :is(.row,#eventDesc) {display:none}
+#game > .event:has(.finance-overview) > #eventTitle {
+ position:absolute;
+ width:1px;
+ height:1px;
+ clip-path:inset(50%);
+ overflow:hidden;
+}
+#game > .event:has(.finance-overview) > #eventData {
+ max-height:none !important;
+ padding:0;
+ margin:0;
+ overflow:visible !important;
+}
+.finance-overview {font:500 14px/1.45 system-ui,sans-serif}
+.finance-overview .balance-band .stat-icon {display:block;width:40px;height:39px;border-radius:8px}
+#game > .event:has(.finance-overview) #actions {
+ display:flex !important;
+ flex-flow:row wrap;
+ justify-content:center;
+ gap:8px;
+ margin:12px 0 0;
+ padding:0;
+ max-height:none;
+ overflow:visible;
+ background:transparent;
+}
+#game > .card.event.event-active:has(.finance-overview) #actions button,
+.finance-overview .overview-options button {
+ flex:0 1 auto !important;
+ width:auto !important;
+ min-width:0;
+ padding:7px 16px;
+ min-height:44px;
+ border:1px solid #686830;
+ border-radius:30px;
+ background:#65723a;
+ color:#fff8dc;
+ font:22px WealthHand,serif;
+}
+#game > .card.event.event-active:has(.bill-overview) #actions button:first-child {
+ background:#f6e4b8;
+ color:#42502b;
+ border-color:#b68c4c;
+}
+.finance-overview .overview-options {display:flex;flex-wrap:wrap;gap:8px;margin:5px 0}
+.finance-overview h1,.finance-overview .asset-block h2 {font-family:WealthHand,serif}
+.finance-overview h1 {margin:0;text-align:center;font-size:39px;line-height:1.1;color:#283d23}
+.finance-overview .overview-month {width:max-content;margin:6px auto 10px;padding:2px 14px;border-radius:20px;background:#e6e9bc;color:#444e2a;font:19px WealthHand,serif}
+.finance-overview .scene {width:100%;display:block;border-radius:15px;border:1px solid #bd914e}
+.finance-overview .balances {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
+.finance-overview .balance-band {display:grid;grid-template-columns:40px minmax(0,1fr);align-items:center;gap:7px;min-width:0;padding:8px;border:1px solid #b2a26a;border-radius:12px;background:#e5e8b7 url("/assets/finance/paper.webp") center / 240px;background-blend-mode:multiply}
+.finance-overview .balance-band.net {background-color:#f8dfa0;border-color:#c5a25a}
+.finance-overview .balance-band span {display:block;font:20px/1.05 WealthHand,serif}
+.finance-overview .balance-band strong {display:block;font-size:clamp(14px,4.3vw,20px);letter-spacing:-.03em;line-height:1.25;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.finance-overview .asset-block {margin-top:10px;border:1px solid #c99e5b;border-radius:14px;background:#fffaf080;overflow:clip}
+.finance-overview .asset-block h2 {margin:0;padding:5px 11px;background:#e6e9bd;font-size:23px;line-height:1.15}
+.finance-overview .asset-block.liabilities h2 {background:#f7e2ae}
+.finance-overview .asset-rows {padding:2px 11px 4px}
+.finance-overview .finance-bill-section {padding:0;margin:0;border:0;background:none}
+.finance-overview .finance-bill-section h3 {margin:7px 0 0;padding:0;color:#4d5a32;font:700 13px system-ui,sans-serif}
+.finance-overview p {margin:4px 0;color:#635642}
+.finance-overview .finance-bill-lines {margin:0}
+.finance-overview .finance-bill-lines > div {display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:3px 0;border-bottom:1px solid #a68a4a29}
+.finance-overview .finance-bill-lines > div:last-child {border-bottom:0}
+.finance-overview .finance-bill-lines small {display:block;color:#635642;font-size:11px}
+.finance-overview .finance-bill-lines dt {min-width:0}
+.finance-overview .finance-bill-lines dd {margin:0;white-space:nowrap;text-align:right;font-size:13px;font-weight:650}
+.finance-overview .total {display:flex;justify-content:space-between;gap:12px;margin:0;padding:6px 11px;background:#f1e5bb;font-weight:700}
+.finance-overview .scene {aspect-ratio:3 / 1;object-fit:cover;object-position:center top}
+.finance-overview .balance-band .stat-icon,
+.finance-overview .overview-icon {background-image:url("/assets/finance/assets-original.webp");background-repeat:no-repeat;background-size:280px 373px;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse 75% 73%,#000 60%,transparent 100%)}
+.finance-overview .balance-band.cash .stat-icon {background-position:-21px -138px}
+.finance-overview .balance-band.net .stat-icon {background-position:-149px -138px}
+.finance-overview .asset-block h2 {display:flex;align-items:center;gap:8px}
+.finance-overview .section-icons {display:flex;gap:2px}
+.finance-overview .overview-icon {display:block;width:26px;height:23px}
+.finance-overview .overview-icon.pig {background-position:-28px -195px}
+.finance-overview .overview-icon.chart {background-position:-27px -212px}
+.finance-overview .overview-icon.bank {background-position:-28px -265px}
+.finance-overview .overview-icon.credit {background-position:-28px -284px}
+.bill-overview .bill-scene {overflow:hidden;border:1px solid #bd914e;border-radius:15px;background:#fff4d8}
+.bill-overview .bill-scene img {display:block;width:100%;height:auto;margin-top:-3.4%}
+.bill-overview .asset-block h2 {background:#f3e7bd}
+.bill-overview .asset-block.expenses h2 {background:#f6e0ab}
+.bill-overview .asset-block .total {background:#f0e4ba}
+.bill-overview .overview-icon {display:inline-block;flex:0 0 30px;width:30px;height:25px;background-image:url("/assets/finance/bills-original.webp");background-repeat:no-repeat;background-size:132px 176px;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse 75% 73%,#000 66%,transparent 100%)}
+.bill-overview .overview-icon.income-icon {background-position:-11px -72px}
+.bill-overview .overview-icon.expenses-icon {background-position:-10px -102px}
+.bill-overview .overview-icon.balance-icon {background-position:-15px -136px}
+.bill-overview .balance-total {display:flex;align-items:center;gap:8px;margin-top:10px;padding:7px 11px;border:1px solid #b7aa68;border-radius:12px;background:#e5e8bb}
+.bill-overview .balance-total span {font:22px WealthHand,serif}
+.bill-overview .balance-total strong {margin-left:auto;text-align:right}
+.bill-overview .bill-scene .scene {aspect-ratio:auto;border:0;border-radius:0}
