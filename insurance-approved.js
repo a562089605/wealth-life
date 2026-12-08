@@ -78,7 +78,8 @@
    return result;
   }
   card.classList.add('insurance-approved-card');
-  frame(card,kind,title);
+  const medicalPlan = type==='医疗保险' && {'基础医疗险投保预览':'basic','全额医疗险投保预览':'full'}[title];
+  frame(card,medicalPlan?'medical':kind,title);
   const content=body(card);
   const moved=[$('eventDesc'),$('eventData'),$('actions')].map(node=>{
    const marker=document.createComment('insurance layout');
@@ -87,13 +88,32 @@
   });
   const last=$('actions').lastElementChild;
   const back=last?.textContent.startsWith('返回')?last:null;
-  if(back){
+  const backLabel=back?.textContent;
+  if(medicalPlan){
+   card.dataset.insurancePicker='uninsured';
+   card.dataset.medicalPreview=medicalPlan;
+   card.querySelector('.insurance-approved-title').textContent=title.replace(/投保预览$/,'');
+   const hospital=document.createElement('img');
+   hospital.src='./assets/confirmed-redraws/medical-'+medicalPlan+'.webp';
+   hospital.alt='';
+   $('eventData').prepend(hospital);
+   if(back)back.textContent='返回';
+  }else if(back){
    card.classList.add('insurance-approved-fixed-back');
    back.classList.add('insurance-approved-back');
    card.append(back);
   }
+  if(card.dataset.insurancePicker){
+   content.removeAttribute('tabindex');
+   content.removeAttribute('aria-label');
+   card.scrollTop=0;
+  }
   restore=()=>{
-   if(back){
+   if(medicalPlan){
+    delete card.dataset.insurancePicker;
+    delete card.dataset.medicalPreview;
+    if(back)back.textContent=backLabel;
+   }else if(back){
     $('actions').append(back);
     back.classList.remove('insurance-approved-back');
    }
