@@ -728,3 +728,107 @@
  background-image: url("assets/partner-map-20261208/reserve-paper-grain.webp"), url("assets/partner-map-20261208/paper-b.webp") !important;
 }
 #game .partner-approved-card #eventTitle { display: block; text-align: center; }
+
+#game .manager-map-painted {
+ background:#fff1d6 url("assets/shift-map-20261208/paper.webp");
+ border:3px solid #cc9b54;
+ border-radius:20px;
+}
+.manager-map-painted #eventType { display:none; }
+#game .manager-map-painted .career-event-hero {
+ aspect-ratio:auto;
+ margin:0;
+ border-radius:13px;
+ overflow:hidden;
+}
+#game .manager-map-painted .career-event-hero img {
+ display:block;
+ width:100%;
+ height:auto;
+ transform:none;
+}
+.manager-map-story {
+ padding:6px 8px;
+ border:1px solid #d8b27b;
+ border-radius:12px;
+ text-align:center;
+ background:#fff6df;
+}
+.manager-map-title-in-art #eventTitle {
+ position:absolute;
+ width:1px;
+ height:1px;
+ overflow:hidden;
+ clip-path:inset(50%);
+}
+#game .manager-map-painted #eventDesc {
+ margin:0;
+ color:#412f1e;
+ font:600 14px/1.5 system-ui,sans-serif;
+}
+#game .manager-map-painted .career-event-option {
+ --manager-line:#e2b552;
+ --manager-label:#ffe29a;
+ margin:6px 0 0;
+ padding:0;
+ overflow:hidden;
+ border:2px solid var(--manager-line);
+ border-radius:14px;
+ background:#fff6df;
+}
+#game .manager-map-painted [data-manager-option="1"] {
+ --manager-line:#82b8d5;
+ --manager-label:#bce0f3;
+}
+#game .manager-map-painted [data-manager-option="2"] {
+ --manager-line:#a4bd77;
+ --manager-label:#d9eab5;
+}
+.manager-map-label {
+ display:flex;
+ align-items:center;
+ gap:7px;
+ padding:5px 8px;
+ background:var(--manager-label);
+ color:#263329;
+ font:clamp(17px,5vw,22px)/1.25 ShiftCardHand,WealthHand,serif;
+}
+.manager-map-letter {
+ display:grid;
+ place-items:center;
+ flex:none;
+ width:25px;
+ height:25px;
+ border-radius:50%;
+ color:#fff;
+ background:#9a650a;
+ font:700 16px/1 system-ui,sans-serif;
+}
+[data-manager-option="1"] .manager-map-letter { background:#2c6c96; }
+[data-manager-option="2"] .manager-map-letter { background:#42703a; }
+#game .manager-map-painted .career-event-option p {
+ margin:0;
+ padding:3px 8px;
+ font:13px/1.4 system-ui,sans-serif;
+}
+#game .manager-map-painted .career-event-effects {
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:3px;
+ margin:0;
+ padding:4px;
+}
+#game .manager-map-painted .career-event-effects > div {
+ display:flex;
+ justify-content:flex-start;
+ align-items:center;
+ gap:3px;
+ min-width:0;
+ padding:3px 4px;
+ font:600 12px/1.25 system-ui,sans-serif;
+}
+.manager-map-painted .career-event-effects img { width:16px;height:16px;object-fit:contain;mix-blend-mode:multiply; }
+#game .manager-map-painted .career-event-effects strong {
+ margin-left:auto;
+ font:700 13px/1.25 system-ui,sans-serif;
+ white-space:nowrap;
+}

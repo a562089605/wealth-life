@@ -28,6 +28,45 @@
   complaint:{B:'让员工先尝试解决，之后查看处理结果。',C:'退款由门店承担。'},
   acting:{A:'负责这一班的门店运营，之后查看代理结果。'}
  };
+ const managerCardArt = {
+  'manager-departure':'departure', 'manager-equipment':'equipment',
+  'manager-decline':'decline', 'manager-research':'research', 'manager-excellent':'excellent'
+ };
+ function styleManagerCard(box,id){
+  const art=managerCardArt[id],modal=box.closest('.event'),hero=box.querySelector('.career-event-hero');
+  modal.classList.add('manager-map-painted');
+  hero.querySelector('img').src='assets/manager-map-20261208/'+art+'.webp';
+  const heading=document.createElement('div');
+  heading.className='manager-map-story';
+  if(art!=='excellent')heading.classList.add('manager-map-title-in-art');
+  heading.append($('eventTitle'),$('eventDesc'));
+  hero.after(heading);
+  const options=box.querySelectorAll('.career-event-option');
+  options.forEach((button,index)=>{
+   const label=button.firstChild,header=document.createElement('span');
+   header.className='manager-map-label';
+   button.dataset.managerOption=index;
+   if(options.length>1){
+    const badge=document.createElement('span');
+    badge.className='manager-map-letter';
+    badge.setAttribute('aria-hidden','true');
+    badge.textContent=String.fromCharCode(65+index);
+    header.append(badge);
+    label.textContent=label.textContent.slice(3);
+   }
+   label.replaceWith(header);
+   header.append(label);
+  });
+  for(const row of box.querySelectorAll('.career-event-effects > div')){
+   const label=row.firstElementChild.textContent;
+   const icon=label==='门店支出'?'coin':shiftCardIcons[label];
+   if(!icon)continue;
+   const img=document.createElement('img');
+   img.alt='';
+   img.src='assets/shift-map-20261208/'+icon+'.webp';
+   row.prepend(img);
+  }
+ }
  function styleShiftCard() {
   const box=$('eventData'), story=box.querySelector('.shift-map-story');
   if(!story)return;
@@ -160,7 +199,7 @@
   b.querySelector('.career-event-hero').after(story);
  }else if(r.cardId==='partner-order'){
   b.closest('.event').classList.add('partner-reference-card','order-reference-card');
- }const options=E.eventOptions(state,r);for(let i=0;i<options.length;i++){const o=options[i],miss=E.optionGuard(state,r.cardId,o.effects,CareerEventRuntime.options()),bn=button(b,(options.length>1?String.fromCharCode(65+i)+'  ':'')+o.label,()=>{const out=E.choose(state,r.id,i,CareerEventRuntime.options());if(!out.ok)return message(out.reason);if(out.record.status==='followup')manager();else result(out.record,d);},!!miss);if(r.cardId.startsWith('partner-'))partnerOption(bn,o,i,r.cardId);else if(o.description){const p=document.createElement('p');p.textContent=o.description;bn.append(p);}if(Object.values(o.effects).some(Boolean)&&!r.cardId.startsWith('partner-'))bn.append(effects(o.effects,r.cardId==='manager-departure'&&i===0));if(miss){const n=document.createElement('small');n.textContent=miss;bn.append(n);}}if(!requiresChoice)button(b,'稍后决定',finish);return true;}
+ }const options=E.eventOptions(state,r);for(let i=0;i<options.length;i++){const o=options[i],miss=E.optionGuard(state,r.cardId,o.effects,CareerEventRuntime.options()),bn=button(b,(options.length>1?String.fromCharCode(65+i)+'  ':'')+o.label,()=>{const out=E.choose(state,r.id,i,CareerEventRuntime.options());if(!out.ok)return message(out.reason);if(out.record.status==='followup')manager();else result(out.record,d);},!!miss);if(r.cardId.startsWith('partner-'))partnerOption(bn,o,i,r.cardId);else if(o.description){const p=document.createElement('p');p.textContent=o.description;bn.append(p);}if(Object.values(o.effects).some(Boolean)&&!r.cardId.startsWith('partner-'))bn.append(effects(o.effects,r.cardId==='manager-departure'&&i===0));if(miss){const n=document.createElement('small');n.textContent=miss;bn.append(n);}}if(Object.hasOwn(managerCardArt,r.cardId))styleManagerCard(b,r.cardId);if(!requiresChoice)button(b,'稍后决定',finish);return true;}
  function partnerOption(button,option,index,cardId){
   const letter=document.createElement('span'),copy=document.createElement('span');
   letter.className='partner-option-letter';
@@ -260,6 +299,10 @@
  }
  function restoreEventHeader(){
   const title=$('eventTitle'),modal=title.closest('.event');
+  if(modal.classList.contains('manager-map-painted')){
+   $('eventData').before(title,$('eventDesc'));
+   modal.classList.remove('manager-map-painted');
+  }
   if(modal.classList.contains('shift-map-card')){
    $('eventData').before(title,$('eventDesc'));
    modal.classList.remove('shift-map-card');
