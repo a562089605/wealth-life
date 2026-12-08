@@ -1,12 +1,12 @@
 /* True portrait room with an undistorted image and phone-safe touch targets. */
-.room-screen{margin:0;padding:0!important;background:#f5ead3;overflow:hidden}
+.room-screen{margin:0;padding:0!important;background:none;overflow:hidden}
 .room-screen main{width:100%;max-width:none!important;margin:0!important;padding:0!important}
 .room-screen #wlHeader,.room-screen .wl-home-brand{display:none!important}
 .room-screen #game>:not(#roomView):not(.event):not(#eventBackdrop){display:none!important}
 .room-screen #game>.event:not(.event-active){display:none!important}
-.room-screen #roomView:not([hidden]){position:fixed;inset:0;display:flex!important;align-items:center;justify-content:center;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);box-sizing:border-box;background:#f5ead3}
+.room-screen #roomView:not([hidden]){position:fixed;inset:0;display:flex!important;align-items:flex-start;justify-content:center;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);box-sizing:border-box;background:none;overflow-y:auto;overscroll-behavior:contain}
 #roomView[hidden]{display:none!important}
-.room-canvas{position:relative;aspect-ratio:853/1844;width:min(100vw,calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))*853/1844));max-height:100%;flex:none}
+.room-canvas{position:relative;aspect-ratio:853/1844;width:min(100%,480px);flex:none}
 .room-canvas>img{display:block;width:100%;height:auto}
 .room-date{position:absolute;top:3.5%;left:31%;width:38%;height:6%;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#faf0d8;border-radius:8px;color:#183e2c;line-height:1.5;white-space:nowrap}
 .room-date strong{font-size:clamp(13px,3.6vw,25px)}
@@ -21,8 +21,6 @@
 .room-relations{left:71%;top:57%;width:22%;height:4.3%}
 .room-finance{left:12%;top:73.3%;width:21%;height:4.3%}
 .room-leave{left:15%;top:92%;width:70%;height:5.3%}
-@supports not (height:100dvh){.room-canvas{width:min(100vw,calc((100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))*853/1844))}}
-@media(orientation:landscape) and (max-height:500px){.room-screen{overflow:auto}.room-screen #roomView:not([hidden]){position:relative;min-height:900px}.room-canvas{width:416px;max-height:none}}
 
 /* Approved small-apartment art: fixed corgi, independent of adopted pets. */
 .room-apartment .room-pets,.room-default .room-pets{left:62%;top:83.7%;width:21%;height:4%}
@@ -57,7 +55,7 @@
 .room-shared .room-date span{font-size:3.2cqw}
 
 /* Approved family home keeps its original 935:1683 image proportions. */
-.room-family .room-canvas{container-type:inline-size;aspect-ratio:935/1683;width:min(100vw,calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))*935/1683))}
+.room-family .room-canvas{container-type:inline-size;aspect-ratio:935/1683}
 .room-family .room-work{left:4.2%;top:32.3%;width:17%;height:4.4%}
 .room-family .room-study{left:24.3%;top:25.3%;width:17%;height:4.5%}
 .room-family .room-rest{left:62.6%;top:24.8%;width:16%;height:4.5%}
@@ -70,8 +68,6 @@
 .room-family .room-date{left:29%;width:42%;top:2.5%;height:6.1%}
 .room-family .room-date strong{font-size:4.8cqw}
 .room-family .room-date span{font-size:3.1cqw}
-@supports not (height:100dvh){.room-family .room-canvas{width:min(100vw,calc((100vh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))*935/1683))}}
-@media(orientation:landscape) and (max-height:500px){.room-family .room-canvas{width:416px;max-height:none}}
 
 .room-default .room-canvas{container-type:inline-size}
 .room-default .room-date{
@@ -132,7 +128,6 @@
 
 #roomView.room-teacher-illustrated .room-canvas {
  aspect-ratio:var(--teacher-room-ratio);
- width:min(100vw,calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))*var(--teacher-room-ratio)));
 }
 #roomView.room-teacher-illustrated .room-date {
  left:23%;width:54%;top:3%;height:7.5%;background:#fff0d5;border-radius:5cqw;
@@ -160,6 +155,3 @@
 }
 #roomView.room-teacher-illustrated .room-leave::after {content:' →';display:inline}
 #roomView.room-teacher-illustrated .room-leave {display:block}
-@media(orientation:landscape) and (max-height:500px) {
- #roomView.room-teacher-illustrated .room-canvas {width:min(100vw,416px)}
-}
