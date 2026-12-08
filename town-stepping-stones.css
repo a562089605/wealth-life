@@ -194,7 +194,18 @@ body:not(.town-map) :is(.wl-town-status-title,#wlStress,#wlFreeTime,#wlEnergy) {
 
 #townView {background:#fff1d4 url("assets/finance/paper.webp") repeat}
 #townView .town-toolbar {border:1px solid #bca25e;border-radius:18px;padding:.45rem .6rem;background:#fff4dc}
-#townView .town-approved-title {display:block;width:min(100%,270px);height:auto;margin-inline:auto;mix-blend-mode:multiply}
+#townView .town-toolbar:has(.town-approved-title) {
+ padding: .55rem .65rem .6rem;
+ row-gap: .55rem;
+ background: #fff4dc url("assets/finance/paper.webp") center / 480px auto;
+ box-shadow: inset 0 0 0 2px #fff8e3;
+}
+#townView .town-approved-title {
+ display: block;
+ width: min(92%, 288px);
+ height: auto;
+ margin-inline: auto;
+}
 #townView .town-approved-house {float:left;width:3.3em;height:auto;margin-right:.55em;mix-blend-mode:multiply}
 #townView .town-map-scene {border:1px solid #919750;border-radius:14px}
 #townView .town-asset-controls {

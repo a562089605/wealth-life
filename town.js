@@ -84,7 +84,7 @@ function renderTown(){
   </div>${townPending()&&!townAnimating?'<button type="button" data-town="resume">继续处理当前事件</button>':''}`;
   return;
  }
- box.innerHTML=`<div class="town-toolbar"><b><img class="town-approved-title" src="assets/confirmed-20261128/town-title.webp" alt="起步小镇"></b><p class="town-return-rules"><img class="town-approved-house" src="assets/confirmed-20261128/town-return-house.webp" alt=""><strong>触发回家</strong> 自由时间用完、幸福或能量低于 20、压力达到 80 或以上。<span>现金不足时，部分付费选项不可用。</span></p></div>
+ box.innerHTML=`<div class="town-toolbar"><b><img class="town-approved-title" src="assets/confirmed-20261128/town-title.webp?v=20261208-town-title1" alt="起步小镇"></b><p class="town-return-rules"><img class="town-approved-house" src="assets/confirmed-20261128/town-return-house.webp" alt=""><strong>触发回家</strong> 自由时间用完、幸福或能量低于 20、压力达到 80 或以上。<span>现金不足时，部分付费选项不可用。</span></p></div>
  <div class="town-map-scene town-stepping-board"><img src="assets/confirmed-20261128/town-board.webp" alt="沿碎石路环绕喷泉的二十四块手绘汀步石">
  <span class="town-pawn" data-town-pawn style="left:${pos.x}%;top:${pos.y}%" aria-label="玩家当前位置第${t.position+1}格">${pawnArt?`<img src="${TOWN_ART}${pawnArt}" alt="">`:'●'}</span>
  <img class="town-flight-die" data-town-flight alt="" hidden></div>
