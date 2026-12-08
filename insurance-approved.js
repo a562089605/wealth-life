@@ -34,6 +34,37 @@
   if(/预览|确认投保|确认下月切换|保费不足|未保存/.test(title))return 'enroll';
   return {医疗保险:'medical',车险:'auto',房险:'home'}[type];
  }
+ function enrollmentLayout(card) {
+  const date = document.createElement('p');
+  date.className = 'insurance-enrollment-date';
+  date.textContent = month();
+  const scene = document.createElement('div');
+  scene.className = 'insurance-enrollment-scene';
+  scene.setAttribute('aria-hidden','true');
+  const details = document.createElement('section');
+  details.className = 'insurance-enrollment-details';
+  const description = $('eventDesc'), data = $('eventData'), actions = $('actions');
+  const back = actions.lastElementChild;
+  const moved = [description,data,actions].map(node => {
+   const marker = document.createComment('insurance enrollment');
+   node.before(marker);
+   details.append(node);
+   return [node,marker];
+  });
+  $('eventTitle').after(date,scene,details,back);
+  card.classList.add('insurance-enrollment');
+  back.classList.add('insurance-enrollment-back');
+  card.scrollTop = 0;
+  return () => {
+   actions.append(back);
+   back.classList.remove('insurance-enrollment-back');
+   moved.forEach(([node,marker]) => marker.replaceWith(node));
+   details.remove();
+   date.remove();
+   scene.remove();
+   card.classList.remove('insurance-enrollment');
+  };
+ }
  let restore=null;
  const previous=showEvent;
  showEvent=function(type,title,...args){
@@ -42,6 +73,10 @@
   const kind=eventKind(type,title);
   if(!kind||$('eventTitle').textContent!==title)return result;
   const card=$('eventTitle').closest('.event');
+  if((type==='房险'&&title==='确认投保')||(type==='车险'&&title==='汽车保险投保预览')){
+   restore=enrollmentLayout(card);
+   return result;
+  }
   card.classList.add('insurance-approved-card');
   frame(card,kind,title);
   const content=body(card);
