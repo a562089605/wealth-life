@@ -14,6 +14,53 @@
   ['machineWarrantyMonths','免故障维修',n=>n+' 个月'],
   ['machineLoanRevenueRate','本月营业收入',n=>'减少 '+Math.round(n*100)+'%，下月须修或换']
  ]){if(!e?.[key])continue;const row=document.createElement('div'),name=document.createElement('span'),value=document.createElement('strong');name.textContent=label;value.textContent=format(e[key]);row.append(name,value);box.append(row);}if(!box.children.length)box.textContent='无变化';return box;}
+ const shiftCardArt = {
+  'shift-schedule':'schedule', 'shift-complaint':'complaint',
+  'shift-acting':'acting', 'shift-praise':'praise'
+ };
+ const shiftCardIcons = {
+  能量:'energy', 压力:'stress', 管理经验:'management', 上司认可度:'trust',
+  服务经验:'service', 幸福度:'happy', 加班工资:'coin', 额外小费:'tips',
+  自由时间:'time', 奖金:'coin'
+ };
+ const shiftCardNotes = {
+  schedule:{B:'交给两位同事先商量，之后查看协调结果。'},
+  complaint:{B:'让员工先尝试解决，之后查看处理结果。',C:'退款由门店承担。'},
+  acting:{A:'负责这一班的门店运营，之后查看代理结果。'}
+ };
+ function styleShiftCard() {
+  const box=$('eventData'), story=box.querySelector('.shift-map-story');
+  if(!story)return;
+  const id=story.dataset.shiftCard;
+  for(const button of box.querySelectorAll('.career-event-option')){
+   const text=button.firstChild;
+   const match=/^([A-D])\s+(.+)$/.exec(text.textContent);
+   const letter=match?.[1]||(id==='praise'&&text.textContent==='开心接受'?'A':null);
+   if(!letter)continue;
+   const header=document.createElement('span'),badge=document.createElement('span'),copy=document.createElement('span');
+   header.className='shift-map-option-header';badge.className='shift-map-letter';
+   badge.setAttribute('aria-hidden','true');badge.textContent=letter;
+   copy.textContent=match?.[2]||text.textContent;
+   const note=shiftCardNotes[id]?.[letter];
+   if(note){const detail=document.createElement('small');detail.textContent=note;copy.append(detail);}
+   header.append(badge,copy);
+   text.replaceWith(header);
+   button.dataset.shiftOption=letter;
+   if(id==='praise'){
+    const receipt=box.querySelector(':scope > .career-event-effects');
+    if(receipt)button.after(receipt);
+   }
+  }
+  for(const row of box.querySelectorAll('.career-event-effects > div')){
+   const label=row.firstElementChild.textContent,value=row.lastElementChild.textContent;
+   const icon=shiftCardIcons[label];
+   if(icon){
+    const img=document.createElement('img');img.alt='';img.src='assets/shift-map-20261208/'+icon+'.webp';
+    row.prepend(img);
+   }
+   row.classList.toggle('shift-map-cost',label==='压力'?value.startsWith('+'):value.startsWith('−'));
+  }
+ }
  function screen(artId,title,story){
   const partner=artId?.startsWith('partner-');
   showEvent(partner?'合伙人事件':'职业事件',title,story,[],[]);
@@ -21,6 +68,14 @@
   box.replaceChildren();
   box.style.display='block';
   box.insertAdjacentHTML('afterbegin',careerHero(artId));
+  if(Object.hasOwn(shiftCardArt,artId)){
+   const hero=box.querySelector('.career-event-hero');
+   hero.querySelector('img').src='assets/shift-map-20261208/'+shiftCardArt[artId]+'-scene.webp';
+   const heading=document.createElement('div');heading.className='shift-map-story';
+   heading.dataset.shiftCard=shiftCardArt[artId];
+   heading.append($('eventTitle'),$('eventDesc'));hero.after(heading);
+   modal.classList.add('shift-map-card');
+  }
   if(referenceCards.includes(artId)){
    box.querySelector('.career-event-hero img').src='assets/career-events-20261116/'+artId.slice('partner-'.length)+'-reference-header.webp';
   }
@@ -72,7 +127,8 @@
   return true;
  }
  function barista(){const r=ensureCoffeeMonth();if(r.saveFailed){const b=screen(null,'暂未保存','本次职业安排尚未保存，请重试。');button(b,'重试',barista);return true;}if(!r.eventId)return normalWork();if(r.eventId==='cut'&&r.follow){const d=D[r.follow.artId],b=screen(d.id,d.title,d.story);b.append(effects(r.follow.settled?{...r.resolvedEffects,actualReceipt:true}:r.follow.effects,true));if(r.follow.settled)exit(b);else button(b,'确认结果',()=>settleCoffeeCutFollow(r.cycle));return true;}const d=D['barista-'+r.eventId],b=screen(d.id,d.title,d.story||COFFEE_EVENTS[r.eventId].desc);if(r.status!=='pending'){b.append(effects({...r.resolvedEffects,actualReceipt:true},(['staff','busy','cut'].includes(r.eventId)||r.eventId==='departure'&&r.serviceXpAtMonthEnd),r.serviceXpAtMonthEnd));exit(b);return true;}if(r.eventId==='busy')return busyChoices(b,r,d);const reviewed=r.eventId==='cut'||r.eventId==='staff';if(reviewed)b.closest('.event').classList.add('barista-reviewed-card');for(let i=0;i<d.options.length;i++){const e=r.quotes[i],miss=E.guard(state,e,CareerEventRuntime.options()),buttonNode=button(b,(reviewed?'':String.fromCharCode(65+i)+'  ')+(e.label||d.options[i].label),()=>resolveCoffeeEvent(r.cycle,r.eventId,i),!!miss);if(r.eventId==='cut'&&i===1&&r.cutFlowVersion){const dialogue=document.createElement('p');dialogue.textContent='后续卡 · 商量后的排班';buttonNode.append(dialogue);const quote=E.quote(state,D['barista-cut-followup'].effects,{...r.quoteContext,calendarMonth:r.calendarMonth});buttonNode.append(effects(quote,true));}else if(!reviewed||Object.keys(e).some(k=>k!=='label'&&e[k]))buttonNode.append(effects(e,(['staff','busy','cut'].includes(r.eventId)||r.eventId==='departure'&&r.serviceXpAtMonthEnd),r.serviceXpAtMonthEnd));if(miss){const note=document.createElement('small');note.textContent=miss;buttonNode.append(note);}}button(b,'稍后决定',finish);return true;}
- function shift(){const r=ensureShiftMonth();if(r.saveFailed){const b=screen(null,'暂未保存','本次职业安排尚未保存，请重试。');button(b,'重试',shift);return true;}if(!r.eventId)return normalWork();const d=D['shift-'+r.eventId];if(r.followGenerated){const f=r.follow,id=f.artId||'shift-'+r.eventId+'-'+(f.success?'success':'failure'),fd=D[id],b=screen(id,fd.title,fd.story||f.desc),receipt=r.receipts?.find(x=>x.phase==='follow');b.append(effects(receipt?{...receipt.effects,actualReceipt:true}:f.effects,id==='shift-schedule-failure'));if(f.settled)exit(b);else button(b,'确认结果',()=>settleShiftFollow(r.cycle,r.eventId));return true;}const b=screen(d.id,d.title,d.story||SHIFT_EVENTS[r.eventId].desc);if(r.status!=='pending'){const e=(r.receipts||[]).reduce((a,x)=>{for(const [k,v]of Object.entries(x.effects))if(typeof v==='number')a[k]=(a[k]||0)+v;return a;},{});b.append(effects({...e,actualReceipt:true},r.eventId==='schedule'||r.eventId==='acting'));button(b,r.eventId==='praise'?'开心接受':'继续',()=>{const result=E.transaction(state,()=>{r.presented=true;return {};},save);if(result.ok)finish();else message(result.reason);});return true;}for(let i=0;i<d.options.length;i++){const e=r.quotes?.[i]||{},miss=E.guard(state,e,CareerEventRuntime.options()),bn=button(b,(d.options.length>1?String.fromCharCode(65+i)+'  ':'')+(e.label||d.options[i].label),()=>resolveShiftEvent(r.cycle,r.eventId,i),!!miss);if((!e.label||e.label===d.options[i].label)&&d.options[i].description){const p=document.createElement('p');p.textContent=d.options[i].description;bn.append(p);}if(Object.keys(e).length)bn.append(effects(e,r.eventId==='schedule'&&i===2||r.eventId==='acting'&&i===0));if(miss){const n=document.createElement('small');n.textContent=miss;bn.append(n);}}button(b,'稍后决定',finish);return true;}
+ function renderShift(){const r=ensureShiftMonth();if(r.saveFailed){const b=screen(null,'暂未保存','本次职业安排尚未保存，请重试。');button(b,'重试',shift);return true;}if(!r.eventId)return normalWork();const d=D['shift-'+r.eventId];if(r.followGenerated){const f=r.follow,id=f.artId||'shift-'+r.eventId+'-'+(f.success?'success':'failure'),fd=D[id],b=screen(id,fd.title,fd.story||f.desc),receipt=r.receipts?.find(x=>x.phase==='follow');b.append(effects(receipt?{...receipt.effects,actualReceipt:true}:f.effects,id==='shift-schedule-failure'));if(f.settled)exit(b);else button(b,'确认结果',()=>settleShiftFollow(r.cycle,r.eventId));return true;}const b=screen(d.id,d.title,d.story||SHIFT_EVENTS[r.eventId].desc);if(r.status!=='pending'){const e=(r.receipts||[]).reduce((a,x)=>{for(const [k,v]of Object.entries(x.effects))if(typeof v==='number')a[k]=(a[k]||0)+v;return a;},{});b.append(effects({...e,actualReceipt:true},r.eventId==='schedule'||r.eventId==='acting'));button(b,r.eventId==='praise'?'开心接受':'继续',()=>{const result=E.transaction(state,()=>{r.presented=true;return {};},save);if(result.ok)finish();else message(result.reason);});return true;}for(let i=0;i<d.options.length;i++){const e=r.quotes?.[i]||{},miss=E.guard(state,e,CareerEventRuntime.options()),bn=button(b,(d.options.length>1?String.fromCharCode(65+i)+'  ':'')+(e.label||d.options[i].label),()=>resolveShiftEvent(r.cycle,r.eventId,i),!!miss);if((!e.label||e.label===d.options[i].label)&&d.options[i].description){const p=document.createElement('p');p.textContent=d.options[i].description;bn.append(p);}if(Object.keys(e).length)bn.append(effects(e,r.eventId==='schedule'&&i===2||r.eventId==='acting'&&i===0));if(miss){const n=document.createElement('small');n.textContent=miss;bn.append(n);}}button(b,'稍后决定',finish);return true;}
+ function shift(){const shown=renderShift();if(shown)styleShiftCard();return shown;}
  const partnerNotes={
   'manager-departure':'亲自交接会占用自由时间。额外工资由门店支付，计入本月经营成本。',
   'manager-equipment':'维修费由门店承担，会从本月利润中扣除。',
@@ -198,6 +254,10 @@
  }
  function restoreEventHeader(){
   const title=$('eventTitle'),modal=title.closest('.event');
+  if(modal.classList.contains('shift-map-card')){
+   $('eventData').before(title,$('eventDesc'));
+   modal.classList.remove('shift-map-card');
+  }
   if(modal.matches('.career-weekend-rush,.career-choice-required'))$('eventClose').hidden=false;
   if(modal.classList.contains('partner-painted-card')){
    $('eventData').before($('eventType').parentElement,title,$('eventDesc'));

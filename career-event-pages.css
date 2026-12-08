@@ -478,3 +478,152 @@
 #game .career-event-live #eventData:has(.teacher-skill-card-art) .career-event-effects:empty {display:none}
 #game .career-event-live #eventData:has(.teacher-skill-card-art) .career-event-effects > div {background:none;padding:0;gap:5px}
 #game .career-event-live #eventData:has(.teacher-skill-card-art) .career-event-effects strong {color:inherit;font-size:inherit}
+
+@font-face {
+ font-family: ShiftCardHand;
+ src: url("assets/shift-map-20261208/rounded-hand.ttf") format("truetype");
+ font-display: swap;
+}
+
+#game > .event.event-active.shift-map-card {
+ background: #f7ead1 url("assets/shift-map-20261208/paper.webp") !important;
+ border: 6px solid #dfba87 !important;
+ border-radius: 22px !important;
+ padding: clamp(6px, 2vw, 12px);
+}
+
+#game .shift-map-card #eventData {
+ background: #dcb47e url("assets/shift-map-20261208/edge.webp");
+ border-radius: 16px;
+ padding: 0 0 8px;
+}
+
+#game .shift-map-card .career-event-hero {
+ aspect-ratio: 1.63;
+ margin: 0;
+ border: 0;
+ border-radius: 15px 15px 0 0;
+ overflow: hidden;
+}
+
+#game .shift-map-card .career-event-hero img {
+ width: 100%;
+ height: 100%;
+ object-fit: cover;
+ object-position: center 48%;
+ transform: none;
+}
+
+#game .shift-map-card .shift-map-story {
+ position: relative;
+ margin: -6px 9px 6px;
+ padding: 8px 20px;
+ border: 3px solid #f9e9c7;
+ border-radius: 16px;
+ background: #fff1d6 url("assets/shift-map-20261208/paper.webp");
+ text-align: center;
+}
+
+.shift-map-story::after {
+ content: "";
+ position: absolute;
+ top: 10px;
+ right: 10px;
+ width: 22px;
+ aspect-ratio: 1;
+ background: url("assets/shift-map-20261208/sprout.webp") center / contain no-repeat;
+ mix-blend-mode: multiply;
+}
+
+#game .shift-map-card #eventTitle {
+ margin: 0 0 5px;
+ color: #272719;
+ font: clamp(22px, 6.5vw, 32px)/1.15 ShiftCardHand, sans-serif;
+}
+
+#game .shift-map-card #eventDesc {
+ margin: 0;
+ color: #29291e;
+ font: 600 14px/1.55 system-ui, sans-serif;
+}
+
+#game .shift-map-card .career-event-option[data-shift-option] {
+ width: calc(100% - 18px);
+ margin: 6px 9px 0;
+ padding: 0;
+ overflow: hidden;
+ border: 3px solid #f9e9c7;
+ border-radius: 16px;
+ background: #fff1d6 url("assets/shift-map-20261208/paper.webp");
+}
+
+.shift-map-option-header {
+ display: flex;
+ align-items: center;
+ gap: 9px;
+ padding: 5px 7px;
+ color: #fff8df;
+ background: #738554 url("assets/shift-map-20261208/green.webp");
+ font: 19px/1.25 ShiftCardHand, sans-serif;
+}
+
+[data-shift-option="B"] .shift-map-option-header { background: #427fa5 url("assets/shift-map-20261208/blue.webp"); }
+[data-shift-option="C"] .shift-map-option-header { background: #a67847; }
+[data-shift-option="D"] .shift-map-option-header { background: #836c5b; }
+
+#game .shift-map-card .shift-map-option-header small {
+ margin: 2px 0 0;
+ color: #fff8df;
+ font: 11px/1.35 system-ui, sans-serif;
+}
+
+.shift-map-letter {
+ display: grid;
+ flex: none;
+ width: 31px;
+ height: 31px;
+ place-items: center;
+ border: 2px solid #0002;
+ border-radius: 50%;
+ background: #0003;
+ font: bold 20px/1 sans-serif;
+}
+
+#game .shift-map-card .career-event-effects {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 2px 8px;
+ margin: 0;
+ padding: 6px 7px;
+ color: #29291e;
+ font: 650 12px/1.25 system-ui, sans-serif;
+}
+
+#game .shift-map-card .career-event-effects > div {
+ display: grid;
+ grid-template-columns: 19px minmax(0, 1fr) auto;
+ gap: 3px;
+ align-items: center;
+ min-height: 24px;
+ padding: 0;
+ border: 0;
+ background: transparent;
+}
+
+.shift-map-card .career-event-effects img { width: 18px; height: 18px; object-fit: contain; mix-blend-mode: multiply; }
+#game .shift-map-card .career-event-effects strong { color: #167050; font: bold 13px/1.2 system-ui, sans-serif; white-space: nowrap; }
+#game .shift-map-card .career-event-effects .shift-map-cost strong { color: #b33b2c; }
+
+#game .shift-map-card .career-event-option[data-shift-option] + .career-event-effects {
+ margin: 0 9px 7px;
+ border-radius: 0 0 14px 14px;
+ background: #fff1d6 url("assets/shift-map-20261208/paper.webp");
+}
+
+#game .shift-map-card .career-event-option:not([data-shift-option]) { width: calc(100% - 18px); margin: 8px 9px 0; }
+
+@media (max-width: 360px) {
+ #game .shift-map-card .career-event-effects > div { grid-template-columns: 15px minmax(0, 1fr) auto; }
+ .shift-map-card .career-event-effects img { width: 14px; height: 14px; }
+ #game .shift-map-card .career-event-effects strong { font-size: 11px; }
+}
