@@ -168,7 +168,10 @@
    const d=D[r.follow.artId],box=screen(d.id,d.title,d.story);
    box.append(effects(r.follow.settled?{...r.resolvedEffects,actualReceipt:true}:r.follow.effects,true));
    if(r.follow.settled)exit(box);
-   else button(box,'确认结果',()=>settleCoffeeCutFollow(r.cycle));
+   else {
+    requireEventChoice(box);
+    button(box,'确认结果',()=>settleCoffeeCutFollow(r.cycle));
+   }
    return true;
   }
   const d=D['barista-'+r.eventId],box=screen(d.id,d.title,d.story||COFFEE_EVENTS[r.eventId].desc);
@@ -183,7 +186,7 @@
    exit(box);
    return true;
   }
-  if(r.eventId==='busy')requireEventChoice(box);
+  requireEventChoice(box);
   d.options.forEach((option,index)=>{
    const quote=r.quotes[index],miss=E.guard(state,quote,CareerEventRuntime.options());
    const choice=button(box,quote.label||option.label,()=>resolveCoffeeEvent(r.cycle,r.eventId,index),!!miss);
