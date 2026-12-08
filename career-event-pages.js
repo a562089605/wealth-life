@@ -149,13 +149,17 @@
   box.closest('.event').classList.add('career-choice-required');
   $('eventClose').hidden=true;
  }
+ const approvedPartnerCards=['partner-reserve','partner-machine','partner-beans','partner-bakery'];
  const referenceCards=['partner-order','partner-reserve','partner-bakery'];
  function manager(){const r=E.pending(state);if(!r)return false;const follow=r.status==='followup',d=D[follow?r.follow.cardId:r.cardId],b=storeScreen(r,d);if(follow){b.append(effects(r.follow.effects));button(b,d.confirmLabel||'确认结果',()=>{const out=E.settleFollow(state,r.id,CareerEventRuntime.options());if(!out.ok)return message(out.reason);if(d.confirmLabel)finish();else result(out.record,d);});return true;}const requiresChoice=r.cardId.startsWith('manager-')||['partner-machine','partner-order','partner-beans','partner-bakery','partner-reserve'].includes(r.cardId);if(requiresChoice)requireEventChoice(b);
- if(referenceCards.includes(r.cardId)){
-  const modal=b.closest('.event');
-  modal.classList.add('partner-reference-card');
-  if(r.cardId==='partner-order')modal.classList.add('order-reference-card');
-
+ if(approvedPartnerCards.includes(r.cardId)){
+  const modal=b.closest('.event'),story=document.createElement('div');
+  modal.classList.add('partner-approved-card');
+  story.className='partner-approved-story';
+  story.append($('eventTitle'),$('eventDesc'));
+  b.querySelector('.career-event-hero').after(story);
+ }else if(r.cardId==='partner-order'){
+  b.closest('.event').classList.add('partner-reference-card','order-reference-card');
  }const options=E.eventOptions(state,r);for(let i=0;i<options.length;i++){const o=options[i],miss=E.optionGuard(state,r.cardId,o.effects,CareerEventRuntime.options()),bn=button(b,(options.length>1?String.fromCharCode(65+i)+'  ':'')+o.label,()=>{const out=E.choose(state,r.id,i,CareerEventRuntime.options());if(!out.ok)return message(out.reason);if(out.record.status==='followup')manager();else result(out.record,d);},!!miss);if(r.cardId.startsWith('partner-'))partnerOption(bn,o,i,r.cardId);else if(o.description){const p=document.createElement('p');p.textContent=o.description;bn.append(p);}if(Object.values(o.effects).some(Boolean)&&!r.cardId.startsWith('partner-'))bn.append(effects(o.effects,r.cardId==='manager-departure'&&i===0));if(miss){const n=document.createElement('small');n.textContent=miss;bn.append(n);}}if(!requiresChoice)button(b,'稍后决定',finish);return true;}
  function partnerOption(button,option,index,cardId){
   const letter=document.createElement('span'),copy=document.createElement('span');
@@ -170,9 +174,10 @@
   button.classList.add('partner-painted-option');
   button.dataset.tone=index;
   button.replaceChildren(letter,copy);
-  if(cardId!=='partner-machine'&&!referenceCards.includes(cardId))return;
+  const approved=approvedPartnerCards.includes(cardId);
+  if(!approved&&!referenceCards.includes(cardId))return;
   button.classList.add('illustrated-partner-option');
-  let lines=description.textContent.replace(/。$/,'').split('，');
+  let lines=description.textContent.replace(/。$/,'').split(cardId==='partner-beans'?/(?<=[。，])/:/，/);
   if(cardId==='partner-order'&&index===0){
    const {hours,energy,stress,wages,storeNet}=option.effects;
    lines=['自由时间 −'+hours+' 小时',
@@ -196,6 +201,7 @@
   const art=document.createElement('img');
   art.className='partner-option-art';
   art.src='assets/career-events-20261116/'+cardId.slice('partner-'.length)+'-option-'+String.fromCharCode(97+index)+'.webp';
+  if(approved)art.src='assets/partner-map-20261208/'+cardId.slice('partner-'.length)+'-icon-'+index+'.webp';
   if(cardId==='partner-order'&&index===0)art.src='assets/career-events-20261116/order-a-clock.webp';
   art.alt='';
   button.append(art);
@@ -261,7 +267,7 @@
   if(modal.matches('.career-weekend-rush,.career-choice-required'))$('eventClose').hidden=false;
   if(modal.classList.contains('partner-painted-card')){
    $('eventData').before($('eventType').parentElement,title,$('eventDesc'));
-   modal.classList.remove('partner-painted-card','partner-reference-card','order-reference-card','bakery-result-card','career-choice-required');
+   modal.classList.remove('partner-painted-card','partner-reference-card','order-reference-card','partner-approved-card','bakery-result-card','career-choice-required');
    delete modal.dataset.partnerEvent;
   }
   modal.classList.remove('career-event-live','career-weekend-rush','career-choice-required','manager-career-card','barista-reviewed-card');
