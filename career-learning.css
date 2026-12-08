@@ -1589,3 +1589,208 @@ body.career-pages-open{overflow:hidden}.career-overlay{position:fixed;inset:0;z-
 body:has(#roomView:not([hidden])) .cafe-equity-purchase.career-overlay.career-fixed {
  background: transparent;
 }
+
+/* Career market paper, shared by all job opportunities. */
+#game > .card.event.event-active:has(> #eventData > .jobs-art) {
+ box-sizing:border-box;
+ position:fixed;
+ inset:8px auto auto 50%!important;
+ width:min(475px,calc(100vw - 16px));
+ max-height:calc(100dvh - 16px);
+ transform:translateX(-50%);
+ overflow:auto;
+ padding:13px 16px!important;
+ background:#fff4db url("./assets/finance/paper.webp") center!important;
+ color:#30462f;
+ font:500 13px/1.35 system-ui,sans-serif;
+ border:2px solid #ac602d!important;
+ border-radius:17px!important;
+ box-shadow:inset 0 0 0 3px #f8deb1,inset 0 0 0 4px #b7764280,0 6px 20px #49351d27;
+ display:flex!important;
+ flex-direction:column;
+}
+:has(> #eventData > .jobs-art) > .row {
+ justify-content:center;
+ padding:0!important;
+ margin:3px 0 7px;
+ order:0;
+}
+:has(> #eventData > .jobs-art) > .row #eventType {
+ display:none;
+}
+:has(> #eventData > .jobs-art) > .row #eventMonth {
+ color:#636347;
+ font-weight:650;
+}
+#game :has(> #eventData > .jobs-art) #eventTitle {
+ margin:0 36px 1px;
+ text-align:center;
+ color:#2e482e;
+ font:700 36px/1.1 WealthHand,serif;
+ order:-1;
+}
+#game :has(> #eventData > .jobs-art) #eventClose {
+ position:absolute!important;
+ inset:9px 9px auto auto!important;
+ width:32px!important;
+ height:32px!important;
+ min-height:32px!important;
+ background:#f3e8ca!important;
+ color:#6e4a29;
+ font-size:21px!important;
+ box-shadow:none;
+ border:1px solid #b28c58!important;
+}
+#game :has(> #eventData > .jobs-art) .jobs-art {
+ display:block;
+ width:100%;
+ aspect-ratio:3;
+ object-fit:cover;
+ margin:2px 0 7px;
+ mix-blend-mode:multiply;
+ mask-image:radial-gradient(ellipse 72% 82%,#000 55%,transparent 100%);
+}
+#game :has(> #eventData > .jobs-art) #eventDesc:empty {
+ display:none;
+}
+#game :has(> #eventData > .jobs-art) #eventData {
+ padding:0;
+ margin:0;
+ max-height:none;
+ overflow:visible;
+ background:none;
+}
+#game :has(> #eventData > .jobs-art) .wl-careers {
+ display:grid;
+ grid-template-columns:1fr;
+ gap:7px;
+}
+#game :has(> #eventData > .jobs-art) .wl-panel {
+ display:grid;
+ grid-template-columns:1fr auto;
+ align-items:center;
+ gap:6px;
+ padding:8px 10px;
+ margin:0;
+ border:1px solid #b3935b;
+ border-radius:12px;
+ background:#f8e5b47a;
+}
+#game :has(> #eventData > .jobs-art) .wl-panel:nth-child(even) {
+ background:#e7e9bc80;
+ border-color:#a6a472;
+}
+#game :has(> #eventData > .jobs-art) .wl-panel h3 {
+ margin:0;
+ color:#30462f;
+ font:700 clamp(20px,5.2vw,25px)/1.15 WealthHand,serif;
+}
+#game :has(> #eventData > .jobs-art) .wl-panel b {
+ padding:3px 7px;
+ border-radius:7px;
+ background:#ebcb796b;
+ color:#493f24;
+ font-size:clamp(11px,3.3vw,14px);
+ font-weight:750;
+}
+#game :has(> #eventData > .jobs-art) .wl-panel:nth-child(even) b {
+ background:#cdd39476;
+}
+#game :has(> #eventData > .jobs-art) .wl-panel p {
+ grid-column:1/-1;
+ margin:0;
+ padding-top:5px;
+ border-top:1px solid #a9884e55;
+ line-height:1.42;
+}
+#game :has(> #eventData > .jobs-art) #actions {
+ display:flex;
+ padding:0;
+ margin:9px 0 0;
+ background:none;
+ justify-content:center;
+}
+#game :has(> #eventData > .jobs-art) button:is([data-batch="applyCareer"],#actions button) {
+ grid-column:1/-1;
+ min-height:34px;
+ margin:0;
+ padding:4px 10px;
+ border:1px solid #687341;
+ border-radius:10px;
+ background:#66723e!important;
+ color:#fff8e5;
+ font:700 13px/1.2 system-ui,sans-serif;
+}
+#game :has(> #eventData > .jobs-art) button[data-batch="applyCareer"]:disabled {
+ opacity:1;
+ border-color:#a99c76;
+ color:#615a44;
+ background:#e9dfbd!important;
+}
+#game :has(> #eventData > .jobs-art) #actions button {
+ min-width:120px;
+ border-radius:20px;
+}
+#game > .event.event-active:has(> #eventData > .jobs-art) #eventData .wl-panel button:disabled {
+ opacity:1!important;
+ border:1px solid #b9ab85!important;
+ border-color:#ccb485!important;
+ color:#726246!important;
+ background:linear-gradient(#faedc5,#f3e3b2)!important;
+}
+#game > .event.event-active:has(> #eventData > .jobs-art) #actions button {
+ border-radius:22px!important;
+ border:1px solid #b88b47!important;
+ background:linear-gradient(#fae7aa,#f1d483)!important;
+ color:#35452a!important;
+ font:700 20px/1.15 WealthHand,serif;
+ box-shadow:inset 0 0 0 2px #ffedbc;
+ flex:0 0 140px!important;
+ width:140px!important;
+ min-width:0!important;
+ height:42px!important;
+ min-height:42px!important;
+ max-height:42px!important;
+ aspect-ratio:auto!important;
+ padding:2px 12px!important;
+ position:static!important;
+ transform:none!important;
+ margin:0!important;
+ display:grid!important;
+ place-items:center!important;
+}
+#game :has(> #eventData > .jobs-art) .wl-panel,
+#game :has(> #eventData > .jobs-art) .wl-panel:nth-child(even) {
+ border:1px solid #caa463;
+ border-radius:13px 11px 13px 11px;
+ background:linear-gradient(#f9e9b6b0,#f4de9ba6);
+ box-shadow:inset 0 0 0 1px #fff4d1b0;
+}
+#game :has(> #eventData > .jobs-art) .wl-panel b,
+#game :has(> #eventData > .jobs-art) .wl-panel:nth-child(even) b {
+ background:#efcf7a75;
+ color:#554522;
+}
+#game > .event.event-active:has(> #eventData > .jobs-art) #eventData .wl-panel button {
+ min-height:39px;
+ border:1px solid #bb9651!important;
+ border-radius:11px;
+ color:#33482d!important;
+ background:linear-gradient(#fae9b0,#f2d788)!important;
+ font:700 17px/1.2 WealthHand,serif;
+ box-shadow:inset 0 0 0 1px #fff1c7;
+}
+#game > .event.event-active:has(> #eventData > .jobs-art) #actions {
+ justify-content:center!important;
+ min-height:0;
+ height:auto;
+ position:relative!important;
+ inset:auto!important;
+ box-sizing:border-box;
+ width:100%!important;
+ display:grid!important;
+ grid-template-columns:1fr!important;
+ justify-items:center!important;
+ margin:9px 0 0!important;
+ padding:0!important;
+}
