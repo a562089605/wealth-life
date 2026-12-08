@@ -53,8 +53,6 @@
   // Button bounds in the approved 1024 × 1536 artwork.
   const fullCards = {
     books: {file:'books-crayon-card.webp', bounds:[[59,895,900,177],[59,1088,900,181],[59,1287,900,181]]},
-    late: {file:'late-card.png', bounds:[[32,1072,960,190],[32,1285,960,190]]},
-    phone: {file:'phone-card.webp', bounds:[[26,969,972,163],[26,1151,972,162],[26,1332,972,150]]},
     photo: {file:'photo-card.webp', bounds:[[26,975,970,161],[26,1153,970,158],[26,1332,970,148]]},
     selected: {file:'selected-card.webp', bounds:[[56,1198,910,221]]},
     email: {file:'email-card.webp', bounds:[[60,1113,900,195],[60,1331,900,151]]}
@@ -238,6 +236,14 @@
     picture.src = 'assets/map-life/' + file;
   }
 
+  const dailyArt = 'assets/map-life-daily-20261208/';
+  const dailyIcons = {
+    coffee:['coffee-pair','wave'], late:['bus','taxi','notify'],
+    phone:['repair','new-phone','old-phone'], stoodUp:['home','walk','book','tea'],
+    tooth:['medical','wait'], community:['gloves','envelope'],
+    movie:['screen','skip'], cake:['cake'], paving:['shoes']
+  };
+
   function renderStoryChoices(stage, options) {
     const data = $('eventData');
     const actions = $('actions');
@@ -245,11 +251,34 @@
     if (buttons.length !== options.length) return;
     const story = document.createElement('div');
     story.className = 'map-life-story';
-    if (art.has(stage)) {
+    const icons = dailyIcons[stage];
+    let panel = story;
+    if (icons) {
+      story.classList.add('map-life-daily');
+      story.style.setProperty('--daily-scene', 'url("' + dailyArt + stage + '.webp")');
+      panel = document.createElement('div');
+      panel.className = 'map-life-daily-paper';
+      const header = document.createElement('header');
+      const category = document.createElement('span');
+      const date = document.createElement('span');
+      category.textContent = '❧ 生活事件';
+      date.textContent = $('eventMonth').textContent;
+      header.append(category, date);
+      const title = document.createElement('h2');
+      title.textContent = cards[stage].title;
+      const body = document.createElement('p');
+      body.className = 'map-life-daily-copy';
+      body.textContent = cards[stage].body;
+      const picture = document.createElement('img');
+      picture.className = 'map-life-daily-scene';
+      picture.src = dailyArt + stage + '.webp';
+      picture.alt = '';
+      panel.append(header, title, body, picture);
+      story.append(panel);
+    } else if (art.has(stage)) {
       const picture = document.createElement('img');
       picture.className = 'map-life-story-art';
-      picture.src = stage === 'cake' ? 'assets/confirmed-20261128/cake.webp' : 'assets/map-life/' + (stage === 'coffee' ? 'coffee-confirmed' : stage) + '.webp';
-      if (stage === 'coffee') story.classList.add('map-life-coffee');
+      picture.src = 'assets/map-life/' + stage + '.webp';
       picture.alt = '';
       story.append(picture);
     }
@@ -260,7 +289,19 @@
       const name = document.createElement('strong');
       name.textContent = q.label;
       button.className = 'map-life-story-option';
-      button.replaceChildren(name);
+      let copy = button;
+      if (icons) {
+        const icon = document.createElement('img');
+        icon.className = 'map-life-daily-action-art';
+        icon.src = dailyArt + 'icons/' + icons[index] + '.png';
+        icon.alt = '';
+        copy = document.createElement('span');
+        copy.className = 'map-life-daily-action-copy';
+        button.replaceChildren(icon, copy);
+      } else {
+        button.replaceChildren();
+      }
+      copy.append(name);
       if (effects.length) {
         const detail = document.createElement('span');
         detail.className = 'map-life-confirmed-effects';
@@ -272,11 +313,11 @@
           effect.append(image,text);
           detail.append(effect);
         }
-        button.append(detail);
+        copy.append(detail);
       }
       list.append(button);
     });
-    story.append(list);
+    panel.append(list);
     data.replaceChildren(story);
     data.style.display = 'block';
   }
