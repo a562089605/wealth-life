@@ -234,10 +234,11 @@
   function overviewCard(kind,content){
    const data=$('eventData'),bills=kind==='bills';
    const title=batchEscape($('eventTitle').textContent),month=batchEscape($('eventMonth').textContent);
-   const artName=bills?'ledger':'assets';
-   const scene='<img class="scene" src="assets/confirmed-20261128/finance-'+artName+'-character.webp" alt="">';
+   const scenePath=kind==='emergency'?art+'emergency-approved-20261208.webp':
+    'assets/confirmed-20261128/finance-'+(bills?'ledger':'assets')+'-character.webp';
+   const scene='<img class="scene" src="'+scenePath+'" alt="">';
    data.style.display='block';
-   data.innerHTML='<div class="finance-overview '+(bills?'bill-overview':'asset-overview')+'">'+
+   data.innerHTML='<div class="finance-overview '+(bills?'bill':kind==='emergency'?'emergency':'asset')+'-overview'+'">'+
     '<h1 aria-hidden="true">'+title+'</h1><div class="overview-month">'+month+'</div>'+
     (bills?'<div class="bill-scene">'+scene+'</div>':scene)+content+'</div>';
    eventCard.scrollTop=0;
@@ -397,26 +398,21 @@
    const monthly=emergencyMonthlyExpenses();
    const pending=necessaryBills().reduce((sum,row)=>sum+row.due,0);
    const housingPending=!state.housing||state.housing==='unselected';
-   const tiles=[
-    ['转入应急金',()=>emergencyTransfer(true),156,1227,328,135],
-    ['转回现金',()=>emergencyTransfer(false),506,1227,332,135],
-    ['返回储蓄与投资',savings,285,1397,413,82]
-   ];
-   showEvent('财务','应急金','',[],
-    tiles.map(([label,action],index)=>[label,action,false,index===0?state.cash<=0:index===1?balance<=0:false]));
+   showEvent('财务','应急金','',[],[
+    ['转入应急金',()=>emergencyTransfer(true),false,state.cash<=0],
+    ['转回现金',()=>emergencyTransfer(false),false,balance<=0],
+    ['返回储蓄与投资',savings,false]
+   ]);
    if($('eventTitle').textContent!=='应急金')return;
-   eventCard.classList.add('finance-emergency');
    window.modalReturn=savings;
-   positionActions(tiles,1024,1536);
    const targets=monthly>0?priceText(monthly*3)+'–'+priceText(monthly*6):'—';
-   $('eventData').innerHTML='<dl class="emergency-values">'+[
-    ['应急金余额',priceText(balance),'balance'],['可用现金',priceText(state.cash),'cash'],
-    ['本月必要待付款',priceText(pending),'pending'],['每月必要开支',priceText(monthly),'monthly'],
-    ['目前可支撑',balance===0?'0 个月':monthly>0?'约 '+(balance/monthly).toFixed(1)+' 个月':'—','coverage'],
-    ['3–6 个月参考金额',targets,'target']
-   ].map(([label,value,key])=>'<div class="emergency-'+key+'"><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'+
-    (housingPending?'<p class="emergency-housing-note">住房待选，参考金额暂未计入住房费。</p>':'');
-   $('eventData').style.display='block';
+   const coverage=balance===0?'0 个月':monthly>0?'约 '+(balance/monthly).toFixed(1)+' 个月':'—';
+   overviewCard('emergency',
+    '<dl class="emergency-balance"><dt>应急金余额</dt><dd>'+priceText(balance)+'</dd></dl>'+
+    lines([['可用现金',state.cash],['本月必要待付款',pending],['每月必要开支',monthly],['目前可支撑',coverage]])+
+    '<section class="emergency-reference"><dl><dt>3–6 个月参考金额</dt><dd>'+targets+'</dd></dl>'+
+    '<p>遇到失业、收入中断或突发医疗费用，可先支付必要开支，减少临时借款。</p></section>'+
+    (housingPending?'<p>住房待选，参考金额暂未计入住房费。</p>':''));
   }
 
   function emergencyTransfer(deposit){
