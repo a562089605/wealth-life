@@ -203,13 +203,14 @@
  function showCard(r,animate){
   dispose();const pool=poolOf(r),followup=followupPending(r),c=followup?(pool===P?P.followupCard(r):S.toolboxCard(r)):pool.cards.find(c=>c.id===r.cardId);if(!c)return;activeKey=r.month+':'+(pool===F?'':poolName(pool)+':')+r.cardId+(followup?':followup':'');
   const studioMorning=!followup&&pool===U&&c.id==='morning';
-  const confirmed=followup?null:pool===P&&c.id==='flowers'?'apartment-flowers':pool===S&&c.id==='cook'?'shared-cook':null;
+  const sharedFace=pool===S?S.approvedFace?.(followup?'toolbox-'+r.followup.variant:c.id):null;
+  const confirmed=followup||sharedFace?null:pool===P&&c.id==='flowers'?'apartment-flowers':pool===S&&c.id==='cook'?'shared-cook':null;
   const approvedFamilyFace=pool===F&&c.art?.startsWith('assets/family/approved-20261207/');
   const studioRedraw=pool===U&&Object.hasOwn(studioRedrawHotspots,c.id);
-  const hotspots=studioMorning?[[69.3,12.4,3.7,92.6],[82.8,13.4,3.7,92.6]]:studioRedraw?studioRedrawHotspots[c.id]:c.hotspots;
-  const liveHousing=(pool===S||pool===P)&&c.live;
+  const hotspots=sharedFace?sharedFace.hotspots:studioMorning?[[69.3,12.4,3.7,92.6],[82.8,13.4,3.7,92.6]]:studioRedraw?studioRedrawHotspots[c.id]:c.hotspots;
+  const liveHousing=!sharedFace&&(pool===S||pool===P)&&c.live;
   const live=confirmed||liveHousing;
-  const face=liveHousing?c.art:confirmed?'assets/confirmed-20261128/'+confirmed+'.webp':(pool===U||pool===P)?c.art:pool===S?(c.art||'assets/shared/'+c.id+'-20261102.webp'):(c.art||asset(c.id));
+  const face=sharedFace?sharedFace.src:liveHousing?c.art:confirmed?'assets/confirmed-20261128/'+confirmed+'.webp':(pool===U||pool===P)?c.art:pool===S?(c.art||'assets/shared/'+c.id+'-20261102.webp'):(c.art||asset(c.id));
   const back=pool===P?'assets/apartment/back-20261104.webp':pool===U?'assets/studio/back-20261103.webp':pool===S?'assets/shared/back-20261102.webp':asset('back');
   // Before any animation or skip control is shown, persist the exact selected card.
   if(!r.presented&&commit(()=>{r.presented=true;})===false){activeKey=null;return;}
@@ -231,7 +232,7 @@
   }
   final.querySelector('.family-face').dataset.card=c.id;
   const chosenSlot=slot,token=activeKey;final.querySelector('.family-face').dataset.pool=poolName(pool);
-  final.querySelectorAll('[data-family-choice]').forEach(b=>{const i=Number(b.dataset.familyChoice),miss=followup?[]:pool.missing(state,r,i,currentCareerTime().free,necessaryPetCareHours());b.setAttribute('aria-disabled',String(!!miss.length&&!deferredPlan(pool,r,i)&&!((pool===S||pool===U||pool===P)?sharedPlan(r,i):r.cardId==='care'&&carePlan(r,i))));if(!live&&hotspots?.[i]){if(studioRedraw||approvedFamilyFace)b.style.minHeight='0';const [top,height,left,width]=hotspots[i];b.style.top=top+'%';b.style.height=height+'%';if(left!=null)b.style.left=left+'%';if(width!=null)b.style.width=width+'%';}b.onclick=()=>{if(slot!==chosenSlot||activeKey!==token||state.month!==r.month)return;const fresh=record(pool,r.month);if(fresh?.cardId!==r.cardId)return;if(followup){if(!followupPending(fresh))return;const ok=commit(()=>{if(!(pool===P?P.claimFollowup(state,r.month):S.claimToolbox(state,r.month)))return false;if(state.homeArrival)state.homeArrival.status='completed';return true;});if(ok!==true){status(pool===P?'暂未保存，后续未结算，请重试。':'暂未保存，奖励未领取，请重试。');return;}dispose();baseRoom();if(pool===U||pool===P)priority();return;}if(fresh.status!=='pending')return;selected(fresh,i);};});
+  final.querySelectorAll('[data-family-choice]').forEach(b=>{const i=Number(b.dataset.familyChoice),miss=followup?[]:pool.missing(state,r,i,currentCareerTime().free,necessaryPetCareHours());b.setAttribute('aria-disabled',String(!!miss.length&&!deferredPlan(pool,r,i)&&!((pool===S||pool===U||pool===P)?sharedPlan(r,i):r.cardId==='care'&&carePlan(r,i))));if(!live&&hotspots?.[i]){if(sharedFace||studioRedraw||approvedFamilyFace)b.style.minHeight='0';const [top,height,left,width]=hotspots[i];b.style.top=top+'%';b.style.height=height+'%';if(left!=null)b.style.left=left+'%';if(width!=null)b.style.width=width+'%';}b.onclick=()=>{if(slot!==chosenSlot||activeKey!==token||state.month!==r.month)return;const fresh=record(pool,r.month);if(fresh?.cardId!==r.cardId)return;if(followup){if(!followupPending(fresh))return;const ok=commit(()=>{if(!(pool===P?P.claimFollowup(state,r.month):S.claimToolbox(state,r.month)))return false;if(state.homeArrival)state.homeArrival.status='completed';return true;});if(ok!==true){status(pool===P?'暂未保存，后续未结算，请重试。':'暂未保存，奖励未领取，请重试。');return;}dispose();baseRoom();if(pool===U||pool===P)priority();return;}if(fresh.status!=='pending')return;selected(fresh,i);};});
   const reveal=()=>{if(!overlay)return;for(const t of timers)clearTimeout(t);timers.clear();overlay.classList.add('revealed');overlay.querySelector('.family-stage').hidden=true;final.hidden=false;(final.querySelector('.family-fallback')||final.querySelector('button'))?.focus({preventScroll:true});};
   overlay.querySelector('.family-skip').onclick=reveal;
   if(!animate||window.matchMedia?.('(prefers-reduced-motion: reduce)').matches){reveal();return;}
