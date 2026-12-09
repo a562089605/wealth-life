@@ -214,7 +214,8 @@ function drawTownOpportunity(move,deck){
  if(townOpportunityMove()!==move||move.offers)return;
  const fast=onFastBoard();
  const marketCards=TOWN_MARKET_CARDS.filter(card=>TOWN_MARKET_DEALS[card.id].unit||!townMarketHoldings().some(holding=>holding.deal===card.id));
- const pool=fast?FAST_PROJECTS:[...V26_OFFERS,...marketCards,...TOWN_PROJECT_CARDS].filter(project=>
+ const pool=fast?FAST_PROJECTS:[...V26_OFFERS.map(smallOpportunityProject),...marketCards,...TOWN_PROJECT_CARDS].filter(project=>
+  smallOpportunityAvailable(project.id)&&
   !['volunteer','stall','microcompany'].includes(project.id)&&(deck==='small'?project.cost<=TOWN_SMALL_DEAL_LIMIT:project.cost>TOWN_SMALL_DEAL_LIMIT));
  const recent=new Set(townState().history.filter(x=>x.offerId).slice(-3).map(x=>x.offerId));
  const fresh=pool.filter(project=>!recent.has(project.id)),available=fresh.length?fresh:pool;
@@ -242,8 +243,6 @@ function openTownOpportunity(message=''){
   if(journeyState().phase==='fast')return drawTownOpportunity(move,'fast');
   const leaseHolding=townLeaseCandidate(move);
   if(leaseHolding&&!move.marketQuote)return openTownLeaseOffer(move,leaseHolding);
-  const flowerHolding=townFlowerOrderCandidate(move);
-  if(flowerHolding)return openTownFlowerOrder(move,flowerHolding);
   const quote=townMarketQuote(move);
   const holding=quote&&townMarketHoldings().find(item=>item.id===quote.holdingId);
   if(holding&&!TOWN_MARKET_DEALS[holding.deal].unit)return openTownMarketTrade(move,holding.deal,quote);
@@ -251,7 +250,7 @@ function openTownOpportunity(message=''){
    ['小机会',()=>drawTownOpportunity(move,'small'),false],
    ['大机会',()=>drawTownOpportunity(move,'big'),false]
   ];
-  if((townMarketHoldings().length||townBusinessAssets().length||townProjects().some(item=>item.status!=='closed')))actions.push(['地图资产',()=>openTownMarketHoldings(()=>openTownOpportunity()),false]);
+  if((townMarketHoldings().length||townBusinessAssets().length||(state.smallOpportunityContracts||[]).some(item=>!item.cancelled)||townProjects().some(item=>item.status!=='closed')))actions.push(['地图资产',()=>openTownMarketHoldings(()=>openTownOpportunity()),false]);
   actions.push(['放弃这次机会',finish,false]);
   showEvent('投资机会','选择投资机会','',[],actions);
   if($('eventTitle').textContent!=='选择投资机会')return;
@@ -283,6 +282,7 @@ function openTownOpportunity(message=''){
  const offer=move.offers,fast=offer.pool==='fast';
  const project=(fast?FAST_PROJECTS:V26_OFFERS).find(option=>option.id===offer.ids[0]);
  if(offer.resolved||!project)return finish();
+ if(!fast&&SMALL_OPPORTUNITY_RULES[project.id])return openSmallOpportunity(move,offer,project,message);
  const owner=state,chosenSlot=slot,valid=()=>state===owner&&slot===chosenSlot&&townOpportunityMove()===move&&move.offers===offer&&!offer.resolved;
  const shortfall=roundCash(project.cost-state.cash);
  const blocked=fast?'':opportunityBlock(project);

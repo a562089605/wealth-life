@@ -1,0 +1,61 @@
+.event:has(.small-opportunity-face){
+ background:#fff4db url('assets/finance/paper.webp') center;
+ border:6px double #b5a575;
+ border-radius:28px 25px 27px 24px;
+ color:#46562a;
+}
+.small-opportunity-face{
+ padding:5px;
+ color:#46562a;
+}
+.small-opportunity-face .small-opportunity-scene{
+ display:block;
+ width:100%;
+ height:auto;
+ aspect-ratio:3.2;
+ object-fit:cover;
+ border:1px solid #b7a570;
+ border-radius:17px 15px 16px 14px;
+}
+.small-opportunity-face p{margin:5px 2px;font-size:.9rem;line-height:1.4}
+.small-opportunity-face dl{display:grid;gap:3px;margin:6px 0}
+.small-opportunity-face dl>div{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:6px;
+ padding:4px 8px;
+ background:#fff4dc;
+ border:1px solid #d7c89f;
+ border-radius:14px;
+}
+.small-opportunity-face dt{display:flex;align-items:center;gap:5px;min-width:0;font-size:.82rem}
+.small-opportunity-face dt img{flex:none;width:14px;height:14px;object-fit:contain}
+.small-opportunity-face dd{margin:0;font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap;font-size:.82rem}
+.small-opportunity-face .town-trade-total-row{background:#eaf0d1}
+.event:has(.small-opportunity-face) #actions button{border-radius:24px}
+.event:has(.small-opportunity-face) #actions button.primary{background:#dbe7b9;color:#374c2f;border-color:#a6aa77}
+@font-face{
+ font-family:SmallOpportunityHand;
+ src:url('assets/fonts/MaShanZheng-Regular.ttf') format('truetype');
+ font-display:swap;
+}
+.event:has(.small-opportunity-face) #eventTitle{
+ font-family:SmallOpportunityHand,serif;
+ font-size:clamp(24px,7vw,32px);
+ line-height:1.12;
+ text-align:center;
+ color:#3d5028;
+}
+.small-opportunity-face p,.small-opportunity-face dt{
+ font-family:SmallOpportunityHand,serif;
+}
+.event:has(.small-opportunity-face) #actions button{
+ font-family:SmallOpportunityHand,serif;
+ font-size:1.06rem;
+}
+.event:has(.small-opportunity-face) #actions button:first-child{
+ background:#dbe7b9;
+ border:1px solid #a6aa77;
+ color:#374c2f;
+}

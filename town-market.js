@@ -43,7 +43,8 @@ function townMarketMonthlyFlows(s=state,{forecast=false}={}){
    }
    return amount?[{id:holding.deal,amount,title:deal.name}]:[];
   }),
-  ...townBusinessAssets(s).map(asset=>({id:asset.offerId,amount:asset.cf,title:asset.name}))
+  ...townBusinessAssets(s).map(asset=>({id:asset.offerId,amount:asset.cf,title:asset.name})),
+  ...(forecast&&typeof smallOpportunityForecast==='function'?smallOpportunityForecast(s):[])
  ];
 }
 function townMarketMonthlyIncome(s=state,options){
@@ -139,8 +140,10 @@ function openTownMarketTrade(move,dealId,quote=null){
  showEvent('地图专用',title,selling&&deal.unit?'有买家想按当前报价收购你持有的'+deal.name+'。':'',[],[[accept,()=>settle(true),true],[decline,()=>settle(false),false]]);
  const data=$('eventData');
  const valleyBuyer=selling&&dealId==='valley-stock';
- const art='assets/confirmed-20261128/'+(valleyBuyer?'valley-buyer':dealId+(selling?'-buyer':'-purchase'))+'.webp';
- data.innerHTML='<div class="town-opportunity town-market-card'+(valleyBuyer?' town-valley-buyer':'')+'"><img class="town-opportunity-art" src="'+art+'" alt=""><h3>'+deal.name+'</h3><dl></dl></div>';
+ const smallMarket=typeof SMALL_MARKET_IDS!=='undefined'&&SMALL_MARKET_IDS.has(dealId);
+ const art=smallMarket?smallOpportunityArt(dealId,selling?'buyer':'buy'):
+  'assets/confirmed-20261128/'+(valleyBuyer?'valley-buyer':dealId+(selling?'-buyer':'-purchase'))+'.webp';
+ data.innerHTML='<div class="town-opportunity town-market-card'+(smallMarket?' small-opportunity-face':valleyBuyer?' town-valley-buyer':'')+'"><img class="town-opportunity-art'+(smallMarket?' small-opportunity-scene':'')+'" src="' +art+'" alt=""><h3>'+deal.name+'</h3><dl></dl></div>';
  data.style.display='block';
  const list=data.querySelector('dl');
  const action=$('actions');
@@ -204,6 +207,11 @@ function openTownMarketHoldings(back){
   return [deal.name,detail];
  });
  for(const asset of townBusinessAssets())rows.push([asset.name,'每月净收入 '+priceText(asset.cf)+' · 投入 '+priceText(asset.cost)]);
+ for(const contract of state.smallOpportunityContracts||[]){
+  if(contract.cancelled)continue;
+  const rules=SMALL_OPPORTUNITY_RULES[contract.id],card=SMALL_OPPORTUNITY_CARDS[contract.id];
+  if(card&&rules)rows.push([card.main.title,(rules.workHours?'履约后月收入 ':'每月净收入 ')+priceText(rules.monthly)]);
+ }
  const actions=[];
  for(const item of townProjects().filter(project=>project.status!=='closed')){
   const project=TOWN_PROJECTS[item.id];
@@ -318,50 +326,4 @@ function openTownLeaseOffer(move,holding){
   ['school-flat-lease-application.webp','附近小学的一位老师来看房。她想找个步行就能上班的住处，愿意先签一年。'];
  renderLeaseCard(title,rows,actions,'assets/confirmed-20261128/'+scene[0],
   earlyExit?'本月租金照常结算。':renewing?renewalNote:'签约后，从本月月底开始收租。',scene[1]);
-}
-function townFlowerOrderCandidate(move){
- if(state.month%12!==11||state.flowerOrderMonth===state.month||move.marketQuote)return null;
- return townMarketHoldings().find(holding=>holding.deal==='flower-equity'&&holding.moveId!==move.id);
-}
-function openTownFlowerOrder(move,holding){
- const cost=60,reward=150,chance=.8;
- const id='flower-holiday-order',title='花店节日预订单',owner=state,chosenSlot=slot;
- function resolve(participating){
-  if(state!==owner||slot!==chosenSlot||townOpportunityMove()!==move||move.offers||
-   townFlowerOrderCandidate(move)!==holding||(participating&&state.cash<cost))return;
-  const result=CareerLearningRules.atomic(state,()=>{
-   if(participating&&!spendConfirmed('opportunity',cost,{offer:id}))return false;
-   const delivered=participating&&townMarketRoll(move)%100<chance*100;
-   if(delivered){
-    state.cash=roundCash(state.cash+reward);
-    (state.financeLedger??=[]).push({kind:'opportunityIncome',month:state.month,amount:reward,offer:id});
-   }
-   const outcome=participating?(delivered?'交付成功':'交付失败'):'不参与';
-   state.flowerOrderMonth=state.month;
-   move.offers={month:state.month,pool:'map-market',ids:[id],resolved:outcome};
-   move.resolved=true;
-   move.completedMonth=state.month;
-   townState().history.push({id:move.id,die:move.die,to:move.to,month:state.month,type:townMoveType(move),offerId:id,outcome});
-   return {delivered,outcome};
-  },save);
-  if(!result.ok){
-   openTownOpportunity(result.reason);
-   $('eventDesc').textContent=result.reason;
-   return;
-  }
-  if(!participating)return finish();
-  showEvent('地图专用',result.outcome,
-   result.delivered?'花束已按时验收，市集已结款。':'花束未能按时通过验收，花材费已经支出。',
-   [['到账',priceText(result.delivered?reward:0)],[result.delivered?'本次净赚':'本次净亏',priceText(result.delivered?reward-cost:cost)]],
-   [['继续',finish,true]]);
-  showConfirmedEventArt(result.outcome,result.delivered?'flower-holiday-success':'flower-holiday-failure');
- }
- showEvent('地图专用',title,'',[],[['参与订单',()=>resolve(true),true,state.cash<cost],['不参与',()=>resolve(false),false]]);
- const rows=[['你分摊的花材费',priceText(cost)],['基础交付成功率',Math.round(chance*100)+'%'],
-  ['成功额外到账',priceText(reward)],['未成功额外到账',priceText(0)]];
- $('eventData').innerHTML='<div class="town-opportunity town-market-card"><img class="town-opportunity-art" src="assets/confirmed-20261128/flower-holiday-order.webp" alt=""><h3>街角花店</h3>'+
-  '<p>镇上的节日市集订了一批花束。店主想请你分摊花材费，花束按时验收后才结款。</p><dl>'+
-  rows.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+
-  '</dl><p>月度分成照常。</p></div>';
- $('eventData').style.display='block';
 }
