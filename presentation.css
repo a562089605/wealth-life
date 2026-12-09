@@ -510,3 +510,7 @@ body:has(#home:not(.hidden) #newGame:not(.hidden) #coffeeIntro) .wl-home-brand{d
  background: #f6edce !important;
  box-shadow: inset 0 0 0 2px #fff6dd;
 }
+
+#wlDrawer:not(.wl-room-drawer) #wlRoomProgress,
+.wl-room-drawer .wl-menu-items > :not(#wlRoomProgress):not(#wlSaveExit),
+.wl-room-drawer .wl-drawer-panel > p:first-of-type { display:none !important; }
