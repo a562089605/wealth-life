@@ -3,13 +3,7 @@
  const unit=item=>item.kind==='基金'?'份':'股';
  const formatShares=(item,shares)=>shares.toLocaleString('en-US',{maximumFractionDigits:6})+' '+unit(item);
  const iconPositions=['42.8%','51.5%','59.9%','68.7%','77.4%'];
- const buyArtwork={
-  nova:'窗边书桌上，复古电脑的屏幕亮着芯片图案',
-  harbor:'社区杂货铺的果篮、牛奶和购物袋',
-  blue:'山坡上的风力涡轮和太阳能板',
-  orbit:'小镇配送车、包裹和路线图',
-  care:'诊所窗边的急救箱和听诊器'
- };
+ const illustratedStocks=new Set(['nova','harbor','blue','orbit','care']);
  const openingSamples={
   nova:[91,94,92,97,103,96,93,98,104,102,98],
   harbor:[94,95,93,94,97,98,96,99,101,100,99],
@@ -162,6 +156,29 @@
   return parts;
  }
 
+ function illustrateBuy(data,item,rows){
+  const card=data.closest('.event');
+  card.classList.add('finance-original','finance-approved-tall');
+  const frame=document.createElement('div');
+  frame.className='stock-approved-buy'+(item.id==='nova'?' stock-approved-nova':'');
+  const art=document.createElement('img');
+  art.className='finance-original-art';
+  art.src='assets/finance/stock-buy-20261209/'+item.id+'.png';
+  art.alt='';
+  art.width=1024;
+  art.height=1536;
+  const chart=data.querySelector('.stock-chart');
+  frame.append(art,chart);
+  const values=data.querySelectorAll(':scope > .stat .value');
+  values.forEach((value,index)=>{
+   value.className='stock-approved-value stock-approved-value-'+index;
+   value.setAttribute('aria-label',rows[index][0]+' '+value.textContent);
+   frame.append(value);
+  });
+  data.replaceChildren(frame);
+  data.style.display='block';
+ }
+
  function trade(item,market,holdings,mode){
   const sharesText=shares=>formatShares(item,shares);
   const shareLabel=item.kind==='基金'?'份额':'股数';
@@ -179,7 +196,7 @@
    ['卖出后持有',sharesText(0)],['卖出后现金',priceText(roundCash(state.cash+proceeds))]);
   if(mode==='buy')rows.push(['较上月',signedPercent(price/quote.previous-1)],
    ['持仓市值',priceText(p.value)],['持仓成本',priceText(p.cost)],['浮动盈亏',priceText(p.profit)]);
-  const artwork=mode==='buy'?buyArtwork[item.id]:null;
+  const artwork=mode==='buy'&&illustratedStocks.has(item.id);
   const confirm=all?'确认全部卖出':selling?'确认减仓':adding?'确认增仓':'确认买入';
   let input,estimate,done=false;
   const data=page(title,all?'成交后，这只'+item.kind+'的持仓将清空。':selling?'按买入顺序扣减持仓。':artwork?'':item.desc,rows,[[confirm,()=>{
@@ -216,29 +233,13 @@
   },true,!all],[mode==='buy'?'返回股票品种':'返回持仓',back,false],
    ...(mode==='buy'?[['取消',finish,false]]:[])],back,item,true,item.kind,mode==='sell'?'reduce':mode);
   if(!data||all)return;
-  if(artwork){
-   const header=data.querySelector('.stock-header');
-   const art=document.createElement('img');
-   art.className='stock-buy-art';
-   art.src='assets/finance/'+item.id+'-buy-crayon.webp';
-   art.alt=artwork;
-   art.width=820;
-   art.height=244;
-   header.querySelector('.stock-icon').replaceWith(art);
-
-   const [priceRow, , , changeRow]=data.querySelectorAll(':scope > .stat');
-   const priceBand=document.createElement('div');
-   priceBand.className='stock-buy-price';
-   priceBand.append(priceRow,changeRow);
-   header.querySelector('.stock-chart').before(priceBand);
-   header.classList.add('stock-buy-header');
-  }
+  if(artwork)illustrateBuy(data,item,rows);
   const form=document.createElement('div');
   form.className='stock-form';
   form.innerHTML='<label for="stockTradeAmount">'+(selling?'本次卖出'+shareLabel:'本次投入金额')+'</label>'+
    '<input id="stockTradeAmount" type="number" inputmode="decimal" min="'+(selling?'0.000001':'0.01')+
    '" step="'+(selling?'0.000001':'0.01')+'"><p role="status"></p>';
-  data.append(form);
+  (data.querySelector('.stock-approved-buy')||data).append(form);
   input=form.querySelector('input');
   estimate=form.querySelector('p');
   input.value=selling?(p.shares>1?1:Math.floor(p.shares*500000)/1000000).toFixed(6):Math.max(0,Math.min(adding?100:200,state.cash)).toFixed(2);
