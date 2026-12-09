@@ -1794,3 +1794,46 @@ body:has(#roomView:not([hidden])) .cafe-equity-purchase.career-overlay.career-fi
  margin:9px 0 0!important;
  padding:0!important;
 }
+
+.career-skills-room .career-paper {
+ position:relative;
+ max-width:380px;
+ border:1px solid #b37a48;
+ border-radius:17px;
+ color:#22462c;
+ background-color:#fff0ce;
+ box-shadow:inset 0 0 0 4px #c7783130,inset 0 0 0 7px #fff2d6;
+}
+.career-skills-room .career-paper::before,
+.career-skills-room .career-paper::after {
+ position:absolute;
+ inset:2px;
+ content:"";
+ pointer-events:none;
+ border:6px solid transparent;
+ border-image:url("./assets/career-crayon/profile-header.webp") 23 22 0 22 / 6px 6px 0 6px stretch;
+}
+.career-skills-room .career-paper::after {
+ inset:3px 2px 2px;
+ border-image:url("./assets/career-crayon/profile-footer.webp") 0 22 23 22 / 0 6px 6px 6px stretch;
+}
+.career-skills-room .career-skills-heading header button{border-color:#b77642}
+.career-skills-room .career-skills-heading h1{background:none;text-shadow:0 1px #eee1aa}
+.career-skills-room .career-scene{aspect-ratio:2.85;border:1px solid #bb7b48;border-radius:13px 12px 13px 10px}
+.career-skills-room .career-list{
+ gap:0;padding:2px 8px;border:1px solid #b58c55;border-radius:17px;
+ background:#f3ecc5 url("./assets/finance/paper.webp") center;
+ box-shadow:inset 0 0 0 2px #d7bd8040;
+}
+.career-skills-room .career-content .career-choice{
+ min-height:60px;padding:6px 2px;border:0;border-bottom:1px dashed #ad915d;border-radius:0;background:none;
+}
+.career-skills-room .career-content .career-choice:last-child{border-bottom:0}
+.career-skills-room .career-thumb{flex-basis:82px;aspect-ratio:82/48;border:1px solid #d2ae73;border-radius:5px 13px 6px 12px}
+.career-skills-room .career-choice strong{font-size:clamp(17px,5.5vw,23px)}
+.career-skills-room .career-choice small{background:#e5e8b8}
+.career-skills-room .career-content .career-back{
+ display:block;width:68%;margin:9px auto 0;color:#fff7dc;border-color:#566332;
+ background:linear-gradient(#3d5926b0,#405b28d6),url("./assets/finance/paper.webp") center;
+ box-shadow:inset 0 0 0 1px #d6d4935c;
+}

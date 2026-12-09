@@ -26,6 +26,8 @@
   const ctx=panel(title,'assets/approved-skills/'+id+'.webp',back);
   const {content}=ctx,section=content.closest('.hobby-overlay');
   section.classList.add('approved-skill-card');
+  const experienceIcon={latte:'xp-latte',pourOver:'xp-pour',management:'xp-management'}[id];
+  if(experienceIcon)section.classList.add('career-texture');
   window.showRoomBehindPanel?.();
   const header=content.querySelector('header');
   header.querySelector('button').textContent='← '+backLabel;
@@ -42,7 +44,8 @@
    const grid=node('dl',null,'approved-skill-stats');
    stats.forEach(([label,value],index)=>{
     const cell=node('div'),icon=node('img');
-    icon.src='assets/approved-skills/'+['cost','time','energy','xp'][index]+'.webp';icon.alt='';
+    const icons=experienceIcon?['cost','time','energy',experienceIcon]:['cost','time','energy','xp'];
+    icon.src='assets/approved-skills/'+(experienceIcon?'crayon-b/':'')+icons[index]+'.webp';icon.alt='';
     cell.append(node('dt',label),icon,node('dd',value));grid.append(cell);
    });
    content.append(grid);

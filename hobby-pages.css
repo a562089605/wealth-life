@@ -317,3 +317,75 @@
 body:has(#roomView:not([hidden])) .hobby-overlay.approved-skill-card {
  background: transparent;
 }
+
+.approved-skill-card.career-texture .hobby-paper{
+ background-color:#fff0ce;
+ border:1px solid #b37a48;
+ border-radius:17px;
+ box-shadow:inset 0 0 0 4px #c7783130,inset 0 0 0 7px #fff2d6;
+}
+.approved-skill-card.career-texture .hobby-paper::before,.approved-skill-card.career-texture .hobby-paper::after{
+ position:absolute;inset:2px;content:"";pointer-events:none;
+ border:6px solid transparent;
+ border-image:url("./assets/career-crayon/profile-header.webp") 23 22 0 22 / 6px 6px 0 6px stretch;
+}
+.approved-skill-card.career-texture .hobby-paper::after{
+ inset:3px 2px 2px;
+ border-image:url("./assets/career-crayon/profile-footer.webp") 0 22 23 22 / 0 6px 6px 6px stretch;
+}
+.approved-skill-card.career-texture h1{color:#22462c}
+.approved-skill-card.career-texture :is(.approved-skill-progress,.approved-skill-stats>div,.approved-skill-note){
+ border-color:#b58c55;background-color:#fff1ce80;
+}
+.approved-skill-card.career-texture :is(.approved-skill-caption strong,.approved-skill-stats dd){
+ background-color:#e8eac1;color:#314a2b;
+}
+.approved-skill-card.career-texture .hobby-content .hobby-primary{
+ color:#fff7dc;background-color:#657642;
+ border-color:#566332;box-shadow:inset 0 0 0 1px #d6d4935c;
+}
+
+.approved-skill-card.career-texture .approved-skill-progress{
+ position:relative;
+ background-image:none;
+}
+.approved-skill-card.career-texture .approved-skill-progress::before,
+.approved-skill-card.career-texture .approved-skill-progress::after{
+ content:"";
+ position:absolute;
+ width:clamp(18px,9cqw,40px);
+ aspect-ratio:1.53;
+ top:50%;
+ translate:0 -50%;
+ background:center/contain no-repeat;
+ pointer-events:none;
+}
+.approved-skill-card.career-texture .approved-skill-progress::before{left:3px}
+.approved-skill-card.career-texture .approved-skill-progress::after{right:3px;transform:scaleX(-1)}
+
+.approved-skill-card.career-texture .hobby-paper,
+.approved-skill-card.career-texture .hobby-paper :is(h1,h2,button,dt,dd,p,span,strong){
+ font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+}
+.approved-skill-card.career-texture .hobby-paper h1{font-weight:750;letter-spacing:.06em}
+.approved-skill-card.career-texture .hobby-paper :is(header button,dt){font-weight:550}
+.approved-skill-card.career-texture .hobby-paper .hobby-primary{font-size:20px;font-weight:650}
+
+.approved-skill-card.career-texture :is(h1,.hobby-primary,.approved-skill-progress)::before,
+.approved-skill-card.career-texture :is(h1,.hobby-primary,.approved-skill-progress)::after{
+ filter:none;
+ background-image:url("./assets/approved-skills/crayon-b/leaf.webp");
+ mask-image:none;
+ mix-blend-mode:normal;
+}
+
+.approved-skill-card.career-texture .approved-skill-stats img{
+ width:clamp(30px,12cqw,53px);
+ height:clamp(30px,12cqw,53px);
+ aspect-ratio:1;
+ max-width:100%;
+ object-fit:contain;
+ filter:none;
+ mask-image:none;
+ mix-blend-mode:normal;
+}
