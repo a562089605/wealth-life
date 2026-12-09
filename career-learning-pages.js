@@ -65,22 +65,24 @@
   const price=value=>'$'+value.toLocaleString('en-US',{maximumFractionDigits:2});
   const transferTotal=associate.cost+bachelor.cost;
   for(const [id,title,lines,image] of [
-   ['associate','副学士 AA（就业型或转学型）',[
-    '毕业后可申请要求副学士学历的岗位，如汽车技师、助理剪辑师，也可继续升读本科。',
-    'AA '+price(associate.cost)+' · 读到本科共 '+price(transferTotal),
-    '读到本科比直读省 '+price(bachelorDirect.cost-transferTotal)
+   ['associate','副学士起步',[
+    '毕业可就业（如汽车技师、助理剪辑师），也可升读本科。',
+    '副学士 '+price(associate.cost)+' · 升读本科 '+price(transferTotal),
+    '比直读本科省 '+price(bachelorDirect.cost-transferTotal)
    ],'aa'],
    ['bachelorDirect','直接读本科',[
-    '高中直读本科，省去转学步骤',
-    '毕业后达到小学教师、机械工程师等岗位的学历门槛',
-    '总费用 '+price(bachelorDirect.cost)+' · 中途不授 AA'
+    '高中直读，省去转学。毕业后可应聘小学教师、机械工程师等岗位。',
+    '总费用 '+price(bachelorDirect.cost),
+    '中途不授副学士学位'
    ],'bachelor']
   ]){
    const choice=p.choice(list,title,lines.join('\n'),art+image+'.webp',()=>{close();EducationPages.route(id);});
    choice.classList.add('career-education-option');
+   const small=choice.querySelector('small');
+   small.replaceChildren(...lines.map((line,index)=>node('span',line,['edu-route-copy','edu-route-price','edu-route-saving'][index])));
   }
-  p.content.append(node('p','同等进修速度下，两条路线读到本科用时相同。\n本科毕业后均可继续读硕士。','career-education-compare'));
   p.button('返回学习',learning).classList.add('career-back');
+  EducationPainted.routes(p.section,elRoomArtwork());
  }
  function hobbies(){const p=panel('个人爱好','hobbies',learning),list=node('div',null,'career-list career-hobby-grid');p.section.classList.add('career-hobby-menu');const paper=p.section.querySelector('.career-paper'),heading=node('div',null,'career-skills-heading');heading.append(p.content.querySelector('header'),p.content.querySelector('h1'));paper.prepend(heading);paper.querySelector('.career-scene img').src='assets/learning-redraw/hobbies.webp';p.content.append(list);for(const id of H.hobbies){const a=H.activities[id],xp=H.xp(state,id);p.choice(list,a.name,'Lv.'+H.level(xp)+(xp>=800?' · 已满级':''),'assets/learning-redraw/'+id+'.webp',()=>{close();HobbyPages.detail(id);});const arrow=node('span','›','career-skills-arrow');arrow.setAttribute('aria-hidden','true');list.lastElementChild.append(arrow);}p.button('返回学习',learning).classList.add('career-back');}
  let skillOrigin='learning';

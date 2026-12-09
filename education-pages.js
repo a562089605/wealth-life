@@ -19,6 +19,11 @@
  const section=node('section',null,'education-overlay');overlay=section;section.setAttribute('role','dialog');section.setAttribute('aria-modal','true');section.setAttribute('aria-label',({enroll:'学历学习',progress:'学习进度',pace:'更改学习安排',pause:'暂停学习',resume:'恢复学习',withdraw:'退出学习',refund:'撤销本月报名',graduation:'毕业完成'})[mode]);document.body.append(section);document.body.classList.add('education-open');
  const paper=node('div',null,'education-paper'),scene=node('div',null,'education-scene'),img=node('img');
  const progress=mode==='progress',enrolling=mode==='enroll'&&!!r;
+ const room=document.querySelector('#roomView .room-canvas>img')?.getAttribute('src');
+ const paintedRoute=['associate','bachelor','bachelorDirect'].includes(target);
+ const paintedEnrollment=paintedRoute&&enrolling&&available()>=E.hours('fast')&&state.cash>=Math.round(r.cost*100/r.months.slow)/100;
+ const paintedProgress=paintedRoute&&progress&&E.current(st)&&!st.paused&&E.due(st)===0;
+ const paintedArrangement=paintedRoute&&mode==='pace'&&E.current(st)&&nextAvailable()>=E.hours('fast');
  img.src=enrolling?'assets/education/enrollment-desk.webp':progress?'assets/confirmed-20261128/education-progress.webp':'assets/education/'+assets[mode==='enroll'?(r?target:'progress'):mode]+'.webp';
  img.alt=enrolling?'书桌上的笔记本、课本、书包和台灯':progress?'暖色蜡笔插画：在书桌学习，柯基在旁休息。':'学历学习手绘场景';
  scene.append(img);paper.append(scene);section.append(paper);
@@ -56,7 +61,7 @@
     const row=node('span');row.append(node('span',label),node('b',value));facts.append(row);
    }
    b.append(facts);
-  }else b.append(node('strong',title+(st?.pace===p?' · 当前安排':'')),node('span','每月学习 '+h+' 小时'),node('span','下月预计剩余可安排时间 '+remaining+' 小时'),node('span',(resume?'恢复后预计还需 ':st?'预计还需 ':'预计学制 ')+months+' 个月'));
+  }else b.append(node('strong',title+(st?.pace===p?' · 当前安排':'')),node('span','每月学习 '+h+' 小时'),node('span',(paintedArrangement?'下月预计余下 ':'下月预计剩余可安排时间 ')+remaining+' 小时'),node('span',(resume?'恢复后预计还需 ':st?'预计还需 ':'预计学制 ')+months+' 个月'));
   b.disabled=cap<h;if(b.disabled)b.append(node('span','时间不足，需保留必要宠物照护时间'));
   b.onclick=()=>{if(!valid())return;pace=p;for(const q of choices)q.b.setAttribute('aria-checked',String(q.p===pace));updateSubmit();};
   choices.push({p,b});group.append(b);
@@ -91,7 +96,15 @@
  else if(mode==='refund'){content.append(node('p','本次可退回 '+money(st.receipt.tuition),'education-price'));}}
  content.append(message);const actions=node('div',null,'education-actions');content.append(actions);
  function returnRoom(){close();openRoom();}
- if(mode==='enroll'&&r){const leadership=target==='master'&&window.SchoolCareer?.role(state.job);if(leadership)course.append(node('p','专业方向：教育领导'));const first=()=>Math.round(r.cost*100/r.months[pace])/100;const submit=button('确认报名 · 首期 '+money(first()),()=>process(E.enroll(state,target,pace,{available:available(),recovery:isRecoveryMonth(state),save,enroll:(s,study)=>{RelationshipLifeCards.enroll(s,study);TeacherRelationships.enroll(s,study);if(leadership)study.field='educationLeadership';}}),()=>show('progress')),true);updateSubmit=()=>{submit.replaceChildren(node('span','确认报名'),node('strong','首期 '+money(first())));submit.setAttribute('aria-label','确认报名 · 首期 '+money(first()));submit.disabled=blocked()||state.cash<first();};updateSubmit();if(state.cash<first()){note('现金不足，请先筹措首期学费。');button('申请学生贷款',()=>{close();openBankLoan(first(),{type:'学生贷款',educationTarget:target,after:()=>openEducation()});});}const foot=node('div',null,'education-enrollment-footer');
+ if(mode==='enroll'&&r){const leadership=target==='master'&&window.SchoolCareer?.role(state.job);if(leadership)course.append(node('p','专业方向：教育领导'));const first=()=>Math.round(r.cost*100/r.months[pace])/100;const submit=button('确认报名 · 首期 '+money(first()),()=>process(E.enroll(state,target,pace,{available:available(),recovery:isRecoveryMonth(state),save,enroll:(s,study)=>{RelationshipLifeCards.enroll(s,study);TeacherRelationships.enroll(s,study);if(leadership)study.field='educationLeadership';}}),()=>show('progress')),true);updateSubmit=()=>{const firstLabel='首期 '+money(first());
+ if(paintedEnrollment){
+  const total='总费用 '+money(r.cost).replace(/\.00$/,'');
+  submit.replaceChildren(node('span','确认'),node('span',total,'aa-confirm-total'),node('strong',firstLabel));
+  submit.setAttribute('aria-label','确认 · '+total+' · '+firstLabel);
+ }else{
+  submit.replaceChildren(node('span','确认报名'),node('strong',firstLabel));
+  submit.setAttribute('aria-label','确认报名 · '+firstLabel);
+ }submit.disabled=blocked()||state.cash<first();};updateSubmit();if(state.cash<first()){note('现金不足，请先筹措首期学费。');button('申请学生贷款',()=>{close();openBankLoan(first(),{type:'学生贷款',educationTarget:target,after:()=>openEducation()});});}const foot=node('div',null,'education-enrollment-footer');
  actions.append(foot);
  button('返回，不报名',returnRoom,false,false,foot);
  if(state.education==='highschool'){
@@ -103,7 +116,11 @@
  else if(['pace','pause','resume'].includes(mode)){const submit=button(({pace:'确认更改，下月生效',pause:'确认暂停，下月生效',resume:'确认恢复，下月生效'})[mode],()=>process(E.schedule(state,id,revision,mode,pace,{available:nextAvailable(),save}),()=>show('progress')),true);updateSubmit=()=>submit.disabled=mode!=='pause'&&blocked();updateSubmit();button('返回，保留原安排',()=>show('progress'));}
  else if(mode==='withdraw'||mode==='refund'){button('返回，保留学习计划',()=>show('progress'),true);button(mode==='refund'?'确认撤销，退回 '+money(st.receipt.tuition):'确认退出，不退学费',()=>process(E.withdraw(state,id,revision,mode==='refund',{save}),()=>show('enroll')));}
  else if(mode==='graduation'){const acknowledge=next=>{const snapshot=JSON.parse(JSON.stringify(state)),actual=state.educationPlans.graduates.find(g=>g.id===graduate.id);if(!actual||actual.seen)return false;actual.seen=true;try{if(save()===false)throw Error('save');}catch(e){for(const k of Object.keys(state))delete state[k];Object.assign(state,snapshot);message.textContent='未能保存，请重试。';return false;}next();};button('返回房屋',()=>acknowledge(returnRoom),true);if(EDU[target]?.next)button('查看'+names[EDU[target].next]+'课程',()=>acknowledge(()=>show('enroll')));}
- section.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();back.click();}if(e.key==='Tab'){const bs=[...section.querySelectorAll('button:not(:disabled)')],first=bs[0],last=bs.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};back.focus({preventScroll:true});
+ if(paintedEnrollment)EducationPainted.enrollment(paper,room,target!=='associate');
+ if(paintedProgress)EducationPainted.progress(paper,room,!!st.pending);
+ if(paintedArrangement)EducationPainted.arrangement(paper,room,!!st.pending);
+ const focusableButtons=()=>[...section.querySelectorAll('button:not(:disabled)')].filter(button=>button.getClientRects().length);
+ section.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();back.click();}if(e.key==='Tab'){const bs=focusableButtons(),first=bs[0],last=bs.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};(back.getClientRects().length?back:focusableButtons()[0])?.focus({preventScroll:true});
  }
  const beforeSave=save;save=function(){if(!state)return beforeSave();try{const raw=localStorage.getItem(key(slot)),backup=key(slot)+'_before_education_20261113';if(raw&&localStorage.getItem(backup)===null)localStorage.setItem(backup,raw);return beforeSave();}catch(e){return false;}};
  const beforeClear=clearModals;clearModals=function(){close();return beforeClear.apply(this,arguments);};

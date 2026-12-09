@@ -1,0 +1,122 @@
+/* Layout for the approved illustrated education cards. */
+.career-overlay.edu-painted-overlay {display:grid;place-items:center;background:linear-gradient(#514a3538,#514a3538),var(--education-room, url("assets/home/room-phone-20261101.webp")) center/cover}
+.career-education-route .edu-painted-paper {width:min(100%,460px);border:0;border-radius:20px;overflow:hidden;margin:auto;background:#fff4d7}
+.career-education-route .edu-painted-paper .career-content {padding:0;position:relative;container-type:inline-size;background:none;max-height:none;overflow:visible}
+.edu-painted-surface {display:block;width:100%;height:auto}
+.edu-painted-title {position:absolute;top:0;left:31%;width:38%;height:100%;pointer-events:none;text-align:center;color:#365033;font:3.5cqw/1.1 WealthHand,serif}
+.career-education-route .edu-painted-title h1 {position:absolute;top:3.42%;width:100%;margin:0;font:7.15cqw/1 WealthHand,serif;color:#25472c}
+.edu-painted-title > span {position:absolute;top:10.82%;left:0;width:100%;display:block;margin:0;padding:0;font:700 3cqw/1.1 WealthHand,serif;white-space:nowrap}
+.career-education-route .edu-painted-paper .career-education-level {position:absolute;top:41.9%;right:5.4%;left:auto;translate:none;margin:0;color:#365033;background:none;white-space:nowrap;font:700 3.4cqw/1.2 system-ui}
+.career-education-route .edu-painted-paper .career-education-option {
+ position:absolute;top:46.78%;left:39%;width:54%;height:15.63%;padding:0 9px 0 0;
+ display:flex;align-items:flex-start;text-align:left;border:0;background:none;box-shadow:none;color:#365033;
+}
+.career-education-route .edu-painted-paper .career-education-option + .career-education-option {
+ top:68.7%;left:8%;width:54%;height:16.35%;border:0;background:none;box-shadow:none;
+}
+.career-education-route .edu-painted-paper .career-education-option::after{content:'›';top:0;right:0;font-size:13px}
+.career-education-route .edu-painted-paper .career-education-option > span {padding:0;min-width:0;overflow:visible;overflow-wrap:normal}
+.career-education-route .edu-painted-paper .career-education-option strong {font:800 4.6cqw/1.03 WealthHand,serif;color:#25472c}
+.career-education-route .edu-painted-paper .career-education-option small {font:500 2.95cqw/1.14 system-ui,sans-serif;white-space:normal;color:#415535}
+.career-education-route .edu-painted-paper .career-education-compare {position:absolute;top:86%;left:6%;width:88%;margin:0;color:#536348;text-align:center;font:500 2.9cqw/1.3 system-ui}
+.career-education-route .edu-painted-paper .career-back{position:absolute;top:90.58%;left:16%;height:6.62%;width:68%;min-height:0;padding:0;margin:0;border:0;background:none;box-shadow:none;color:#284a30;font:6cqw/1 WealthHand,serif}
+
+.edu-route-copy,.edu-route-price,.edu-route-saving{display:block}
+.edu-route-copy{margin:1px 0}
+.edu-route-price{font-weight:750;color:#644524;white-space:normal}
+.edu-route-saving{margin-top:1px;color:#3f632e;font-weight:600}
+
+.education-enrollment-overlay:has(.aa-painted){display:grid;place-items:center;background:linear-gradient(#514a3528,#514a3528),var(--education-room, url("assets/home/room-phone-20261101.webp")) center/cover}
+.education-enrollment-overlay .aa-painted{position:relative;container-type:inline-size;width:min(100%,408px);border:2px solid #687c47;border-radius:19px;background:#fff1cd;color:#2d4b32;padding:0;overflow:auto;max-height:97dvh;box-shadow:none}
+.aa-painted .education-enrollment-heading{position:absolute;inset:0;pointer-events:none;text-align:center;z-index:1}
+.aa-painted .education-enrollment-heading > div[hidden]{display:none}
+.aa-painted .education-enrollment-heading h1{position:absolute;top:8.85cqw;left:0;width:100%;margin:0;font:750 6.8cqw/1 WealthHand,serif;color:#25472c}
+.education-enrollment-paper.aa-painted .education-scene{aspect-ratio:1024/1396;border:0;border-radius:0}
+.education-enrollment-paper.aa-painted .education-scene img{display:block;width:100%;height:100%;object-fit:contain}
+.education-enrollment-paper.aa-painted .education-content{position:absolute;inset:0 0 auto;height:136.328125cqw;padding:0;pointer-events:none;background:none;overflow:visible}
+.aa-painted .aa-screen-reader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.education-enrollment-paper.aa-painted [role=radiogroup]{display:contents}
+.education-enrollment-paper.aa-painted .education-option{pointer-events:auto;position:absolute;top:48.8%;left:38%;width:53%;min-height:0;padding:0;border:0;color:#365033;background:none;box-shadow:none}
+.education-enrollment-paper.aa-painted .education-option+ .education-option{top:68.1%;left:6%;width:53%}
+.education-enrollment-paper.aa-painted .education-option strong{font:800 4.8cqw/1.1 WealthHand,serif;display:flex;justify-content:center;align-items:center;gap:5px}
+.education-enrollment-paper.aa-painted .education-option strong::before{flex:none;width:3.4cqw;height:3.4cqw;margin:0;font:700 2.7cqw/1 system-ui;background:#fff3cd}
+.education-enrollment-paper.aa-painted .education-option[aria-checked=true]{background:none;border:0;box-shadow:none}
+.education-enrollment-paper.aa-painted .education-option[aria-checked=true] strong::before{background:#e3eac3}
+.education-enrollment-paper.aa-painted .education-enrollment-facts{margin:3px 0 0;gap:1px}
+.education-enrollment-paper.aa-painted .education-enrollment-facts>span{min-height:0;padding:0;border:0;font:550 3.15cqw/1.17 system-ui;justify-content:center;gap:6px}
+.education-enrollment-paper.aa-painted .education-enrollment-facts b{font:750 3.15cqw/1.17 system-ui}
+.aa-painted .education-enrollment-note{position:absolute;top:85.9%;left:6%;width:88%;margin:0;text-align:center;font:550 2.95cqw/1.3 system-ui}
+.aa-painted .education-message:not(:empty){position:absolute;top:87.6%;left:5%;width:90%;margin:0;text-align:center}
+.education-enrollment-paper.aa-painted .education-actions{display:contents}
+.education-enrollment-paper.aa-painted .education-actions .education-primary{pointer-events:auto;position:absolute;top:90.1%;left:16%;width:68%;height:7.05%;min-height:0;margin:0;padding:0 8px;justify-content:center;gap:5px;border:0;border-radius:20px;background:none;box-shadow:none;color:#294a30;font:800 4.55cqw/1 WealthHand,serif}
+.aa-painted .education-primary strong,.aa-painted .aa-confirm-total{font:750 3.05cqw/1 system-ui;white-space:nowrap;border-left:1px solid #9e763e;padding-left:5px}
+.aa-painted .education-enrollment-footer{display:flex;gap:14px;justify-content:center;margin:-3.8cqw 0 .45cqw}
+.aa-painted .education-enrollment-footer button{flex:0 1 auto;border:0;background:none;padding:6px 4px;color:#345637;font:650 3.45cqw/1.1 WealthHand,serif;text-decoration:underline;text-underline-offset:3px}
+
+.education-overlay:has(.study-painted){display:grid;place-items:center;background:linear-gradient(#514a3528,#514a3528),var(--education-room, url("assets/home/room-phone-20261101.webp")) center/cover}
+.education-overlay .study-painted{position:relative;container-type:inline-size;width:min(calc(100% - 16px),374px);height:max-content;min-height:0;align-self:center;max-height:97dvh;overflow:auto;padding:0;border:2px solid #687c47;border-radius:19px;color:#2d4b32;background:#fff1cd;box-shadow:none}
+.study-painted .education-progress-heading{position:absolute;inset:0;border:0;background:none;box-shadow:none;pointer-events:none;z-index:1}
+.study-painted .education-progress-heading h1{position:absolute;top:8.85cqw;left:0;width:100%;margin:0;border:0;text-align:center;font:750 6.8cqw/1 WealthHand,serif;color:#25472c}
+.study-painted .education-progress-heading button{display:none}
+.education-progress-paper.study-painted .education-scene{width:100%;height:auto;aspect-ratio:1024/1396;margin:0;border:0;border-radius:0}
+.education-progress-paper.study-painted .education-scene img{display:block;width:100%;height:100%;object-fit:contain}
+.education-progress-paper.study-painted .education-content{position:absolute;inset:0 0 auto;height:136.328125cqw;padding:0;pointer-events:none;overflow:visible;background:none}
+.education-progress-paper.study-painted .education-panel{position:absolute;margin:0;padding:0;border:0;background:none;box-shadow:none;text-align:center}
+.study-painted .study-course{top:50.25%;left:40%;width:49%;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px 5px}
+.education-progress-paper.study-painted :is(h2,h3){font:800 4.65cqw/1.1 WealthHand,serif;margin:0;color:#2d4b32}
+.study-painted .education-badge{font:650 2.75cqw/1.2 system-ui;margin:0;padding:1px 5px;background:#e7ebc4;color:#355238}
+.education-progress-paper.study-painted .education-progress-count{order:2;width:100%;font:750 3.15cqw/1.1 system-ui}
+.education-progress-paper.study-painted .education-progress{order:3;width:85%;height:5px;margin:1px 0;accent-color:#597845}
+.education-progress-paper.study-painted .education-notice{margin:0;padding:0;font:550 2.75cqw/1.25 system-ui}
+.study-painted .study-course .education-notice{order:4;width:100%}
+.study-painted .education-study-times{top:69.8%;left:7%;width:50%}
+.education-progress-paper.study-painted .education-row{justify-content:center;gap:7px;border:0;padding:3px 0 0;font:550 3.05cqw/1.12 system-ui}
+.education-progress-paper.study-painted .education-row strong{padding:0;background:none;font-weight:750}
+.study-painted .education-study-tuition{top:85.2%;left:0;width:100%;display:grid;justify-items:center;gap:2px;text-align:center}
+.study-painted .education-fee-totals{width:auto;display:flex;flex-wrap:nowrap;justify-content:center;gap:0 9px;margin:0;border:0;font-variant-numeric:tabular-nums}
+.study-painted .education-fee-totals p+p{padding-left:12px;border-left:1px solid #b7a474}
+.education-progress-paper.study-painted .education-fee-totals p{font-size:3.15cqw;white-space:nowrap}
+.study-painted .education-fee-totals strong{font-weight:800;color:#4a4c2e}
+.study-painted .education-management{position:absolute;top:90.1%;left:28%;width:44%;height:7.05%;margin:0;place-items:center}
+.study-painted .education-management button{pointer-events:auto;width:100%;height:100%;min-height:0;padding:0 0 2.8cqw;border:0;background:none;box-shadow:none;display:grid;place-items:center;text-align:center;color:#294a30;font:800 5cqw/1 WealthHand,serif}
+.education-progress-paper.study-painted .education-actions{display:flex;align-items:center;justify-content:center;gap:8px;margin:-4.2cqw 0 0}
+.education-progress-paper.study-painted .education-actions button{width:auto;min-height:0;padding:4px 0;text-align:center;border:0;background:none;box-shadow:none;color:#345637;font:750 3.5cqw/1.1 WealthHand,serif;text-decoration:underline}
+.education-progress-paper.study-painted .education-actions button:disabled{background:none;text-decoration:none;color:#54704e;opacity:1}
+
+.education-overlay:has(.arrange-painted){display:grid;place-items:center;background:linear-gradient(#514a3528,#514a3528),var(--education-room, url("assets/home/room-phone-20261101.webp")) center/cover}
+.education-overlay .arrange-painted{position:relative;container-type:inline-size;width:min(calc(100% - 16px),374px);height:max-content;min-height:0;max-height:97dvh;overflow:auto;padding:0;border:2px solid #687c47;border-radius:19px;color:#2d4b32;background:#fff1cd;box-shadow:none}
+.arrange-painted > h1{position:absolute;z-index:1;top:9.65cqw;left:0;width:100%;margin:0;text-align:center;font:750 5.1cqw/1 WealthHand,serif;color:#25472c}
+.arrange-painted .education-scene{width:100%;height:auto;aspect-ratio:1024/1316;margin:0;border:0;border-radius:0}
+.arrange-painted .education-scene img{display:block;width:100%;height:100%;object-fit:contain}
+.arrange-painted .education-content{position:absolute;inset:0 0 auto;height:128.515625cqw;padding:0;pointer-events:none;overflow:visible;background:none}
+.arrange-painted .arrange-summary{position:absolute;top:46.95%;right:6%;width:36%;margin:0;padding:0;border:0;background:none;box-shadow:none;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 5px;color:#365033}
+.arrange-painted .arrange-summary h2,.arrange-painted .education-progress-count{margin:0;font:750 3.1cqw/1.1 system-ui}
+.arrange-painted .arrange-summary .education-notice{width:100%;margin:0;padding:0;font:550 2.6cqw/1.1 system-ui}
+.arrange-painted .arrange-summary :is(.education-badge,progress){display:none}
+.arrange-painted .arrange-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.arrange-painted .education-option{pointer-events:auto;position:absolute;top:52%;left:38%;width:54%;height:13.2%;min-height:0;margin:0;padding:0;border:0;background:none;box-shadow:none;text-align:center;color:#365033;display:flex;flex-direction:column;justify-content:center;gap:1px}
+.arrange-painted .education-option + .education-option{top:69.1%;left:6%;width:53%;height:14.5%}
+.arrange-painted .education-option strong{display:flex;justify-content:center;align-items:center;gap:4px;margin:0 0 1px;font:800 4.4cqw/1.04 WealthHand,serif}
+.arrange-painted .education-option strong:before{content:'';box-sizing:border-box;width:3.25cqw;height:3.25cqw;border:1px solid #809255;border-radius:50%;display:grid;place-items:center;font:750 2.5cqw/1 system-ui}
+.arrange-painted .education-option[aria-checked=true]{background:none;border:0}
+.arrange-painted .education-option[aria-checked=true] strong:before{content:'✓';background:#e6ebc5}
+.arrange-painted .education-option em{font:650 2.45cqw/1 system-ui;border-radius:8px;background:#e7ebc4;padding:2px 4px}
+.arrange-painted .education-option span{font:600 2.95cqw/1.18 system-ui}
+.arrange-painted .education-message:not(:empty){position:absolute;top:84%;width:100%;text-align:center;margin:0;font:650 3cqw/1.2 system-ui}
+.arrange-painted .education-actions{position:absolute;top:89.5%;left:16%;width:68%;height:7.5%;margin:0;display:grid;place-items:center}
+.arrange-painted .education-actions button{pointer-events:auto;width:100%;height:100%;min-height:0;padding:0 0 2cqw;border:0;background:none;box-shadow:none;text-align:center;color:#294a30;font:800 4.5cqw/1 WealthHand,serif}
+.arrange-painted .education-actions button:disabled{background:none;color:#655f48;opacity:1}
+.arrange-painted > .arrange-back{display:block;margin:-4cqw auto 0;padding:4px 0;min-height:0;background:none;border:0;color:#345637;text-decoration:underline;font:750 3.6cqw/1.15 WealthHand,serif}
+
+
+.study-painted .study-course :is(h2,.education-badge) {flex:0 0 auto;width:auto}
+.study-painted .education-study-tuition [hidden], .aa-painted .education-enrollment-fees[hidden] {display:none}
+.aa-painted .education-actions .education-primary:disabled {color:#665c45;background:none}
+.education-overlay:has(.study-painted,.arrange-painted) {overscroll-behavior:contain}
+.edu-painted-title, .aa-painted .education-enrollment-heading, .study-painted .education-progress-heading {pointer-events:none}
+.edu-painted-surface {height:auto;aspect-ratio:1024/1484}
+.study-painted .study-pending {position:absolute;bottom:calc(100% + 10px);right:0;white-space:nowrap}
+.arrange-painted .arrange-summary .arrange-pending {position:absolute;bottom:calc(100% + 4px);right:0;white-space:nowrap}
+@media (max-height:650px) {
+ .career-overlay.edu-painted-overlay {overflow-y:auto;align-items:safe center}
+}
