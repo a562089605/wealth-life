@@ -2438,3 +2438,106 @@
   background: #fff4df90 !important;
   cursor: not-allowed;
 }
+
+#game > .card.event.event-active.finance-home:has(#actions > :nth-child(7)) {
+ width:min(440px,calc(100% - 16px),calc((100dvh - 88px) * 2 / 3));
+ padding-bottom:52px !important;
+}
+#game > .event.finance-home:has(#actions > :nth-child(7)) > #actions {
+ bottom:52px;
+}
+#game > .card.event.finance-home #actions > button:nth-child(7) {
+ --top:100%;
+ --left:19%;
+ --width:62%;
+ --height:44px;
+ margin-top:4px;
+ border:2px solid #3f5731 !important;
+ background:#fff0bd !important;
+ color:#283d20;
+ font-size:17px;
+ font-weight:800;
+}
+
+#game > .card.event.event-active.dream-fund {
+ width:min(440px,calc(100% - 16px));
+ max-height:calc(100dvh - 16px);
+ padding:12px !important;
+ border:2px solid #3f5731 !important;
+ border-radius:18px;
+ background:#fff5d8 url('assets/dream-opening/paper.webp') center / cover !important;
+ color:#263c22;
+}
+.dream-fund #eventType,.dream-fund #eventMonth,.dream-fund #eventDesc:empty {
+ display:none !important;
+}
+.dream-fund #eventTitle {
+ margin:0;
+ color:#263c22;
+ text-align:center;
+}
+#game > .dream-fund > #eventData {
+ min-height:0;
+ padding:2px !important;
+ overflow:auto;
+}
+.dream-fund section {
+ margin:0 0 8px;
+ padding:8px;
+ border:2px solid #526844;
+ border-radius:14px;
+ background:#fff5d5ab;
+}
+.dream-fund h3 {
+ margin:0 0 6px;
+ color:#263c22;
+ font-size:clamp(17px,5vw,22px);
+}
+.dream-fund-hero { text-align:center; }
+.dream-fund-art {
+ display:block;
+ width:100%;
+ aspect-ratio:16/9;
+ object-fit:cover;
+ border-radius:8px;
+}
+.dream-fund-icon {
+ width:min(100%,168px);
+ margin:auto;
+ aspect-ratio:1;
+ background:url('assets/dream-opening/icons.webp') no-repeat;
+ background-size:1000% 100%;
+ mix-blend-mode:multiply;
+}
+.dream-fund-hero p {
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ flex-wrap:wrap;
+ gap:6px 14px;
+ margin:6px 0 0;
+ padding:4px;
+ border-radius:8px;
+ background:#fae3a5;
+}
+.dream-fund-hero strong { font-size:clamp(20px,7vw,31px); }
+.dream-fund-stage progress {
+ width:100%;
+ height:12px;
+ accent-color:#bc8c29;
+}
+.dream-fund dl {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ margin:6px 0;
+ text-align:center;
+}
+.dream-fund dl div+div { border-left:1px solid #647654; }
+.dream-fund dd {
+ margin:0;
+ font-size:clamp(15px,5vw,22px);
+ font-weight:800;
+ overflow-wrap:anywhere;
+}
+.dream-fund-stage p,.dream-fund-status p { margin:3px 0; }
+.dream-fund section.dream-fund-status { background:#e4e7be; }

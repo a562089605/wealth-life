@@ -28,7 +28,6 @@ function journeyPassiveIncome(){
 }
 function freedomEligible(){
   syncFinance();
-  if(DreamGoals.selected(state))return DreamGoals.freedom(state).ready;
   return !!state.housing&&state.housing!=='unselected'&&state.expenses>0&&journeyPassiveIncome()>state.expenses;
 }
 function fastCashFlow(){
@@ -39,25 +38,22 @@ function enterFastTrack(){
   if(j.phase!=='rat'||!freedomEligible())return;
   const dream=DreamGoals.selected(state);
   const snapshot=dream?JSON.stringify(state):null;
-  const freedom=dream?DreamGoals.freedom(state):null;
   j.phase='fast';j.entryMonth=state.month;
-  j.entryPassive=freedom?roundCash(freedom.income/12):journeyPassiveIncome();
-  j.entryExpenses=freedom?roundCash(freedom.expenses/12):state.expenses;
+  j.entryPassive=journeyPassiveIncome();
+  j.entryExpenses=state.expenses;
   j.entryNetWorth=calcMetrics().nw;
   (state.timeline??=[]).push('第'+(state.month+1)+'个月：进入财务自由快车道');
   state.achievements=[...new Set([...(state.achievements||[]),'进入财务自由快车道'])];
   if(dream){
-    const won=recordSavingsVictory();
-    if(!persistDreamChange(snapshot))return;
+    if(!persistDreamChange(snapshot,()=>openDreamFund(finish,'本次操作未保存，请重试。')))return;
     render();
-    if(won)return showVictory();
   }else{save();render();}
   showEvent('阶段升级','欢迎进入第二阶段','现有现金、资产和负债原值保留。你可以继续工作、生活，并选择更大的投资项目。',[['进入时被动收入',money(j.entryPassive)+'/月'],['进入时必要支出',money(j.entryExpenses)+'/月'],['本次收支','$0.00']],[['进入快车道地图',openFastProjects,true],['继续本月安排',finish,false]]);
 }
 function openJourney(){
   const j=journeyState();
   if(j.win){showVictory();return}
-  if(DreamGoals.selected(state))return openSavingsDream();
+  if(DreamGoals.selected(state))return openDreamFund();
   syncFinance();
   if(j.phase==='rat'){
     const eligible=freedomEligible();
@@ -119,7 +115,7 @@ function recordJourneyWin(reason,title){
 }
 function showVictory(back=finish){
   const win=journeyState().win;if(!win)return;
-  showEvent('已通关','财富人生：目标达成',win.reason==='dreamSavings'?'通关时已备齐梦想资金，并达到财富自由。你可以继续生活。':win.reason==='dream'?'你进入财务自由后，实现了开局选择的人生目标。存档保留，你可以继续生活。':'你的快车道项目当前新增净收入达到 $50,000.00/月，并仍能覆盖必要支出。存档保留，你可以继续生活。',[['通关路线',win.title],['通关年龄',win.age+'岁'],...(win.reason==='dreamSavings'?[['梦想资金',money(win.savings)],['过去12个月资产净收入',money(win.netIncome)],['过去12个月必要支出',money(win.necessaryExpenses)]]:[['当时被动收入',money(win.passive)+'/月'],['当时快车道新增',money(win.fastCashFlow)+'/月']])],[['继续生活',back,true],...(win.reason==='dreamSavings'?[['管理梦想专款',()=>openSavingsDream('',true),false]]:[]),['保存并返回存档',()=>{save();home()},false]]);
+  showEvent('已通关','财富人生：目标达成',win.reason==='dreamSavings'?'通关时已备齐梦想资金，并达到财富自由。你可以继续生活。':win.reason==='dream'?'你进入财务自由后，实现了开局选择的人生目标。存档保留，你可以继续生活。':'你的快车道项目当前新增净收入达到 $50,000.00/月，并仍能覆盖必要支出。存档保留，你可以继续生活。',[['通关路线',win.title],['通关年龄',win.age+'岁'],...(win.reason==='dreamSavings'?[['梦想资金',money(win.savings)],['过去12个月资产净收入',money(win.netIncome)],['过去12个月必要支出',money(win.necessaryExpenses)]]:[['当时被动收入',money(win.passive)+'/月'],['当时快车道新增',money(win.fastCashFlow)+'/月']])],[['继续生活',back,true],['保存并返回存档',()=>{save();home()},false]]);
 }
 
 function persistDreamChange(snapshot,onError){
@@ -130,81 +126,56 @@ function persistDreamChange(snapshot,onError){
   for(const key of Object.keys(state))delete state[key];
   Object.assign(state,restored);
   if(onError)onError();
-  else openSavingsDream('本次操作未保存，请重试。',!!journeyState().win);
   return false;
 }
-function recordSavingsVictory(){
-  const goal=DreamGoals.progress(state),j=journeyState();
-  if(!goal?.ready||j.phase!=='fast'||j.win)return false;
-  const f=DreamGoals.freedom(state);
-  if(!f.ready||!f.homeReady||!fastIncomeCoverage())return false;
-  recordJourneyWin('dreamSavings',goal.g.name);
-  Object.assign(j.win,{savings:goal.current,netIncome:f.income,necessaryExpenses:f.expenses});
-  return true;
-}
-function openSavingsDream(notice='',manage=false,back=finish){
+function openDreamFund(back=finish,notice=''){
+  const dream=DreamGoals.selected(state);
+  if(!dream)return openJourney();
   syncFinance();
-  const progress=DreamGoals.progress(state),f=DreamGoals.freedom(state),j=journeyState();
-  if(j.win&&!manage)return showVictory();
-  const owner=state,activeSlot=slot,month=state.month;
-  const transfer=direction=>{
-    if(state!==owner||slot!==activeSlot||state.month!==month)return;
-    const input=$('dreamSavingsAmount');
-    if(!input?.reportValidity())return;
+  const j=journeyState(),fast=j.phase==='fast';
+  const income=journeyPassiveIncome(),expenses=state.expenses;
+  const owner=state,activeSlot=slot,month=state.month,move=state.town?.movement;
+  const atDream=fast&&townPending()&&townMoveType(move)==='fastDream';
+  const shortage=Math.max(0,roundCash(dream.target-state.cash));
+  const actions=[];
+  if(j.win)actions.push(['查看通关记录',()=>showVictory(()=>openDreamFund(back)),true]);
+  else if(atDream)actions.push(['支付 '+money(dream.target)+'，实现梦想',()=>{
+    if(state!==owner||slot!==activeSlot||state.month!==month||state.town?.movement!==move||
+       !townPending()||townMoveType(move)!=='fastDream'||journeyState().phase!=='fast'||journeyState().win)return;
     const snapshot=JSON.stringify(state);
-    if(!DreamGoals.transfer(state,input.valueAsNumber,direction))return openSavingsDream('请输入可转入或转回的有效金额。',manage,back);
-    const won=recordSavingsVictory();
-    if(!persistDreamChange(snapshot,()=>openSavingsDream('本次操作未保存，请重试。',manage,back)))return;
+    if(!spendConfirmed('dreamFulfilment',dream.target,{goal:state.lifeGoal}))return openDreamFund(back);
+    state.dreamFulfilment={goal:state.lifeGoal,month,spent:dream.target,target:dream.target};
+    state.goalCompleted=true;
+    state.goalCelebrated=true;
+    recordJourneyWin('dream',dream.name);
+    if(!persistDreamChange(snapshot,()=>openDreamFund(back,'本次操作未保存，请重试。')))return;
     render();
-    if(won)return showVictory();
-    openSavingsDream(direction==='deposit'?'已存入梦想专款。':'已转回可用现金。',manage,back);
-  };
-  const finishGoal=()=>{
-    const snapshot=JSON.stringify(state);
-    if(recordSavingsVictory()&&persistDreamChange(snapshot)){render();showVictory();}
-  };
-  const earned=state.dreamSavingsMilestones||[];
-  const rows=[
-    ['梦想资金',money(progress.current)+' / '+money(progress.target)+' · '+progress.pct.toFixed(1)+'%'],
-    ['还差',money(progress.remaining)],
-    ['已达里程碑',earned.length?earned.map(value=>value+'%').join(' · '):'首个里程碑 25%'],
-    ['可用现金',money(state.cash)],
-    ['财富自由 · 已结算月份',f.months+' / 12'],
-    [f.months===12?'过去12个月资产净收入':'已结算月份的资产净收入',money(f.income)],
-    ['同期必要支出',money(f.expenses)],
-    ...accumulationRows(f),
-    ['可用储备（现金及应急金）',money(f.reserve)+' / '+money(f.required)]
-  ];
-  if(j.phase==='fast'&&j.projectSoldMonth!=null)rows.push(['现有资产预计月净收入',money(journeyPassiveIncome())+'/月']);
-  if(f.homeExpenses)rows.push(['全款入住后预计必要支出',money(f.homeExpenses)+'/月 · '+(f.homeReady?'已达标':'待达标')]);
-  const actions=[
-    ['存入梦想专款',()=>transfer('deposit'),true,state.cash<=0],
-    ['转回可用现金',()=>transfer('withdraw'),false,progress.current<=0]
-  ];
-  if(j.win)actions.push(['查看通关记录',showVictory,false]);
-  else if(j.phase==='rat')actions.push(['进入财富自由快车道',enterFastTrack,false,!f.ready]);
-  else{
-    actions.push(['确认梦想通关',finishGoal,true,!(f.ready&&f.homeReady&&fastIncomeCoverage()&&progress.ready)]);
-    if(!townPending())actions.push(['进入快车道地图',openFastProjects,false]);
-  }
-  if(j.phase==='rat'){
-    const milestones=(state.accumulationMilestones||[]).map(id=>DreamGoals.milestoneNames[id]).filter(Boolean);
-    rows.push(['慢车道成就',milestones.length?milestones.join(' · '):'第一笔资产净收入']);
-    actions.push(['分配手头资金',()=>openSlowLaneAllocation(state.lastSettlement,()=>openSavingsDream('',manage,back)),false]);
-  }
-  actions.push(['返回',back,false]);
-  showEvent('我的梦想',progress.g.name,progress.g.desc+' 连续结算 12 个月后，资产净收入覆盖同期必要支出，并备有 6 个月必要支出的储备，即可进入快车道。梦想专款与生活储备分开计算。'+(notice?' '+notice:''),rows,actions);
-  const bar=document.createElement('progress');
-  bar.max=progress.target;bar.value=progress.current;bar.setAttribute('aria-label','梦想筹资进度');
-  bar.style.cssText='width:100%;grid-column:1/-1;accent-color:#82945b';
-  $('eventData').prepend(bar);
-  const label=document.createElement('label');
-  label.textContent='转账金额';label.style.gridColumn='1/-1';
-  const input=document.createElement('input');
-  input.id='dreamSavingsAmount';input.type='number';input.inputMode='decimal';input.min='0.01';input.step='0.01';input.required=true;
-  label.htmlFor=input.id;
-  label.append(input);
-  $('eventData').append(label);
+    showVictory(back);
+  },true,shortage>0]);
+  else if(fast)actions.push(['前往快车道地图',openFastProjects,true,townPending()]);
+  else if(!townPending())actions.push(['进入快车道',enterFastTrack,true,!freedomEligible()]);
+  actions.push([atDream?'继续走格':back===finish?'返回':'返回财务',back,false]);
+  showEvent('梦想金','梦想金',notice,[],actions);
+  if($('eventTitle').textContent!=='梦想金')return;
+  const index=Object.keys(DreamGoals.goals).indexOf(state.lifeGoal);
+  const art=state.lifeGoal==='dreamBookshop'
+    ?'<img class="dream-fund-art" src="assets/career-learning-20261115/cafe-storefront-equity.webp" alt="">'
+    :'<div class="dream-fund-icon" aria-hidden="true" style="background-position:'+index/9*100+'% center"></div>';
+  const stage=j.win?'已通关':fast?'快车道':'慢车道';
+  const status=j.win?'查看通关记录':atDream?'已到达梦想格':fast?'前往梦想格':'快车道实现梦想';
+  const details=j.win?j.win.title:atDream?(shortage?'还差 '+money(shortage):'可以支付费用实现梦想'):'到达梦想格并支付费用';
+  const coverage=expenses>0?Math.min(100,Math.max(0,100*income/expenses)):0;
+  $('eventTitle').closest('.card').classList.add('dream-fund');
+  const data=$('eventData');
+  data.innerHTML='<section class="dream-fund-hero"><h3>'+batchEscape(dream.name)+'</h3>'+art+
+    '<p>实现费用 <strong>'+money(dream.target)+'</strong></p></section>'+
+    '<section class="dream-fund-stage"><h3>当前阶段 · '+stage+'</h3>'+
+    (fast?'<dl><div><dt>可用现金</dt><dd>'+money(state.cash)+'</dd></div><div><dt>资金缺口</dt><dd>'+money(shortage)+'</dd></div></dl>':
+    '<progress max="100" value="'+coverage+'" aria-label="每月被动收入覆盖支出的比例"></progress>'+
+    '<dl><div><dt>每月被动收入</dt><dd>'+money(income)+'</dd></div><div><dt>每月支出</dt><dd>'+money(expenses)+'</dd></div></dl>'+
+    '<p>被动收入超过支出后，进入快车道。</p>')+'</section>'+
+    '<section class="dream-fund-status"><strong>'+status+'</strong><p>'+batchEscape(details)+'</p></section>';
+  data.style.display='block';
   if(back!==finish){window.modalReturn=back;window.modalReturnDirect=true;}
 }
 function accumulationRows(f){
@@ -220,7 +191,7 @@ function canAllocateSlowLane(){
 function openSlowLaneAllocation(receipt,back=finish,notice=''){
   if(!canAllocateSlowLane())return back();
   syncFinance();
-  const f=DreamGoals.freedom(state),dream=DreamGoals.progress(state);
+  const f=DreamGoals.freedom(state);
   const key=receipt?.month===state.month?receipt:null;
   const owner=state,expectedSlot=slot,expectedMonth=state.month;
   const valid=()=>state===owner&&slot===expectedSlot&&state.month===expectedMonth&&canAllocateSlowLane();
@@ -245,16 +216,15 @@ function openSlowLaneAllocation(receipt,back=finish,notice=''){
     render();reopen('已转入应急金。');
   }
   const rows=[['可用现金',money(state.cash)],['应急金账户',money(state.emergencyFund||0)],...accumulationRows(f),
-    ['梦想资金还差',money(dream.remaining)],['现有每月定投',money(activeAutoInvestPlans().reduce((sum,[,plan])=>sum+plan.amount,0))]];
+    ['现有每月定投',money(activeAutoInvestPlans().reduce((sum,[,plan])=>sum+plan.amount,0))]];
   if(key){
     rows.unshift(['刚结算的资产净收入',money(key.dreamFinance?.income||0)]);
     if(key.accumulationMilestones?.length)rows.push(['本月新成就',key.accumulationMilestones.join(' · ')]);
   }
-  showEvent('发薪后分配','这个月的钱，怎么安排？','可以保留现金、补应急金、管理定投或存梦想专款。现金转入应急金只是换账户。'+(notice?' '+notice:''),rows,[
+  showEvent('发薪后分配','这个月的钱，怎么安排？','可以保留现金、补应急金或管理定投。现金转入应急金只是换账户。'+(notice?' '+notice:''),rows,[
     ['保留现金，继续',back,true],
     ['转入应急金',reserve,false,state.cash<=0],
-    ['管理定投',choosePlan,false],
-    ['存入梦想专款',()=>{if(valid())openSavingsDream('',false,reopen)},false,state.cash<=0]
+    ['管理定投',choosePlan,false]
   ]);
   const label=document.createElement('label'),input=document.createElement('input');
   label.textContent='应急金转入金额';label.style.gridColumn='1/-1';
@@ -263,25 +233,22 @@ function openSlowLaneAllocation(receipt,back=finish,notice=''){
   label.append(input);$('eventData').append(label);
   window.modalReturn=back;window.modalReturnDirect=true;
 }
-function renderSavingsDream(){
-  const j=journeyState(),g=DreamGoals.progress(state),f=DreamGoals.freedom(state);
-  const a=DreamGoals.accumulation(f),ratio=Math.min(100,100*a.ratio);
-  const title=j.win?'已通关 · 查看记录':j.phase==='fast'?'第二阶段 · 快车道':f.ready?'可进入快车道':'第一阶段 · 积累资产';
-  const moneyLine='当前已存 '+money(g.current)+' · 还差 '+money(g.remaining)+' · '+g.pct.toFixed(1)+'%';
-  const freedomLine='财富自由 · '+f.months+'/12 月 · 覆盖 '+(100*a.ratio).toFixed(0)+'%';
-  const latest=state.lastSettlement?.accumulationMilestones?.at(-1);
-  const milestoneLine=latest&&!j.win?'<small>新成就 · '+latest+'</small>':'';
-  const cashFlowLine=f.months?'月均已覆盖 '+money(a.covered)+' · 还差 '+money(a.gap):'首次月结后显示实际覆盖金额';
-  journeyCard.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="none" stroke="#82945b" stroke-width="5"/><circle cx="32" cy="32" r="8" fill="#315139"/></svg><span><strong>'+title+'</strong><small>'+freedomLine+
-    '</small><small>'+cashFlowLine+'</small><small>生活储备 '+a.reserveMonths.toFixed(1)+' / 6 个月</small>'+milestoneLine+'<i><b style="width:'+ratio+'%"></b></i><strong>'+g.g.name+'</strong><small>'+moneyLine+
-    '</small><i><b style="width:'+g.pct+'%"></b></i><small>查看详情</small></span><span aria-hidden="true">›</span>';
-  $('goalDeadline').textContent='固定筹资目标';
-  $('goal').textContent=freedomLine+' · '+g.g.name;
+function renderDreamFund(){
+  const j=journeyState(),dream=DreamGoals.selected(state);
+  const income=journeyPassiveIncome(),expenses=state.expenses;
+  const ratio=expenses>0?Math.max(0,Math.min(100,100*income/expenses)):0;
+  const stage=j.win?'已通关':j.phase==='fast'?'快车道':income>expenses?'可进入快车道':'慢车道';
+  const cost='实现费用 '+money(dream.target);
+  const flow='被动收入 '+money(income)+' / 支出 '+money(expenses)+'/月';
+  journeyCard.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="24" fill="none" stroke="#82945b" stroke-width="5"/><circle cx="32" cy="32" r="8" fill="#315139"/></svg><span><strong>'+stage+'</strong><small>'+flow+
+    '</small><i><b style="width:'+ratio+'%"></b></i><strong>'+batchEscape(dream.name)+'</strong><small>'+cost+'</small></span><span aria-hidden="true">›</span>';
+  $('goalDeadline').textContent='实现费用';
+  $('goal').textContent=stage+' · '+dream.name;
   $('dreamCard').style.display='block';
-  $('dreamStage').textContent=j.win?'已通关':j.phase==='fast'?'快车道':'起步地图';
-  $('dreamCapital').textContent=moneyLine;
-  $('dreamDesc').textContent=g.g.desc+' 存够梦想专款且财富自由达标即可通关。';
-  $('dreamBtn').textContent=j.win?'查看通关记录':'查看梦想进度';
+  $('dreamStage').textContent=stage;
+  $('dreamCapital').textContent=cost;
+  $('dreamDesc').textContent=dream.desc+' 进入快车道后，到达梦想格并支付费用。';
+  $('dreamBtn').textContent=j.win?'查看通关记录':'查看梦想金';
 }
 
 const everydayOffers=monthlyOffers;
@@ -374,14 +341,14 @@ function openFastAssetManagement(page=0){
 const journeyCard=document.createElement('button');journeyCard.id='wlJourney';journeyCard.type='button';journeyCard.setAttribute('aria-label','查看人生阶段');$('wlHeader').appendChild(journeyCard);journeyCard.onclick=openJourney;
 function renderJourney(){
   if(!state)return;
-  if(DreamGoals.selected(state))return renderSavingsDream();
+  if(DreamGoals.selected(state))return renderDreamFund();
   const j=journeyState(),fast=j.phase==='fast',eligible=freedomEligible(),ratio=Math.max(0,Math.min(1,journeyPassiveIncome()/Math.max(1,state.expenses))),cf=fastCashFlow();
   journeyCard.innerHTML='<svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="'+(fast?'#d5aa30':'#becbc6')+'" stroke-width="6"/><circle cx="32" cy="32" r="15" fill="none" stroke="'+(fast?'#a4b7af':'#3a9b8c')+'" stroke-width="6"/><circle cx="32" cy="'+(fast?'5':'17')+'" r="5" fill="#253d43"/></svg><span><strong>'+(j.win?'已通关 · 继续人生':fast?'阶段2 · 财务自由':'阶段1 · 积累资产')+'</strong><small>'+(fast?'快车道新增 '+money(cf)+' / $50,000.00 每月':'被动收入 '+money(journeyPassiveIncome())+' / 支出 '+money(state.expenses)+'/月')+'</small><i><b style="width:'+Math.round((fast?Math.max(0,Math.min(1,cf/FAST_CASHFLOW_TARGET)):ratio)*100)+'%"></b></i><small>'+(j.win?'点击查看通关记录':fast?(eligible?'实现梦想或达到新增收入目标':'现金流出现缺口，优先恢复覆盖'):eligible?'已符合条件，点击进入第二阶段':'点击查看双阶段规则')+'</small></span><span aria-hidden="true">›</span>';
   if(state.dreamFulfilment?.goal===state.lifeGoal){$('lifeGoalBar').style.width='100%';$('lifeGoalProgress').textContent='梦想已实现；当前财务数值仍按实际资产显示。'}
 }
 const renderJourneyBase=render;render=function(){renderJourneyBase();if(state)renderJourney()};
 const finishJourneyBase=finish;finish=function(){finishJourneyBase();if(state&&!document.querySelector('.event-active')&&cashFlowWinReady())winJourney('cashflow','快车道新增 $50,000.00/月')};
-const oldDreamButton=$('dreamBtn').onclick;$('dreamBtn').onclick=()=>{if(DreamGoals.selected(state))return openSavingsDream();if(journeyState().phase==='fast')openDreamFulfilment();else oldDreamButton()};
+const oldDreamButton=$('dreamBtn').onclick;$('dreamBtn').onclick=()=>{if(DreamGoals.selected(state))return openDreamFund();if(journeyState().phase==='fast')openDreamFulfilment();else oldDreamButton()};
 renderJourney();
 
 const unfinishedDreamStory=maybeDreamStory;maybeDreamStory=function(){if(state.dreamFulfilment?.goal===state.lifeGoal)return false;return unfinishedDreamStory()};

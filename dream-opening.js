@@ -113,7 +113,7 @@
   const label=make('p','你的梦想','dream-career');
   const dream=make('p',goal.name+' · '+dollars(goal.target),'dream-welcome-goal');
   const stage=make('h3','第一阶段 · 积累资产');
-  const instruction=make('p','让过去 12 个月的资产净收入覆盖同期必要支出，并留足 6 个月必要支出的储备。');
+  const instruction=make('p','让每月被动收入超过每月必要支出。进入快车道后，到达梦想格并支付费用。');
   const encouragement=make('p','从今天的小决定开始，慢慢走向你想要的生活。','dream-encouragement');
   const status=make('p');
   status.setAttribute('role','status');

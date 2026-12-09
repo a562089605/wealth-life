@@ -38,7 +38,7 @@
   stopDetailScroll?.();
   stopDetailScroll=null;
   delete eventCard.dataset.etfDetail;
-  eventCard.classList.remove('finance-original','finance-original-bills','finance-original-assets','finance-approved-tall','finance-approved-savings','finance-approved-debt','finance-approved-insurance','finance-home','finance-bill','finance-bill-current','finance-debt','finance-assets','finance-savings','finance-approved-emergency-overview','finance-approved-emergency-deposit','finance-cd','finance-etf','finance-sp500','finance-etf-buy','finance-etf-receipt','finance-etf-sell','finance-etf-settings','finance-parchment','retirement-transaction');
+  eventCard.classList.remove('finance-original','finance-original-bills','finance-original-assets','finance-approved-tall','finance-approved-savings','finance-approved-debt','finance-approved-insurance','finance-home','dream-fund','finance-bill','finance-bill-current','finance-debt','finance-assets','finance-savings','finance-approved-emergency-overview','finance-approved-emergency-deposit','finance-cd','finance-etf','finance-sp500','finance-etf-buy','finance-etf-receipt','finance-etf-sell','finance-etf-settings','finance-parchment','retirement-transaction');
   $('eventData').removeAttribute('tabindex');
   $('eventData').removeAttribute('aria-label');
   return previousShow(...args);
@@ -117,13 +117,15 @@
   }
 
   function home(){
+   const dream=DreamGoals.selected(state);
    showEvent('财务','财务','',[],[
     ['收支账单',bills,false],
     ['资产总览',assets,false],
     ['储蓄与投资',savings,false],
     ['银行贷款与债务',debt,false],
     ['保险与保障',insurance,false],
-    ['返回房屋',openRoom,false]
+    ['返回房屋',openRoom,false],
+    ...(dream?[['梦想金',()=>openDreamFund(home),false]]:[])
    ]);
    if($('eventTitle').textContent!=='财务')return;
    window.modalReturn=openRoom;
@@ -334,6 +336,7 @@
    if($('eventTitle').textContent!==title)return;
 
    const cash=[['可用现金',state.cash],['应急金',state.emergencyFund||0]];
+   if(DreamGoals.balance(state)>0)cash.push(['原有梦想专款',DreamGoals.balance(state)]);
    const investments=[];
    const funds=[];
    const property=[];
