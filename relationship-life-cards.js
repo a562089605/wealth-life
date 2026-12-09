@@ -167,6 +167,15 @@
   }
   if(r.studyProjectId&&project(s)!==r.studyProjectId)return {ok:false,reason:'study'};
   if(r.leaseKey&&s.relationshipHome?.leaseKey!==r.leaseKey)return {ok:false,reason:'lease'};
+  if(index===1&&r.kind==='landlord-aircon'&&r.followup.key==='failure'&&typeof opts.payAirconRepair==='function'){
+   return atomic(s,()=>{
+    const payment=opts.payAirconRepair();
+    if(!payment)return false;
+    r.followupReceipt={key:r.followup.key,month:s.month,repair:payment};
+    finishMove(s,m,r);
+    return {ok:true};
+   },opts.save)||{ok:false,reason:'save'};
+  }
   return atomic(s,()=>{if(r.followup.key==='classmate'){if(!r.newClassmate||s.people.some(p=>p.id===r.newClassmate.id))throw Error('contact');s.people.push(copy(r.newClassmate));}else apply(s,p,r.followup.options[0]);r.followupReceipt={key:r.followup.key,month:s.month,newPersonId:r.newClassmate?.id};finishMove(s,m,r);return {ok:true};},opts.save)||{ok:false,reason:'save'};
  }
  const api={cards,spec,data,eligible,used,create,saveCard,mapCandidates,regularCandidates,drawRegular,showedExtraShifts,confirm,confirmFollowup,enroll,makeStudent,reserveLegacy,payQuote,coffeeRole,bossLabel};root.RelationshipLifeCards=api;if(typeof module!=='undefined')module.exports=api;

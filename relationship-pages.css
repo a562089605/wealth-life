@@ -806,3 +806,60 @@
  font:700 16px/1.2 system-ui,sans-serif;
  white-space:nowrap;
 }
+
+/* Air conditioner repair follows the event card's painted header and payment colors. */
+.aircon-payment-entry,
+.relationship-aircon-payment button {
+ font:600 clamp(19px,5.3vw,30px)/1.15 WealthHand,serif;
+ color:#183b28;
+ cursor:pointer;
+}
+.aircon-payment-entry {
+ display:block;width:90%;min-height:44px;margin:8px auto;
+ border:2px solid #e7b660;border-radius:24px;background:#ffe98b;
+}
+.relationship-aircon-payment {
+ container-type:inline-size;
+ background:#fff5dc url("assets/finance/paper.webp") center;
+ color:#183a28;border-radius:14px;overflow:hidden;padding-bottom:9px;
+ font:600 3.3cqw/1.2 system-ui,sans-serif;
+}
+.aircon-payment-art {
+ aspect-ratio:660/445;
+ background:url("assets/relationships/cards/landlord-aircon-20261113.webp") center top / 100% auto no-repeat;
+}
+.relationship-aircon-payment h2 {
+ margin:3px 0 6px;text-align:center;font:600 5.6cqw/1.1 WealthHand,serif;
+}
+.relationship-aircon-payment p {margin:5px 10px;text-align:center;font-size:3.65cqw}
+.aircon-payment-price,.aircon-payment-cash,.aircon-payment-grid,.aircon-payment-loan-title {
+ display:flex;align-items:center;justify-content:space-between;
+}
+.aircon-payment-price {
+ margin:0 3%;padding:5px 3%;border:1px solid #edce61;border-radius:14px;
+ background:#ffec96;font:600 4.5cqw/1 WealthHand,serif;
+}
+.aircon-payment-price strong {font:800 4.6cqw/1.2 system-ui,sans-serif}
+.aircon-payment-cash {gap:8px;margin:7px 6%;font-size:3.1cqw}
+.aircon-payment-cash > div {display:flex;align-items:center;justify-content:space-between;gap:5px;flex:1}
+.aircon-payment-fund,.aircon-payment-loan {
+ margin:8px 2.4% 0;border:2px solid #87daa4;border-radius:16px;background:#ddf5d6;
+}
+.aircon-payment-grid {padding:5px 0;text-align:center;font-size:3.25cqw}
+.aircon-payment-grid > div {flex:1;min-width:0;padding:2px;display:grid;gap:4px}
+.aircon-payment-grid > div+div {border-left:1px solid #a5cc98}
+.aircon-payment-grid strong {font:800 4.25cqw/1.15 system-ui,sans-serif}
+.aircon-payment-loan {padding:6px;background:#fff6d6;border-color:#eedb72}
+.aircon-payment-loan-title {
+ padding:3px 8px;background:#ffed9a;border-radius:10px;gap:6px;
+ font-size:3.28cqw;
+}
+.aircon-payment-loan-title strong {font:600 4.1cqw/1.2 WealthHand,serif}
+.aircon-payment-loan .aircon-payment-grid > div+div {border-color:#e5cc7d}
+.aircon-payment-confirm,.aircon-payment-back {
+ display:block;min-height:44px;margin:5px auto 0;padding:5px 9px;
+ border:2px solid #e9b554;border-radius:22px;background:#ffe477;
+}
+.aircon-payment-confirm {width:75%}
+.aircon-payment-back {width:43%;background:#e6f4d4;border-color:#a5d497}
+.aircon-payment-error:empty {display:none}
