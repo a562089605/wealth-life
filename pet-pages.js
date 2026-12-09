@@ -2,6 +2,10 @@
 (function(){
  const A=PetAdoptionEntry,asset=id=>id.startsWith('vet-reminder-')?'assets/pets/'+id+'-20261107.webp':id==='adoption-dog'?'assets/pets/adoption-card-20261105.webp':['detail-actions','monthly-fee'].includes(id)||(id.startsWith('annual-')||id.startsWith('insurance-'))?'assets/pets/'+id+'-20261106.webp':'assets/pets/'+id+'-20261104.webp';
  const copy=s=>JSON.parse(JSON.stringify(s)),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+ const insurancePaintings={
+  dog:{name:'豆豆',fee:55},cat:{name:'团团',fee:40},tortoise:{name:'慢慢',fee:10},
+  chameleon:{name:'彩彩',fee:15},gecko:{name:'点点',fee:10},spider:{name:'毛毛',fee:10},crocodile:{name:'小鳄',fee:50}
+ };
  let active=null,returnFocus=null,view=null,paying=false;
  function close(){if(active){active.remove();active=null;}document.body.classList.remove('pet-pages-open');view=null;returnFocus?.isConnected&&returnFocus.focus({preventScroll:true});}
  function panel(kind){A.close();close();clearModals();returnFocus=document.activeElement;const owner=state,month=state.month,chosenSlot=slot;
@@ -195,14 +199,18 @@
   },held?held.stopMonth!==undefined:state.cash<q.due);
   button.classList.add('pet-policy-action');
   action(ctx,paper,'返回宠物资料',()=>openDetail(index)).classList.add('pet-policy-back');
-  if(id==='dog'&&!held&&q.monthly===55&&q.due===55&&state.cash>=q.due){
+  const painting=insurancePaintings[id];
+  if(painting&&!held&&q.monthly===painting.fee&&q.due===painting.fee&&state.cash>=q.due){
+   const url='assets/pets/insurance-review/'+id+'-card-20261209.webp';
    const cardArt=new Image();
    cardArt.onload=()=>{
-    if(ctx.valid()&&!status.textContent)paper.classList.add('pet-policy-painted');
+    if(!ctx.valid()||status.textContent)return;
+    paper.style.setProperty('--pet-policy-painting','url("./'+url+'")');
+    paper.classList.add('pet-policy-painted');
    };
-   cardArt.src='assets/pets/insurance-review/dog-card-20261209.webp';
+   cardArt.src=url;
    if(state.month===0)paper.classList.add('pet-policy-painted-date');
-   if(petName(p)==='豆豆')paper.classList.add('pet-policy-painted-name');
+   if(petName(p)===painting.name)paper.classList.add('pet-policy-painted-name');
   }
   focusFirst(ctx);
  }

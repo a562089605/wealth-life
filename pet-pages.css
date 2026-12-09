@@ -648,7 +648,7 @@
  padding:0;
  border:0;
  border-radius:0;
- background:#fff1cd url("./assets/pets/insurance-review/dog-card-20261209.webp") center / 100% 100% no-repeat;
+ background:#fff1cd var(--pet-policy-painting) center / 100% 100% no-repeat;
 }
 .pet-policy-painted h2,
 .pet-policy-painted .pet-policy-details,
