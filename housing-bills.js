@@ -5,20 +5,22 @@ function livingBillQuote(){
  const q={month:state.month,selected,housing,living,total:roundCash(housing+living),blocked:housingHandoverDue()||!!window.OwnerHousing?.saleDue()};
  q.token=[q.month,state.housing,state.housingCost,livingTotal(),paid.housing||0,paid.living||0,state.pendingHousingMove?.requestedMonth??'',q.blocked].join('|');return q;
 }
-function confirmCurrentRent(month,token){
+function confirmCurrentRent(month,token,funding=null){
  const ok=housingTransaction(()=>{
   syncFinance();const q=livingBillQuote();
   if(q.month!==month||q.token!==token||!q.selected||q.blocked||q.housing<=0)return false;
-  return payMonthly('housing',q.housing);
+  if(funding&&!EmergencyPayment.apply(funding,q.housing,'housing'))return false;
+  return payMonthly('housing',q.housing,!!funding);
  });
  if(ok)render();
  return ok;
 }
-function confirmLivingBill(month,token){
+function confirmLivingBill(month,token,funding=null){
  const ok=housingTransaction(()=>{
   syncFinance();const q=livingBillQuote();
-  if(q.month!==month||q.token!==token||!q.selected||q.blocked||q.total<=0||state.cash<q.total)return false;
-  if(!payMonthly('housing',q.housing)||!payMonthly('living',q.living))return false;
+  if(q.month!==month||q.token!==token||!q.selected||q.blocked||q.total<=0||!funding&&state.cash<q.total)return false;
+  if(funding&&!EmergencyPayment.apply(funding,q.total,'livingBill'))return false;
+  if(!payMonthly('housing',q.housing,!!funding)||!payMonthly('living',q.living,!!funding))return false;
   setMonthSelection('lifeArrangement',true);return true;
  });
  if(!ok)return false;render();return true;

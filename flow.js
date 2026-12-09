@@ -5,7 +5,7 @@ function livingTotal(){return roundCash(livingBaseAmount(state)+petMonthly()+(st
 function premiumsTotal(){return typeof PetInsurance!=='undefined'?PetInsurance.premiums(state):roundCash(Object.values(state.insurance||{}).reduce((n,p)=>n+(p.active?p.monthly:0),0))}
 function remainingExpenses(){if(!state)return 0;const r=paymentReceipt(),living=livingTotal(),premiums=premiumsTotal(),other=state.expenses-(state.housingCost||0)-living-premiums;return roundCash(Math.max(0,(state.housingCost||0)-(r.housing||0))+Math.max(0,living-(r.living||0))+Math.max(0,premiums-(r.premiums||0))+Math.max(0,other-(typeof paidLoanTotal==='function'?paidLoanTotal():0)))}
 function spendConfirmed(kind,amount,meta={}){amount=roundCash(amount);if(amount<0||!Number.isFinite(amount)||amount>0&&state.cash<amount)return false;if(amount===0)return true;state.cash=roundCash(state.cash-amount);state.financeLedger??=[];state.financeLedger.push({kind,month:state.month,amount,...meta});return true}
-function payMonthly(category,amount){if(!spendConfirmed(category+'Payment',amount))return false;if(state.monthlyPayments?.month!==state.month)state.monthlyPayments={month:state.month,housing:0,living:0,premiums:0};state.monthlyPayments[category]=roundCash((state.monthlyPayments[category]||0)+amount);return true}
+function payMonthly(category,amount,funded=false){if(!(funded?recordFundedMonthlyPayment(category,amount):spendConfirmed(category+'Payment',amount)))return false;if(state.monthlyPayments?.month!==state.month)state.monthlyPayments={month:state.month,housing:0,living:0,premiums:0};state.monthlyPayments[category]=roundCash((state.monthlyPayments[category]||0)+amount);return true}
 function completeMonthlyStep(index,alreadySaved=false){if(!alreadySaved){if(state.turn?.index===index&&document.getElementById('game').classList.contains('v24-running'))state.turn.index=index+1;save();}finish();if(document.getElementById('game').classList.contains('v24-running'))window.scrollTo({top:0,behavior:'instant'})}
 function monthSelection(name){return state.monthChoices?.month===state.month?state.monthChoices[name]:null}
 function setMonthSelection(name,value){if(state.monthChoices?.month!==state.month)state.monthChoices={month:state.month};state.monthChoices[name]=value}
@@ -473,3 +473,9 @@ $('hobbyBtn').onclick=()=>{
  showEvent('HOBBY','发展兴趣','可用现金 '+money(state.cash)+'。'+(done?'本月已练习 '+done+'，下个月可继续。':'每月可练习一次，与学历课程独立。灰色选项表示现金不足，交学费不会自动替你选择兴趣。'),data,acts);
 };
 
+
+function recordFundedMonthlyPayment(category,amount){
+ if(!Number.isFinite(amount)||amount<0)return false;
+ if(amount>0)(state.financeLedger??=[]).push({kind:category+'Payment',month:state.month,amount});
+ return true;
+}

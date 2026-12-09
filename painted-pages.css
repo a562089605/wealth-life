@@ -368,3 +368,64 @@ body.painted-screen #game > #paintedView.painted-room-backdrop:not([hidden]) {
 .housing-card-roommate span:first-child{flex:1;min-width:0;overflow:auto;white-space:nowrap}
 .housing-card-roommate span:last-child{white-space:nowrap}
 .housing-card-roommate:empty{border-color:transparent}
+
+.painted-screen #paintedView.painted-funded-scroll:not([hidden]){
+ align-items:flex-start;overflow:auto;overscroll-behavior:contain;
+}
+.painted-funded-page{
+ container-type:inline-size;flex:none;width:min(100%,430px);box-sizing:border-box;
+ background:#fcf1d7 url("assets/finance/paper.webp") center;
+ border:3px double #b88a4a;border-radius:13px;overflow:hidden;color:#24452d;
+}
+.funded-housing-art{height:89.4cqw;overflow:hidden}
+.funded-housing-art img{display:block;width:100%;height:auto}
+.funded-housing-bill{padding:5px 7% 3px}
+.painted-funding{padding:4px 0}
+.painted-funding-row,.painted-funding-cash,.painted-funding-terms{
+ display:flex;justify-content:space-between;align-items:baseline;gap:7px;
+ margin:0;padding:2px 0;font-size:clamp(12px,3.82cqw,17px);font-variant-numeric:tabular-nums;
+}
+.painted-funding-cash,.painted-funding-terms span{font-size:clamp(10px,3.1cqw,14px)}
+.painted-funding-row b{white-space:nowrap}
+.painted-funding-terms,.painted-funding-total{border-top:1px solid #a68a5e77;margin-top:4px;padding-top:4px}
+.funded-housing-bill > .painted-funding-total{border:0;font-size:4.65cqw;padding-bottom:4px;border-bottom:1px solid #a68a5e77}
+.funded-rent-action{
+ display:flex;align-items:center;justify-content:space-between;box-sizing:border-box;width:100%;
+ min-height:44px;margin:0;padding:4px 1px;border:0;border-top:1px solid #a68a5e77;border-radius:0;
+ color:#24452d;background:transparent;box-shadow:none;text-align:left;font:750 4.2cqw/1.15 system-ui,sans-serif;
+}
+.funded-rent-action span{font-size:6cqw}
+.funded-roommate{
+ display:flex;justify-content:space-between;gap:8px;margin:0 4% 4px;padding:3px 6px;
+ border:1px solid #95925e;border-radius:7px;background:#eeeed2;font-size:3.3cqw;
+}
+.funded-housing-footer{
+ position:relative;height:34.5cqw;background:var(--funded-art) center bottom / 100% auto no-repeat;
+}
+.housing-funded-shared .funded-housing-footer{height:30cqw}
+.funded-housing-footer button,.funded-life-footer [data-painted="room"]{
+ position:absolute;left:4%;width:92%;min-height:44px;border:0;border-radius:12px;
+ background:none;box-shadow:none;color:transparent;font-size:0;
+}
+.funded-housing-change{top:3%;height:44%}
+.funded-housing-back{bottom:6%;height:43%}
+.painted-funded-page button:focus-visible{outline:2px solid #506a3b;outline-offset:-2px}
+.funded-life-art{height:155.5cqw;overflow:hidden}
+.funded-life-art .painted-canvas{width:100%;max-width:none}
+.life-funded-page .life-bill{
+ position:relative;left:auto;top:auto;width:92%;height:auto;margin:0 auto;padding:6px 3%;
+ gap:4px;box-sizing:border-box;border:1px solid #c7b482;border-radius:11px;background:#fbf1d7;
+ font-size:3.75cqw;
+}
+.life-funded-page .life-bill::before{display:none}
+.life-funded-page .life-bill .painted-funding{border:0}
+.life-funded-page .painted-funding-total{background:#eeebcf;padding:4px}
+.funded-life-footer{
+ position:relative;height:26cqw;background:url("assets/pages/life-monthly-bill-20261101.webp") center bottom / 100% auto no-repeat;
+}
+.funded-life-footer .life-payment-button{
+ position:absolute;left:15%;top:6%;width:70%;min-height:49%;
+ border:1px solid #997338;border-radius:999px;background:#f8d478;color:#23452d;
+ box-shadow:inset 0 0 0 2px #ffe8ad;font:750 4.05cqw/1.2 system-ui,sans-serif;
+}
+.funded-life-footer [data-painted="room"]{left:34%;width:32%;bottom:4%;height:40%;min-height:32px}

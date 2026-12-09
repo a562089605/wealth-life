@@ -13,39 +13,8 @@
  const legacy=openEducation;
  openEducation=function(){if(!state)return;if(isRecoveryMonth(state)||state.health<30)return openHealthTreatment();if(state.study&&!E.modern(state.study))return legacy();const g=(state.educationPlans?.graduates||[]).find(g=>!g.seen);if(g)return show('graduation',g);return show(state.study?'progress':'enroll');};
  $('studyBtn').onclick=()=>openEducation();
- const loanMonths=12;
- function tuitionFunding(cost){
-  if(cost<=0)return null;
-  const premiums=Object.values(state.insurance||{}).reduce((sum,policy)=>sum+(policy.active?policy.monthly||0:0),0);
-  const basics=roundCash(livingBaseAmount()+(state.housingCost||0)+(state.pets||[]).reduce((sum,pet)=>sum+petMonthlyFee(pet),0)+premiums+(window.HomeInsurance?.monthlyCost()||0)+(state.carRunningCost||0));
-  if(state.cash>=basics)return null;
-  const available=roundCash(Math.max(0,state.emergencyFund||0)),used=Math.min(cost,available);
-  const principal=roundCash(cost-used),apr=currentBankAPR(),installment=paymentFor(principal,apr,loanMonths);
-  let balance=principal,total=0;
-  for(let month=1;month<=loanMonths&&balance>0;month++){
-   const interest=roundCash(balance*apr/12);
-   const due=month===loanMonths?roundCash(balance+interest):roundCash(Math.min(installment,balance+interest));
-   balance=roundCash(balance-due+interest);total=roundCash(total+due);
-  }
-  return {cost,cash:state.cash,basics,available,used,principal,apr,installment,total,interest:roundCash(total-principal)};
- }
- function fundTuition(quote,cost){
-  if(JSON.stringify(quote)!==JSON.stringify(tuitionFunding(cost)))return false;
-  const ledger=state.financeLedger??=[];
-  if(quote.used){
-   state.emergencyFund=roundCash(quote.available-quote.used);
-   ledger.push({kind:'emergencyWithdrawal',source:'tuition',month:state.month,amount:quote.used});
-  }
-  if(quote.principal){
-   let number=state.nextLoanId||0;
-   while(state.loans.some(loan=>loan.id==='bank-'+(number+1)))number++;
-   state.nextLoanId=number+1;
-   const loan={id:'bank-'+(number+1),type:'银行贷款',originMonth:state.month,principal:quote.principal,balance:quote.principal,apr:quote.apr,monthsLeft:loanMonths,payment:quote.installment,latePolicy:'fee5cap35',lateFeeCap:roundCash(35*(state.cpiIndex||100)/100)};
-   state.loans.push(loan);
-   ledger.push({kind:'loanDisbursement',source:'tuition',month:state.month,loanId:loan.id,amount:quote.principal});
-  }
-  return true;
- }
+ const {quote:tuitionFunding,loanMonths}=EmergencyPayment;
+ const fundTuition=(payment,cost)=>EmergencyPayment.apply(payment,cost,'tuition');
  function tuitionRow(parent,label,value,cls=''){
   const item=node('div',null,'study-tuition-row '+cls);
   item.append(node('span',label),node('strong',money(value)));parent.append(item);

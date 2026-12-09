@@ -2,7 +2,7 @@
 (function(){
  const el=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let page=null,restQuote=null;
- let detailKey='family',billQuote=null,rentQuote=null;
+ let detailKey='family',billQuote=null,rentQuote=null,billFunding=null,rentFunding=null;
  const detailAssets={family:['family','family-occupied-500'],shared:['shared-reservation-900','shared-occupied-900'],studio:['studio-reservation-1400','studio-occupied-1400'],rent1:['one-bedroom-reservation-1600-inlaid','one-bedroom-occupied-1600-inlaid']};
  function close(){page=null;document.body.classList.remove('painted-screen');const box=el('paintedView');if(box)box.hidden=true;}
  function button(action,label,style,disabled=false){return '<button type="button" class="painted-hotspot" data-painted="'+action+'" aria-label="'+esc(label)+'" style="'+style+'" '+(disabled?'disabled':'')+'>'+esc(label)+'</button>';}
@@ -36,11 +36,52 @@
   studio:{sample:1400,bill:60.7,billHeight:14.8,change:77.8,back:88.4},
   rent1:{sample:1600,bill:60.7,billHeight:14.8,change:77.8,back:88.4}
  };
+ function fundingRows(funding){
+  const row=(label,value,cls='')=>'<div class="painted-funding-row '+cls+'"><span>'+esc(label)+'</span><b>'+esc(money(value))+'</b></div>';
+  const terms=EmergencyPayment.loanMonths+' 期 · 固定年利率 '+(funding.apr*100).toFixed(2)+'%';
+  return '<section class="painted-funding" aria-label="应急金与借款明细"><p class="painted-funding-cash"><span>当前现金 '+esc(money(funding.cash))+'</span><span>每月基本开支 '+esc(money(funding.basics))+'</span></p>'+
+   row('应急金可用',funding.available)+row('本次使用应急金',funding.used)+
+   (funding.principal?'<div class="painted-funding-terms"><strong>借款明细</strong><span>'+esc(terms)+'</span></div>'+
+   row('借款本金',funding.principal)+row('利息',funding.interest)+row('应还总额',funding.total,'painted-funding-total'):'')+'</section>';
+ }
+ function fundedHousing(kind,q,funding){
+  const expense=kind==='family'?'家用':'房租';
+  const label=funding.principal?'借款交'+expense:'用应急金交'+expense;
+  const art='assets/pages/current-housing-20261209/'+kind+'.png';
+  const shared=kind==='shared';
+  const roommate=state.roommate;
+  const roomRow=shared?'<div class="funded-roommate"><span>'+esc(roommate?'舍友 · '+roommate.name:'舍友')+'</span>'+(roommate?'<span>亲密度 '+esc(roommate.affinity)+'/100</span>':'')+'</div>':'';
+  return '<article class="painted-funded-page housing-funded-page'+(shared?' housing-funded-shared':'')+'" aria-label="当前住房 · '+esc(housingName())+'">'+
+   '<div class="funded-housing-art"><img src="'+art+'" alt=""></div>'+
+   '<section class="funded-housing-bill"><div class="painted-funding-row painted-funding-total"><strong>本月待付'+expense+'</strong><b>'+esc(money(q.housing))+'</b></div>'+
+   fundingRows(funding)+'<button type="button" class="funded-rent-action" data-painted="rent-pay">'+label+'<span aria-hidden="true">›</span></button></section>'+roomRow+
+   '<div class="funded-housing-footer" style="--funded-art:url('+art+')">'+
+   '<button type="button" data-painted="housing-list" class="funded-housing-change">更换住房</button>'+
+   '<button type="button" data-painted="life" class="funded-housing-back">返回生活</button></div></article>';
+ }
+ function expandFundedLife(box,funding){
+  const canvas=box.querySelector('.painted-canvas.life');
+  const bill=canvas.querySelector('.life-bill');
+  const pay=canvas.querySelector('.life-payment-button');
+  const back=canvas.querySelector('[data-painted="room"]');
+  const wrapper=document.createElement('article');wrapper.className='painted-funded-page life-funded-page';
+  const crop=document.createElement('div');crop.className='funded-life-art';
+  const footer=document.createElement('div');footer.className='funded-life-footer';
+  crop.append(canvas);
+  bill.insertAdjacentHTML('beforeend',fundingRows(funding));
+  pay.textContent=funding.principal?'确认借款并支付账单':'用应急金支付账单';
+  footer.append(pay,back);
+  wrapper.append(crop,bill,footer);
+  box.append(wrapper);
+  box.classList.add('painted-funded-scroll');
+ }
  function currentHousingCard(kind,face){
   const q=rentQuote=livingBillQuote();
   const expense=kind==='family'?'家用':'房租';
   const name=housingName();
   const amount=state.housingCost||0;
+  rentFunding=q.selected&&!q.blocked?(window.EmergencyPayment?.quote(q.housing)||null):null;
+  if(rentFunding)return fundedHousing(kind,q,rentFunding);
   const printed=q.housing<=0&&amount===face.sample;
   const status=q.housing>0
    ? '<button type="button" data-painted="rent-pay">交本月'+expense+' · '+esc(money(q.housing))+'</button>'
@@ -98,7 +139,7 @@
   let box=el('paintedView');if(!active){if(box)box.hidden=true;return;}
   if(!box){box=document.createElement('section');box.id='paintedView';el('game').append(box);}
   const labels={rest:'休息安排',life:'生活安排',housing:'住房选择',detail:'住房详情'};
-  box.hidden=false;box.setAttribute('aria-label',labels[page]);
+  box.hidden=false;box.classList.remove('painted-funded-scroll');box.setAttribute('aria-label',labels[page]);
   const roomArt=['life','rest','current'].includes(page)?window.roomArtworkForHousing?.(state.housing):null;
   if(roomArt)box.style.setProperty('--painted-room-art','url("'+roomArt+'")');
   else box.style.removeProperty('--painted-room-art');
@@ -106,7 +147,8 @@
   if(page==='current' || (page==='housing' && livingBillQuote().selected)){
    box.setAttribute('aria-label',page==='current'?'当前住房':'更换住房');
    const face=page==='current'&&Object.hasOwn(currentHousingFaces,state.housing)?currentHousingFaces[state.housing]:null;
-   if(face){box.innerHTML=currentHousingCard(state.housing,face);return;}
+   if(face){box.innerHTML=currentHousingCard(state.housing,face);box.classList.toggle('painted-funded-scroll',!!rentFunding);return;}
+   rentFunding=null;
    box.innerHTML='<div class="housing-flow'+(page==='current'&&state.housing==='family'?' housing-family-current':'')+'">'+housingPanel(page==='housing')+'</div>';
    return;
   }
@@ -129,6 +171,7 @@
   }else if(page==='life'){
    html+=patch(townCalendar(),'','painted-date')+stats(page);
    billQuote=livingBillQuote();const q=billQuote,paid=paymentReceipt();
+   billFunding=q.selected&&!q.blocked?(window.EmergencyPayment?.quote(q.total)||null):null;
    html+=patch('当前住房：'+housingName(),'left:31%;top:65.9%;width:53%;height:3%','painted-caption life-current');
    const status=q.blocked?'待交接':!q.selected?'待选住房':q.total>0?'待支付':'已支付';
    html+='<div class="life-bill" aria-live="polite"><header><strong>本月生活账单</strong><span>'+status+'</span></header><div><span>'+(livingTotal()>livingBaseAmount(state)?'基本生活及日常养护':'基本生活费')+'</span><b>'+esc(money(livingTotal()))+(q.living<=0?' · 已支付':paid.living>0?' · 待付 '+esc(money(q.living)):'')+'</b></div><div><span>'+esc(state.housing==='family'?'与家人同住 · 家用':state.housing==='own'?'自住房房贷':housingName()+'租金')+'</span><b>'+(!q.selected?'待选择':q.blocked?'待交接':esc(money(state.housingCost||0))+(q.housing<=0?' · 已支付':paid.housing>0?' · 待付 '+esc(money(q.housing)):''))+'</b></div><footer><strong>本月待付</strong><b>'+(!q.selected?'先选择住房':q.blocked?'先办理交接':esc(money(q.total)))+'</b></footer></div>';
@@ -174,6 +217,7 @@
      ?'<span class="housing-printed-rent">'+esc('搬入时合计 '+money(total))+'</span>'
      :patch(money(total),'left:53%;top:'+detailsTop+'%;width:23%;height:3.1%','housing-small');
    }
+   rentFunding=null;
    if(bill){
     const placement=family?' housing-payment-family':' housing-payment-compact';
     const statusClass='housing-payment-status'+placement;
@@ -199,6 +243,7 @@
    if(!occupied&&state.cash<q.total)html+='<div class="painted-alert" role="status">可用现金不足，尚需 '+esc(money(q.total-state.cash))+'</div>'+button('funding','筹措住房资金','left:18%;top:79%;width:64%;height:4%');
   }
   box.innerHTML='<div class="painted-canvas '+page+(teacherRest?' teacher-rest':'')+'">'+html+'</div>';
+  if(page==='life'&&billFunding)expandFundedLife(box,billFunding);
  }
  function open(name){if(!state)return;window.hideRoom?.();clearModals();page=name;townVisible=false;el('game').classList.remove('v24-running');document.body.classList.remove('town-map');draw();}
  window.openLifeOverview=()=>open('life');
@@ -219,14 +264,16 @@
   if(!q||(page!=='current'&&(page!=='detail'||state.housing!==key)))return;
   const fresh=livingBillQuote();
   if(q.month!==fresh.month||q.token!==fresh.token)return draw();
-  if(state.cash<q.housing)return showFundingOptions(q.housing,()=>openCurrentHome());
-  confirmCurrentRent(q.month,q.token);draw();
+  if(page==='current'&&currentHousingFaces[state.housing]&&JSON.stringify(rentFunding)!==JSON.stringify((window.EmergencyPayment?.quote(q.housing)||null)))return draw();
+  if(!rentFunding&&state.cash<q.housing)return showFundingOptions(q.housing,()=>openCurrentHome());
+  confirmCurrentRent(q.month,q.token,rentFunding);draw();
  }
  function confirmLife(){
   if(window.OwnerHousing?.saleDue())return OwnerHousing.show();
   const q=livingBillQuote();if(q.blocked)return openHousingHandover();if(!q.selected)return openHousing();
-  if(state.cash<q.total)return showFundingOptions(q.total,openLifeOverview);
-  if(billQuote)confirmLivingBill(billQuote.month,billQuote.token);draw();
+  if(!billQuote||billQuote.token!==q.token||JSON.stringify(billFunding)!==JSON.stringify((window.EmergencyPayment?.quote(q.total)||null)))return draw();
+  if(!billFunding&&state.cash<q.total)return showFundingOptions(q.total,openLifeOverview);
+  confirmLivingBill(billQuote.month,billQuote.token,billFunding);draw();
  }
  // Native handover retains its atomic ledger and refund logic; return to the new life bill afterward.
  const handoverBefore=confirmHousingHandover;confirmHousingHandover=function(){const r=handoverBefore();if(r===true)openLifeOverview();return r;};
