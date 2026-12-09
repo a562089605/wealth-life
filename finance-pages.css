@@ -2049,13 +2049,10 @@
 }
 .finance-approved-paid {
  position:absolute;
- inset:80.9% 4.5% 10.4%;
- display:grid;
- place-items:center;
- background:#f3ddb0 url("./assets/finance/paper.webp") center;
- border:1px solid #ae8a59;
- border-radius:14px;
- font:bold 4.5cqw WealthHand,serif;
+ inset:80.65% 3.7% 9.65%;
+ background:#fff0ca url("./assets/finance/paper.webp") center;
+ border-radius:15px;
+ pointer-events:none;
 }
 
 .finance-original .confirmed-finance-scene {

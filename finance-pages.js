@@ -74,7 +74,7 @@
   targets.push([266,1399,493,106]);
   approvedTallCard('insurance',
    '<strong class="finance-original-amount finance-approved-premium" aria-label="本月待付保费">'+priceText(total)+'</strong>'+
-   (hasDue?'':'<span class="finance-approved-paid">本月暂无待付保费</span>'),targets);
+   (hasDue?'':'<span class="finance-approved-paid" aria-hidden="true"></span>'),targets);
  }
 
  function renderCD(holdings){
