@@ -1032,3 +1032,16 @@
  background-size:var(--barista-size);
  background-repeat:no-repeat;
 }
+
+/* The confirmed tip card stacks its two live effects above the painted button. */
+#game .barista-approved-card[data-barista-art="tip"] .career-event-effects {
+ grid-template-columns:minmax(0,1fr);
+ padding-inline:10px;
+}
+#game .barista-approved-card[data-barista-art="tip"] .career-event-effects i {
+ width:clamp(34px,13vw,60px);
+ margin-right:8px;
+}
+#game .barista-approved-card[data-barista-art="tip"] .career-event-effects > div:last-child {
+ border-bottom:0;
+}

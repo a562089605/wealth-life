@@ -157,6 +157,7 @@
   return panel;
  }
  const paintedBarista = {
+  tip:{size:[1024,1536],header:812,buttons:[[44,1318,936,177]],labels:['开心接受']},
   busy:{size:[1024,1536],header:709,buttons:[[41,1247,942,125],[41,1376,942,129]],labels:['加班帮忙','不加班']},
   departure:{size:[1024,1536],header:690,buttons:[[42,1293,939,113],[42,1406,939,113]],labels:['接受临时加班','不接受加班']},
   staff:{size:[1024,1536],header:748,buttons:[[42,1292,939,112],[42,1405,939,113]],labels:['去顶班','婉拒']},
@@ -188,30 +189,32 @@
    const caption=choice.querySelector('.barista-option-label');
    caption.querySelector('.barista-option-letter')?.remove();
    const panel=choice.querySelector('.career-event-effects');
-   if(panel)formatBaristaEffects(panel);
+   if(panel)formatBaristaEffects(panel,id);
    if(caption.textContent.trim()===art.labels[index]){
     caption.classList.add('barista-approved-button');
     baristaArt(caption,id,art.buttons[index]);
    }
   });
-  for(const panel of box.querySelectorAll(':scope > .career-event-effects'))formatBaristaEffects(panel);
+  for(const panel of box.querySelectorAll(':scope > .career-event-effects'))formatBaristaEffects(panel,id);
  }
  const paintedIcons={
   coin:[61,847,195,114],time:[77,974,158,92],energy:[544,975,133,94],
   stress:[73,1084,152,101],service:[485,1083,161,102],trust:[111,1195,178,95]
  };
- function formatBaristaEffects(panel){
+ const tipIcons={coin:[87,978,210,154],happy:[85,1155,211,143]};
+ function formatBaristaEffects(panel,id){
   const moneyRows=[];
   for(const row of panel.children){
    const label=row.querySelector('span')?.textContent;
    const kind=baristaIcons[label];
    const iconId=['tips','coin'].includes(kind)?'coin':kind;
-   const crop=paintedIcons[iconId];
+   const tipCrop=id==='tip'&&tipIcons[iconId];
+   const crop=tipCrop||paintedIcons[iconId];
    if(crop){
     const icon=document.createElement('i');
     icon.className='barista-approved-icon';
     icon.setAttribute('aria-hidden','true');
-    baristaArt(icon,'departure',crop);
+    baristaArt(icon,tipCrop?'tip':'departure',crop);
     row.querySelector('img')?.remove();
     row.prepend(icon);
    }
