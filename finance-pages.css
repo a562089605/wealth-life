@@ -2215,3 +2215,97 @@
 #game > .card.event.event-active:has(.emergency-overview) #actions button:last-child {
  grid-column:1/-1;justify-self:center;font-size:20px;
 }
+
+#game > .event.finance-approved-emergency-overview #eventMonth,
+#game > .event.finance-approved-emergency-deposit #eventMonth {
+ inset:9% 34% auto;
+ width:32%;
+ height:3.5%;
+ background:#e6e7ae;
+}
+#game > .event.finance-approved-emergency-overview #eventClose,
+#game > .event.finance-approved-emergency-deposit #eventClose {
+ inset:1% 2% auto auto;
+ width:9%;
+ height:6%;
+}
+.emergency-live-value,.emergency-housing-note {
+ position:absolute;
+ display:flex;
+ align-items:center;
+ justify-content:flex-end;
+ color:#35431c;
+ background:#fff1cc url("./assets/finance/paper.webp") center;
+ font:700 3.55cqw/1.1 system-ui,sans-serif;
+ right:5.2%;
+ left:63%;
+ height:3.8%;
+ margin:0;
+ white-space:nowrap;
+}
+.emergency-live-0 { top:37.6%; height:5.6%; background:#e5e7ac; font-size:5.3cqw; }
+.emergency-live-1 { top:45.9%; }
+.emergency-live-2 { top:50.3%; }
+.emergency-live-3 { top:54.7%; }
+.emergency-live-4 { top:59.1%; }
+.emergency-live-5 { top:65.6%; left:54%; font-size:3.25cqw; }
+.emergency-housing-note { top:76%; left:4%; justify-content:flex-start; font-size:3.2cqw; font-weight:500; }
+#game > .event.finance-approved-emergency-overview #actions button:nth-child(2):not(:disabled) {
+ background:#e7ba55 !important;
+ color:#263918;
+ font:700 5cqw/1 WealthHand,serif;
+ border-radius:999px;
+}
+#game > .event.finance-approved-emergency-overview #actions button:first-child:disabled,
+#game > .event.finance-approved-emergency-deposit #actions button:first-child:disabled {
+ backdrop-filter:grayscale(.85);
+ border-radius:999px;
+}
+.finance-approved-emergency-deposit #emergencyAmount {
+ position:absolute;
+ top:44.3%;
+ left:54.7%;
+ width:40%;
+ height:6.1%;
+ min-height:0;
+ padding:0 4%;
+ box-sizing:border-box;
+ border:1px solid #7f8848;
+ border-radius:9px;
+ background:#fcf5d1;
+ color:#35431c;
+ font:700 6cqw/1 system-ui,sans-serif;
+ text-align:center;
+}
+.finance-approved-emergency-deposit #emergencyPreview {
+ position:absolute;
+ inset:54.7% 3.5% 24.7%;
+ overflow:auto;
+ scrollbar-width:thin;
+ padding:3%;
+ box-sizing:border-box;
+ border-radius:12px;
+ color:#35431c;
+ background:#fff0ca url("./assets/finance/paper.webp") center;
+ font:4cqw/1.25 WealthHand,sans-serif;
+}
+.finance-approved-emergency-deposit #emergencyPreview.emergency-preview-valid { padding:0; }
+.finance-approved-emergency-deposit #emergencyPreview .finance-bill-lines {
+ display:grid;
+ grid-template-rows:repeat(3,minmax(min-content,1fr));
+ min-height:100%;
+ margin:0;
+}
+.finance-approved-emergency-deposit #emergencyPreview .finance-bill-lines > div {
+ display:flex;align-items:center;justify-content:space-between;
+ gap:4px;padding:0 3%;
+ font:inherit;
+ border-bottom:1px solid #d7ab54;
+}
+.finance-approved-emergency-deposit #emergencyPreview dd { margin:0;white-space:nowrap;font-weight:700; }
+#game > .card.event.finance-approved-emergency-deposit #actions > button {
+ color:transparent !important;
+}
+.finance-approved-emergency-deposit #emergencyPreview dd {
+ font-family:system-ui,sans-serif;
+}

@@ -38,7 +38,7 @@
   stopDetailScroll?.();
   stopDetailScroll=null;
   delete eventCard.dataset.etfDetail;
-  eventCard.classList.remove('finance-original','finance-original-bills','finance-original-assets','finance-approved-tall','finance-approved-savings','finance-approved-debt','finance-approved-insurance','finance-home','finance-bill','finance-bill-current','finance-debt','finance-assets','finance-savings','finance-emergency','finance-cd','finance-etf','finance-sp500','finance-etf-buy','finance-etf-receipt','finance-etf-sell','finance-etf-settings','finance-parchment','retirement-transaction');
+  eventCard.classList.remove('finance-original','finance-original-bills','finance-original-assets','finance-approved-tall','finance-approved-savings','finance-approved-debt','finance-approved-insurance','finance-home','finance-bill','finance-bill-current','finance-debt','finance-assets','finance-savings','finance-approved-emergency-overview','finance-approved-emergency-deposit','finance-cd','finance-etf','finance-sp500','finance-etf-buy','finance-etf-receipt','finance-etf-sell','finance-etf-settings','finance-parchment','retirement-transaction');
   $('eventData').removeAttribute('tabindex');
   $('eventData').removeAttribute('aria-label');
   return previousShow(...args);
@@ -59,7 +59,7 @@
   eventCard.classList.add('finance-original','finance-approved-tall','finance-approved-'+kind);
   const data=$('eventData');
   data.style.display='block';
-  const background=kind==='savings'?'assets/confirmed-20261128/finance-savings.webp':art+kind+'-approved.webp';
+  const background=kind.startsWith('emergency-')?art+'emergency-20261209/'+kind.slice(10)+'.png':kind==='savings'?'assets/confirmed-20261128/finance-savings.webp':art+kind+'-approved.webp';
   data.innerHTML='<img class="finance-original-art" src="'+background+'" width="1024" height="1536" alt="">'+content;
   positionActions(targets.map(box=>[null,null,...box]),1024,1536);
   data.querySelectorAll('.finance-original-scroll').forEach(showDetailScroll);
@@ -407,12 +407,15 @@
    window.modalReturn=savings;
    const targets=monthly>0?priceText(monthly*3)+'–'+priceText(monthly*6):'—';
    const coverage=balance===0?'0 个月':monthly>0?'约 '+(balance/monthly).toFixed(1)+' 个月':'—';
-   overviewCard('emergency',
-    '<dl class="emergency-balance"><dt>应急金余额</dt><dd>'+priceText(balance)+'</dd></dl>'+
-    lines([['可用现金',state.cash],['本月必要待付款',pending],['每月必要开支',monthly],['目前可支撑',coverage]])+
-    '<section class="emergency-reference"><dl><dt>3–6 个月参考金额</dt><dd>'+targets+'</dd></dl>'+
-    '<p>遇到失业、收入中断或突发医疗费用，可先支付必要开支，减少临时借款。</p></section>'+
-    (housingPending?'<p>住房待选，参考金额暂未计入住房费。</p>':''));
+   const values=[
+    ['应急金余额',priceText(balance)],['可用现金',priceText(state.cash)],
+    ['本月必要待付款',priceText(pending)],['每月必要开支',priceText(monthly)],
+    ['目前可支撑',coverage],['3–6 个月参考金额',targets]
+   ];
+   approvedTallCard('emergency-overview',
+    values.map(([label,value],i)=>'<div class="emergency-live-value emergency-live-'+i+'" aria-label="'+label+'">'+batchEscape(value)+'</div>').join('')+
+    '<p class="emergency-housing-note">'+(housingPending?'住房待选，参考金额暂未计入住房费。':'')+'</p>',
+    [[53,1245,454,110],[522,1245,458,110],[256,1373,512,125]]);
   }
 
   function emergencyTransfer(deposit){
@@ -436,6 +439,7 @@
      try{if(save()===false)throw Error('save failed')}catch(error){
       state=previous;
       emergencyTransfer(deposit);
+      $('emergencyPreview').classList.remove('emergency-preview-valid');
       $('emergencyPreview').textContent='转账未保存，请重试。';
       return;
      }
@@ -446,9 +450,10 @@
    if($('eventTitle').textContent!==title)return;
    window.modalReturn=emergency;
    const data=$('eventData');
-   data.innerHTML='<div class="wl-loan-form"><label for="emergencyAmount">转账金额（美元）</label>'+
-    '<input id="emergencyAmount" type="number" inputmode="decimal" min="0.01" step="0.01" required>'+
-    '<div id="emergencyPreview" aria-live="polite"></div></div>';
+   const inputMarkup='<input aria-label="转账金额（美元）" id="emergencyAmount" type="number" inputmode="decimal" min="0.01" step="0.01" required>';
+   const preview='<div id="emergencyPreview" aria-live="polite"></div>';
+   if(deposit)approvedTallCard('emergency-deposit',inputMarkup+preview,[[52,1229,449,136],[516,1229,459,136]]);
+   else data.innerHTML='<div class="wl-loan-form"><label for="emergencyAmount">转账金额（美元）</label>'+inputMarkup+preview+'</div>';
    data.style.display='block';
    const input=$('emergencyAmount');
    input.max=limit;
@@ -456,7 +461,9 @@
     const valid=input.checkValidity();
     const delta=input.valueAsNumber*(deposit?1:-1);
     $('actions').firstElementChild.disabled=!valid;
-    $('emergencyPreview').innerHTML=valid?lines([
+    const previewNode=$('emergencyPreview');
+    previewNode.classList.toggle('emergency-preview-valid',valid);
+    previewNode.innerHTML=valid?lines([
      ['转账后可用现金',priceText(state.cash-delta)],
      ['转账后应急金',priceText(balance+delta)],
      ['预留已知必要待付款后',priceText(state.cash-delta-pending)]
