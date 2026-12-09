@@ -154,7 +154,8 @@
   if($('eventTitle').textContent!==title)return;
   window.modalReturn=back;
   window.modalReturnDirect=true;
-  $('eventTitle').closest('.event').classList.add('finance-etf-share-history');
+  const card=$('eventTitle').closest('.event');
+  card.classList.add('finance-etf-share-history');
   const data=$('eventData');
   const monthly=state.autoInvest?.[item.id]?.amount;
   data.innerHTML='<p class="etf-share-product">'+batchEscape(item.name)+'</p>'+
@@ -163,12 +164,24 @@
    '<div><dt>持仓市值</dt><dd>'+priceText(value)+'</dd></div>'+
    '<div><dt>每月定投</dt><dd>'+(monthly>0?priceText(monthly):'未开启')+'</dd></div></dl>'+
    '<h3 class="etf-share-heading">全部买入记录</h3>'+
-   (buys.length?'<ol class="etf-share-buys">'+buys.map(row=>{
+   (buys.length?'<ol class="etf-share-buys" tabindex="0" aria-label="全部买入记录">'+buys.map(row=>{
     const date='第'+(Math.floor(row.month/12)+1)+'年 · 第'+(row.month%12+1)+'月';
     const units=Number.isFinite(row.price)&&row.price>0?(row.amount/row.price).toFixed(6)+' 份':'份额无记录';
     return '<li><div><strong>'+sources[row.kind]+'</strong><span>'+date+'</span></div>'+
      '<div><strong>'+units+'</strong><span>'+priceText(row.amount)+'</span></div></li>';
-   }).join('')+'</ol>':'<p>暂无买入记录。定投成交后会显示在这里。</p>');
+   }).join('')+'</ol>':'<p class="etf-share-empty">暂无买入记录。定投成交后会显示在这里。</p>');
+  if(illustratedCards.some(([id])=>id===item.id&&id!=='us500')){
+   const scene='assets/etf/purchase-history/'+item.id+'.webp';
+   const image=new Image();
+   image.onload=()=>{
+    if(card.contains(data)&&data.querySelector('.etf-share-summary')===summary){
+     card.style.setProperty('--etf-history-art','url("./'+scene+'")');
+     card.classList.add('finance-etf-history-art');
+    }
+   };
+   const summary=data.querySelector('.etf-share-summary');
+   image.src=scene;
+  }
   data.style.display='block';
   data.scrollTop=0;
  }

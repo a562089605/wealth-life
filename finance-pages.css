@@ -2713,3 +2713,122 @@
 #game > .finance-etf-share-history > #actions {
  background:transparent !important;
 }
+
+/* The approved painting supplies the frame, labels and buttons. Live values cover
+   the demonstration values and the scrollable ledger covers the sample rows. */
+#game > .card.event.event-active.finance-etf-history-art {
+ --etf-history-width:min(440px,calc(100vw - 12px),calc((100dvh - 12px) * 2 / 3));
+ width:var(--etf-history-width);
+ height:calc(var(--etf-history-width) * 1.5);
+ max-height:none !important;
+ padding:0 !important;
+ border:0 !important;
+ border-radius:0;
+ background:var(--etf-history-art) center / 100% 100% no-repeat !important;
+}
+.finance-etf-history-art #eventTitle,
+.finance-etf-history-art .etf-share-product,
+.finance-etf-history-art .etf-share-heading,
+.finance-etf-history-art .etf-share-summary dt {
+ position:absolute;
+ width:1px;
+ height:1px;
+ margin:-1px;
+ padding:0;
+ overflow:hidden;
+ clip-path:inset(50%);
+}
+.finance-etf-history-art .etf-share-illustration { display:none; }
+#game > .finance-etf-history-art > #eventData,
+#game > .finance-etf-history-art > #actions {
+ position:absolute;
+ inset:0;
+ max-height:none;
+ margin:0;
+ padding:0 !important;
+ overflow:visible;
+ pointer-events:none;
+}
+#game > .finance-etf-history-art #eventClose,
+#game > .finance-etf-history-art #actions > button {
+ position:absolute;
+ margin:0;
+ min-height:0;
+ padding:0;
+ border:0;
+ box-shadow:none !important;
+ background:transparent !important;
+ color:transparent;
+ pointer-events:auto;
+}
+#game > .finance-etf-history-art #eventClose {
+ inset:2.2% 3.6% auto auto;
+ width:8%;
+ height:5.3%;
+}
+#game > .finance-etf-history-art #actions > button {
+ inset:88.1% auto auto 23.8%;
+ width:52%;
+ height:9.5%;
+ max-width:none;
+}
+.finance-etf-history-art .etf-share-summary {
+ position:absolute;
+ inset:36.3% 5.5% auto 57%;
+ height:15.65%;
+ display:grid;
+ grid-template-rows:repeat(3,1fr);
+ margin:0;
+ border:0;
+ background:none;
+}
+.finance-etf-history-art .etf-share-summary > div {
+ display:flex;
+ align-items:center;
+ justify-content:flex-end;
+ padding:0;
+ border:0;
+}
+.finance-etf-history-art .etf-share-summary dd {
+ width:100%;
+ padding:1px 2px;
+ background:#f8e7bf url("./assets/finance/paper.webp") repeat;
+ font-size:calc(var(--etf-history-width) * .057);
+}
+.finance-etf-history-art .etf-share-buys,
+.finance-etf-history-art .etf-share-empty {
+ position:absolute;
+ inset:62.1% 6.8% 13.9%;
+ margin:0;
+ padding:0;
+ border:0;
+ border-radius:0;
+ background:#f8e7bf url("./assets/finance/paper.webp") repeat;
+ overflow:auto;
+ pointer-events:auto;
+ scrollbar-width:thin;
+ scrollbar-color:#a58037 transparent;
+}
+.finance-etf-history-art .etf-share-buys li {
+ box-sizing:border-box;
+ min-height:33.33%;
+ gap:4px;
+ padding:calc(var(--etf-history-width) * .008) calc(var(--etf-history-width) * .018);
+}
+.finance-etf-history-art .etf-share-buys li > div { gap:2px; }
+.finance-etf-history-art .etf-share-buys li > div:first-child strong,
+.finance-etf-history-art .etf-share-buys li > div:last-child strong {
+ font-size:calc(var(--etf-history-width) * .052);
+ line-height:1.05;
+}
+.finance-etf-history-art .etf-share-buys span,
+.finance-etf-history-art .etf-share-empty {
+ font-size:calc(var(--etf-history-width) * .037);
+ line-height:1.12;
+}
+.finance-etf-history-art .etf-share-empty {
+ display:grid;
+ place-items:center;
+ padding:8px;
+ text-align:center;
+}
