@@ -361,9 +361,10 @@ function showMyBonds(back){
 }
 function previewBond(months,back=finish){
  const {coupon,face,price}=quoteBond(months),owner=state,quoteMonth=state.month;
+ const description='固定年票息，按月支付；以下为本月价格与利率。';
  const reopen=()=>previewBond(months,back),market=()=>openBonds(back);
  let purchased=false;
- showBondPage('债券预览',months+'个月政府债券','固定年票息，按月支付；以下为本月价格与利率。',[
+ showBondPage('债券预览',months+'个月政府债券',description,[
   ['买入价格',priceText(price)],['债券面值',priceText(face)],['年票息率',(coupon*100).toFixed(2)+'%'],
   ['每月票息',priceText(face*coupon/12)],['到期期数',months+' 次月末']
  ],[['确认买入债券 '+priceText(price),()=>{
@@ -390,6 +391,64 @@ function previewBond(months,back=finish){
   purchased=true;
   showBondHolding(bond,back,true);
  },true,state.cash<price],['返回债券市场',market,false]],market);
+ showBondPreviewArtwork(months,description);
+}
+
+function showBondPreviewArtwork(months,description){
+ const data=$('eventData'),actionBox=$('actions');
+ const anchor=data.querySelector('.bond-art');
+ const values=[...data.querySelectorAll('.stat')];
+ const buttons=[...actionBox.children];
+ if(!anchor||values.length!==5||buttons.length!==2)return;
+
+ const art=new Image(1024,1536);
+ art.src='assets/finance/bond-buy-20261209/'+months+'.png';
+ art.alt=months+'个月政府债券。固定年票息，月末付息，到期返还面值。';
+ art.decode().then(()=>{
+  if(!data.contains(anchor)||!data.closest('.event-active'))return;
+
+  const frame=document.createElement('div');
+  frame.className='bond-buy-artwork';
+  frame.append(art);
+  const date=document.createElement('span');
+  date.className='bond-buy-date';
+  date.textContent=$('eventMonth').textContent;
+  frame.append(date);
+
+  const table=document.createElement('dl');
+  table.className='bond-buy-values';
+  for(const row of values){
+   const label=document.createElement('dt');
+   label.className='bond-buy-sr-label';
+   label.textContent=row.querySelector('.label').textContent;
+   const value=document.createElement('dd');
+   value.textContent=row.querySelector('.value').textContent;
+   table.append(label,value);
+  }
+  frame.append(table);
+
+  const status=$('eventDesc').textContent;
+  if(status!==description){
+   const message=document.createElement('p');
+   message.className='bond-buy-status';
+   message.setAttribute('role','alert');
+   message.textContent=status;
+   frame.append(message);
+  }
+
+  const close=document.createElement('button');
+  close.type='button';
+  close.textContent='关闭';
+  close.onclick=()=>$('eventClose').click();
+  const [buy,back]=buttons;
+  buy.setAttribute('aria-label',buy.textContent);
+  buy.textContent='确认买入债券';
+  for(const [button,kind] of [[close,'close'],[buy,'confirm'],[back,'back']]){
+   button.className='bond-buy-control bond-buy-'+kind;
+   frame.append(button);
+  }
+  data.replaceChildren(frame);
+ },()=>{}); // The standard preview remains usable if the image cannot load.
 }
 function showBondHolding(bond,back,purchased=false){
  const market=()=>openBonds(back),holdings=()=>showMyBonds(back);
