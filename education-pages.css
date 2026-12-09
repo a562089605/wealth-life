@@ -187,16 +187,16 @@
 }
 .study-progress-redrawn .education-row+.education-row {border-left:1px solid #abb17b}
 .study-progress-redrawn .education-row strong {padding:0;background:none;font-size:4.25cqw}
-.study-progress-redrawn .study-tuition-row,.study-progress-redrawn .study-tuition-caption,
-.study-progress-redrawn .study-tuition-cash {
+:is(.study-progress-redrawn,.education-enrollment-funded) .study-tuition-row,:is(.study-progress-redrawn,.education-enrollment-funded) .study-tuition-caption,
+:is(.study-progress-redrawn,.education-enrollment-funded) .study-tuition-cash {
  display:flex;justify-content:space-between;align-items:baseline;gap:6px;
  padding:2px;margin:0;color:inherit;font:550 3.6cqw/1.2 system-ui,sans-serif;
 }
-.study-progress-redrawn .study-tuition-caption h3 {margin:0;text-align:left;font:750 4.65cqw/1.2 WealthHand,serif}
-.study-progress-redrawn .study-tuition-caption span,.study-progress-redrawn .study-tuition-cash {font-size:3.15cqw}
-.study-progress-redrawn .study-tuition-highlight {padding:3px;background:#f4dc9a;border-radius:6px}
-.study-progress-redrawn .study-tuition-funding .study-tuition-caption,
-.study-progress-redrawn .study-tuition-total {margin-top:4px;padding-top:4px;border-top:1px solid #c8ac74}
+:is(.study-progress-redrawn,.education-enrollment-funded) .study-tuition-caption h3 {margin:0;text-align:left;font:750 4.65cqw/1.2 WealthHand,serif}
+:is(.study-progress-redrawn,.education-enrollment-funded) .study-tuition-caption span,:is(.study-progress-redrawn,.education-enrollment-funded) .study-tuition-cash {font-size:3.15cqw}
+:is(.study-progress-redrawn,.education-enrollment-funded) .study-tuition-highlight {padding:3px;background:#f4dc9a;border-radius:6px}
+:is(.study-progress-redrawn,.education-enrollment-funded) .study-tuition-funding .study-tuition-caption,
+:is(.study-progress-redrawn,.education-enrollment-funded) .study-tuition-total {margin-top:4px;padding-top:4px;border-top:1px solid #c8ac74}
 .study-progress-redrawn .education-actions {margin:0;gap:4px}
 .study-progress-redrawn .education-actions .study-tuition-pay {
  width:fit-content;min-width:82%;max-width:100%;min-height:44px;margin:auto;padding:4px 12px;
@@ -211,3 +211,32 @@
  width:auto;min-height:44px;padding:4px 5px;border:0;background:none;
  text-decoration:underline;text-underline-offset:5px;color:#24472d;font:700 4.4cqw/1.1 WealthHand,serif;
 }
+
+.education-enrollment-funded {container-type:inline-size}
+.education-enrollment-funded .education-enrollment-funding {
+ margin:0 6% 4px;padding:0 0 5px;border:0;background:none;color:#344d33;
+}
+.education-paper.education-enrollment-funded .education-enrollment-funding > .education-message:not(:empty) {
+ position:static;width:auto;margin:4px 0;padding:0;
+}
+.education-enrollment-funded .study-tuition-funding {
+ margin:0 0 5px;padding:0 4px 4px;border-bottom:1px solid #c3ae7a;
+}
+.education-enrollment-paper.aa-painted.education-enrollment-funded .education-scene {
+ aspect-ratio:auto;height:121cqw;
+}
+.education-enrollment-paper.aa-painted.education-enrollment-funded .education-scene img {
+ width:100%;height:auto;object-fit:initial;
+}
+.aa-painted.education-enrollment-funded .education-enrollment-footer {margin:0 0 5px}
+.education-enrollment-funded .education-enrollment-funding .education-primary {
+ position:static;display:flex;align-items:center;justify-content:center;gap:5px;
+ box-sizing:border-box;width:100%;min-height:44px;margin:4px auto 0;padding:4px 8px;
+ border:2px solid #b28a4c;border-radius:22px;background:#f6cc68;box-shadow:inset 0 0 0 1px #f9e2a3;
+ color:#294a30;font:750 clamp(15px,4.3cqw,24px)/1.15 WealthHand,serif;
+}
+.education-enrollment-funded .education-enrollment-funding .education-primary strong,
+.education-enrollment-funded .education-enrollment-funding .aa-confirm-total {
+ font:750 clamp(10px,3cqw,16px)/1.15 system-ui,sans-serif;
+}
+.education-enrollment-paper .education-actions > [hidden] {display:none}

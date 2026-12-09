@@ -46,6 +46,27 @@
   }
   return true;
  }
+ function tuitionRow(parent,label,value,cls=''){
+  const item=node('div',null,'study-tuition-row '+cls);
+  item.append(node('span',label),node('strong',money(value)));parent.append(item);
+ }
+ function fundingDetails(funding,title){
+  const details=node('div',null,'study-tuition-funding');
+  const cash=node('p',null,'study-tuition-cash');
+  cash.append(node('span','当前现金 '+money(funding.cash)),node('span','每月基本开支 '+money(funding.basics)));
+  details.append(cash);
+  tuitionRow(details,'应急金可用',funding.available);
+  tuitionRow(details,'本次使用应急金',funding.used);
+  if(funding.principal){
+   const terms=node('header',null,'study-tuition-caption');
+   terms.append(node('h3',title),node('span',loanMonths+' 期 · 固定年利率 '+(funding.apr*100).toFixed(2)+'%'));
+   details.append(terms);
+   tuitionRow(details,'借款本金',funding.principal);
+   tuitionRow(details,'利息',funding.interest);
+   tuitionRow(details,'应还总额',funding.total,'study-tuition-total');
+  }
+  return details;
+ }
  function show(mode,graduate,routeChoice){close();clearModals();window.RelationshipPages?.close();window.hideRoom?.();const owner=state,chosen=slot,month=state.month,st=state.study,id=st?.id,revision=st?.revision;let pace=st?.pending?.pace||st?.pace||'slow';
  const target=mode==='graduation'?graduate.target:st?.route||st?.target||routeChoice||EDU[state.education]?.next,r=st&&!E.current(st)?E.legacyRoutes[target]:E.routes[target];
  const valid=()=>state===owner&&slot===chosen&&state.month===month&&overlay===section&&(!st? !state.study:state.study?.id===id&&state.study?.revision===revision);
@@ -54,7 +75,8 @@
  const progress=mode==='progress',enrolling=mode==='enroll'&&!!r;
  const room=document.querySelector('#roomView .room-canvas>img')?.getAttribute('src');
  const paintedRoute=['associate','bachelor','bachelorDirect'].includes(target);
- const paintedEnrollment=paintedRoute&&enrolling&&available()>=E.hours('fast')&&state.cash>=Math.round(r.cost*100/r.months.slow)/100;
+ const emergencyEnrollment=enrolling&&['associate','bachelorDirect'].includes(target);
+ const paintedEnrollment=paintedRoute&&enrolling&&available()>=E.hours('fast')&&(state.cash>=Math.round(r.cost*100/r.months.slow)/100||emergencyEnrollment&&tuitionFunding(r.cost/r.months.slow));
  const tuitionDue=progress&&E.current(st)?E.due(st):0;
  const funding=tuitionFunding(tuitionDue);
  const paintedArrangement=paintedRoute&&mode==='pace'&&E.current(st)&&nextAvailable()>=E.hours('fast');
@@ -125,55 +147,69 @@
  if(st.pending)note('已安排：下月'+(st.pending.paused?'暂停学习':st.paused?'恢复学习':st.pending.pace==='fast'?'改为加快进修':'改为轻松进修')+'。',course);
  if(mode==='progress'){const times=panel();times.classList.add('education-study-times');times.append(node('h3','本月学习安排'));for(const [label,value]of [['学习预留',isRecoveryMonth(state)?0:E.reserved(state)],['剩余自由时间',currentCareerTime().free]]){const row=node('div',null,'education-row');row.append(node('span',label),node('strong',value+' 小时'));times.append(row);}const tuition=panel();tuition.classList.add('education-study-tuition');
  if(E.current(st)){
-  const row=(parent,label,value,cls='')=>{
-   const item=node('div',null,'study-tuition-row '+cls);
-   item.append(node('span',label),node('strong',money(value)));parent.append(item);
-  };
   const caption=node('header',null,'study-tuition-caption');
   caption.append(node('h3','学费'),node('span','含书籍费 '+money(st.receipt.books)));
   tuition.append(caption);
-  row(tuition,'课程总费用',st.receipt.tuition);
-  row(tuition,'已缴',st.paidCents/100);
-  row(tuition,'剩余',E.balance(st));
-  row(tuition,'本期应缴',tuitionDue,'study-tuition-highlight');
-  if(funding){
-   const details=node('div',null,'study-tuition-funding');
-   const cash=node('p',null,'study-tuition-cash');
-   cash.append(node('span','当前现金 '+money(funding.cash)),node('span','每月基本开支 '+money(funding.basics)));
-   details.append(cash);
-   row(details,'应急金可用',funding.available);
-   row(details,'本次使用应急金',funding.used);
-   if(funding.principal){
-    const terms=node('header',null,'study-tuition-caption');
-    terms.append(node('h3','本期借款明细'),node('span',loanMonths+' 期 · 固定年利率 '+(funding.apr*100).toFixed(2)+'%'));
-    details.append(terms);
-    row(details,'借款本金',funding.principal);
-    row(details,'利息',funding.interest);
-    row(details,'应还总额',funding.total,'study-tuition-total');
-   }
-   tuition.append(details);
-  }
+  tuitionRow(tuition,'课程总费用',st.receipt.tuition);
+  tuitionRow(tuition,'已缴',st.paidCents/100);
+  tuitionRow(tuition,'剩余',E.balance(st));
+  tuitionRow(tuition,'本期应缴',tuitionDue,'study-tuition-highlight');
+  if(funding)tuition.append(fundingDetails(funding,'本期借款明细'));
  }else note('原课程学杂费 '+money(st.receipt.tuition)+' · 已支付，按原合同继续',tuition);
  }
  else if(mode==='pace'||mode==='resume'){content.append(node('h3',mode==='resume'?'选择恢复后的安排':'选择下月的安排'));blocked=options(mode==='resume');}
  else if(mode==='refund'){content.append(node('p','本次可退回 '+money(st.receipt.tuition),'education-price'));}}
  content.append(message);const actions=node('div',null,'education-actions');content.append(actions);
  function returnRoom(){close();openRoom();}
- if(mode==='enroll'&&r){const leadership=target==='master'&&window.SchoolCareer?.role(state.job);if(leadership)course.append(node('p','专业方向：教育领导'));const first=()=>Math.round(r.cost*100/r.months[pace])/100;const submit=button('确认报名 · 首期 '+money(first()),()=>process(E.enroll(state,target,pace,{available:available(),recovery:isRecoveryMonth(state),save,enroll:(s,study)=>{RelationshipLifeCards.enroll(s,study);TeacherRelationships.enroll(s,study);if(leadership)study.field='educationLeadership';}}),()=>show('progress')),true);updateSubmit=()=>{const firstLabel='首期 '+money(first());
- if(paintedEnrollment){
-  const total='总费用 '+money(r.cost).replace(/\.00$/,'');
-  submit.replaceChildren(node('span','确认'),node('span',total,'aa-confirm-total'),node('strong',firstLabel));
-  submit.setAttribute('aria-label','确认 · '+total+' · '+firstLabel);
- }else{
-  submit.replaceChildren(node('span','确认报名'),node('strong',firstLabel));
-  submit.setAttribute('aria-label','确认报名 · '+firstLabel);
- }submit.disabled=blocked()||state.cash<first();};updateSubmit();if(state.cash<first()){note('现金不足，请先筹措首期学费。');button('申请学生贷款',()=>{close();openBankLoan(first(),{type:'学生贷款',educationTarget:target,after:()=>openEducation()});});}const foot=node('div',null,'education-enrollment-footer');
- actions.append(foot);
- button('返回，不报名',returnRoom,false,false,foot);
- if(state.education==='highschool'){
-  const other=target==='associate'?'bachelorDirect':'associate';
-  button(other==='associate'?'副学士 AA（就业型或转学型）':'直接读本科',()=>show('enroll',null,other),false,false,foot);
- }}
+ if(mode==='enroll'&&r){
+  const leadership=target==='master'&&window.SchoolCareer?.role(state.job);
+  if(leadership)course.append(node('p','专业方向：教育领导'));
+  const first=()=>Math.round(r.cost*100/r.months[pace])/100;
+  const quote=()=>emergencyEnrollment?tuitionFunding(first()):null;
+  let enrollmentFunding=null;
+  const fundingPanel=node('div',null,'education-enrollment-funding');
+  const submit=button('确认报名',()=>{
+   if(JSON.stringify(enrollmentFunding)!==JSON.stringify(quote())){updateSubmit();return false;}
+   return process(E.enroll(state,target,pace,{
+    available:available(),recovery:isRecoveryMonth(state),save,
+    ...(enrollmentFunding?{fund:cost=>fundTuition(enrollmentFunding,cost)}:{}),
+    enroll:(s,study)=>{RelationshipLifeCards.enroll(s,study);TeacherRelationships.enroll(s,study);if(leadership)study.field='educationLeadership';}
+   }),()=>show('progress'));
+  },true);
+  const shortfall=node('p','现金不足，请先筹措首期学费。','education-notice');
+  const studentLoan=button('申请学生贷款',()=>{close();openBankLoan(first(),{type:'学生贷款',educationTarget:target,after:()=>openEducation()});});
+  actions.insertBefore(shortfall,studentLoan);
+  const foot=node('div',null,'education-enrollment-footer');
+  actions.append(foot);
+  button('返回，不报名',returnRoom,false,false,foot);
+  if(state.education==='highschool'){
+   const other=target==='associate'?'bachelorDirect':'associate';
+   button(other==='associate'?'副学士 AA（就业型或转学型）':'直接读本科',()=>show('enroll',null,other),false,false,foot);
+  }
+  updateSubmit=()=>{
+   enrollmentFunding=quote();
+   const firstLabel='首期 '+money(first());
+   const label=enrollmentFunding?.principal?'借款报名':enrollmentFunding?'使用应急金报名':paintedEnrollment?'确认':'确认报名';
+   const total='总费用 '+money(r.cost).replace(/\.00$/,'');
+   const labels=paintedEnrollment?[node('span',label),node('span',total,'aa-confirm-total'),node('strong',firstLabel)]:[node('span',label),node('strong',firstLabel)];
+   submit.replaceChildren(...labels);
+   submit.setAttribute('aria-label',labels.map(n=>n.textContent).join(' · '));
+   submit.disabled=blocked()||!enrollmentFunding&&state.cash<first();
+   studentLoan.hidden=shortfall.hidden=!!enrollmentFunding||state.cash>=first();
+   paper.classList.toggle('education-enrollment-funded',!!enrollmentFunding);
+   if(enrollmentFunding){
+    fundingPanel.replaceChildren(fundingDetails(enrollmentFunding,'首期借款明细'),message,submit);
+    if(paintedEnrollment)paper.insertBefore(fundingPanel,foot);
+    else actions.insertBefore(fundingPanel,shortfall);
+   }else{
+    actions.insertBefore(submit,shortfall);
+    content.insertBefore(message,actions);
+    fundingPanel.remove();
+   }
+  };
+  if(paintedEnrollment)EducationPainted.enrollment(paper,room,target!=='associate');
+  updateSubmit();
+ }
  else if(mode==='enroll'){note('当前没有更高学历课程，可以继续职业技能学习。');button('返回房屋',returnRoom,true);}
  else if(mode==='progress'){
   if(E.current(st)){
@@ -197,7 +233,6 @@
  else if(['pace','pause','resume'].includes(mode)){const submit=button(({pace:'确认更改，下月生效',pause:'确认暂停，下月生效',resume:'确认恢复，下月生效'})[mode],()=>process(E.schedule(state,id,revision,mode,pace,{available:nextAvailable(),save}),()=>show('progress')),true);updateSubmit=()=>submit.disabled=mode!=='pause'&&blocked();updateSubmit();button('返回，保留原安排',()=>show('progress'));}
  else if(mode==='withdraw'||mode==='refund'){button('返回，保留学习计划',()=>show('progress'),true);button(mode==='refund'?'确认撤销，退回 '+money(st.receipt.tuition):'确认退出，不退学费',()=>process(E.withdraw(state,id,revision,mode==='refund',{save}),()=>show('enroll')));}
  else if(mode==='graduation'){const acknowledge=next=>{const snapshot=JSON.parse(JSON.stringify(state)),actual=state.educationPlans.graduates.find(g=>g.id===graduate.id);if(!actual||actual.seen)return false;actual.seen=true;try{if(save()===false)throw Error('save');}catch(e){for(const k of Object.keys(state))delete state[k];Object.assign(state,snapshot);message.textContent='未能保存，请重试。';return false;}next();};button('返回房屋',()=>acknowledge(returnRoom),true);if(EDU[target]?.next)button('查看'+names[EDU[target].next]+'课程',()=>acknowledge(()=>show('enroll')));}
- if(paintedEnrollment)EducationPainted.enrollment(paper,room,target!=='associate');
  if(paintedArrangement)EducationPainted.arrangement(paper,room,!!st.pending);
  const focusableButtons=()=>[...section.querySelectorAll('button:not(:disabled)')].filter(button=>button.getClientRects().length);
  section.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();back.click();}if(e.key==='Tab'){const bs=focusableButtons(),first=bs[0],last=bs.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};(back.getClientRects().length?back:focusableButtons()[0])?.focus({preventScroll:true});
