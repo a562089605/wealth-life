@@ -391,19 +391,20 @@ function previewBond(months,back=finish){
   purchased=true;
   showBondHolding(bond,back,true);
  },true,state.cash<price],['返回债券市场',market,false]],market);
- showBondPreviewArtwork(months,description);
+ showBondArtwork('assets/finance/bond-buy-20261209/'+months+'.png',
+  months+'个月政府债券。固定年票息，月末付息，到期返还面值。',description);
 }
 
-function showBondPreviewArtwork(months,description){
+function showBondArtwork(src,alt,description,receiptTitle){
  const data=$('eventData'),actionBox=$('actions');
  const anchor=data.querySelector('.bond-art');
  const values=[...data.querySelectorAll('.stat')];
  const buttons=[...actionBox.children];
- if(!anchor||values.length!==5||buttons.length!==2)return;
+ if(!anchor||values.length!==(receiptTitle?6:5)||buttons.length!==2)return;
 
  const art=new Image(1024,1536);
- art.src='assets/finance/bond-buy-20261209/'+months+'.png';
- art.alt=months+'个月政府债券。固定年票息，月末付息，到期返还面值。';
+ art.src=src;
+ art.alt=alt;
  art.decode().then(()=>{
   if(!data.contains(anchor)||!data.closest('.event-active'))return;
 
@@ -414,6 +415,13 @@ function showBondPreviewArtwork(months,description){
   date.className='bond-buy-date';
   date.textContent=$('eventMonth').textContent;
   frame.append(date);
+  if(receiptTitle){
+   frame.classList.add('bond-purchase-receipt');
+   const title=document.createElement('h2');
+   title.className='bond-receipt-title';
+   title.textContent=receiptTitle;
+   frame.append(title);
+  }
 
   const table=document.createElement('dl');
   table.className='bond-buy-values';
@@ -442,7 +450,7 @@ function showBondPreviewArtwork(months,description){
   close.onclick=()=>$('eventClose').click();
   const [buy,back]=buttons;
   buy.setAttribute('aria-label',buy.textContent);
-  buy.textContent='确认买入债券';
+  if(!receiptTitle)buy.textContent='确认买入债券';
   for(const [button,kind] of [[close,'close'],[buy,'confirm'],[back,'back']]){
    button.className='bond-buy-control bond-buy-'+kind;
    frame.append(button);
@@ -469,8 +477,10 @@ function showBondHolding(bond,back,purchased=false){
    priceText(roundCash(bond.face+monthly*term))+'<small>本金＋全期票息</small>']);
   actions.push(['返回我的债券',holdings,true]);
  }
- showBondPage(purchased?'债券买入成功':'债券持仓',bond.name+' · 持有中',
-  purchased?'买入成功。每月月末付息，到期返还本金。':'每月月末付息，到期返还本金。',rows,actions,purchased?market:holdings);
+ const title=bond.name+' · 持有中';
+ const description=purchased?'买入成功。每月月末付息，到期返还本金。':'每月月末付息，到期返还本金。';
+ showBondPage(purchased?'债券买入成功':'债券持仓',title,description,rows,actions,purchased?market:holdings);
+ if(purchased)showBondArtwork('assets/finance/bond-receipt-20261209/purchased.png',description,description,title);
 }
 function etfDistributionPerShare(id,price=quoteFor(id).price){
  return roundCash(price*ETF_YIELDS[id]/12);

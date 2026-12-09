@@ -298,3 +298,23 @@
   background: #fff4df90 !important;
   cursor: not-allowed;
 }
+
+.bond-receipt-title {
+  position: absolute;
+  inset: 14.32% 12.3% auto;
+  height: 4.1%;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  font-size: 3.6cqw;
+  white-space: nowrap;
+}
+
+.bond-purchase-receipt .bond-buy-values {
+  inset: 46.1% 5.2% 26.8% 41.6%;
+  grid-template-rows: repeat(6, 1fr);
+  font-size: 3.9cqw;
+}
+
+.bond-purchase-receipt .bond-buy-confirm { inset-block: 79.2% 12.6%; }
+.bond-purchase-receipt .bond-buy-back { inset-block: 88.6% 3.8%; }
