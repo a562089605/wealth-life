@@ -224,7 +224,7 @@ function openSlowLaneAllocation(receipt,back=finish,notice=''){
   const key=receipt?.month===state.month?receipt:null;
   const owner=state,expectedSlot=slot,expectedMonth=state.month;
   const valid=()=>state===owner&&slot===expectedSlot&&state.month===expectedMonth&&canAllocateSlowLane();
-  const plans=V26_INSTRUMENTS.filter(item=>item.kind==='ETF');
+  const plans=V26_INSTRUMENTS.filter(supportsAutoInvest);
   function reopen(message=''){openSlowLaneAllocation(receipt,back,message);}
   function choosePlan(){
     if(!valid())return;

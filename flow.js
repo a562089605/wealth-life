@@ -242,7 +242,9 @@ function openInstrument(id,back){const cfg=V26_INSTRUMENTS.find(i=>i.id===id);if
   }
   bought=true;
   StockPages.showFundBuyReceipt(cfg,market,amount,price);
- },true,state.cash<=0],['返回品种列表',market,false],['取消',finish,false]]);
+ },true,state.cash<=0],
+  ...(cfg.kind==='基金'?[['定投设置',()=>openInvestSettings(id,reopen),false]]:[]),
+  ['返回品种列表',market,false],['取消',finish,false]]);
  if(back)window.modalReturn=market;
  const fund=cfg.kind==='基金';
  const input='<label>本次投入金额 <input id="v26InvestAmount" type="number" min="0.01" step="0.01" inputmode="decimal" value="'+Math.max(0,Math.min(200,state.cash))+'"></label>';

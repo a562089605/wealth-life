@@ -328,7 +328,7 @@
  const settings = openInvestSettings;
  openInvestSettings = function (id,back) {
   const item = etfs().find(item => item.id === id);
-  if (!item) return;
+  if (!item) return settings(id,back);
   const returnToDetail = back || (() => showDetail(item));
   settings(id, returnToDetail);
   const amount = $('batchAutoAmount');

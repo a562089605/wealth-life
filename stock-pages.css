@@ -235,3 +235,14 @@
 #game > .event.finance-original:has(.stock-approved-buy) #actions > button:nth-child(1):disabled { backdrop-filter:grayscale(.85);border-radius:999px; }
 #game > .event.finance-original:has(.stock-approved-buy) #actions > button:nth-child(2) { inset:91.5% auto auto 5%;width:44%;height:6.5%; }
 #game > .event.finance-original:has(.stock-approved-buy) #actions > button:nth-child(3) { inset:91.5% 5% auto auto;width:44%;height:6.5%; }
+
+#game > .event.finance-original:has(.stock-approved-buy) #actions > button:nth-child(4) {
+  inset: 2.1% auto auto 25%;
+  width: 32%;
+  height: 4.1%;
+  background: #fff2cc !important;
+  color: #22442c !important;
+  border: 1px solid #b68342;
+  border-radius: 999px;
+  font-size: 3.5cqw;
+}

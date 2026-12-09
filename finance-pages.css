@@ -2309,3 +2309,132 @@
 .finance-approved-emergency-deposit #emergencyPreview dd {
  font-family:system-ui,sans-serif;
 }
+
+.investment-plan-form {
+  display: grid;
+  gap: 8px;
+  padding: 14px;
+  background: #fff3d5;
+  border: 1px solid #c5a167;
+  border-radius: 12px;
+  color: #22442c;
+}
+
+.investment-plan-form label { font-weight: 650; }
+.investment-plan-form input {
+  width: 100%;
+  min-height: 44px;
+  padding: 6px 10px;
+  border: 1px solid #a78b54;
+  border-radius: 8px;
+  background: #fff9e9;
+  color: inherit;
+  font: inherit;
+}
+
+#game > .event.event-active:has(.auto-invest-art) {
+  display: block;
+  width: min(580px, calc(100% - 24px));
+  padding: 0;
+  border: 0 !important;
+  background: #fff4d9 !important;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: #ad8e53 #fff4d9;
+}
+
+.event.event-active:has(.auto-invest-art) > :not(#eventData) { display: none !important; }
+#game > .event.event-active > #eventData:has(.auto-invest-art) {
+  display: block;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+}
+
+.auto-invest-art {
+  position: relative;
+  container-type: inline-size;
+  color: #21452a;
+}
+
+.auto-invest-art > img { display: block; width: 100%; height: auto; }
+
+.auto-invest-art-date, .auto-invest-art-product {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  top: 3.3%;
+  height: 4.4%;
+  font-size: 3cqw;
+  white-space: nowrap;
+}
+
+.auto-invest-art-date { left: 62.4%; width: 23.8%; }
+.auto-invest-art-product { left: 5.5%; width: 36.8%; font-weight: 650; }
+.auto-invest-art-stock .auto-invest-art-product { left: 11.2%; width: 31.2%; }
+
+#eventData .auto-invest-art #batchAutoAmount {
+  position: absolute;
+  inset: 52.5% auto auto 22%;
+  width: 69%;
+  height: 6.4%;
+  min-height: 0;
+  margin: 0;
+  padding: 0 2cqw;
+  border: 0;
+  border-radius: 2cqw;
+  background: transparent;
+  color: inherit;
+  font: 700 4.2cqw system-ui, sans-serif;
+  text-align: center;
+  appearance: textfield;
+}
+
+.auto-invest-art #batchAutoAmount::-webkit-inner-spin-button,
+.auto-invest-art #batchAutoAmount::-webkit-outer-spin-button { appearance: none; }
+
+.auto-invest-art-note {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.auto-invest-art [role="alert"] {
+  position: absolute;
+  inset: 67% 5% auto;
+  margin: 0;
+  padding: 1.5cqw;
+  background: #fff2d1;
+  color: #82452d;
+  text-align: center;
+  font-size: 3.6cqw;
+}
+
+#eventData .auto-invest-art button.auto-invest-art-button {
+  position: absolute;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 5cqw;
+  background: transparent !important;
+  box-shadow: none;
+  color: transparent;
+}
+
+.auto-invest-art-save { inset: 77.4% 3% 13.5%; }
+.auto-invest-art-back { inset: 88.3% 3% 3.1%; }
+.auto-invest-art-close { inset: 2.5% 3.6% 91% 88.2%; }
+
+#eventData .auto-invest-art :is(button, input):focus-visible {
+  outline: 2px solid #365731;
+  outline-offset: -2px;
+}
+
+#eventData .auto-invest-art button.auto-invest-art-button:disabled {
+  background: #fff4df90 !important;
+  cursor: not-allowed;
+}

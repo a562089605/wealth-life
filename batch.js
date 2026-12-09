@@ -256,9 +256,89 @@ takeOpportunity=function(id,back){
 const ETF_YIELDS={us500:.018,ustotal:.02,international:.03,world:.024};
 function ensureInvestSettings(){state.autoInvest??={};state.dividendReinvest??=true;}
 function buyUnits(id,amount,kind='investmentBuy'){const cfg=V26_INSTRUMENTS.find(x=>x.id===id),q=quoteFor(id);if(!cfg||!Number.isFinite(amount)||amount<=0||amount>state.cash)return false;amount=roundCash(amount);if(amount<=0||!spendConfirmed(kind,amount,{instrument:id,price:q.price}))return false;initQuotes();state.assets.push({id:assetId(),name:cfg.name,kind:'market',category:cfg.kind,instrument:id,cost:amount,value:amount,shares:amount/q.price,entryPrice:q.price,entryMonth:state.month,cf:0});return true}
-function openInvestSettings(id,after=finish){ensureInvestSettings();const cfg=V26_INSTRUMENTS.find(x=>x.id===id);if(!cfg||cfg.kind!=='ETF')return;
- showEvent('ETF 设置',cfg.name+' · 每月自动购买','',[],[['确认保存设置',()=>{const amount=Number($('batchAutoAmount').value);if(!Number.isFinite(amount)||amount<0||Math.abs(roundCash(amount)-amount)>.00001)return;const previous=structuredClone(state);state.autoInvest[id]={amount};state.dividendReinvest=$('batchDrip').checked;try{if(save()===false)throw Error('save failed')}catch(error){state=previous;openInvestSettings(id,after);$('eventDesc').textContent='设置未保存，请重试。';return}after()},true],['返回详情',after,false]]);
- $('eventData').innerHTML='<label>每月购买金额（0 为停止）<input id="batchAutoAmount" type="number" inputmode="decimal" min="0" step="0.01" value="'+(state.autoInvest[id]?.amount||0)+'"></label><label class="wl-check"><input id="batchDrip" type="checkbox" '+(state.dividendReinvest?'checked':'')+'>所有 ETF 分红自动再投资（取消则留在现金）</label>';$('eventData').style.display='block';
+function supportsAutoInvest(item){
+ return item.kind==='股票'||item.kind==='基金'||item.id==='gold'||
+  (item.kind==='ETF'&&Object.hasOwn(ETF_YIELDS,item.id));
+}
+function openInvestSettings(id,after=finish){
+ const item=V26_INSTRUMENTS.find(instrument=>instrument.id===id);
+ if(!item||!supportsAutoInvest(item))return;
+ ensureInvestSettings();
+ const owner=state;
+ const etf=item.kind==='ETF';
+ const title=item.name+(etf?' · 每月自动购买':' · 定投设置');
+ const description=etf?'':'月末按游戏报价自动买入，现金不足时跳过当月。';
+ let input;
+ showEvent(etf?'ETF 设置':item.kind+'定投',title,description,[],[
+  ['确认保存设置',()=>{
+   if(state!==owner||!input?.isConnected||!input.reportValidity())return;
+   const amount=input.valueAsNumber;
+   if(!Number.isFinite(amount)||amount<0||roundCash(amount)!==amount)return;
+   const previous=structuredClone(state);
+   state.autoInvest[id]={amount};
+   if(etf)state.dividendReinvest=$('batchDrip').checked;
+   try{if(save()===false)throw Error('save failed');}
+   catch{
+    state=previous;
+    openInvestSettings(id,after);
+    $('batchAutoAmount').value=amount;
+    $('eventDesc').textContent='设置未保存，请重试。';
+    return;
+   }
+   after();
+  },true],['返回详情',after,false]
+ ]);
+ if($('eventTitle').textContent!==title)return;
+ const data=$('eventData');
+ data.innerHTML='<div class="investment-plan-form"><label for="batchAutoAmount">每月买入金额（美元，填 0 停止）</label>'+
+  '<input id="batchAutoAmount" type="number" inputmode="decimal" min="0" step="0.01" required></div>'+
+  (etf?'<label class="wl-check"><input id="batchDrip" type="checkbox">所有 ETF 分红自动再投资（取消则留在现金）</label>':'');
+ input=$('batchAutoAmount');
+ input.value=state.autoInvest[id]?.amount??0;
+ if(etf)$('batchDrip').checked=state.dividendReinvest;
+ window.modalReturn=after;
+ data.style.display='block';
+ if(!etf)showAutoInvestArt(item,input,description);
+}
+function showAutoInvestArt(item,input,description){
+ const data=$('eventData');
+ const [saveButton,backButton]=$('actions').children;
+ const kind=item.id==='gold'?'gold':item.kind==='股票'?'stock':'fund';
+ const art=new Image(1122,1402);
+ art.alt='';
+ art.src='assets/finance/auto-invest-20261209/'+kind+'.png';
+ art.decode().then(()=>{
+  if(!data.contains(input)||!data.closest('.event-active'))return;
+  const frame=document.createElement('section');
+  frame.className='auto-invest-art auto-invest-art-'+kind;
+  frame.setAttribute('aria-label',item.name+' · 定投设置');
+  const date=document.createElement('span');
+  date.className='auto-invest-art-date';
+  date.textContent=$('eventMonth').textContent;
+  frame.append(art,date);
+  if(kind!=='gold'){
+   const name=document.createElement('span');
+   name.className='auto-invest-art-product';
+   name.textContent=item.name;
+   frame.append(name);
+  }
+  input.setAttribute('aria-label','每月买入金额（美元，填 0 停止）');
+  input.setAttribute('aria-describedby','autoInvestArtNote');
+  const note=document.createElement('p');
+  note.id='autoInvestArtNote';
+  note.textContent=$('eventDesc').textContent;
+  if(note.textContent===description)note.className='auto-invest-art-note';
+  else note.setAttribute('role','alert');
+  const close=document.createElement('button');
+  close.type='button';
+  close.textContent='关闭';
+  close.onclick=()=>$('eventClose').click();
+  for(const [button,role] of [[saveButton,'save'],[backButton,'back'],[close,'close']]){
+   button.className='auto-invest-art-button auto-invest-art-'+role;
+  }
+  frame.append(input,note,saveButton,backButton,close);
+  data.replaceChildren(frame);
+ },()=>{}); // The editable settings form is also the fallback.
 }
 const instrumentBeforeBatch=openInstrument;openInstrument=function(id,back){instrumentBeforeBatch(id,back);const cfg=V26_INSTRUMENTS.find(x=>x.id===id);if(cfg?.kind==='ETF'&&!window.ETFPages){const b=document.createElement('button');b.textContent='每月自动购买 / 分红设置';b.onclick=()=>openInvestSettings(id);$('actions').append(b);const note=document.createElement('p');const dividends=(state.financeLedger||[]).filter(x=>x.kind==='dividend'&&x.instrument===id).reduce((n,x)=>n+x.amount,0),reinvested=(state.financeLedger||[]).filter(x=>x.kind==='dividendReinvest'&&x.instrument===id).reduce((n,x)=>n+x.amount,0);note.textContent='年分配率 '+(ETF_YIELDS[id]*100).toFixed(1)+'%，按月分红；价格已含除息变化。累计分红 '+priceText(dividends)+'，其中再投资 '+priceText(reinvested)+'。分红与浮动盈亏分开展示，不重复合计。';$('eventData').append(note)}};
 const BOND_TERMS=[6,12,36,60];
@@ -497,8 +577,9 @@ function expectedInvestmentIncome(){
  return roundCash(total);
 }
 function activeAutoInvestPlans(){
+ const eligibleIds=new Set(V26_INSTRUMENTS.filter(supportsAutoInvest).map(item=>item.id));
  return Object.entries(state.autoInvest||{}).filter(([id,plan])=>
-  Object.hasOwn(ETF_YIELDS,id)&&Number.isFinite(plan?.amount)&&roundCash(plan.amount)>0);
+  eligibleIds.has(id)&&Number.isFinite(plan?.amount)&&roundCash(plan.amount)>0);
 }
 function settleInvestingBatch(settlement,month,inflation=state.annualInflation??.025){ensureInvestSettings();
  const budget=settlement.investmentIncomeBudget||0;

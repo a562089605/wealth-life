@@ -140,7 +140,9 @@
    ['浮动盈亏',priceText(p.profit)],['平均买入价',priceText(p.cost/p.shares)]
   ],[['增仓',()=>trade(item,market,holdings,'add'),true],
    ['减仓',()=>trade(item,market,holdings,'sell'),false],
-   ['全部卖出',()=>trade(item,market,holdings,'all'),false],['返回持仓',holdings,false]],holdings,item,true);
+   ['全部卖出',()=>trade(item,market,holdings,'all'),false],
+   ['定投设置',()=>openInvestSettings(item.id,()=>showPosition(item,market,holdings)),false],
+   ['返回持仓',holdings,false]],holdings,item,true);
  }
 
  function saleParts(lots,shares){
@@ -231,7 +233,7 @@
    done=true;
    showReceipt(item,market,holdings,mode,transaction,price);
   },true,!all],[mode==='buy'?'返回股票品种':'返回持仓',back,false],
-   ...(mode==='buy'?[['取消',finish,false]]:[])],back,item,true,item.kind,mode==='sell'?'reduce':mode);
+   ...(mode==='buy'?[['取消',finish,false],['定投设置',()=>openInvestSettings(item.id,reopen),false]]:[])],back,item,true,item.kind,mode==='sell'?'reduce':mode);
   if(!data||all)return;
   if(artwork)illustrateBuy(data,item,rows);
   const form=document.createElement('div');

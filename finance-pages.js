@@ -619,6 +619,7 @@
    const reopen=()=>gold(back);
    showEvent('投资','黄金','',[],[
     ['买入黄金',()=>goldBuy(reopen),true,state.cash<=0],
+    ['定投设置',()=>openInvestSettings('gold',reopen),false],
     ...lots.map((lot,index)=>['卖出第 '+(index+1)+' 笔 · '+priceText(lot.value),()=>sellAsset(state.assets.indexOf(lot),reopen),false]),
     [back===savings?'返回储蓄与投资':'返回证券市场',back,false]
    ]);
