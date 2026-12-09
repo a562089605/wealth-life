@@ -13,6 +13,39 @@
  const legacy=openEducation;
  openEducation=function(){if(!state)return;if(isRecoveryMonth(state)||state.health<30)return openHealthTreatment();if(state.study&&!E.modern(state.study))return legacy();const g=(state.educationPlans?.graduates||[]).find(g=>!g.seen);if(g)return show('graduation',g);return show(state.study?'progress':'enroll');};
  $('studyBtn').onclick=()=>openEducation();
+ const loanMonths=12;
+ function tuitionFunding(cost){
+  if(cost<=0)return null;
+  const premiums=Object.values(state.insurance||{}).reduce((sum,policy)=>sum+(policy.active?policy.monthly||0:0),0);
+  const basics=roundCash(livingBaseAmount()+(state.housingCost||0)+(state.pets||[]).reduce((sum,pet)=>sum+petMonthlyFee(pet),0)+premiums+(window.HomeInsurance?.monthlyCost()||0)+(state.carRunningCost||0));
+  if(state.cash>=basics)return null;
+  const available=roundCash(Math.max(0,state.emergencyFund||0)),used=Math.min(cost,available);
+  const principal=roundCash(cost-used),apr=currentBankAPR(),installment=paymentFor(principal,apr,loanMonths);
+  let balance=principal,total=0;
+  for(let month=1;month<=loanMonths&&balance>0;month++){
+   const interest=roundCash(balance*apr/12);
+   const due=month===loanMonths?roundCash(balance+interest):roundCash(Math.min(installment,balance+interest));
+   balance=roundCash(balance-due+interest);total=roundCash(total+due);
+  }
+  return {cost,cash:state.cash,basics,available,used,principal,apr,installment,total,interest:roundCash(total-principal)};
+ }
+ function fundTuition(quote,cost){
+  if(JSON.stringify(quote)!==JSON.stringify(tuitionFunding(cost)))return false;
+  const ledger=state.financeLedger??=[];
+  if(quote.used){
+   state.emergencyFund=roundCash(quote.available-quote.used);
+   ledger.push({kind:'emergencyWithdrawal',source:'tuition',month:state.month,amount:quote.used});
+  }
+  if(quote.principal){
+   let number=state.nextLoanId||0;
+   while(state.loans.some(loan=>loan.id==='bank-'+(number+1)))number++;
+   state.nextLoanId=number+1;
+   const loan={id:'bank-'+(number+1),type:'银行贷款',originMonth:state.month,principal:quote.principal,balance:quote.principal,apr:quote.apr,monthsLeft:loanMonths,payment:quote.installment,latePolicy:'fee5cap35',lateFeeCap:roundCash(35*(state.cpiIndex||100)/100)};
+   state.loans.push(loan);
+   ledger.push({kind:'loanDisbursement',source:'tuition',month:state.month,loanId:loan.id,amount:quote.principal});
+  }
+  return true;
+ }
  function show(mode,graduate,routeChoice){close();clearModals();window.RelationshipPages?.close();window.hideRoom?.();const owner=state,chosen=slot,month=state.month,st=state.study,id=st?.id,revision=st?.revision;let pace=st?.pending?.pace||st?.pace||'slow';
  const target=mode==='graduation'?graduate.target:st?.route||st?.target||routeChoice||EDU[state.education]?.next,r=st&&!E.current(st)?E.legacyRoutes[target]:E.routes[target];
  const valid=()=>state===owner&&slot===chosen&&state.month===month&&overlay===section&&(!st? !state.study:state.study?.id===id&&state.study?.revision===revision);
@@ -22,9 +55,10 @@
  const room=document.querySelector('#roomView .room-canvas>img')?.getAttribute('src');
  const paintedRoute=['associate','bachelor','bachelorDirect'].includes(target);
  const paintedEnrollment=paintedRoute&&enrolling&&available()>=E.hours('fast')&&state.cash>=Math.round(r.cost*100/r.months.slow)/100;
- const paintedProgress=paintedRoute&&progress&&E.current(st)&&!st.paused&&E.due(st)===0;
+ const tuitionDue=progress&&E.current(st)?E.due(st):0;
+ const funding=tuitionFunding(tuitionDue);
  const paintedArrangement=paintedRoute&&mode==='pace'&&E.current(st)&&nextAvailable()>=E.hours('fast');
- img.src=enrolling?'assets/education/enrollment-desk.webp':progress?'assets/confirmed-20261128/education-progress.webp':'assets/education/'+assets[mode==='enroll'?(r?target:'progress'):mode]+'.webp';
+ img.src=enrolling?'assets/education/enrollment-desk.webp':progress?'assets/education/study-progress-crayon.webp':'assets/education/'+assets[mode==='enroll'?(r?target:'progress'):mode]+'.webp';
  img.alt=enrolling?'书桌上的笔记本、课本、书包和台灯':progress?'暖色蜡笔插画：在书桌学习，柯基在旁休息。':'学历学习手绘场景';
  scene.append(img);paper.append(scene);section.append(paper);
  const back=node('button',progress?'← 返回房屋':enrolling?'← 返回':'返回');back.type='button';
@@ -39,9 +73,10 @@
   heading.append(bar,node('h1',r.name));
   paper.prepend(heading);
  }else if(progress){
-  paper.classList.add('education-progress-paper');
+  paper.classList.add('education-progress-paper','study-progress-redrawn');
+  section.classList.add('study-progress-redrawn-overlay');
   const heading=node('header',null,'education-progress-heading');
-  heading.append(back,node('h1','学习进度'));
+  heading.append(back,node('h1','学习进度'),node('span','第 '+(Math.floor(month/12)+1)+' 年 · 第 '+(month%12+1)+' 月','study-progress-date'));
   paper.prepend(heading);
  }else scene.append(back);
  const content=node('div',null,'education-content');paper.append(content);const message=node('p',null,'education-message');message.setAttribute('role','status');
@@ -69,6 +104,7 @@
  return ()=>cap<E.hours(pace);}
  let updateSubmit=()=>{},blocked=()=>false;
  const course=panel();
+ if(progress)course.classList.add('study-progress-course');
  if(!enrolling)course.append(node('h2',mode==='graduation'?'已获得'+names[target]+'学历':r?names[target]:'当前学历：'+(names[state.education]||EDU[state.education]?.name)));
  if(enrolling){
   course.classList.add('education-enrollment-fees');
@@ -81,15 +117,42 @@
  }
  else if(mode==='graduation'){const p=node('progress',null,'education-progress');p.max=1;p.value=1;course.append(p);note('本次学习计划已完成。',course);}
  else if(st){const p=node('progress',null,'education-progress');p.max=st.requiredUnits;p.value=st.completedUnits;course.append(node('span',st.paused?'学习已暂停':st.pace==='fast'?'加快进修':'轻松进修','education-badge'),node('div','课程完成 '+Math.min(100,Math.floor(st.completedUnits/st.requiredUnits*100))+'%','education-progress-count'),p);note('已学习 '+st.elapsedMonths+' 个月 · '+(st.paused?'进度保留': '预计还需 '+E.projection(st,st.pace)+' 个月'),course);
+ if(progress){
+  const count=course.querySelector('.education-progress-count');
+  const percent=Math.min(100,Math.floor(st.completedUnits/st.requiredUnits*100));
+  count.replaceChildren(node('span','课程完成'),node('strong',percent+'%'));
+ }
  if(st.pending)note('已安排：下月'+(st.pending.paused?'暂停学习':st.paused?'恢复学习':st.pending.pace==='fast'?'改为加快进修':'改为轻松进修')+'。',course);
  if(mode==='progress'){const times=panel();times.classList.add('education-study-times');times.append(node('h3','本月学习安排'));for(const [label,value]of [['学习预留',isRecoveryMonth(state)?0:E.reserved(state)],['剩余自由时间',currentCareerTime().free]]){const row=node('div',null,'education-row');row.append(node('span',label),node('strong',value+' 小时'));times.append(row);}const tuition=panel();tuition.classList.add('education-study-tuition');
  if(E.current(st)){
-  const paid=st.paidCents/100,due=E.due(st);
-  note('课程总费用 '+money(st.receipt.tuition),tuition);
-  note('（含书籍费 '+money(st.receipt.books)+'）',tuition);
-  const totals=node('div',null,'education-fee-totals');
-  note('已缴 '+money(paid),totals);note('剩余 '+money(E.balance(st)),totals);tuition.append(totals);
-  if(due>0)note('本期应缴 '+money(due),tuition);
+  const row=(parent,label,value,cls='')=>{
+   const item=node('div',null,'study-tuition-row '+cls);
+   item.append(node('span',label),node('strong',money(value)));parent.append(item);
+  };
+  const caption=node('header',null,'study-tuition-caption');
+  caption.append(node('h3','学费'),node('span','含书籍费 '+money(st.receipt.books)));
+  tuition.append(caption);
+  row(tuition,'课程总费用',st.receipt.tuition);
+  row(tuition,'已缴',st.paidCents/100);
+  row(tuition,'剩余',E.balance(st));
+  row(tuition,'本期应缴',tuitionDue,'study-tuition-highlight');
+  if(funding){
+   const details=node('div',null,'study-tuition-funding');
+   const cash=node('p',null,'study-tuition-cash');
+   cash.append(node('span','当前现金 '+money(funding.cash)),node('span','每月基本开支 '+money(funding.basics)));
+   details.append(cash);
+   row(details,'应急金可用',funding.available);
+   row(details,'本次使用应急金',funding.used);
+   if(funding.principal){
+    const terms=node('header',null,'study-tuition-caption');
+    terms.append(node('h3','本期借款明细'),node('span',loanMonths+' 期 · 固定年利率 '+(funding.apr*100).toFixed(2)+'%'));
+    details.append(terms);
+    row(details,'借款本金',funding.principal);
+    row(details,'利息',funding.interest);
+    row(details,'应还总额',funding.total,'study-tuition-total');
+   }
+   tuition.append(details);
+  }
  }else note('原课程学杂费 '+money(st.receipt.tuition)+' · 已支付，按原合同继续',tuition);
  }
  else if(mode==='pace'||mode==='resume'){content.append(node('h3',mode==='resume'?'选择恢复后的安排':'选择下月的安排'));blocked=options(mode==='resume');}
@@ -112,12 +175,29 @@
   button(other==='associate'?'副学士 AA（就业型或转学型）':'直接读本科',()=>show('enroll',null,other),false,false,foot);
  }}
  else if(mode==='enroll'){note('当前没有更高学历课程，可以继续职业技能学习。');button('返回房屋',returnRoom,true);}
- else if(mode==='progress'){if(E.current(st)){button(E.due(st)>0?'缴清本期学费 · '+money(E.due(st)):'本月学费已缴清',()=>process(E.pay(state,id,revision,false,{save}),()=>show('progress')),true,E.due(st)===0);if(E.due(st)>state.cash)button('筹措学费',()=>{close();showFundingOptions(E.due(st),()=>openEducation());});}const manage=node('div',null,'education-management');content.insertBefore(manage,actions);if(st.paused)button('恢复学习',()=>show('resume'),true);else{button('更改学习安排',()=>show('pace'),false,false,manage);if(!E.current(st))button('暂停学习',()=>show('pause'),false,false,manage);}button('返回房屋',returnRoom,true);if(!E.current(st))button(E.cancelQuote(state)?'撤销本月报名':'退出学习',()=>show(E.cancelQuote(state)?'refund':'withdraw'));}
+ else if(mode==='progress'){
+  if(E.current(st)){
+   const label=tuitionDue===0?'本月学费已缴清':funding?.principal?'借款缴清本期学费':funding?'使用应急金缴清本期学费':'缴清本期学费 · '+money(tuitionDue);
+   button(label,()=>{
+    if(JSON.stringify(funding)!==JSON.stringify(tuitionFunding(E.due(state.study))))return show('progress');
+    const opts=funding?{save,fund:cost=>fundTuition(funding,cost)}:{save};
+    return process(E.pay(state,id,revision,false,opts),()=>show('progress'));
+   },true,tuitionDue===0).classList.add('study-tuition-pay');
+   if(!funding&&tuitionDue>state.cash)button('筹措学费',()=>{close();showFundingOptions(tuitionDue,()=>openEducation());});
+  }
+  const manage=node('div',null,'education-management');actions.append(manage);
+  if(st.paused)button('恢复学习',()=>show('resume'),false,false,manage);
+  else{
+   button('更改学习安排',()=>show('pace'),false,false,manage);
+   if(!E.current(st))button('暂停学习',()=>show('pause'),false,false,manage);
+  }
+  button('返回房屋',returnRoom,false,false,manage);
+  if(!E.current(st))button(E.cancelQuote(state)?'撤销本月报名':'退出学习',()=>show(E.cancelQuote(state)?'refund':'withdraw'));
+ }
  else if(['pace','pause','resume'].includes(mode)){const submit=button(({pace:'确认更改，下月生效',pause:'确认暂停，下月生效',resume:'确认恢复，下月生效'})[mode],()=>process(E.schedule(state,id,revision,mode,pace,{available:nextAvailable(),save}),()=>show('progress')),true);updateSubmit=()=>submit.disabled=mode!=='pause'&&blocked();updateSubmit();button('返回，保留原安排',()=>show('progress'));}
  else if(mode==='withdraw'||mode==='refund'){button('返回，保留学习计划',()=>show('progress'),true);button(mode==='refund'?'确认撤销，退回 '+money(st.receipt.tuition):'确认退出，不退学费',()=>process(E.withdraw(state,id,revision,mode==='refund',{save}),()=>show('enroll')));}
  else if(mode==='graduation'){const acknowledge=next=>{const snapshot=JSON.parse(JSON.stringify(state)),actual=state.educationPlans.graduates.find(g=>g.id===graduate.id);if(!actual||actual.seen)return false;actual.seen=true;try{if(save()===false)throw Error('save');}catch(e){for(const k of Object.keys(state))delete state[k];Object.assign(state,snapshot);message.textContent='未能保存，请重试。';return false;}next();};button('返回房屋',()=>acknowledge(returnRoom),true);if(EDU[target]?.next)button('查看'+names[EDU[target].next]+'课程',()=>acknowledge(()=>show('enroll')));}
  if(paintedEnrollment)EducationPainted.enrollment(paper,room,target!=='associate');
- if(paintedProgress)EducationPainted.progress(paper,room,!!st.pending);
  if(paintedArrangement)EducationPainted.arrangement(paper,room,!!st.pending);
  const focusableButtons=()=>[...section.querySelectorAll('button:not(:disabled)')].filter(button=>button.getClientRects().length);
  section.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();back.click();}if(e.key==='Tab'){const bs=focusableButtons(),first=bs[0],last=bs.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};(back.getClientRects().length?back:focusableButtons()[0])?.focus({preventScroll:true});

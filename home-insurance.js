@@ -348,5 +348,11 @@
  document.addEventListener('click', event => {
   if (event.target.closest('[data-home-insurance]')) openPolicy();
  });
- window.HomeInsurance = { openMenu, openPolicy, checkOnLeave, premiumBill, openPremiumPayment };
+ function monthlyCost() {
+  if (state.housing !== 'own' || !state.homeInsurance) return 0;
+  const { tier, change } = state.homeInsurance;
+  return plans[change && change.month <= state.month ? change.tier : tier]?.monthly || 0;
+ }
+
+ window.HomeInsurance = { monthlyCost, openMenu, openPolicy, checkOnLeave, premiumBill, openPremiumPayment };
 })();

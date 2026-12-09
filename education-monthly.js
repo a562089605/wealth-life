@@ -11,10 +11,22 @@
  const balance=st=>current(st)?Math.max(0,cents(st.receipt.tuition)-st.paidCents):0;
  const due=st=>current(st)&&!st.bill?.paid?st.bill?.cents||0:0;
  function bill(st,month){if(st.bill&&!st.bill.consumed)return;const remaining=balance(st);st.installmentCents??=Math.round(remaining/Math.max(1,projection(st,st.pace)));st.bill={month,sequence:(st.bill?.sequence||0)+1,cents:Math.min(remaining,projection(st,st.pace)<=1?remaining:st.installmentCents),paid:remaining===0,consumed:false};}
- function charge(s,st,amount,kind){if(amount<0||cents(s.cash)<amount)throw Error('funds');s.cash=money(cents(s.cash)-amount);st.paidCents+=amount;(s.financeLedger??=[]).push({id:st.id+'-'+kind+'-'+st.bill.sequence,kind:'tuitionPayment',month:s.month,amount:money(amount),target:st.target});}
+ function charge(s,st,amount,kind,funded=0){const cashDue=amount-funded;if(cashDue<0||(cashDue>0&&cents(s.cash)<cashDue))throw Error('funds');s.cash=money(cents(s.cash)-cashDue);st.paidCents+=amount;(s.financeLedger??=[]).push({id:st.id+'-'+kind+'-'+st.bill.sequence,kind:'tuitionPayment',month:s.month,amount:money(amount),target:st.target});}
  function enroll(s,route,pace,opts){const r=routes[route];if(s.study||!r||s.education!==r.from||!['slow','fast'].includes(pace))return {ok:false,reason:'stale'};if(opts.recovery||opts.available<E.hours(pace))return {ok:false,reason:'time'};const first=Math.round(cents(r.cost)/r.months[pace]);if(cents(s.cash)<first)return {ok:false,reason:'funds'};
  return atomic(s,()=>{s.nextEducationId=(s.nextEducationId||0)+1;const id='tuition-'+s.nextEducationId,st=s.study={version:4,id,route,target:r.target||route,pace,paused:false,completedUnits:0,requiredUnits:r.units,elapsedMonths:0,revision:0,startedMonth:s.month,lastAdvancedMonth:s.month-1,paidCents:0,receipt:{id,tuition:r.cost,books:r.books,paidMonth:s.month}};sync(st);bill(st,s.month);charge(s,st,st.bill.cents,'enroll');st.bill.paid=true;const d=s.educationPlans??={version:1,hours:{},graduates:[],revision:0};(d.hours[s.month]??={})[id]=E.hours(pace);opts.enroll?.(s,st);d.revision++;return {id};},opts.save);}
- function pay(s,id,revision,all,opts){const st=s.study;if(!current(st)||st.id!==id||st.revision!==revision)return {ok:false,reason:'stale'};const amount=all?balance(st):due(st);if(amount===0)return {ok:false,reason:'stale'};if(cents(s.cash)<amount)return {ok:false,reason:'funds'};return atomic(s,()=>{charge(s,st,amount,all?'balance':'monthly');st.bill.paid=true;st.revision++;return {};},opts.save);}
+ function pay(s,id,revision,all,opts){
+  const st=s.study;
+  if(!current(st)||st.id!==id||st.revision!==revision)return {ok:false,reason:'stale'};
+  const amount=all?balance(st):due(st);
+  if(amount===0)return {ok:false,reason:'stale'};
+  if(!opts.fund&&cents(s.cash)<amount)return {ok:false,reason:'funds'};
+  return atomic(s,()=>{
+   if(opts.fund&&opts.fund(money(amount))===false)throw Error('funding changed');
+   charge(s,st,amount,all?'balance':'monthly',opts.fund?amount:0);
+   st.bill.paid=true;st.revision++;
+   return {};
+  },opts.save);
+ }
  function advance(s,month,recovery){const st=s.study;if(!current(st))return old.advance(s,month,recovery);if(st.lastAdvancedMonth>=month)return false;
  const recoveryFresh=recovery&&!st.bill?.paid&&st.bill?.month===month;
  if(recoveryFresh)st.bill.consumed=true;
