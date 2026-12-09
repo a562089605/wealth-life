@@ -212,7 +212,6 @@ body:not(.town-map) :is(.wl-town-status-title,#wlStress,#wlFreeTime,#wlEnergy) {
  background:url("assets/confirmed-20261128/town-control-art.webp") left center / auto 100% no-repeat;
 }
 
-#townView .town-pawn::after {content:"";position:absolute;left:50%;bottom:0;width:120%;height:34%;transform:translate(-50%,40%);border:2px solid #b56027;border-radius:50%;box-shadow:0 0 7px #ffdc68;z-index:-1}
 
 @media (max-width: 600px) {
  #townView .town-map-scene:not(.fast-track-board) {
@@ -258,4 +257,19 @@ body:not(.town-map) :is(.wl-town-status-title,#wlStress,#wlFreeTime,#wlEnergy) {
 #townView .town-return-details .town-return-rules {
  text-align: left;
  margin: 3px 0 0;
+}
+
+/* The removed illustration pawn had covered the 20th stone (career). */
+#townView .town-stepping-board:not(.fast-track-board)::before {
+ content: "";
+ position: absolute;
+ left: 51.389%;
+ top: 72.384%;
+ width: 5.4%;
+ aspect-ratio: 54 / 47;
+ transform: translate(-50%, -50%);
+ background: url("assets/career/town-stepping-stones/career-briefcase.webp") center / contain no-repeat;
+ mask-image: radial-gradient(ellipse closest-side, black 87%, transparent 131%);
+ mix-blend-mode: multiply;
+ pointer-events: none;
 }
