@@ -197,7 +197,52 @@ function previewTownPayday(){
  if(canAllocateSlowLane())actions.splice(1,0,['结算并分配资金',()=>settle(true),false]);
  showEvent(move.returnReason==='home'?'回家结算':'发薪日','核对本月收支','地图浮动收益按平均值估算，以月底实际到账为准。',[['本月税前工资',priceText(m.grossSalary)],...(m.schoolSkillAllowance?[['其中：技能津贴',priceText(m.schoolSkillAllowance)]]:[]),...(m.schoolAnnualBonus?[['其中：年度绩效奖',priceText(m.schoolAnnualBonus)]]:[]),['基础持续收支结余',priceText(m.monthlyCF)],['地图资产预计本月净收付',priceText(mapForecast)],['尚待月末收付',priceText(remaining)],['预计结算后现金',priceText(state.cash+remaining)]],actions);
  $('eventClose').hidden=true;
- if(move.returnReason!=='home')$('eventTitle').closest('.event').dataset.townPayday='';
+ if(move.returnReason!=='home'&&$('eventTitle').textContent==='核对本月收支'){
+  $('eventTitle').closest('.event').dataset.townPayday='';
+  showTownPaydayArtwork();
+ }
+}
+function showTownPaydayArtwork(){
+ const data=$('eventData'),actionBox=$('actions');
+ const rows=[...data.querySelectorAll(':scope > .stat')];
+ const buttons=[...actionBox.children];
+ const total=rows.pop();
+ const anchor=rows[0];
+ if(!anchor||!total||buttons.length<2)return;
+
+ const art=new Image(1024,1536);
+ art.src='assets/confirmed-20261209/town-payday.png';
+ art.alt='';
+ art.decode().then(()=>{
+  if(!data.contains(anchor)||!data.closest('.event-active[data-town-payday]'))return;
+  const frame=document.createElement('section');
+  frame.className='town-payday-art';
+  frame.setAttribute('aria-label','发薪日 · 核对本月收支');
+  const date=document.createElement('span');
+  date.className='town-payday-date';
+  date.textContent=$('eventMonth').textContent;
+  const note=document.createElement('p');
+  note.className='town-payday-reader';
+  note.textContent=$('eventDesc').textContent;
+  const details=document.createElement('div');
+  details.className='town-payday-details';
+  details.tabIndex=0;
+  details.setAttribute('role','region');
+  details.setAttribute('aria-label','本月收支明细');
+  details.append(...rows);
+  total.classList.add('town-payday-total');
+  total.querySelector('.label').classList.add('town-payday-reader');
+
+  const settle=buttons.shift(),loans=buttons.pop(),allocation=buttons[0];
+  settle.className='town-payday-action town-payday-settle';
+  loans.className='town-payday-action town-payday-loans';
+  if(allocation)allocation.className='town-payday-action town-payday-allocation';
+  else frame.classList.add('town-payday-no-allocation');
+  frame.append(art,date,note,details,total,settle);
+  if(allocation)frame.append(allocation);
+  frame.append(loans);
+  data.replaceChildren(frame);
+ },()=>{}); // The standard settlement preview remains usable if the card cannot load.
 }
 function resolveTownMove(){const t=townState(),m=t.movement;if(!m||m.resolved)return;m.resolved=true;m.completedMonth=state.month;t.history.push({id:m.id,die:m.die,to:m.to,month:state.month,type:townMoveType(m),offerId:m.offers?.ids?.[0]||null,outcome:m.offers?.resolved||null});save();render()}
 const offersBeforeTown=monthlyOffers;
@@ -409,6 +454,112 @@ townPaydayStyles.textContent=`
 #game > .event.event-active[data-town-payday] #actions button.primary {
  background:#ffcf56 url("assets/finance/paper.webp") repeat;background-blend-mode:multiply;
  border-color:#997025;font-weight:bold;
+}
+
+#game > .event.event-active[data-town-payday]:has(.town-payday-art) {
+ padding:0;
+ border:0 !important;
+ background:#fff3d6 !important;
+ scrollbar-width:thin;
+ scrollbar-color:#ac7842 transparent;
+}
+#game > .event.event-active[data-town-payday]:has(.town-payday-art) > :not(#eventData) {display:none !important}
+#game > .event[data-town-payday] > #eventData:has(.town-payday-art) {
+ display:block;
+ margin:0;
+ padding:0;
+ max-height:none;
+ overflow:visible;
+ background:transparent;
+}
+.town-payday-art {
+ position:relative;
+ container-type:inline-size;
+ color:#3e5128;
+}
+.town-payday-art > img {display:block;width:100%;height:auto}
+.town-payday-reader {
+ position:absolute;
+ width:1px;
+ height:1px;
+ overflow:hidden;
+ clip-path:inset(50%);
+}
+.town-payday-date {
+ position:absolute;
+ inset:2.1% 10.9% auto 61%;
+ height:3.9%;
+ display:grid;
+ place-items:center;
+ font:700 3.7cqw/1.1 WealthHand,KaiTi,serif;
+ white-space:nowrap;
+}
+.town-payday-details {
+ position:absolute;
+ inset:43.3% 6% 33.5%;
+ padding:0 1.5cqw;
+ overflow:auto;
+ overscroll-behavior:contain;
+ scrollbar-width:thin;
+ scrollbar-color:#ac7842 transparent;
+}
+#game > .event[data-town-payday] #eventData .town-payday-art .stat {
+ background:transparent;
+ border:0;
+ border-radius:0;
+ padding:1.45cqw 0;
+}
+#game > .event[data-town-payday] #eventData .town-payday-art .town-payday-details .stat {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto;
+ align-items:baseline;
+ gap:2cqw;
+ border-bottom:1px solid #c99d6473;
+}
+#eventData .town-payday-details .label {
+ font:600 3.55cqw/1.22 WealthHand,KaiTi,serif;
+}
+#eventData .town-payday-art .value {
+ color:#3e5128;
+ font:700 3.7cqw/1.2 system-ui,sans-serif;
+ font-variant-numeric:tabular-nums;
+}
+#eventData .town-payday-art .town-payday-total {
+ position:absolute;
+ inset:68.55% 7% 25.5% 42%;
+ display:grid;
+ align-items:center;
+ justify-items:end;
+}
+#eventData .town-payday-total .value {font-size:4.6cqw}
+#eventData .town-payday-art .town-payday-action {
+ position:absolute;
+ min-height:0;
+ padding:0;
+ border:0;
+ border-radius:999px;
+ background:transparent !important;
+ box-shadow:none;
+ color:transparent !important;
+}
+.town-payday-settle {inset:76.4% 6% 17.2%}
+.town-payday-loans {inset:90.5% 6% 4.1%}
+#eventData .town-payday-art .town-payday-allocation {
+ inset:83.8% 6% 10.5%;
+ color:#3e5128 !important;
+ font:700 4.75cqw/1.1 WealthHand,KaiTi,serif;
+}
+.town-payday-no-allocation::after {
+ content:"";
+ position:absolute;
+ inset:83.55% 5.2% 10.2%;
+ background:#fff0d1 url("assets/finance/paper.webp") center;
+ border-radius:999px;
+ pointer-events:none;
+}
+#eventData .town-payday-art :is(button,[tabindex]):focus-visible {
+ outline:2px solid #526134;
+ outline-offset:-2px;
 }
 `;
 document.head.append(townPaydayStyles);
