@@ -2832,3 +2832,115 @@
  padding:8px;
  text-align:center;
 }
+
+/* Use the approved full card, with real balances, age and date inlaid over examples. */
+#game > .event.event-active.retirement-home-painted {
+ --retirement-extra:0px;
+ --retirement-frame:min(440px,calc(100vw - 16px),calc((100dvh - 20px - var(--retirement-extra)) * 2 / 3));
+ --retirement-height:calc(var(--retirement-frame) * 1.5);
+ width:var(--retirement-frame);
+ height:calc(var(--retirement-height) + var(--retirement-extra));
+ max-height:none !important;
+ padding:0 !important;
+ border:0;
+ border-radius:18px !important;
+ background:#fff0cc url("./assets/finance/retirement-home-20261209.webp") top center / 100% var(--retirement-height) no-repeat !important;
+ overflow:hidden !important;
+}
+#game > .event.event-active.retirement-home-withdrawals { --retirement-extra:52px; }
+.retirement-home-painted #eventTitle,.retirement-home-painted .retirement-accounts h3,
+.retirement-home-painted .retirement-balance span,.retirement-home-painted .retirement-age span {
+ position:absolute;
+ width:1px;
+ height:1px;
+ padding:0;
+ margin:-1px;
+ clip-path:inset(50%);
+ overflow:hidden;
+}
+.retirement-home-painted .retirement-art,.retirement-home-painted .retirement-guide { display:none; }
+#game > .retirement-home-painted > .row,
+#game > .retirement-home-painted > #eventData,
+#game > .retirement-home-painted > #actions {
+ position:absolute;
+ inset:0 0 auto;
+ height:var(--retirement-height);
+ max-height:none;
+ margin:0;
+ padding:0 !important;
+ overflow:visible;
+ background:none;
+ pointer-events:none;
+}
+#game > .retirement-home-painted #eventMonth,
+.retirement-home-painted .retirement-balance strong,
+.retirement-home-painted .retirement-age strong {
+ position:absolute;
+ display:grid;
+ align-items:center;
+ margin:0;
+ white-space:nowrap;
+ color:#173819;
+ background:#e0e3a8 url("./assets/finance/paper.webp") repeat;
+ background-blend-mode:multiply;
+ font:700 min(calc(var(--retirement-frame) * .055),calc(var(--retirement-frame) * .43 / var(--retirement-value-length, 5)))/1 Georgia,serif;
+}
+#game > .retirement-home-painted #eventMonth {
+ inset:3.1% 34% auto;
+ height:3.25%;
+ background:#fff1ca url("./assets/finance/paper.webp") repeat;
+ text-align:center;
+ font:calc(var(--retirement-frame) * .045)/1 "Finance Ink",serif;
+}
+.retirement-home-painted .retirement-accounts section,
+.retirement-home-painted .retirement-balance,.retirement-home-painted .retirement-age {
+ display:contents;
+}
+.retirement-home-painted .retirement-balance strong {
+ inset:57.8% 54% auto 20%;
+ height:4.55%;
+ padding-right:2px;
+ text-align:right;
+}
+.retirement-home-painted .retirement-accounts section + section strong { left:66%;right:8.5%; }
+.retirement-home-painted .retirement-age strong {
+ inset:67.3% 7.9% auto 72%;
+ height:4.55%;
+ text-align:right;
+}
+#game > .retirement-home-painted #eventMonth.retirement-home-sample-date,
+.retirement-home-painted .retirement-home-sample-value { opacity:0; }
+#game > .event.retirement-home-painted #actions > button,
+#game > .event.retirement-home-painted #eventClose {
+ position:absolute;
+ min-height:0;
+ margin:0;
+ padding:0;
+ border:0;
+ background:transparent !important;
+ color:transparent;
+ box-shadow:none;
+ pointer-events:auto;
+}
+#game > .event.retirement-home-painted #eventClose { inset:2.2% 3.8% auto auto; width:10%;height:7%; }
+#game > .event.retirement-home-painted #actions > button { width:44.5%;height:9.3%;border-radius:16%; }
+#game > .event.retirement-home-painted #actions > button:first-child { inset:75.1% auto auto 4.8%; }
+#game > .event.retirement-home-painted #actions > button:nth-child(2) { inset:75.1% auto auto 50.6%; }
+#game > .event.retirement-home-painted #actions > button:nth-last-child(2) { inset:85.6% auto auto 4.8%; }
+#game > .event.retirement-home-painted #actions > button:last-child { inset:85.6% auto auto 50.6%; }
+#game > .event.retirement-home-painted #actions > button::before { content:none; }
+#game > .event.retirement-home-withdrawals #actions > button:nth-child(3),
+#game > .event.retirement-home-withdrawals #actions > button:nth-child(4) {
+ top:calc(100% + 3px);
+ height:44px;
+ border:1px solid #b78630;
+ border-radius:10px;
+ background:#f9dc8b !important;
+ color:#244221 !important;
+}
+#game > .event.retirement-home-withdrawals #actions > button:nth-child(3) { left:4.8%; }
+#game > .event.retirement-home-withdrawals #actions > button:nth-child(4) { left:50.6%; }
+#game > .event.retirement-home-painted :is(#actions > button,#eventClose):focus-visible {
+ outline:2px solid #34522c;
+ outline-offset:1px;
+}

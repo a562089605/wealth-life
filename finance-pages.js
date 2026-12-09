@@ -39,7 +39,8 @@
   stopDetailScroll=null;
   delete eventCard.dataset.etfDetail;
   eventCard.style.removeProperty('--etf-history-art');
-  eventCard.classList.remove('finance-original','finance-original-bills','finance-original-assets','finance-approved-tall','finance-approved-savings','finance-approved-debt','finance-approved-insurance','finance-home','dream-fund','finance-bill','finance-bill-current','finance-debt','finance-assets','finance-savings','finance-approved-emergency-overview','finance-approved-emergency-deposit','finance-cd','finance-etf','finance-etf-share-history','finance-etf-history-art','finance-sp500','finance-etf-buy','finance-etf-receipt','finance-etf-sell','finance-etf-settings','finance-parchment','retirement-transaction');
+  eventCard.classList.remove('finance-original','finance-original-bills','finance-original-assets','finance-approved-tall','finance-approved-savings','finance-approved-debt','finance-approved-insurance','finance-home','dream-fund','finance-bill','finance-bill-current','finance-debt','finance-assets','finance-savings','finance-approved-emergency-overview','finance-approved-emergency-deposit','finance-cd','finance-etf','finance-etf-share-history','finance-etf-history-art','finance-sp500','finance-etf-buy','finance-etf-receipt','finance-etf-sell','finance-etf-settings','finance-parchment','retirement-home-painted','retirement-home-withdrawals','retirement-transaction');
+  $('eventMonth').classList.remove('retirement-home-sample-date');
   $('eventData').removeAttribute('tabindex');
   $('eventData').removeAttribute('aria-label');
   return previousShow(...args);
@@ -515,6 +516,22 @@
     </details>
     <p class="retirement-age"><span>计划退休年龄</span><strong>${state.retirementAge||67} 岁</strong></p>`;
    data.style.display='block';
+   const image=new Image();
+   const balances=[...data.querySelectorAll('.retirement-balance strong'),data.querySelector('.retirement-age strong')];
+   const firstMonth=state.month===0;
+   const retired=!!state.retired;
+   image.onload=()=>{
+    if(!eventCard.classList.contains('event-active')||!data.contains(balances[0]))return;
+    eventCard.classList.add('retirement-home-painted');
+    eventCard.classList.toggle('retirement-home-withdrawals',retired);
+    $('eventMonth').classList.toggle('retirement-home-sample-date',firstMonth);
+    const examples=['$0.00','$0.00','67 岁'];
+    balances.forEach((value,index)=>{
+     value.classList.toggle('retirement-home-sample-value',value.textContent===examples[index]);
+     value.style.setProperty('--retirement-value-length',value.textContent.length);
+    });
+   };
+   image.src='assets/finance/retirement-home-20261209.webp';
   }
 
   function viewIRA(){
