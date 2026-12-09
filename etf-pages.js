@@ -103,7 +103,7 @@
    grid+ticks+'<path class="sp500-axis" d="M74 22V228H649"/>'+labels+trend+circles+annotation+caption+'</svg>';
  }
 
- function renderIllustratedDetail(id,q,held,cumulative,dividend,openingNote){
+ function renderIllustratedDetail(id,q,held,cumulative,dividend,openingNote,openShares){
   const event=$('eventTitle').closest('.event');
   event.classList.add('finance-sp500');
   event.dataset.etfDetail = id;
@@ -116,9 +116,11 @@
   ];
   data.innerHTML='<dl class="sp500-values">'+metrics.map(([key,label,value])=>
    '<div class="sp500-'+key+'"><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'+
+   '<button type="button" class="etf-share-link" aria-label="查看份额与买入明细，当前持有 '+held.shares.toFixed(6)+' 份">›</button>'+
    sp500Chart(q.history,q.price,state.month)+
    '<p class="sp500-reader-label">'+batchEscape(openingNote)+'。买入成本 '+priceText(held.cost)+
    '，浮动盈亏 '+priceText(held.value-held.cost)+'。分红预估会随价格和持仓变化。</p>';
+  data.querySelector('.etf-share-link').onclick=openShares;
   data.style.display='block';
  }
 
@@ -139,7 +141,36 @@
   ]);
   if($('eventTitle').textContent!==item.name)return;
   window.modalReturn=backToList;
-  renderIllustratedDetail(id,q,held,cumulative,roundCash(held.shares*perShare),initialNote);
+  renderIllustratedDetail(id,q,held,cumulative,roundCash(held.shares*perShare),initialNote,()=>showShareHistory(item,backToList));
+ }
+
+ function showShareHistory(item,backToList) {
+  const back=()=>showDetail(item,backToList);
+  const {shares,value}=position(item.id);
+  const sources={investmentBuy:'手动买入',autoInvest:'定投买入',dividendReinvest:'分红再投资'};
+  const buys=(state.financeLedger||[]).filter(row=>row.instrument===item.id&&Object.hasOwn(sources,row.kind)).reverse();
+  const title='份额与买入明细';
+  showEvent('ETF投资',title,'',[],[['返回详情',back,false]]);
+  if($('eventTitle').textContent!==title)return;
+  window.modalReturn=back;
+  window.modalReturnDirect=true;
+  $('eventTitle').closest('.event').classList.add('finance-etf-share-history');
+  const data=$('eventData');
+  const monthly=state.autoInvest?.[item.id]?.amount;
+  data.innerHTML='<p class="etf-share-product">'+batchEscape(item.name)+'</p>'+
+   '<div class="etf-share-illustration" aria-hidden="true"></div>'+
+   '<dl class="etf-share-summary"><div><dt>当前持有份额</dt><dd>'+shares.toFixed(6)+' 份</dd></div>'+
+   '<div><dt>持仓市值</dt><dd>'+priceText(value)+'</dd></div>'+
+   '<div><dt>每月定投</dt><dd>'+(monthly>0?priceText(monthly):'未开启')+'</dd></div></dl>'+
+   '<h3 class="etf-share-heading">全部买入记录</h3>'+
+   (buys.length?'<ol class="etf-share-buys">'+buys.map(row=>{
+    const date='第'+(Math.floor(row.month/12)+1)+'年 · 第'+(row.month%12+1)+'月';
+    const units=Number.isFinite(row.price)&&row.price>0?(row.amount/row.price).toFixed(6)+' 份':'份额无记录';
+    return '<li><div><strong>'+sources[row.kind]+'</strong><span>'+date+'</span></div>'+
+     '<div><strong>'+units+'</strong><span>'+priceText(row.amount)+'</span></div></li>';
+   }).join('')+'</ol>':'<p>暂无买入记录。定投成交后会显示在这里。</p>');
+  data.style.display='block';
+  data.scrollTop=0;
  }
 
  function renderTradeScene(data,item,mode) {
