@@ -927,3 +927,108 @@
 .barista-map-card .career-event-effects img { width:20px;height:20px;object-fit:contain;mix-blend-mode:multiply; }
 #game .barista-map-card .career-event-effects strong { font:700 13px/1.15 system-ui,sans-serif; }
 #game .barista-map-card .barista-effect-cost strong { color:#963a24; }
+
+/* The reviewed painted header and button artwork sit around live event effects. */
+#game > .event.event-active.barista-approved-card {
+ box-sizing:border-box;
+ width:min(440px,calc(100vw - 12px));
+ padding:0 0 7px!important;
+ border:3px solid #9e5225!important;
+ border-radius:20px;
+ background:#fff1d8 url("assets/finance/paper.webp") center;
+ color:#293a21;
+ overflow:auto;
+}
+#game .barista-approved-card > .row {
+ position:absolute;
+ width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+}
+#game .barista-approved-card #eventData {margin:0;padding:0 0 1px;background:none}
+#game .barista-approved-card #eventTitle {
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+}
+#game .barista-approved-card .barista-approved-hero,
+#game .barista-approved-card .barista-approved-button,
+#game .barista-approved-card .barista-approved-icon {
+ display:block;
+ aspect-ratio:var(--barista-ratio);
+ background:var(--barista-art) var(--barista-position) / var(--barista-size) no-repeat;
+}
+#game .barista-approved-card .barista-approved-hero {
+ width:100%;height:auto;max-height:none;
+ margin:0;border:0;border-radius:14px 14px 0 0;
+}
+#game .barista-approved-card #eventDesc {
+ margin:4px 13px 7px;padding:0;
+ text-align:center;
+ color:#3b291b;
+ font:650 clamp(15px,4.6vw,20px)/1.2 WealthHand,serif;
+ text-wrap:balance;
+}
+#game .barista-approved-card .career-event-message {margin:2px 10px}
+#game .barista-approved-card .career-event-message:empty {display:none}
+#game .barista-approved-card .career-event-option {
+ box-sizing:border-box;
+ display:flex;flex-direction:column;align-items:stretch;gap:4px;
+ width:calc(100% - 16px);min-height:0;margin:5px 8px 0;padding:3px;
+ overflow:hidden;border:1.5px solid #ad6c32;border-radius:14px;
+ background:#ffedbd69;
+}
+#game .barista-approved-card .career-event-option:has(.barista-approved-button):not(:has(.career-event-effects)) {
+ border-color:transparent;background:none;
+}
+#game .barista-approved-card .career-event-option:disabled {opacity:.62}
+#game .barista-approved-card .barista-option-label {
+ order:1;min-width:0;justify-content:center;border-radius:16px;
+ background:#f6c64e;color:#183d21;
+ font:700 24px/1.15 WealthHand,serif;
+}
+#game .barista-approved-card .barista-approved-button {
+ box-sizing:border-box;width:100%;height:auto;min-height:36px;
+ padding:0;color:transparent;text-shadow:none;
+}
+#game .barista-approved-card .career-event-option small {margin:0;padding:2px 4px}
+#game .barista-approved-card .career-event-effects {
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px 5px;
+ margin:0;padding:2px 4px;background:none;
+}
+#game .barista-approved-card #eventData > .career-event-effects {margin:0 8px}
+#game .barista-approved-card:is([data-barista-art="cut"],[data-barista-art="cut-followup"]) .career-event-effects {
+ grid-template-columns:repeat(3,minmax(0,1fr));
+}
+#game .barista-approved-card .career-event-effects > div,
+#game .barista-approved-card .barista-approved-pay > div {
+ display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:4px;
+ justify-items:start;align-items:center;
+ min-width:0;margin:0;padding:3px 2px;border:0;border-bottom:1px solid #bd93485f;border-radius:0;
+ background:none;text-align:left;
+}
+#game .barista-approved-card .career-event-effects > .barista-approved-pay {
+ grid-column:1/-1;display:grid;grid-template-columns:38px repeat(2,minmax(0,1fr));gap:4px;
+ padding:4px;border:0;border-radius:8px;background:#f1cf7370;
+}
+#game .barista-approved-card .barista-approved-pay > div {grid-template-columns:minmax(0,1fr);border:0}
+#game .barista-approved-card .barista-approved-pay > div + div {border-left:1px solid #b38b535f;padding-left:6px}
+#game .barista-approved-card .career-event-effects i,
+#game .barista-approved-card .career-event-effects img {
+ grid-row:1/span 2;width:clamp(19px,7.6vw,33px);max-width:100%;height:auto;object-fit:contain;
+ mix-blend-mode:multiply;mask-image:radial-gradient(ellipse 78% 83%,#000 52%,transparent 99%);
+}
+#game .barista-approved-card .barista-approved-pay > i {grid-row:auto;width:36px}
+#game .barista-approved-card .career-event-effects span {
+ color:#3d3424;font:650 clamp(10px,3.6vw,16px)/1.06 WealthHand,serif;
+}
+#game .barista-approved-card .career-event-effects strong {
+ grid-column:2;min-width:0;margin:2px 0 0;padding:1px 3px;
+ border-radius:7px;background:#f6d57781;color:#21452b;
+ font:800 clamp(11px,4.5vw,20px)/1.05 system-ui,sans-serif;
+ white-space:nowrap;
+}
+#game .barista-approved-card .career-event-effects :not(:has(> i, > img)) > strong {grid-column:1}
+#game .barista-approved-card .career-event-effects .barista-effect-cost strong {color:#8d3823}
+#game .barista-approved-card .barista-option-label.barista-approved-button {
+ background-image:var(--barista-art);
+ background-position:var(--barista-position);
+ background-size:var(--barista-size);
+ background-repeat:no-repeat;
+}

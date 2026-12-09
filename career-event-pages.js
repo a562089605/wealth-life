@@ -156,6 +156,76 @@
   }
   return panel;
  }
+ const paintedBarista = {
+  busy:{size:[1024,1536],header:709,buttons:[[41,1247,942,125],[41,1376,942,129]],labels:['加班帮忙','不加班']},
+  departure:{size:[1024,1536],header:690,buttons:[[42,1293,939,113],[42,1406,939,113]],labels:['接受临时加班','不接受加班']},
+  staff:{size:[1024,1536],header:748,buttons:[[42,1292,939,112],[42,1405,939,113]],labels:['去顶班','婉拒']},
+  cut:{size:[1028,1488],header:802,buttons:[[39,1186,947,134],[20,1338,986,120]],labels:['接受调整','先与经理商量']},
+  'cut-followup':{size:[1024,1416],header:809,buttons:[[43,1186,937,190]],labels:['确认结果']}
+ };
+ function baristaArt(node,id,[x,y,w,h]){
+  const [width,height]=paintedBarista[id].size;
+  node.style.setProperty('--barista-art','url("assets/barista-painted/'+id+'.webp")');
+  node.style.setProperty('--barista-ratio',w+'/'+h);
+  node.style.setProperty('--barista-size',(width/w*100)+'% '+(height/h*100)+'%');
+  node.style.setProperty('--barista-position',(x/(width-w||1)*100)+'% '+(y/(height-h||1)*100)+'%');
+ }
+ function paintBarista(box,id){
+  const art=paintedBarista[id];
+  const modal=box.closest('.event');
+  modal.classList.add('barista-approved-card');
+  modal.dataset.baristaArt=id;
+  const hero=box.querySelector('.career-event-hero');
+  hero.classList.add('barista-approved-hero');
+  hero.replaceChildren();
+  hero.setAttribute('aria-hidden','true');
+  baristaArt(hero,id,[0,0,art.size[0],art.header]);
+  hero.after($('eventTitle'),$('eventDesc'));
+  const choices=box.querySelectorAll('.career-event-option');
+  choices.forEach((choice,index)=>{
+   const label=choice.querySelector('.barista-option-label');
+   if(!label){const text=document.createElement('span');text.className='barista-option-label';text.textContent=choice.textContent;choice.replaceChildren(text);}
+   const caption=choice.querySelector('.barista-option-label');
+   caption.querySelector('.barista-option-letter')?.remove();
+   const panel=choice.querySelector('.career-event-effects');
+   if(panel)formatBaristaEffects(panel);
+   if(caption.textContent.trim()===art.labels[index]){
+    caption.classList.add('barista-approved-button');
+    baristaArt(caption,id,art.buttons[index]);
+   }
+  });
+  for(const panel of box.querySelectorAll(':scope > .career-event-effects'))formatBaristaEffects(panel);
+ }
+ const paintedIcons={
+  coin:[61,847,195,114],time:[77,974,158,92],energy:[544,975,133,94],
+  stress:[73,1084,152,101],service:[485,1083,161,102],trust:[111,1195,178,95]
+ };
+ function formatBaristaEffects(panel){
+  const moneyRows=[];
+  for(const row of panel.children){
+   const label=row.querySelector('span')?.textContent;
+   const kind=baristaIcons[label];
+   const iconId=['tips','coin'].includes(kind)?'coin':kind;
+   const crop=paintedIcons[iconId];
+   if(crop){
+    const icon=document.createElement('i');
+    icon.className='barista-approved-icon';
+    icon.setAttribute('aria-hidden','true');
+    baristaArt(icon,'departure',crop);
+    row.querySelector('img')?.remove();
+    row.prepend(icon);
+   }
+   if(iconId==='coin')moneyRows.push(row);
+  }
+  if(moneyRows.length===2){
+   const group=document.createElement('div');
+   group.className='barista-approved-pay';
+   moneyRows[0].before(group);
+   group.append(moneyRows[0].querySelector('i'));
+   moneyRows[1].querySelector('i')?.remove();
+   group.append(...moneyRows);
+  }
+ }
  function barista(){
   const r=ensureCoffeeMonth();
   if(r.saveFailed){
@@ -166,12 +236,13 @@
   if(!r.eventId)return normalWork();
   if(r.eventId==='cut'&&r.follow){
    const d=D[r.follow.artId],box=screen(d.id,d.title,d.story);
-   box.append(effects(r.follow.settled?{...r.resolvedEffects,actualReceipt:true}:r.follow.effects,true));
+   box.append(baristaEffects(r.follow.settled?{...r.resolvedEffects,actualReceipt:true}:r.follow.effects,true));
    if(r.follow.settled)exit(box);
    else {
     requireEventChoice(box);
     button(box,'确认结果',()=>settleCoffeeCutFollow(r.cycle));
    }
+   paintBarista(box,'cut-followup');
    return true;
   }
   const d=D['barista-'+r.eventId],box=screen(d.id,d.title,d.story||COFFEE_EVENTS[r.eventId].desc);
@@ -184,6 +255,7 @@
   if(r.status!=='pending'){
    box.append(baristaEffects({...r.resolvedEffects,actualReceipt:true},hideHours,r.serviceXpAtMonthEnd));
    exit(box);
+   if(paintedBarista[r.eventId])paintBarista(box,r.eventId);
    return true;
   }
   requireEventChoice(box);
@@ -199,13 +271,7 @@
    const copy=choice.firstChild;
    copy.replaceWith(label);
    label.append(badge,copy);
-   if(r.eventId==='cut'&&index===1&&r.cutFlowVersion){
-    const dialogue=document.createElement('p');
-    dialogue.textContent='后续卡 · 商量后的排班';
-    choice.append(dialogue);
-    const followQuote=E.quote(state,D['barista-cut-followup'].effects,{...r.quoteContext,calendarMonth:r.calendarMonth});
-    choice.append(baristaEffects(followQuote,true));
-   }else if(Object.keys(quote).some(k=>k!=='label'&&quote[k])){
+   if(!(r.eventId==='cut'&&index===1&&r.cutFlowVersion)&&Object.keys(quote).some(k=>k!=='label'&&quote[k])){
     choice.append(baristaEffects(quote,hideHours,r.serviceXpAtMonthEnd));
    }
    if(miss){
@@ -214,6 +280,7 @@
     choice.append(note);
    }
   });
+  if(paintedBarista[r.eventId])paintBarista(box,r.eventId);
   if(r.eventId==='busy')box.querySelector('.career-event-option:not(:disabled)')?.focus({preventScroll:true});
   return true;
  }
@@ -354,9 +421,10 @@
    $('eventData').before(title,$('eventDesc'));
    modal.classList.remove('manager-map-painted');
   }
-  if(modal.classList.contains('barista-map-card')){
+  if(modal.matches('.barista-map-card,.barista-approved-card')){
    $('eventData').before(title,$('eventDesc'));
-   modal.classList.remove('barista-map-card');
+   modal.classList.remove('barista-map-card','barista-approved-card');
+   delete modal.dataset.baristaArt;
   }
   if(modal.classList.contains('shift-map-card')){
    $('eventData').before(title,$('eventDesc'));
