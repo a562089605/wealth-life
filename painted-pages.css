@@ -325,3 +325,46 @@ body.painted-screen #game > #paintedView.painted-room-backdrop:not([hidden]) {
 @media(orientation:landscape) and (max-height:500px) {
  .painted-canvas.teacher-rest {width:min(100vw,416px)}
 }
+
+.painted-canvas.housing-current-card{
+ width:min(100vw,calc(100dvh * 2 / 3),520px);
+ aspect-ratio:2/3;
+ container-type:inline-size;
+}
+.housing-current-card .painted-hotspot{min-height:0}
+.housing-card-bill,.housing-card-roommate{
+ position:absolute;
+ left:5%;width:90%;
+ box-sizing:border-box;
+ color:#25452c;
+ background:#dce3ad;
+ border-radius:10px;
+ font-size:clamp(10px,4.3cqw,24px);
+}
+.housing-card-bill{
+ display:grid;
+ grid-template-rows:1fr 1fr;
+ text-align:center;
+ padding:0 3%;
+ align-items:stretch;
+}
+.housing-card-amount{
+ display:flex;align-items:center;justify-content:space-between;
+ border-bottom:1px solid #78884d;
+}
+.housing-card-bill [role="status"]{align-self:center}
+.housing-card-bill button{
+ margin:2px 0;border:1px solid #78884d;border-radius:8px;
+ background:#fff1be;color:#25452c;font:inherit;font-weight:700;
+}
+.housing-card-bill-printed{color:transparent;background:transparent}
+.housing-card-bill-printed .housing-card-amount{border-color:transparent}
+.housing-card-roommate{
+ left:4%;width:92%;height:4.9%;padding:0 3%;
+ display:flex;align-items:center;justify-content:space-between;gap:4px;
+ background:#f4edcb;border:1px solid #89965b;
+ font-size:clamp(9px,3.2cqw,18px);
+}
+.housing-card-roommate span:first-child{flex:1;min-width:0;overflow:auto;white-space:nowrap}
+.housing-card-roommate span:last-child{white-space:nowrap}
+.housing-card-roommate:empty{border-color:transparent}

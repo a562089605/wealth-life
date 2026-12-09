@@ -30,6 +30,35 @@
   const name=detailAssets[key]?.[0];
   return name?'assets/pages/'+name+'-20261101.webp':window.roomArtworkForHousing(key);
  }
+ const currentHousingFaces={
+  family:{sample:500,bill:59.7,billHeight:15.4,change:77.6,back:88.2},
+  shared:{sample:900,bill:60.5,billHeight:13.5,roommate:74.7,change:80.6,back:89.5},
+  studio:{sample:1400,bill:60.7,billHeight:14.8,change:77.8,back:88.4},
+  rent1:{sample:1600,bill:60.7,billHeight:14.8,change:77.8,back:88.4}
+ };
+ function currentHousingCard(kind,face){
+  const q=rentQuote=livingBillQuote();
+  const expense=kind==='family'?'家用':'房租';
+  const name=housingName();
+  const amount=state.housingCost||0;
+  const printed=q.housing<=0&&amount===face.sample;
+  const status=q.housing>0
+   ? '<button type="button" data-painted="rent-pay">交本月'+expense+' · '+esc(money(q.housing))+'</button>'
+   : '<div role="status">✓ 本月'+expense+'已支付</div>';
+  const roommate=state.roommate;
+  const roommateRow=kind==='shared'
+   ? '<div class="housing-card-roommate" style="top:'+face.roommate+'%">'+(roommate
+      ? '<span>舍友 · '+esc(roommate.name)+'</span><span>亲密度 '+esc(roommate.affinity)+'/100</span>'
+      : '')+'</div>'
+   : '';
+  return '<article class="painted-canvas housing-current-card" aria-label="当前住房 · '+esc(name)+'">'+
+   '<img class="painted-image" src="assets/pages/current-housing-20261209/'+kind+'.png" width="1024" height="1536" alt="">'+
+   '<section class="housing-card-bill'+(printed?' housing-card-bill-printed':'')+'" style="top:'+face.bill+'%;height:'+face.billHeight+'%">'+
+   '<div class="housing-card-amount"><span>本月'+expense+'</span><strong>'+esc(money(amount))+'</strong></div>'+status+'</section>'+
+   roommateRow+
+   button('housing-list','更换住房','left:4%;width:92%;top:'+face.change+'%;height:8%')+
+   button('life','返回生活','left:4%;width:92%;top:'+face.back+'%;height:8%')+'</article>';
+ }
  function housingPanel(list){
   const kind=state.housing, q=rentQuote=livingBillQuote();
   const action=(id,label,cls='')=>'<button type="button" class="'+cls+'" data-painted="'+id+'">'+esc(label)+'</button>';
@@ -76,6 +105,8 @@
   box.classList.toggle('painted-room-backdrop',!!roomArt);
   if(page==='current' || (page==='housing' && livingBillQuote().selected)){
    box.setAttribute('aria-label',page==='current'?'当前住房':'更换住房');
+   const face=page==='current'&&Object.hasOwn(currentHousingFaces,state.housing)?currentHousingFaces[state.housing]:null;
+   if(face){box.innerHTML=currentHousingCard(state.housing,face);return;}
    box.innerHTML='<div class="housing-flow'+(page==='current'&&state.housing==='family'?' housing-family-current':'')+'">'+housingPanel(page==='housing')+'</div>';
    return;
   }
