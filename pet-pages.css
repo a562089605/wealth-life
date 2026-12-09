@@ -637,3 +637,69 @@
  font-size:clamp(18px,6cqw,26px);
 }
 .pet-map-clinic-stats > div::before {mask-image:radial-gradient(ellipse closest-side,#000 82%,transparent 126%)}
+
+/* The approved offer painting is only used for the matching quote.
+   Live dates and pet names replace their examples where necessary. */
+.pet-paper.pet-policy-painted {
+ position:relative;
+ container-type:inline-size;
+ width:min(100%,480px,calc((100dvh - 24px) * 2 / 3));
+ aspect-ratio:2/3;
+ padding:0;
+ border:0;
+ border-radius:0;
+ background:#fff1cd url("./assets/pets/insurance-review/dog-card-20261209.webp") center / 100% 100% no-repeat;
+}
+.pet-policy-painted h2,
+.pet-policy-painted .pet-policy-details,
+.pet-policy-painted.pet-policy-painted-date .pet-policy-date,
+.pet-policy-painted.pet-policy-painted-name .pet-policy-name {
+ position:absolute;
+ width:1px;
+ height:1px;
+ padding:0;
+ margin:-1px;
+ overflow:hidden;
+ clip-path:inset(50%);
+}
+.pet-policy-painted .pet-policy-art { display:none; }
+.pet-policy-painted .pet-policy-date,
+.pet-policy-painted .pet-policy-name {
+ position:absolute;
+ display:grid;
+ place-items:center;
+ margin:0;
+ background:#fff1cd url("./assets/finance/paper.webp") repeat;
+ line-height:1;
+}
+.pet-policy-painted .pet-policy-date {
+ inset:11.4% 33.5% auto;
+ height:3.1%;
+ font-size:4.2cqw;
+}
+.pet-policy-painted .pet-policy-date::before,
+.pet-policy-painted .pet-policy-date::after { content:none; }
+.pet-policy-painted .pet-policy-name {
+ inset:41.2% 15% auto;
+ min-height:4.6%;
+ padding:0 2%;
+ font-size:clamp(14px,6cqw,28px);
+ overflow-wrap:anywhere;
+}
+.pet-policy-painted button.pet-solid-button {
+ position:absolute;
+ inset-inline:5.6%;
+ width:auto;
+ min-height:0;
+ padding:0;
+ margin:0;
+ border:0;
+ border-radius:999px;
+ box-shadow:none;
+ background:transparent;
+ color:transparent;
+}
+.pet-policy-painted button.pet-policy-action { top:79.8%; height:9%; }
+.pet-policy-painted button.pet-policy-back { top:89.9%; height:7.2%; }
+.pet-policy-painted button.pet-solid-button:focus:not(:focus-visible) { outline:none; }
+.pet-policy-painted button.pet-solid-button:focus-visible { outline:2px solid #34583c; outline-offset:2px; }

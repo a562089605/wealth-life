@@ -110,7 +110,7 @@
    paper.append(settlement);
    const bill=document.createElement('dl');bill.className='pet-health-tiers pet-treatment-bill';for(const [label,v]of [['治疗总费',priceText(q.total)],['保险报销'+Math.round(q.coverage*100)+'%',priceText(q.insurancePaid)],['实际自付',priceText(q.due)],['本人自由时间',q.hours+' 小时'],['治疗截止',calendar(q.deadlineMonth)+'末'],['治疗后健康','80 / 100']])bill.append(textNode('dt',label),textNode('dd',v));settlement.append(bill);notes.append(textNode('p','三个月内未完成治疗，宠物将离世。待就医期间暂停新的普通宠物地图事件，完成治疗后恢复。疏忽照护治疗保险最多赔付50%。需先完成治疗，再安排清洁护理。'));
    const status=message(settlement);const confirm=action(ctx,paper,'确认治疗 · '+priceText(q.due),b=>{if(paying||!validPet(ctx,p,index))return;paying=true;b.disabled=true;const result=PetHealth.confirmVet(state,index,q.token,()=>{backup();return save();},{free:currentCareerTime().free});paying=false;
-    if(!result.ok){b.disabled=false;status.textContent=result.reason==='cash'?'现金不足，尚未治疗。':result.reason==='time'?'自由时间不足，尚未治疗。':'暂未完成，请重试。';return;}render();openDetail(index);
+    if(!result.ok){paper.classList.remove('pet-policy-painted');b.disabled=false;status.textContent=result.reason==='cash'?'现金不足，尚未治疗。':result.reason==='time'?'自由时间不足，尚未治疗。':'暂未完成，请重试。';return;}render();openDetail(index);
    },state.cash<q.due||currentCareerTime().free<q.hours);
    confirm.classList.add('pet-treatment-confirm');
    paper.append(notes);
@@ -190,11 +190,20 @@
    }
    paying=true;b.disabled=true;
    const result=PetInsurance.confirm(state,index,q.token,insuranceSave);paying=false;
-   if(!result.ok){b.disabled=false;status.textContent=result.reason==='cash'?'现金不足，尚未投保。':'暂未完成，请返回核对或重试。';return;}
+   if(!result.ok){paper.classList.remove('pet-policy-painted');b.disabled=false;status.textContent=result.reason==='cash'?'现金不足，尚未投保。':'暂未完成，请返回核对或重试。';return;}
    render();openPetInsurance(index);
   },held?held.stopMonth!==undefined:state.cash<q.due);
   button.classList.add('pet-policy-action');
   action(ctx,paper,'返回宠物资料',()=>openDetail(index)).classList.add('pet-policy-back');
+  if(id==='dog'&&!held&&q.monthly===55&&q.due===55&&state.cash>=q.due){
+   const cardArt=new Image();
+   cardArt.onload=()=>{
+    if(ctx.valid()&&!status.textContent)paper.classList.add('pet-policy-painted');
+   };
+   cardArt.src='assets/pets/insurance-review/dog-card-20261209.webp';
+   if(state.month===0)paper.classList.add('pet-policy-painted-date');
+   if(petName(p)==='豆豆')paper.classList.add('pet-policy-painted-name');
+  }
   focusFirst(ctx);
  }
  function insuranceSave(){backup();const k=key(slot),raw=localStorage.getItem(k),bk=k+'_before_pet_insurance_20261106';if(raw&&!localStorage.getItem(bk))localStorage.setItem(bk,raw);return save();}
