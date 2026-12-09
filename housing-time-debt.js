@@ -2,7 +2,7 @@
 // there are no employed work hours to exchange for leave. Never changes pay.
 (function(root){
  function plan(s,pool,key,r,index,free,reserve=0,rates={}){
-  const c=pool.cards.find(c=>c.id===r?.cardId),o=c?.choices[index];
+  const c=pool.cardFor?pool.cardFor(r):pool.cards.find(c=>c.id===r?.cardId),o=c?.choices[index];
   if(!o||r.status!=='pending'||r.month!==s.month||s[key]?.records[r.month]!==r)return null;
   if(!Number.isFinite(free)||free<0||!Number.isFinite(reserve)||reserve<0)return null;
   if(rates.working&&rates.availableWorkHours>0)return null;

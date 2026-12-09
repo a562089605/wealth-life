@@ -87,7 +87,7 @@
  // Migrated themes belong to the family housing pool, not a second map/age draw.
  const eligibleBefore=eventEligible;eventEligible=function(name){if(['父母需要帮助','父母照护'].includes(name))return false;if(state?.housing==='family'&&['家电损坏','家用电器损坏'].includes(name))return false;return eligibleBefore(name);};
  const incidentBefore=requireIncident;requireIncident=function(name,...args){if(state?.housing==='family'&&['家电损坏','家用电器损坏'].includes(name))return finish();return incidentBefore(name,...args);};
- function effectText(o,hideEmpty=false){const a=[];if(o.cash)a.push('现金 '+(o.cash>0?'+':'−')+money(Math.abs(o.cash)));if(o.hours)a.push('自由时间 −'+o.hours+'小时');for(const [k,label]of [['roommateAffinity','室友亲密度'],['health','健康度'],['energy','能量'],['happiness','幸福度'],['stress','压力']])if(o[k])a.push(label+' '+(o[k]>0?'+':'−')+Math.abs(o[k]));return a.join(' · ')||(hideEmpty?'':'不消耗时间 · 属性不变');}
+ function effectText(o,hideEmpty=false){const a=[];if(o.cash)a.push('现金 '+(o.cash>0?'+':'−')+money(Math.abs(o.cash)));if(o.hours)a.push('自由时间 −'+o.hours+'小时');for(const [k,label]of [['roommateAffinity','室友亲密度'],['intimacy','亲密度'],['health','健康度'],['energy','能量'],['happiness','幸福度'],['stress','压力']])if(o[k])a.push(label+' '+(o[k]>0?'+':'−')+Math.abs(o[k]));return a.join(' · ')||(hideEmpty?'':'不消耗时间 · 属性不变');}
  function selected(r,index){
   if(!activeKey)return;
   if(deferredPlan(poolOf(r),r,index))return previewDeferred(poolOf(r),r,index);
@@ -115,7 +115,7 @@
  function deferredPlan(pool,r,index){return D?.plan(state,pool,poolKey(pool),r,index,currentCareerTime().free,necessaryPetCareHours(),payRates());}
  function previewDeferred(pool,r,index){
   const p=deferredPlan(pool,r,index);if(!p)return status('当前条件已变化，请返回本卡重新选择。');
-  const o=pool.cards.find(c=>c.id===r.cardId).choices[index],month=r.month,id=r.cardId,chosenSlot=slot,token=activeKey;
+  const o=(pool===P?P.cardFor(r):pool.cards.find(c=>c.id===r.cardId)).choices[index],month=r.month,id=r.cardId,chosenSlot=slot,token=activeKey;
   let panel=overlay.querySelector('.family-care-panel');if(!panel){panel=document.createElement('section');panel.className='family-care-panel';overlay.append(panel);}
   overlay.querySelector('.family-revealed').hidden=true;const short=Math.max(0,p.cost-state.cash);
   panel.innerHTML='<h2>安排所需时间</h2><p>'+esc(o.label)+'</p><p>'+esc(effectText(o))+'</p><p>当前没有可请假的在职工时，缺少的 '+p.hours+' 小时将从下一个有可用自由时间的月份开始扣除。本次不扣工资或小费，也不会推进月份。</p>'+(short?'<p>现金还差 '+priceText(short)+'，请先办理贷款，到账后再确认支付。</p>':'')+'<button type="button" data-deferred-confirm>'+(short?'先申请贷款':'确认本次安排及时间顺延')+'</button><button type="button" data-deferred-back>返回本卡选项</button>';
@@ -134,10 +134,10 @@
   const node=el('eventTitle').closest('.card');loanHost={node,parent:node.parentNode,next:node.nextSibling};overlay.querySelector('.family-care-panel').hidden=true;overlay.append(node);node.inert=false;node.setAttribute('aria-hidden','false');
   const b=el('actions').firstElementChild,handler=b.onclick;b.onclick=e=>{if(!loanHost||!valid())return;const count=state.loans.length;returned=false;const ok=commit(()=>{handler(e);return returned&&state.loans.length===count+1;});back();if(ok!==true)status('贷款未保存，未新增借款，也未结算事件或顺延时间，请重试。');};el('wlLoanAmount').focus();
  }
- function sharedPlan(r,index){const pool=poolOf(r),free=currentCareerTime().free,reserve=necessaryPetCareHours(),p=pool.plan(state,r,index,free,reserve,payRates());if(p?.hours&&!pool.cards.find(c=>c.id===r.cardId).choices.every((_,i)=>pool.missing(state,r,i,free,reserve).length))return null;return p;}
+ function sharedPlan(r,index){const pool=poolOf(r),free=currentCareerTime().free,reserve=necessaryPetCareHours(),p=pool.plan(state,r,index,free,reserve,payRates());if(p?.hours&&!(pool===P?P.cardFor(r):pool.cards.find(c=>c.id===r.cardId)).choices.every((_,i)=>pool.missing(state,r,i,free,reserve).length))return null;return p;}
  function previewShared(r,index){
   const pool=poolOf(r),p=sharedPlan(r,index);if(!p)return status('此选项的自由时间不足，请返回选择可完成的另一项；暂未扣款。');
-  const o=pool.cards.find(c=>c.id===r.cardId).choices[index],month=r.month,id=r.cardId,chosenSlot=slot,token=activeKey;
+  const o=(pool===P?P.cardFor(r):pool.cards.find(c=>c.id===r.cardId)).choices[index],month=r.month,id=r.cardId,chosenSlot=slot,token=activeKey;
   let panel=overlay.querySelector('.family-care-panel');if(!panel){panel=document.createElement('section');panel.className='family-care-panel';overlay.append(panel);}
   overlay.querySelector('.family-revealed').hidden=true;
   const short=Math.max(0,p.cost-state.cash);
@@ -213,11 +213,21 @@
   spill:[[57.05,14.5,3.39,93.21],[72.38,14.5,3.39,93.21]],
   sing:[[57.17,14.42,3.39,93.21],[72.43,14.42,3.39,93.21]],
   party:[[54.99,17.69,3.39,93.21],[73.48,13.87,3.39,93.21]],
-  knock:[[67.46,17.02,3.39,93.21]]
+  knock:[[67.46,17.02,3.39,93.21]],
+  "close-door":[[57.97,14.62,3.39,93.21],[73.44,13.23,3.39,93.21]],
+  "meal-prep":[[57.97,14.62,3.39,93.21],[73.44,13.23,3.39,93.21]],
+  "neighbor-soup":[[59.24,12.83,3.39,93.21],[72.89,14.18,3.39,93.21]],
+  "wrong-parcel":[[58.79,13.42,3.39,93.21],[73.06,13.42,3.39,93.21]],
+  "streetlight":[[56.71,14.09,3.39,93.21],[71.7,14.09,3.39,93.21]],
+  "family-tour":[[68.58,15.65,3.39,93.21]],
+  "hot-water":[[68.58,15.65,3.39,93.21]],
+  "street-view":[[69.7,15.09,3.39,93.21]],
+  "swap-shelf":[[57.81,16.26,3.39,93.21],[74.87,12.52,3.39,93.21]],
+  "elevator-service":[[58.79,13.42,3.39,93.21],[73.06,13.42,3.39,93.21]]
  };
  function showCard(r,animate){
-  dispose();const pool=poolOf(r),followup=followupPending(r),c=followup?(pool===P?P.followupCard(r):S.toolboxCard(r)):pool.cards.find(c=>c.id===r.cardId);if(!c)return;activeKey=r.month+':'+(pool===F?'':poolName(pool)+':')+r.cardId+(followup?':followup':'');
-  const apartmentFace=pool===P&&Object.hasOwn(apartmentHotspots,c.id);
+  dispose();const pool=poolOf(r),followup=followupPending(r),c=followup?(pool===P?P.followupCard(r):S.toolboxCard(r)):(pool===P?P.cardFor(r):pool.cards.find(c=>c.id===r.cardId));if(!c)return;activeKey=r.month+':'+(pool===F?'':poolName(pool)+':')+r.cardId+(followup?':followup':'');
+  const apartmentFace=pool===P&&Object.hasOwn(apartmentHotspots,c.id)&&(followup||P.cards.includes(c));
   const studioMorning=!followup&&pool===U&&c.id==='morning';
   const sharedFace=pool===S?S.approvedFace?.(followup?'toolbox-'+r.followup.variant:c.id):null;
   const confirmed=followup||sharedFace?null:pool===P&&c.id==='flowers'?'apartment-flowers':pool===S&&c.id==='cook'?'shared-cook':null;
@@ -248,6 +258,15 @@
   }
   final.querySelector('.family-face').dataset.card=c.id;
   const chosenSlot=slot,token=activeKey;final.querySelector('.family-face').dataset.pool=poolName(pool);
+  if(apartmentFace&&r.friendId!=null){
+   const friend=state.people?.find(p=>p.id===r.friendId);
+   if(friend){
+    const visitor=document.createElement('p');
+    visitor.className='family-status';
+    visitor.textContent='来访的朋友：'+friend.name;
+    final.prepend(visitor);
+   }
+  }
   final.querySelectorAll('[data-family-choice]').forEach(b=>{const i=Number(b.dataset.familyChoice),miss=followup?[]:pool.missing(state,r,i,currentCareerTime().free,necessaryPetCareHours());b.setAttribute('aria-disabled',String(!!miss.length&&!deferredPlan(pool,r,i)&&!((pool===S||pool===U||pool===P)?sharedPlan(r,i):r.cardId==='care'&&carePlan(r,i))));if(!live&&hotspots?.[i]){if(apartmentFace||sharedFace||studioRedraw||approvedFamilyFace)b.style.minHeight='0';const [top,height,left,width]=hotspots[i];b.style.top=top+'%';b.style.height=height+'%';if(left!=null)b.style.left=left+'%';if(width!=null)b.style.width=width+'%';}b.onclick=()=>{if(slot!==chosenSlot||activeKey!==token||state.month!==r.month)return;const fresh=record(pool,r.month);if(fresh?.cardId!==r.cardId)return;if(followup){if(!followupPending(fresh))return;const ok=commit(()=>{if(!(pool===P?P.claimFollowup(state,r.month):S.claimToolbox(state,r.month)))return false;if(state.homeArrival)state.homeArrival.status='completed';return true;});if(ok!==true){status(pool===P?'暂未保存，后续未结算，请重试。':'暂未保存，奖励未领取，请重试。');return;}dispose();baseRoom();if(pool===U||pool===P)priority();return;}if(fresh.status!=='pending')return;selected(fresh,i);};});
   const reveal=()=>{if(!overlay)return;for(const t of timers)clearTimeout(t);timers.clear();overlay.classList.add('revealed');overlay.querySelector('.family-stage').hidden=true;final.hidden=false;(final.querySelector('.family-fallback')||final.querySelector('button'))?.focus({preventScroll:true});};
   overlay.querySelector('.family-skip').onclick=reveal;
