@@ -41,16 +41,30 @@ for(const id of ['qOverview','qCareer','qLife','qAssets']){const old=$(id).oncli
 const menuYear=document.createElement('button');menuYear.textContent='切换到年度回合';menuYear.onclick=()=>{state.annualMode=true;$('wlCloseMenu').click();showAnnualPlan()};document.querySelector('.wl-menu-items').append(menuYear);
 document.addEventListener('click',e=>{const b=e.target.closest('[data-year]');if(!b)return;if(b.dataset.year==='plan')showAnnualPlan();if(b.dataset.year==='monthly')useMonthly();if(b.dataset.year==='recovery')showRecovery()});
 // A lower instalment trades a longer term for more interest; no cash is created.
-function openRestructure(back=annualActive()?showLiquidity:openLoanPayments){const list=()=>openRestructure(back);showEvent('贷款调整','选择需要重组的贷款','可延长剩余期限来降低月供。新的APR及总付款会在确认前列出；不减免余额，也不产生现金。',[],loanTargets().map(t=>['查看 '+loanDisplayName(t.key,t.name),()=>previewRestructure(t.key,back,list),false,t.l.restructuredMonth===state.month]).concat([['返回',back,true]]));window.modalReturn=back}
-function previewRestructure(key,back,list){
+function openRestructure(back=annualActive()?showLiquidity:openLoanPayments){
+ const list=()=>openRestructure(back);
+ const title='选择需要重组的贷款';
+ const choices=loanTargets().map(target=>[
+  '查看 '+loanDisplayName(target.key,target.name),()=>previewRestructure(target.key,back,list),
+  false,target.l.restructuredMonth===state.month
+ ]);
+ showEvent('贷款调整',title,'可延长剩余期限来降低月供。新的APR及总付款会在确认前列出；不减免余额，也不产生现金。',[],[
+  ...choices,['返回',back,true]
+ ]);
+ if($('eventTitle').textContent!==title)return;
+ window.modalReturn=back;
+ window.ApprovedBankCards?.restructureList();
+}
+function previewRestructure(key,back,list,notice=''){
  const target=loanTargets().find(loan=>loan.key===key);
  if(!target)return list();
  const loan=target.l;
  const months=Math.min(120,Math.max(24,loan.monthsLeft+12));
  const apr=Math.max(loan.apr,currentBankAPR()+.01);
  const payment=paymentFor(target.balance,apr,months);
- showEvent('重组预览',loanDisplayName(key,target.name),
-  '延长还款期通常会增加总利息。本游戏此方案无额外手续费，新利率从确认本期合同起使用。',[
+ const title=loanDisplayName(key,target.name);
+ showEvent('重组预览',title,
+  notice||'延长还款期通常会增加总利息。本游戏此方案无额外手续费，新利率从确认本期合同起使用。',[
    ['余额',priceText(target.balance)],['原月供',priceText(loan.payment)],['新期限',months+'个月'],
    ['新APR',(apr*100).toFixed(2)+'%'],['新月供',priceText(payment)],
    ['新合同预计总利息',priceText(payment*months-target.balance)]
@@ -65,15 +79,16 @@ function previewRestructure(key,back,list){
      state.loanCycle.items=state.loanCycle.items.filter(row=>row.key!==key||row.status==='paid');
     try{if(save()===false)throw Error('save failed')}catch(error){
      state=previous;
-     previewRestructure(key,back,list);
-     $('eventDesc').textContent='贷款变更未保存，请重试。';
+     previewRestructure(key,back,list,'贷款变更未保存，请重试。');
      return;
     }
     back();
    },true,payment>=loan.payment||loan.restructuredMonth===state.month],
    ['取消',list,false]
   ]);
+ if($('eventTitle').textContent!==title)return;
  window.modalReturn=list;
+ window.ApprovedBankCards?.restructurePreview(title,notice);
 }
 function transferEmergencyForFunding(needed,after){
  const amount=Math.min(state.emergencyFund||0,Math.max(0,needed-state.cash));

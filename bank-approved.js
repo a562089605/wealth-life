@@ -15,7 +15,7 @@
  function action(index,...box){place($('actions').children[index],...box);}
  const previous=showEvent;
  showEvent=function(...args){
-  if(card.dataset.bankApproved==='repayment'){
+  if(['repayment','restructure-list'].includes(card.dataset.bankApproved)){
    $('eventData').removeAttribute('tabindex');
    $('eventData').removeAttribute('aria-label');
   }
@@ -80,6 +80,39 @@
     place(buttons[0],69,48.4,24,3.9);
     buttons[0].classList.add('bank-repayment-funding');
    }
+  },
+  restructureList(){
+   frame('restructure-list','restructure-list-20261209.png');
+   const data=$('eventData');
+   const buttons=[...$('actions').children];
+   const back=buttons.pop();
+   data.tabIndex=0;
+   data.setAttribute('aria-label','可选贷款');
+   if(buttons.length)data.append(...buttons);
+   else data.textContent='暂无可调整的贷款。';
+   place(back,19.5,91.2,61,6.9);
+  },
+  restructurePreview(title,notice){
+   frame('restructure-preview','restructure-preview-20261209.png');
+   const data=$('eventData');
+   data.querySelector('.confirmed-finance-illustration')?.remove();
+   const name=document.createElement('span');
+   name.className='bank-restructure-title';
+   name.textContent=title;
+   place(name,18,35.9,64,4.5);
+   data.append(name);
+   const values=data.querySelectorAll('.stat .value');
+   values.forEach((value,i)=>place(value,59,43+i*5.18,33,4));
+   if(notice){
+    const status=document.createElement('p');
+    status.className='bank-restructure-notice';
+    status.textContent=notice;
+    status.setAttribute('role','alert');
+    place(status,8,81.2,84,3.4);
+    data.append(status);
+   }
+   action(0,18.5,85,63,6.1);
+   action(1,19.5,92,61,5.8);
   },
   repaymentExtension(button){
    if(card.dataset.bankApproved!=='repayment')return;

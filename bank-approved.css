@@ -234,3 +234,67 @@
   color:#595a32 !important;
   opacity:1;
 }
+
+#game > .event:is([data-bank-approved="restructure-list"],[data-bank-approved="restructure-preview"]) #eventMonth {
+ inset:8.85% 31% auto;
+ background:transparent;
+}
+
+#game > .event[data-bank-approved="restructure-list"] > #eventData {
+ display:grid;
+ align-content:start;
+ gap:7px;
+ inset:53.2% 5.6% 10.8%;
+ padding:7px !important;
+ overflow:auto;
+ overscroll-behavior:contain;
+ scrollbar-width:thin;
+ scrollbar-color:#a76a2b transparent;
+ pointer-events:auto;
+ color:#505622;
+ font:600 4cqw/1.2 WealthHand,KaiTi,serif;
+}
+
+#game > .event[data-bank-approved="restructure-list"] #eventData button {
+ min-height:36px;
+ padding:5px 9px;
+ background:#70712d url("./assets/finance/paper.webp") center !important;
+ background-blend-mode:multiply;
+ border:1px solid #74752d;
+ border-radius:999px;
+ color:#fff4cc !important;
+ font:700 4cqw/1.2 WealthHand,KaiTi,serif;
+}
+
+#game > .event[data-bank-approved="restructure-list"] #eventData button:disabled {
+ background:#eadfba !important;
+ color:#66683c !important;
+ opacity:1;
+}
+
+[data-bank-approved="restructure-preview"] #eventData .stat { display:contents; }
+[data-bank-approved="restructure-preview"] .stat .label {
+ position:absolute;
+ width:1px;
+ height:1px;
+ overflow:hidden;
+ clip-path:inset(50%);
+}
+
+#game > .event[data-bank-approved="restructure-preview"] #eventData .value {
+ background:transparent;
+ font:700 4.2cqw/1.1 WealthHand,KaiTi,serif;
+}
+
+.bank-restructure-title, .bank-restructure-notice {
+ display:grid;
+ place-items:center;
+ font:700 4.1cqw/1.1 WealthHand,KaiTi,serif;
+}
+
+.bank-restructure-notice {
+ border-radius:7px;
+ background:#fff0d1;
+ color:#913f2b;
+ font-size:3.45cqw;
+}
