@@ -311,3 +311,106 @@
 .event #eventData .fund-list button > strong,.event #eventData .fund-list button > b{font-size:clamp(11px,2.9vw,19px);line-height:1.2;white-space:normal;overflow-wrap:anywhere}
 .event #eventData .fund-list button > small{font-size:clamp(9px,2.35vw,13px);text-align:center}
 .event #eventData .fund-list button > span:last-child{display:none}
+
+/* Live controls and values align with slots on the confirmed full-card artwork. */
+#game > .event.event-active:has(.fund-redraw) {
+  display: block;
+  width: min(580px, calc(100% - 24px));
+  padding: 0;
+  border: 0 !important;
+  background: #fff4d9 !important;
+  overflow: hidden auto;
+  scrollbar-width: thin;
+  scrollbar-color: #ad8e53 #fff4d9;
+}
+
+.event.event-active:has(.fund-redraw) > :not(#eventData) { display: none !important; }
+#game > .event.event-active > #eventData:has(.fund-redraw) {
+  display: block;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: visible;
+  background: transparent;
+}
+
+.fund-redraw {
+  position: relative;
+  container-type: inline-size;
+  color: #21452a;
+}
+
+.fund-card-original { display: block; width: 100%; height: auto; }
+
+.fund-art-overlay {
+  position: absolute;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  min-width: 0;
+  font-size: 3.05cqw;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+}
+
+.fund-redraw .fund-art-date,
+.fund-redraw .fund-chart-caption { font-size: 2.8cqw; }
+.fund-redraw .fund-art-right { justify-content: end; text-align: right; font-weight: 650; }
+.fund-redraw .wl-chart { margin: 0; max-height: none; }
+.fund-redraw .wl-chart polyline { stroke: #426329; }
+.fund-redraw .wl-chart circle { fill: #426329; }
+
+#eventData .fund-redraw button.fund-art-button {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 3cqw;
+  background: transparent !important;
+  box-shadow: none;
+  color: transparent;
+}
+
+#eventData .fund-redraw button.fund-art-button:focus-visible,
+.fund-redraw #v26InvestAmount:focus-visible {
+  outline: 2px solid #365731;
+  outline-offset: -2px;
+}
+
+#eventData .fund-redraw button.fund-art-button:disabled {
+  background: #fff4df90 !important;
+  cursor: not-allowed;
+}
+
+.fund-art-market-quote {
+  position: absolute;
+  inset: 0 9% 0 60%;
+  display: grid;
+  align-content: center;
+  gap: .5cqw;
+  text-align: right;
+  color: #21452a;
+}
+
+.fund-art-market-quote small { font-size: 2.7cqw; }
+.fund-redraw #v26InvestAmount {
+  display: block;
+  padding: 0 2cqw;
+  border: 0;
+  border-radius: 2cqw;
+  background: transparent;
+  text-align: center;
+  color: inherit;
+  font: 700 3.5cqw system-ui, sans-serif;
+}
+
+.fund-redraw [data-invest-preview] {
+  border-radius: 1cqw;
+  background: #fff4d9;
+  color: #82452d;
+  font-size: 2.85cqw;
+}
+
+.fund-redraw [data-invest-preview]:empty { display: none; }
+
+.fund-redraw #v26InvestAmount::-webkit-inner-spin-button,
+.fund-redraw #v26InvestAmount::-webkit-outer-spin-button { appearance: none; }

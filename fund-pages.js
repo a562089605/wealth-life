@@ -11,6 +11,105 @@
   return img;
  }
 
+ // Coordinates are measured on the confirmed 1024 × 1536 originals.
+ function place(frame,node,x,y,width,height){
+  node.classList.add('fund-art-overlay');
+  Object.assign(node.style,{
+   left:x/10.24+'%',top:y/15.36+'%',width:width/10.24+'%',height:height/15.36+'%'
+  });
+  frame.append(node);
+ }
+
+ function cardArt(id,anchor,build){
+  const data=$('eventData');
+  const actions=$('actions');
+  const image=new Image(1024,1536);
+  image.className='fund-card-original';
+  image.alt='';
+  image.src='assets/finance/fund-redraw-20261209/'+id+'.png';
+  image.decode().then(()=>{
+   if(!data.contains(anchor)||!data.closest('.event-active'))return;
+   const frame=document.createElement('div');
+   frame.className='fund-redraw';
+   frame.append(image);
+   const date=document.createElement('span');
+   date.className='fund-art-date';
+   date.textContent=$('eventMonth').textContent;
+   place(frame,date,...(id==='market'?[586,131,247,35]:[556,40,305,45]));
+   const close=document.createElement('button');
+   close.type='button';
+   close.className='fund-art-button';
+   close.textContent='关闭';
+   close.onclick=()=>$('eventClose').click();
+   place(frame,close,...(id==='market'?[846,132,85,84]:[900,27,82,80]));
+   build(frame,[...actions.children]);
+   data.replaceChildren(frame);
+  }).catch(()=>{}); // Keep the readable standard view if artwork is unavailable.
+ }
+
+ function action(frame,button,rect){
+  button.className='fund-art-button';
+  place(frame,button,...rect);
+ }
+
+ function marketArt(list){
+  if(!list||list.children.length!==3||$('actions').children.length!==2)return;
+  cardArt('market',list,(frame,buttons)=>{
+   [...list.children].forEach((row,index)=>{
+    const quote=document.createElement('span');
+    quote.className='fund-art-market-quote';
+    quote.append(row.querySelector('b'),row.querySelector('small'));
+    row.setAttribute('aria-label',row.getAttribute('aria-label')+'，'+
+     [...quote.children].map(node=>node.textContent).join('，'));
+    row.replaceChildren(quote);
+    action(frame,row,[92,[751,915,1081][index],840,151]);
+   });
+   action(frame,buttons[0],[190,1263,642,103]);
+   action(frame,buttons[1],[215,1384,585,106]);
+  });
+ }
+
+ function buyArt(item,data){
+  const panel=data.querySelector('.fund-buy-panel');
+  cardArt(item.id,panel,(frame,buttons)=>{
+   const price=panel.querySelector('.investment-price');
+   const change=price.querySelector('span');
+   change.textContent=change.textContent.replace('较上月','').trim();
+   place(frame,price.querySelector('b'),250,480,280,60);
+   place(frame,change,705,480,245,60);
+
+   const graph=panel.querySelector('.wl-chart');
+   graph.querySelector('path')?.remove();
+   graph.setAttribute('preserveAspectRatio','none');
+   place(frame,graph,129,580,765,185);
+   const caption=panel.querySelector('.fund-chart-caption');
+   place(frame,caption,135,759,754,42);
+   panel.querySelectorAll('.wl-periods > span').forEach((period,index)=>{
+    const value=document.createElement('span');
+    value.textContent=period.lastChild.textContent;
+    value.setAttribute('aria-label',period.firstChild.textContent+' '+value.textContent);
+    place(frame,value,54+index*305,858,305,44);
+   });
+   panel.querySelectorAll('.fund-buy-holdings dd').forEach((value,index)=>{
+    value.setAttribute('aria-label',value.previousElementSibling.textContent+' '+value.textContent);
+    value.classList.add('fund-art-right');
+    place(frame,value,272,920+index*42,665,42);
+   });
+   const input=panel.querySelector('#v26InvestAmount');
+   input.setAttribute('aria-label','本次投入金额');
+   place(frame,input,63,1107,899,50);
+   panel.querySelectorAll('.fund-buy-estimate dd').forEach((value,index)=>{
+    value.classList.add('fund-art-right');
+    place(frame,value,260,1168+index*45,677,45);
+   });
+   const message=panel.querySelector('[data-invest-preview]');
+   place(frame,message,60,1262,904,44);
+   action(frame,buttons[0],[49,1311,926,102]);
+   action(frame,buttons[1],[47,1424,454,75]);
+   action(frame,buttons[2],[520,1424,455,75]);
+  });
+ }
+
  function market(reopen){
   const data=$('eventData'),list=data.querySelector('.wl-mini-grid');
   const art=document.createElement('div');
@@ -43,6 +142,7 @@
    manage.onclick=()=>StockPages.showFundHoldings(reopen);
    back.before(manage);
   }
+  marketArt(list);
  }
 
  function decorateManagement(item,stage){
@@ -94,6 +194,7 @@
   }
   const graph=data.querySelector('.wl-chart');
   graph?.after(caption);
+  if(stage==='buy')buyArt(item,data);
  }
 
  const before=render;

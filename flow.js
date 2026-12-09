@@ -259,9 +259,10 @@ function openInstrument(id,back){const cfg=V26_INSTRUMENTS.find(i=>i.id===id);if
     '<div class="fund-buy-order"><div class="fund-buy-input">'+input+'</div>'+estimateRows+status+'</div>'+note+'</div>'
   : '<div class="wl-quote">'+chart+'<p>持仓市值 '+priceText(value)+' · 成本 '+priceText(cost)+'<br>浮动盈亏 '+gain+'</p>'+input+status+note+'</div>';
  data.style.display='block';
+ const confirmBuy=$('actions').firstElementChild;
  function update(){
   const amt=Number($('v26InvestAmount').value),valid=Number.isFinite(amt)&&amt>0&&amt<=state.cash&&Math.abs(Math.round(amt*100)-amt*100)<.00001;
-  $('actions').firstElementChild.disabled=!valid;
+  confirmBuy.disabled=!valid;
   const shares=valid?(amt/q.price).toFixed(6)+' 份':'',cash=valid?priceText(roundCash(state.cash-amt)):'';
   const message=data.querySelector('[data-invest-preview]');
   if(fund){
