@@ -2578,22 +2578,54 @@
 #game > .card.event.event-active.finance-etf-share-history {
  width:min(440px,calc(100% - 16px));
  max-height:calc(100dvh - 20px);
- gap:8px;
- padding:16px 13px 12px;
- border:5px double #ad792e !important;
- border-radius:23px;
- background:#fff2d5 url("assets/dream-opening/paper.webp") center / cover !important;
- color:#24431e;
+ gap:7px;
+ padding:16px 12px 10px !important;
+ border:6px double #ba882b !important;
+ border-radius:24px 21px 23px 25px;
+ background:#fff2d5 url("assets/finance/paper.webp") repeat !important;
+ color:#163b18;
 }
 .finance-etf-share-history #eventType,.finance-etf-share-history #eventMonth,
 .finance-etf-share-history #eventDesc:empty {
  display:none;
 }
+.finance-etf-share-history #eventTitle,
+.etf-share-heading {
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:6px;
+}
 .finance-etf-share-history #eventTitle {
- margin:7px 34px 0;
+ margin:12px 18px 0;
  text-align:center;
- color:#24431e;
- font:clamp(22px,7vw,34px)/1.15 "Finance Ink",serif;
+ color:#163b18;
+ font:clamp(20px,6.7vw,34px)/1.15 "Finance Ink",serif;
+}
+.finance-etf-share-history #eventTitle::before,
+.finance-etf-share-history #eventTitle::after,
+.etf-share-heading::before,.etf-share-heading::after {
+ content:"";
+ flex:0 0 clamp(17px,6vw,29px);
+ aspect-ratio:38/28;
+ background:url("./assets/finance/fund-approved/leaf.webp") center / contain no-repeat;
+ mask-image:radial-gradient(ellipse 88% 83% at center,#000 48%,transparent 76%);
+ mix-blend-mode:multiply;
+}
+.finance-etf-share-history #eventTitle::after,.etf-share-heading::after {
+ transform:scaleX(-1);
+}
+#game > .finance-etf-share-history #eventClose {
+ top:5px;
+ right:5px;
+ width:36px;
+ height:36px;
+ min-height:0;
+ padding:0;
+ border:2px solid #a97727;
+ border-radius:50%;
+ background:#ffdf86 !important;
+ color:#69401b;
 }
 #game > .finance-etf-share-history > #eventData {
  min-height:0;
@@ -2603,60 +2635,80 @@
 .etf-share-product,.etf-share-heading {
  width:fit-content;
  max-width:100%;
- margin:4px auto 8px;
- padding:4px 16px;
- border-radius:42% 38% 42% 34% / 21% 25% 28% 24%;
- background:#dce3a7;
+ margin:3px auto 7px;
+ padding:4px 12px;
+ border-radius:43% 35% 41% 33% / 21% 25% 28% 24%;
  text-align:center;
  font:20px/1.2 "Finance Ink",serif;
 }
+.etf-share-product {
+ background:#56753c;
+ color:#fff5d5;
+}
+.etf-share-heading {
+ background:#dce2a0;
+ color:#163b18;
+}
 .etf-share-illustration {
  width:100%;
- aspect-ratio:4.2;
- margin-bottom:8px;
+ aspect-ratio:3.8;
+ margin-bottom:7px;
  background:url("./assets/finance/etf-settings-scene.webp") 50% 28% / 128% auto no-repeat;
  mix-blend-mode:multiply;
+ mask-image:radial-gradient(ellipse 74% 85% at center,#000 55%,transparent 77%);
 }
 .etf-share-summary,.etf-share-buys {
- margin:0 0 9px;
+ margin:0 0 8px;
  padding:0;
- border:3px double #bc8837;
- border-radius:13px;
- background:#fff2cb78;
+ border:3px double #c58d32;
+ border-radius:12px 10px 14px 11px;
+ background:#fff2cb50;
+}
+.etf-share-summary {
+ border-inline:0;
+ border-radius:0;
 }
 .etf-share-summary > div,.etf-share-buys li {
  display:flex;
  justify-content:space-between;
  align-items:baseline;
- gap:10px;
- padding:7px 10px;
+ gap:8px;
+ padding:7px 9px;
 }
 .etf-share-summary > div + div,.etf-share-buys li + li {
- border-top:1px solid #c8a976;
+ border-top:1px solid #d5a650;
 }
 .etf-share-summary dt,.etf-share-buys li > div:first-child strong {
- font:17px/1.2 "Finance Ink",serif;
+ font:clamp(16px,4.9vw,21px)/1.2 "Finance Ink",serif;
 }
 .etf-share-summary dd,.etf-share-buys li > div:last-child strong {
  margin:0;
- font:700 17px/1.2 Georgia,serif;
+ color:#163b18;
+ font:700 clamp(16px,5vw,22px)/1.2 Georgia,serif;
+ overflow-wrap:anywhere;
+ text-align:right;
 }
 .etf-share-buys li > div {
  display:grid;
  gap:3px;
 }
 .etf-share-buys li > div:last-child { text-align:right; }
-.etf-share-buys span { font-size:.82em; color:#675531; }
-.etf-share-heading { background:#f5d489; }
+.etf-share-buys span { font-size:.83em; color:#53451f; }
 #game > .finance-etf-share-history #actions > button {
- max-width:230px;
+ max-width:215px;
  width:100%;
+ aspect-ratio:3.22;
  margin-inline:auto;
- border:3px double #9f6d26;
- border-radius:999px;
- background:linear-gradient(#ffe39a,#f1bc54) !important;
- color:#253f1d;
- font:20px/1.15 "Finance Ink",serif;
+ padding:0;
+ border:0;
+ border-radius:18% / 48%;
+ background:url("./assets/finance/etf-settings-scene.webp") 81.65% 93.6% / 276.76% 1335.65% no-repeat !important;
+ color:transparent;
+ box-shadow:none;
+}
+#game > .finance-etf-share-history #actions > button:focus-visible {
+ outline:2px solid #31512a;
+ outline-offset:2px;
 }
 #game > .finance-etf-share-history > #actions {
  background:transparent !important;
