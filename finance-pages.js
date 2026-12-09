@@ -39,7 +39,7 @@
   stopDetailScroll=null;
   delete eventCard.dataset.etfDetail;
   eventCard.style.removeProperty('--etf-history-art');
-  eventCard.classList.remove('finance-original','finance-original-bills','finance-original-assets','finance-approved-tall','finance-approved-savings','finance-approved-debt','finance-approved-insurance','finance-home','dream-fund','finance-bill','finance-bill-current','finance-debt','finance-assets','finance-savings','finance-approved-emergency-overview','finance-approved-emergency-deposit','finance-cd','finance-etf','finance-etf-share-history','finance-etf-history-art','finance-sp500','finance-etf-buy','finance-etf-receipt','finance-etf-sell','finance-etf-settings','finance-parchment','retirement-home-painted','retirement-home-withdrawals','retirement-transaction');
+  eventCard.classList.remove('finance-original','finance-original-bills','finance-original-assets','finance-approved-tall','finance-approved-savings','finance-approved-debt','finance-approved-insurance','finance-home','dream-fund','finance-bill','finance-bill-current','finance-debt','finance-assets','finance-savings','finance-approved-emergency-overview','finance-approved-emergency-deposit','finance-cd','finance-etf','finance-etf-share-history','finance-etf-history-art','finance-sp500','finance-etf-buy','finance-etf-receipt','finance-etf-sell','finance-etf-settings','finance-parchment','retirement-home-painted','retirement-home-withdrawals','retirement-option-painted','retirement-option-ira','retirement-option-planning','retirement-transaction');
   $('eventMonth').classList.remove('retirement-home-sample-date');
   $('eventData').removeAttribute('tabindex');
   $('eventData').removeAttribute('aria-label');
@@ -57,11 +57,11 @@
    });
   }
 
- function approvedTallCard(kind,content,targets){
+ function approvedTallCard(kind,content,targets,background){
   eventCard.classList.add('finance-original','finance-approved-tall','finance-approved-'+kind);
   const data=$('eventData');
   data.style.display='block';
-  const background=kind.startsWith('emergency-')?art+'emergency-20261209/'+kind.slice(10)+'.png':kind==='savings'?'assets/confirmed-20261128/finance-savings.webp':art+kind+'-approved.webp';
+  background??=kind.startsWith('emergency-')?art+'emergency-20261209/'+kind.slice(10)+'.png':kind==='savings'?'assets/confirmed-20261128/finance-savings.webp':art+kind+'-approved.webp';
   data.innerHTML='<img class="finance-original-art" src="'+background+'" width="1024" height="1536" alt="">'+content;
   positionActions(targets.map(box=>[null,null,...box]),1024,1536);
   data.querySelectorAll('.finance-original-scroll').forEach(showDetailScroll);
@@ -390,10 +390,10 @@
    showEvent('财务','储蓄与投资','',[],actions);
    if($('eventTitle').textContent!=='储蓄与投资')return;
    window.modalReturn=home;
-   approvedTallCard('savings','',[
-    [34,537,472,169],[517,537,472,169],[34,717,472,156],[517,717,472,156],
-    [34,884,472,165],[517,884,472,165],[34,1061,472,161],[517,1061,472,161],
-    [33,1234,957,151],[281,1404,457,105]
+   retirementOptionCard('savings','',[
+    [46,589,463,142],[519,589,459,142],[46,738,463,138],[519,738,459,138],
+    [46,883,463,140],[519,883,459,140],[46,1032,463,144],[519,1032,459,144],
+    [46,1183,932,150],[231,1353,557,125]
    ]);
   }
 
@@ -485,13 +485,13 @@
   function retirement(){
    const account=state.retirement;
    showEvent('退休账户','退休账户','',[],[
-    ['设置 401(k)',()=>open401Account(retirement),false],
+    ['设置 401(k)',view401,false],
     ['查看 IRA',viewIRA,false],
     ...(state.retired?[
      ['提取 401(k)',()=>retirementWithdraw('k401Balance','401(k)'),true,!account.k401Balance],
      ['提取 IRA',()=>retirementWithdraw('iraBalance','IRA'),true,!account.iraBalance]
     ]:[]),
-    ['退休规划',()=>openRetirementChoice(retirement),false],
+    ['退休规划',viewRetirementPlanning,false],
     ['返回储蓄与投资',savings,false]
    ]);
    if($('eventTitle').textContent!=='退休账户')return;
@@ -534,27 +534,58 @@
    image.src='assets/finance/retirement-home-20261209.webp';
   }
 
+  function retirementOptionCard(kind,content,targets){
+   const firstMonth=state.month===0;
+   const date=$('eventMonth');
+   if(firstMonth)date.classList.add('retirement-home-sample-date');
+   approvedTallCard(kind,content,targets,art+'retirement-20261209/'+kind+'.webp');
+   eventCard.classList.add('retirement-option-painted');
+   if(kind==='ira'||kind==='planning')eventCard.classList.add('retirement-option-'+kind);
+  }
+
+  function retirementOptionValue(label,value,example,x,y,width,height,paper=false){
+   return '<strong class="retirement-option-value'+(paper?' retirement-option-paper':'')+'"'+
+    ' aria-label="'+label+' '+batchEscape(value)+'"'+
+    ' style="left:'+x/1024*100+'%;top:'+y/1536*100+'%;width:'+width/1024*100+
+    '%;height:'+height/1536*100+'%;--retirement-option-length:'+value.length+
+    (value===example?';opacity:0':'')+'">'+batchEscape(value)+'</strong>';
+  }
+
+  function view401(){
+   open401Account(retirement);
+   if($('eventTitle').textContent!=='401(k) 缴费设置')return;
+   const data=$('eventData'),reference=data.querySelector('a');
+   const rate=Math.round((state.retirement.k401Rate||0)*100)+'%';
+   retirementOptionCard('401k',retirementOptionValue('当前缴费率',rate,'0%',579,691,348,68),[
+    [51,932,455,134],[519,932,452,134],[51,1085,920,124],[51,1226,920,124],[51,1364,920,124]
+   ]);
+   if(reference)data.append(reference);
+  }
+
   function viewIRA(){
    openIRAAccount(retirement);
    if($('eventTitle').textContent!=='IRA 长期投资')return;
-   eventCard.classList.add('finance-parchment','retirement-transaction');
-   const data=$('eventData');
-   const reference=data.querySelector('a');
-   const explanation=$('eventDesc').textContent;
-   data.innerHTML=`<img class="retirement-art" src="${art}retirement-ira.webp" width="900" height="300" alt="">
-    <div class="retirement-transfer-panel">
-     <div class="retirement-transfer-total"><span>IRA 余额</span><strong>${priceText(state.retirement.iraBalance||0)}</strong></div>
-     <dl><div><dt>可用现金</dt><dd>${priceText(state.cash)}</dd></div>
-      <div><dt>本次从现金转入</dt><dd>$500.00</dd></div></dl>
-     ${state.cash<500?'<p class="retirement-note">可用现金不足 $500.00。</p>':''}
-    </div>
-    <details class="retirement-guide"><summary>了解 IRA 规则</summary></details>`;
-   const guide=data.querySelector('details');
-   const paragraph=document.createElement('p');
-   paragraph.textContent=explanation;
-   guide.append(paragraph);
-   if(reference)guide.append(reference);
-   data.style.display='block';
+   const data=$('eventData'),reference=data.querySelector('a');
+   const balance=priceText(state.retirement.iraBalance||0),cash=priceText(state.cash);
+   const note=state.cash<500?'<p class="retirement-option-note">可用现金不足 $500.00。</p>':'';
+   retirementOptionCard('ira',
+    retirementOptionValue('IRA 余额',balance,'$0.00',498,806,426,86)+
+    retirementOptionValue('可用现金',cash,'$10,000.00',490,947,446,75,true)+note,
+    [[51,1262,455,166],[522,1262,452,166]]);
+   if(reference)data.append(reference);
+  }
+
+  function viewRetirementPlanning(){
+   openRetirementChoice(retirement);
+   if($('eventTitle').textContent!=='退休选择')return;
+   const desc=$('eventDesc').textContent;
+   const blocked=desc.startsWith('持股低于');
+   const age=String(state.age||22)+' 岁',plan=String(state.retirementAge||67)+' 岁';
+   retirementOptionCard('planning',
+    retirementOptionValue('当前年龄',age,'20 岁',101,992,340,74)+
+    retirementOptionValue('计划退休年龄',plan,'67 岁',562,992,340,74)+
+    (blocked?'<p class="retirement-option-rule">'+batchEscape(desc)+'</p>':''),
+    [[51,1138,921,144],[45,1307,930,154]]);
   }
 
   function retirementWithdraw(key,name){

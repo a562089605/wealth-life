@@ -2944,3 +2944,63 @@
  outline:2px solid #34522c;
  outline-offset:1px;
 }
+
+#game > .event.retirement-option-painted #eventMonth {
+ top:3.05%;
+ left:34%;
+ width:32%;
+ height:3.5%;
+ background:#fff1ca url("./assets/finance/paper.webp") repeat;
+ color:#183a19;
+ font:700 4.5cqw/1 "Finance Ink",serif;
+}
+#game > .event.retirement-option-painted #eventMonth.retirement-home-sample-date { opacity:0; }
+#game > .event.retirement-option-painted #eventClose { inset:2.4% 4% auto auto; width:10%;height:6.8%; }
+.retirement-option-value {
+ position:absolute;
+ display:grid;
+ place-items:center;
+ background:#e5e6a7 url("./assets/finance/paper.webp") repeat;
+ background-blend-mode:multiply;
+ color:#163916;
+ text-align:center;
+ border-radius:6px;
+ white-space:nowrap;
+ font:700 min(6.1cqw,calc(55cqw / var(--retirement-option-length)))/1 Georgia,serif;
+}
+.retirement-option-paper,.retirement-option-rule {
+ background:#fff0cf url("./assets/finance/paper.webp") repeat;
+}
+.retirement-option-rule,.retirement-option-note {
+ position:absolute;
+ inset:45.75% 7% auto;
+ min-height:11%;
+ display:grid;
+ place-items:center;
+ padding:6px;
+ margin:0;
+ color:#203f1e;
+ font:4.1cqw/1.35 system-ui,sans-serif;
+}
+.retirement-option-note {
+ inset:78.5% 8% auto;
+ min-height:0;
+ color:#8a311d;
+}
+#game > .event.retirement-option-ira #actions > button:first-child:disabled {
+ background:#ffebbb82 !important;
+ opacity:1;
+}
+#game > .event.retirement-option-planning #actions > button:first-child:enabled {
+ background:#315c22 url("./assets/finance/paper.webp") center !important;
+ background-blend-mode:multiply;
+ border:3px double #dfad48 !important;
+ border-radius:999px;
+ color:#fff5d4 !important;
+ font:700 6cqw/1 "Finance Ink",serif;
+}
+#game > .card.event.retirement-option-painted:not(.retirement-option-planning) #actions > button,
+#game > .card.event.retirement-option-planning #actions > button:not(:first-child:enabled) {
+ color:transparent !important;
+ text-shadow:none !important;
+}
