@@ -863,3 +863,78 @@
 .aircon-payment-confirm {width:75%}
 .aircon-payment-back {width:43%;background:#e6f4d4;border-color:#a5d497}
 .aircon-payment-error:empty {display:none}
+
+/* Main teacher map events use the warm illustrated stationery treatment. */
+.relationship-teacher-map {
+ background-color:#ffedbe;
+ background-image:url('assets/property/finance-floral-left.png'),
+  url('assets/property/finance-floral-right.png'),
+  linear-gradient(#fff0c9b8,#ffedb9b8),url('assets/finance/paper.webp');
+ background-position:top 6px left 7px, bottom 6px right 7px, center, center;
+ background-size:clamp(34px,12%,57px) auto,clamp(34px,12%,57px) auto,cover,auto;
+ background-repeat:no-repeat,no-repeat,no-repeat,repeat;
+ border-color:#728246;
+ box-shadow:inset 0 0 0 3px #fff1c9;
+ padding:9px 9px 12px;
+}
+.relationship-teacher-map::before {border:1px solid #89935578}
+.relationship-teacher-map .relationship-teacher-heading {
+ display:block;
+ margin:0 24px 4px;
+}
+.relationship-teacher-map .relationship-teacher-heading img {display:none}
+.relationship-teacher-map h2 {
+ color:#244521;
+ text-align:center;
+ text-decoration:none;
+}
+.relationship-teacher-map .relationship-teacher-scene {
+ aspect-ratio:2.05;
+ border-color:#748246;
+}
+.relationship-teacher-map .relationship-redraw-story {
+ text-align:center;
+ color:#294426;
+ margin:5px 2px;
+ line-height:1.35;
+}
+.relationship-teacher-map .relationship-redraw-option,
+.relationship-teacher-map .relationship-redraw-option+.relationship-redraw-option {
+ background:#dce3a9;
+ border-color:#8b9856;
+ margin-top:4px;
+ padding:3px;
+ gap:3px;
+}
+.relationship-teacher-map .relationship-redraw-option .relationship-redraw-label {
+ background:#264c28;
+ border-color:#264c28;
+ color:#fff7df;
+ padding:3px 6px;
+}
+.relationship-teacher-map .relationship-redraw-option+.relationship-redraw-option .relationship-redraw-label {
+ background:#fff2cc;
+ border-color:#8b9856;
+ color:#294426;
+}
+.relationship-teacher-map .relationship-redraw-effects .relationship-redraw-metric,
+.relationship-teacher-map .relationship-teacher-offer-pay {
+ background:#fff2cc;
+ border-color:#f9e9b8;
+ color:#294426;
+}
+.relationship-teacher-map .relationship-redraw-metric .relationship-redraw-icon img {
+ width:clamp(24px,7.6cqw,34px);
+}
+
+.relationship-teacher-map .relationship-redraw-effects {gap:3px}
+.relationship-teacher-map .relationship-redraw-effects .relationship-redraw-metric {
+ flex-direction:row;
+ justify-content:center;
+ gap:3px;
+ padding:3px 2px;
+}
+.relationship-teacher-map .relationship-redraw-effects[data-count="4"] .relationship-redraw-metric {
+ flex-direction:column;
+ gap:0;
+}

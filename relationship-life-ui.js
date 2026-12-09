@@ -178,8 +178,9 @@
   const wrap=el('div',null,'relationship-life-wrap'),canvas=el('div',null,'relationship-life-canvas'),img=el('img');img.src=art;img.alt=title+'。'+(regularBoxes?(r.story||def.story||''):'')+(def.introduction?'我认识另一家咖啡店的合伙人，可以介绍你们认识。认识咖啡店合伙人，初始亲密度'+r.newIndustryContact?.relation+'。':'')+options.map(q=>q.label+'：'+(q.newRegular?'熟客加入关系网，初始亲密度10。':'')+(q.followup==='moving-meal'?'后续：搬完家，一起吃顿饭。':'')+[['hours','自由时间−'],['cash','金钱'],['energy','能量'],['stress','压力'],['happiness','幸福'],['intimacy','亲密度'],['studyMonths','学习剩余时间−'],['careCoupons','免费外出护理次数＋']].filter(([k])=>q[k]).map(([k,label])=>label+(q[k]>0&&!['hours','studyMonths'].includes(k)?'+':'')+q[k]+(k==='hours'?'小时':k==='studyMonths'?'个月':'')).join('，')).join('；');if(teacherStory){
    wrap.classList.add('relationship-teacher-wrap');
    canvas.classList.add('relationship-redraw','relationship-teacher-card');
+   if(!f)canvas.classList.add('relationship-teacher-map');
    const scene=el('div',null,'relationship-teacher-scene');
-   img.src='assets/relationships/teacher-scenes/'+r.kind+'.webp';img.alt='';scene.append(img);
+   img.src='assets/relationships/teacher-scenes/'+(f?'':'warm/')+r.kind+'.webp';img.alt='';scene.append(img);
    if(def.managerOffer)scene.classList.add('relationship-teacher-offer-scene');
    const heading=el('header',null,'relationship-teacher-heading'),stationery=el('img');
    stationery.src='assets/relationships/teacher-icons/header.svg';stationery.alt='';
