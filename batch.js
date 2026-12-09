@@ -83,14 +83,14 @@ function openLoanPayments(after=window.openRoom||finish,backLabel='返回房屋'
    (!paid&&short?'<small>现金不足，还差 '+priceText(short)+'</small>':'')+'</div>';
  }).join('');
  const scroller=$('eventData');
- scroller.innerHTML=bankLoanArt(shortfall?'shortfall':'repay')+'<p>可用现金 '+priceText(state.cash)+' · 本月待付 '+priceText(remaining)+'</p>'+
+ scroller.innerHTML=bankLoanArt(shortfall?'shortfall':'repay')+'<p class="bank-repayment-fallback-summary">可用现金 '+priceText(state.cash)+' · 本月待付 '+priceText(remaining)+'</p>'+
   (cards||'<p>暂无贷款还款记录。</p>');
  scroller.style.display='block';
  scroller.scrollTop=0;
  for(const button of scroller.querySelectorAll('[data-batch="payLoan"]')){
   button.onclick=event=>{event.stopPropagation();payLoanInstallment(button.dataset.key,after,backLabel)};
  }
- if($('eventTitle').textContent==='本月贷款还款')window.ApprovedBankCards?.repayment();
+ if($('eventTitle').textContent==='本月贷款还款')window.ApprovedBankCards?.repayment(state.cash,remaining);
 
 }
 function settleMonthlyDebts(settlement){

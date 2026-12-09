@@ -74,10 +74,6 @@
  box-shadow:none !important;
  background:transparent !important;
 }
-#game > .event[data-bank-approved="repayment"] #actions button:first-child:not(:last-child) {
- color:#fff2cb;
- background:#66672d !important;
-}
 #game > .event[data-bank-approved] #eventClose { inset:1% 1% auto auto; width:11%;height:8%;z-index:3; }
 #game > .event[data-bank-approved] button:focus-visible { outline:2px solid #59692d; outline-offset:-2px; }
 [data-bank-approved] .bank-approved-slot:disabled { background:#e8d8b39c !important; }
@@ -110,40 +106,67 @@
  font-size:3cqw;
 }
 [data-bank-approved] #wlLoanError { position:absolute; top:78.5%; left:4%; margin:0; color:#913f2b; font-size:3cqw; }
+#game > .event[data-bank-approved="repayment"] #eventMonth {
+ inset:8.75% 31% auto;
+ background:transparent;
+}
+#game > .event[data-bank-approved="repayment"] > #eventDesc {
+ top:48.4%;
+ left:5%;
+ width:90% !important;
+ height:4.1% !important;
+ margin:0;
+ display:grid;
+ align-content:center;
+ clip-path:none;
+ text-align:center;
+ font-size:3.25cqw;
+}
+#game > .event[data-bank-approved="repayment"][data-bank-funding] > #eventDesc {
+ width:63% !important;
+ text-align:left;
+ padding-inline:2%;
+}
 #game > .event[data-bank-approved="repayment"] > #eventData {
  display:block;
- inset:39% 4.6% 16.5%;
+ inset:58.1% 5.2% 17.3%;
  overflow:auto;
  overscroll-behavior:contain;
- scrollbar-width:none;
+ scrollbar-width:thin;
+ scrollbar-color:#a76a2b transparent;
  pointer-events:auto;
- padding:5px 12px 5px 5px !important;
- background:#ffefc7 url("./assets/finance/paper.webp") center;
- border:1px solid #ba8246;
- border-radius:13px;
- font-size:3.6cqw;
+ padding:3px 6px !important;
+ font-size:3.55cqw;
 }
-[data-bank-approved="repayment"] .wl-bank-card { padding:7px; margin:5px 0; }
-[data-bank-approved="repayment"] .wl-bank-card button { min-height:34px; }
-.bank-approved-scroll-rail {
- position:absolute;
- top:40%;
- bottom:18%;
- right:5%;
- width:5px;
- z-index:1;
- border-radius:5px;
- pointer-events:none;
- background:#edcf8e;
+.bank-repayment-summary .bank-approved-slot {
+ display:grid;
+ place-items:center;
+ color:#42491f;
+ font-size:4.4cqw;
+ font-weight:700;
+ font-variant-numeric:tabular-nums;
+ pointer-events:none !important;
 }
-.bank-approved-scroll-rail span { position:absolute; width:100%; border-radius:5px; background:#a76a2b; }
+[data-bank-approved="repayment"] .wl-bank-card h3 { margin:0; }
+[data-bank-approved="repayment"] .wl-bank-card p { margin:3px 0 5px; }
+#game > .event[data-bank-approved="repayment"] #actions button.bank-repayment-alternate,
+#game > .event[data-bank-approved="repayment"] #actions button.bank-repayment-funding {
+ color:#fff2cb !important;
+ background:#66672d url("./assets/finance/paper.webp") center !important;
+ background-blend-mode:multiply !important;
+ border-radius:999px;
+ font-size:3.5cqw;
+}
+#game > .event[data-bank-approved="repayment"] #actions button:disabled {
+ background:#f2dfb68f !important;
+ cursor:not-allowed;
+}
 #game > .event[data-bank-approved] > .row { display:contents !important; }
 #game > .event[data-bank-approved]::before,
 #game > .event[data-bank-approved]::after,
 #game > .event[data-bank-approved] > .row::before,
 #game > .event[data-bank-approved] > .row::after { content:none !important; }
 #game > .event[data-bank-approved] #actions button.bank-approved-slot { color:transparent !important; }
-#game > .event[data-bank-approved="repayment"] #actions button:first-child:not(:last-child) { color:#fff2cb !important; }
 [data-bank-approved] #wlLoanRange {
  appearance:none;
  padding:0;
@@ -169,4 +192,21 @@
  inset:43.8% 20% 50.6%;
  border-radius:8px;
  background:#fff0c9 url("./assets/finance/paper.webp") center;
+}
+
+[data-bank-approved="repayment"] .wl-bank-card {
+  padding:4px 7px;
+  margin:0 0 5px;
+  background:#fff3d5;
+  border-color:#c49a62;
+}
+[data-bank-approved="repayment"] .wl-bank-card h3 { font-size:4cqw; line-height:1.1; }
+[data-bank-approved="repayment"] .wl-bank-card p { margin:3px 0 4px; font-size:3.1cqw; line-height:1.17; }
+[data-bank-approved="repayment"] .wl-bank-card button {
+  min-height:max(24px,6.4cqw);
+  padding:2px 6px;
+  background:#66672d !important;
+  color:#fff2cb;
+  font-size:3.3cqw;
+  line-height:1.1;
 }

@@ -103,7 +103,21 @@ function showFundingOptions(needed,after){
  ]);
 }
 fundShortfall=function(amount,after){showFundingOptions(amount,after)};
-const paymentsBefore278=openLoanPayments;openLoanPayments=function(...args){paymentsBefore278(...args);if(!state.requiredIncident&&loanTargets().length){const b=document.createElement('button');b.textContent='查看延长期限方案';b.onclick=()=>openRestructure(()=>openLoanPayments(...args));$('actions').append(b)}};
+const paymentsBefore278=openLoanPayments;
+openLoanPayments=function(...args){
+ paymentsBefore278(...args);
+ if($('eventTitle').textContent!=='本月贷款还款')return;
+ const available=!state.requiredIncident&&loanTargets().length>0;
+ const approved=$('eventTitle').closest('.event').dataset.bankApproved==='repayment';
+ if(!available&&!approved)return;
+ const button=document.createElement('button');
+ button.type='button';
+ button.textContent='查看延长期限方案';
+ button.disabled=!available;
+ button.onclick=()=>openRestructure(()=>openLoanPayments(...args));
+ $('actions').append(button);
+ window.ApprovedBankCards?.repaymentExtension(button);
+};
 const liquidityBefore278=showLiquidity;showLiquidity=function(){liquidityBefore278();if(annualActive()&&loanTargets().length){const b=document.createElement('button');b.textContent='查看贷款重组';b.onclick=()=>openRestructure();$('actions').append(b)}};
 openIncidentFunding=function(title,cost){state.requiredIncident??={id:'incident-'+state.month+'-'+title,title,cost,status:'unpaid'};showFundingOptions(cost,openRequiredIncident);$('eventClose').hidden=true};
 // In monthly mode too, a projected deficit pauses before the settlement mutates state.

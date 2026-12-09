@@ -6,22 +6,22 @@
   node.classList.add('bank-approved-slot');
   for(const [name,value] of Object.entries({x,y,w,h}))node.style.setProperty('--bank-'+name,value+'%');
  }
- function frame(kind){
+ function frame(kind,filename=kind+'-approved.webp'){
   card.dataset.bankApproved=kind;
   const image=document.createElement('img');
-  image.src=art+kind+'-approved.webp';image.className='bank-approved-frame';image.alt='';
+  image.src=art+filename;image.className='bank-approved-frame';image.alt='';
   card.prepend(image);
  }
  function action(index,...box){place($('actions').children[index],...box);}
  const previous=showEvent;
  showEvent=function(...args){
   if(card.dataset.bankApproved==='repayment'){
-   $('eventData').onscroll=null;
    $('eventData').removeAttribute('tabindex');
    $('eventData').removeAttribute('aria-label');
   }
   delete card.dataset.bankApproved;
-  card.querySelector('.bank-approved-scroll-rail')?.remove();
+  delete card.dataset.bankFunding;
+  card.querySelector('.bank-repayment-summary')?.remove();
   card.querySelector('.bank-approved-frame')?.remove();
   return previous.apply(this,args);
  };
@@ -55,30 +55,35 @@
    action(0,15,80.9,70,8.5);
    action(1,20,90.6,60,7.4);
   },
-  repayment(){
-   frame('repayment');
+  repayment(cash,remaining){
+   frame('repayment','repayment-20261209.png');
    const data=$('eventData');
+   data.querySelector('.bank-repayment-fallback-summary')?.remove();
    data.tabIndex=0;
-   data.setAttribute('aria-label','贷款明细，可上下滚动');
-   const scroller=document.createElement('div');
-   scroller.className='bank-approved-scroll-rail';
-   const thumb=document.createElement('span');scroller.append(thumb);
-   scroller.setAttribute('aria-hidden','true');
-   const update=()=>{
-    const max=data.scrollHeight-data.clientHeight;
-    scroller.hidden=max<=0;
-    if(max>0){
-     const fraction=Math.max(.09,data.clientHeight/data.scrollHeight);
-     thumb.style.height=fraction*100+'%';
-     thumb.style.top=(1-fraction)*data.scrollTop/max*100+'%';
-    }
-   };
-   card.append(scroller);
-   data.onscroll=update;
-   requestAnimationFrame(update);
+   data.setAttribute('aria-label','还款明细');
+   const summary=document.createElement('div');
+   summary.className='bank-repayment-summary';
+   for(const [label,value,x] of [['可用现金',cash,14.4],['本月待付',remaining,58]]){
+    const amount=document.createElement('span');
+    amount.textContent=priceText(value);
+    amount.setAttribute('aria-label',label+' '+amount.textContent);
+    place(amount,x,41.6,31.4,4.4);
+    summary.append(amount);
+   }
+   card.append(summary);
    const buttons=$('actions').children;
-   if(buttons.length>1)action(0,18,83.8,64,4.1);
-   action(buttons.length-1,18,88.1,65,7.9);
+   const back=buttons[buttons.length-1];
+   place(back,17.3,91.8,65.5,6);
+   if(back.textContent!=='返回银行贷款与债务')back.classList.add('bank-repayment-alternate');
+   if(buttons.length>1){
+    card.dataset.bankFunding='true';
+    place(buttons[0],69,48.4,24,3.9);
+    buttons[0].classList.add('bank-repayment-funding');
+   }
+  },
+  repaymentExtension(button){
+   if(card.dataset.bankApproved!=='repayment')return;
+   place(button,17,84.4,66,6.4);
   }
  };
 })();
