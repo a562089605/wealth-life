@@ -120,7 +120,8 @@
  align-content:center;
  clip-path:none;
  text-align:center;
- font-size:3.25cqw;
+ color:#505622;
+ font:600 3.45cqw/1.2 WealthHand,KaiTi,serif;
 }
 #game > .event[data-bank-approved="repayment"][data-bank-funding] > #eventDesc {
  width:63% !important;
@@ -195,18 +196,41 @@
 }
 
 [data-bank-approved="repayment"] .wl-bank-card {
-  padding:4px 7px;
+  padding:4px 9px;
   margin:0 0 5px;
-  background:#fff3d5;
-  border-color:#c49a62;
+  background:#fff3d59c;
+  border:1px solid #bc7c46;
+  border-radius:13px;
+  color:#505622;
 }
-[data-bank-approved="repayment"] .wl-bank-card h3 { font-size:4cqw; line-height:1.1; }
-[data-bank-approved="repayment"] .wl-bank-card p { margin:3px 0 4px; font-size:3.1cqw; line-height:1.17; }
-[data-bank-approved="repayment"] .wl-bank-card button {
+[data-bank-approved="repayment"] .wl-bank-card h3 {
+  margin:0;
+  font:700 4.3cqw/1.1 WealthHand,KaiTi,serif;
+}
+[data-bank-approved="repayment"] .wl-bank-card p {
+  margin:3px 0 4px;
+  color:#56502c;
+  font:500 3.25cqw/1.16 WealthHand,KaiTi,serif;
+  font-variant-numeric:tabular-nums;
+}
+#game > .event[data-bank-approved="repayment"] .wl-bank-card button[data-batch="payLoan"] {
+  display:block;
+  width:min(82%,300px);
   min-height:max(24px,6.4cqw);
-  padding:2px 6px;
-  background:#66672d !important;
-  color:#fff2cb;
-  font-size:3.3cqw;
-  line-height:1.1;
+  margin:3px auto 0;
+  padding:2px 8px;
+  border:1px solid #74752d;
+  border-radius:999px;
+  background:#70712d url("./assets/finance/paper.webp") center !important;
+  background-blend-mode:multiply;
+  box-shadow:inset 0 0 0 1px #d5c07b8f;
+  color:#fff4cc !important;
+  font:700 3.7cqw/1.1 WealthHand,KaiTi,serif;
+  font-variant-numeric:tabular-nums;
+}
+#game > .event[data-bank-approved="repayment"] .wl-bank-card button[data-batch="payLoan"]:disabled {
+  background:#e8dfaf !important;
+  border-color:#b8a76a;
+  color:#595a32 !important;
+  opacity:1;
 }
