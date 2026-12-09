@@ -1,0 +1,163 @@
+/* Illustrated property cards share the savings page's paper and olive palette. */
+#v242RE {
+ --property-ink:#4c501f;
+ --property-paper:#fff1c8;
+ --property-line:#c28834;
+ --property-olive:#747d31;
+ align-items:center;
+ background:#55442646;
+}
+#v242RE .v242sheet {
+ container-type:inline-size;
+ width:min(calc(100% - 22px),438px);
+ max-height:96dvh;
+ padding:9px;
+ border:1.5px solid #c18a37;
+ border-radius:14px;
+ color:var(--property-ink);
+ background:radial-gradient(ellipse at 45% 20%,#fff6d9,#ffedbb);
+ box-shadow:inset 0 0 0 3px #fff4cc,inset 0 0 0 4px #e9bf69;
+ overscroll-behavior:contain;
+}
+#v242RE .v242head {
+ position:relative;
+ z-index:1;
+ display:grid;
+ justify-content:center;
+ padding:7px 24px 5px;
+ text-align:center;
+}
+#v242RE .v242head::before,#v242RE .v242head::after {
+ content:'';
+ position:absolute;
+ top:5px;
+ width:min(17%,61px);
+ height:43px;
+ background:center/contain no-repeat;
+ pointer-events:none;
+}
+#v242RE .v242head::before {left:6px;background-image:url("assets/property/finance-floral-left.png")}
+#v242RE .v242head::after {right:20px;background-image:url("assets/property/finance-floral-right.png")}
+#v242RE .v242head h2 {
+ margin:0;
+ color:var(--property-ink);
+ font:800 clamp(26px,9cqw,35px)/1 WealthHand,serif;
+ letter-spacing:.03em;
+}
+#v242RE[data-view="payoff"] .v242head h2 {font-size:clamp(22px,7.3cqw,32px)}
+#v242Date {display:block;margin-top:3px;font:650 13px/1.25 WealthHand,serif}
+#v242RE #v242CloseRE {
+ position:absolute;right:1px;top:0;z-index:2;
+ display:grid;place-items:center;
+ width:26px;height:26px;min-width:0;min-height:0;padding:0;border-radius:50%;
+ border:1px solid var(--property-line);background:#fff2ce;color:#554b28;font-size:14px;
+}
+#v242RE button:not(#v242CloseRE) {
+ color:var(--property-ink);background:#fbebbd;border:1px solid #b58b42;
+ border-radius:18px;box-shadow:inset 0 0 0 1px #fff4cc;
+ font:750 clamp(12px,4cqw,15px)/1.15 WealthHand,serif;min-height:34px;padding:4px 9px;
+}
+#v242RE button:not(#v242CloseRE)::before {content:none}
+#v242RE :is(#v242Holdings,#v242Back,#v242ConfirmPayoff):not(#v242CloseRE) {
+ background:var(--property-olive);color:#fff1bf;border-color:#9b8a40;
+ box-shadow:inset 0 0 0 1px #dbca78;
+}
+#v242RE[data-view="payoff"] #v242Back:not(#v242CloseRE),
+#v242RE[data-view="receipt"] #v242Back:not(#v242CloseRE) {background:#fbebbd;color:var(--property-ink)}
+#v242RE button:disabled:not(#v242CloseRE) {
+ opacity:1;background:#e5dbc3;border-color:#b8ae92;color:#6e6655;box-shadow:none;
+}
+#v242RE #v242ConfirmPayoff:disabled:not(#v242CloseRE) {background:#e5dbc3;border-color:#b8ae92;color:#6e6655;box-shadow:none}
+#v242RE button:focus-visible,#v242RE summary:focus-visible {outline:2px solid #637133;outline-offset:2px}
+
+.v242finance-art {
+ aspect-ratio:3.1;border-radius:11px;
+ background:url("assets/confirmed-20261128/finance-savings.webp") 50% 14.1%/103% auto;
+}
+#v242RE .v242toolbar {margin:6px 2px 0;gap:5px;flex-wrap:nowrap;font:750 12px/1.15 system-ui}
+#v242RE .v242toolbar button {white-space:nowrap}
+.v242rules,.v242facts {text-align:center;color:#675123;font:600 10px/1.3 system-ui}
+.v242rules {margin:4px 0 6px}
+.v242rules p {margin:3px 0}
+#v242RE summary {cursor:pointer}
+#v242RE .v242grid {grid-template-columns:repeat(2,minmax(0,1fr));align-items:start;gap:6px;margin-top:0}
+#v242RE :is(.v242prop,.v242plan) {
+ min-width:0;border:1px solid var(--property-line);border-radius:11px 13px 11px 12px;
+ background:var(--property-paper);box-shadow:inset 0 0 0 1px #f3cd7b;
+}
+#v242RE .v242prop {padding:5px;text-align:center}
+#v242RE .v242prop h3 {margin:4px 0 0;color:var(--property-ink);font:800 clamp(16px,5.4cqw,23px)/1.05 WealthHand,serif}
+#v242RE .v242prop .v242art {width:100%;aspect-ratio:1.9;object-fit:cover;object-position:center 54%;margin:0;border-radius:7px}
+.v242quick {display:grid;gap:2px;margin:3px 0 2px;color:#624922;font:600 10px/1.15 system-ui}
+.v242quick b {font-size:13px;color:#3f4921}
+.v242facts dl {margin:4px 0;text-align:left}
+.v242facts dl div {display:flex;justify-content:space-between;gap:4px;padding:2px 0;border-top:1px dotted #d4b175}
+.v242facts dd {margin:0;text-align:right}
+#v242RE :is([data-buyre],.v242plan button,.v242holding-actions button):not(#v242CloseRE) {
+ min-height:34px;margin:5px 0 0;padding:3px 0;border:0;border-top:1px dashed #ba914d;
+ border-radius:0;background:none;color:#505b2d;box-shadow:none;white-space:nowrap;
+}
+#v242RE :is([data-buyre],.v242plan button,.v242holding-actions button):not(#v242CloseRE)::after {content:' ›';font:800 15px/1 system-ui}
+#v242RE [data-buyre]:not(#v242CloseRE)::after {
+ display:inline-grid;place-items:center;width:17px;height:17px;margin-left:5px;border-radius:50%;background:#e9d697;
+}
+#v242RE .v242plan button:disabled:not(#v242CloseRE) {color:#796f50;opacity:.65;background:none;box-shadow:none}
+
+#v242RE :is(.v242preview-hero,.v242hero) {
+ display:flex;flex-direction:column;gap:0;margin:0;border:0;border-radius:9px;background:#fff2ce;overflow:hidden;
+}
+#v242RE :is(.v242preview-hero,.v242hero) .v242art {
+ width:100%;max-width:none;aspect-ratio:2.2;height:auto;margin:-4px 0 0;border-radius:0;
+ object-fit:cover;object-position:center 48%;
+ mask-image:linear-gradient(to bottom,transparent,#000 19px,#000 calc(100% - 8px),transparent);
+}
+#v242RE .v242preview-copy {text-align:center;padding:4px 4px 6px}
+#v242RE :is(.v242preview-copy h3,.v242hero strong) {margin:0;color:var(--property-ink);font:800 25px/1.08 WealthHand,serif}
+#v242RE .v242hero strong {padding:5px 0 7px;text-align:center}
+#v242RE .v242preview-copy p {display:inline;margin:0 2px;color:#654e26;font:600 10.5px/1.35 system-ui}
+#v242RE .v242preview-cash,.v242holding-cash {
+ display:flex;justify-content:center;align-items:center;gap:8px;margin:5px 0;padding:4px 2px;
+ border:0;background:none;color:var(--property-ink);font:650 12px/1.1 system-ui;
+}
+#v242RE .v242preview-cash b {font-size:14px}
+#v242RE .v242plans {grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+#v242RE .v242plan {margin:0;padding:7px 6px 5px;text-align:center}
+#v242RE .v242plan h4 {margin:1px 0 4px;color:var(--property-ink);font:800 clamp(17px,5.7cqw,22px)/1.05 WealthHand,serif}
+#v242RE .v242plan dl {margin:0 0 auto;color:#604c2c;font:550 clamp(9px,3cqw,11px)/1.15 system-ui}
+#v242RE .v242plan dl div {display:grid;grid-template-columns:minmax(0,1fr);gap:2px;padding:3px 0;border-bottom:1px dashed #d9b980}
+#v242RE .v242plan dd {text-align:center;font-weight:800;overflow-wrap:anywhere}
+#v242RE .v242plan .v242yield {
+ margin:5px 0 3px;padding:4px 2px;text-align:center;border:1px solid #b8ad66;border-radius:8px;
+ background:#eae5ad;color:var(--property-ink);font:650 10px/1.12 system-ui;
+}
+#v242RE .v242yield b {margin-top:2px;font-size:15px;white-space:nowrap}
+#v242RE .v242warn {text-align:center;font:550 10px/1.25 system-ui;margin:4px 0}
+
+#v242RE[data-view="holdings"] .v242detail,
+#v242RE[data-view="payoff"] .v242detail,
+#v242RE[data-view="receipt"] .v242detail {margin:0;padding:0;border:0;background:none;box-shadow:none}
+#v242RE[data-view="holdings"] .v242detail + .v242detail {margin-top:10px;padding-top:9px;border-top:1px dashed #be9954;border-radius:0}
+#v242RE:is([data-view="holdings"],[data-view="payoff"],[data-view="receipt"]) .v242detail dl {
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:7px 0;
+}
+#v242RE:is([data-view="holdings"],[data-view="payoff"],[data-view="receipt"]) .v242detail dl div {
+ display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;gap:3px;min-width:0;text-align:center;
+ padding:7px 3px;border:1px solid var(--property-line);border-radius:10px 12px 10px 11px;
+ background:var(--property-paper);box-shadow:inset 0 0 0 1px #f3cd7b;
+ font:650 clamp(10px,3.1cqw,12px)/1.15 system-ui;color:#654e26;
+}
+#v242RE:is([data-view="holdings"],[data-view="payoff"],[data-view="receipt"]) .v242detail dd {
+ text-align:center;font-size:clamp(13px,4.6cqw,18px);font-weight:800;color:var(--property-ink);white-space:nowrap;
+}
+#v242RE:is([data-view="holdings"],[data-view="payoff"],[data-view="receipt"]) .v242detail dl div:last-child {
+ background:#eae5ad;border-color:#b8ad66;box-shadow:inset 0 0 0 1px #f5edbd;
+}
+#v242RE:is([data-view="holdings"],[data-view="payoff"]) .v242detail dl div:last-child {
+ grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;padding:6px 3px;
+}
+#v242RE[data-view="payoff"] .v242detail dl .v242shortfall {background:#f6dfb5;border-color:#bc884c}
+#v242RE[data-view="payoff"] .v242shortfall dd {color:#8b542b}
+#v242RE .v242notice {text-align:center;margin:6px 4px;font:600 10.5px/1.25 system-ui;color:#654e26}
+#v242RE .v242holding-actions {display:grid;grid-auto-flow:column;grid-auto-columns:1fr;align-items:center;gap:6px;margin:2px 0 7px;text-align:center}
+#v242RE .v242holding-actions span {font:600 11px/1.2 system-ui;color:#654e26}
+#v242RE .v242actions {justify-content:center;align-items:center;gap:7px;margin:6px 0 0}

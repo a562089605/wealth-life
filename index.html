@@ -739,8 +739,12 @@ if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch
 document.addEventListener('click',e=>{if(e.target.closest('button')?.id==='v24LoanBtn')openBankLoan()});
 </script>
 
-<div id="v242RE"><div class="v242sheet">
- <div class="v242head"><div><h2 style="margin:0">房产投资</h2><div class="small">新房贷利率随通胀调整，持有期间的估值随经济周期变化</div></div><button id="v242CloseRE">✕</button></div>
+<link rel="stylesheet" href="real-estate-painted.css?v=20261209">
+<div id="v242RE"><div class="v242sheet" role="dialog" aria-modal="true" aria-labelledby="v242Title">
+ <header class="v242head">
+  <div><h2 id="v242Title">房产投资</h2><span id="v242Date"></span></div>
+  <button id="v242CloseRE" aria-label="关闭房产窗口">✕</button>
+ </header>
  <div id="v242REContent"></div>
 </div></div>
 
@@ -784,24 +788,39 @@ document.addEventListener('click',e=>{if(e.target.closest('button')?.id==='v24Lo
    const after=available(amount);
    return after<0?'还差 '+fmt(-after):'付款后剩余 '+fmt(after);
  }
+ function page(view,title){
+   overlay.dataset.view=view;
+   $('v242Title').textContent=title;
+   const roomDate=document.querySelector('#roomView .room-date, #roomView .room-month');
+   const month=Math.max(0,state.month);
+   $('v242Date').textContent=roomDate?.textContent.match(/第\s*\d+\s*年\s*[·・]\s*第\s*\d+\s*月/)?.[0]
+     ||'第'+(Math.floor(month/12)+1)+'年 · 第'+(month%12+1)+'月';
+ }
  function list(){
-   content.innerHTML=`<div class="v242toolbar"><b>可用现金 ${fmt(state.cash)}</b>
+   page('list','房产投资');
+   content.innerHTML=`<div class="v242finance-art" aria-hidden="true"></div>
+    <div class="v242toolbar"><b>可用现金 ${fmt(state.cash)}</b>
     <button id="v242Holdings">查看房产持仓</button></div>
-    <p class="v242notice">买入后自动出租，月末结算租金和持有成本。</p>
+    <details class="v242rules"><summary>出租与估值规则</summary>
+     <p>新房贷利率随通胀调整，持有期间的估值随经济周期变化。</p>
+     <p>买入后自动出租，月末结算租金和持有成本。</p>
+    </details>
     <div class="v242grid">${props.map((property,index)=>{
      const q=quote(property);
-     const downStatus=available(q.down)<0?'首付'+affordability(q.down):'贷款购入后现金 '+fmt(available(q.down));
-     const fullStatus=available(property.price)<0?'全款'+affordability(property.price):'全款购入后现金 '+fmt(available(property.price));
-     return `<div class="v242prop">${art(property)}<h3>${property.name}</h3>
-      <p>房价 <b>${fmt(property.price)}</b><br>
-      首付 ${property.down*100}% · ${fmt(q.down)}<br>
-      30 年固定房贷 ${(q.apr*100).toFixed(2)}% · 月供 ${fmt(q.payment)}<br>
-      月租金 ${fmt(property.rent)}<br>
-      物业费（HOA） ${fmt(property.hoa)}/月<br>
-      税、保险和维护约 ${fmt(q.monthlyCosts)}/月<br>
-      <b>预计月均净现金流</b><br>贷款 ${signed(q.loanNet)} · 全款 ${signed(q.fullNet)}<br>
-      ${downStatus}<br>${fullStatus}</p>
-      <button data-buyre="${index}">查看购买方案</button></div>`;
+     return `<article class="v242prop">${art(property)}<h3>${property.name}</h3>
+      <div class="v242quick"><b>${fmt(property.price)}</b><span>月租 ${fmt(property.rent)}</span></div>
+      <details class="v242facts"><summary>房产明细</summary>${rows([
+       ['首付',property.down*100+'% · '+fmt(q.down)],
+       ['30 年固定房贷',(q.apr*100).toFixed(2)+'%'],
+       ['月供',fmt(q.payment)],
+       ['物业费（HOA）',fmt(property.hoa)+'/月'],
+       ['税、保险和维护',fmt(q.monthlyCosts)+'/月'],
+       ['贷款月均净现金流',signed(q.loanNet)],
+       ['全款月均净现金流',signed(q.fullNet)],
+       ['贷款首付后现金',affordability(q.down)],
+       ['全款付款后现金',affordability(property.price)]
+      ])}</details>
+      <button data-buyre="${index}">查看购买方案</button></article>`;
     }).join('')}</div>`;
    content.querySelector('#v242Holdings').onclick=holdings;
    for(const button of content.querySelectorAll('[data-buyre]')){
@@ -810,12 +829,12 @@ document.addEventListener('click',e=>{if(e.target.closest('button')?.id==='v24Lo
    scrollToTop();
  }
  function purchase(property){
+   page('purchase','购买方案');
    syncFinance();
    const q=quote(property);
    content.innerHTML=`<div class="v242preview-hero">
      ${art(property)}
      <div class="v242preview-copy">
-      <p class="v242preview-kicker">购买预览</p>
       <h3>${property.name}</h3>
       <p>买入后自动出租</p>
       <p>月租金 <b>${fmt(property.rent)}</b>，月末结算</p>
@@ -825,21 +844,21 @@ document.addEventListener('click',e=>{if(e.target.closest('button')?.id==='v24Lo
     <div class="v242plans">
      <section class="v242detail v242plan">
       <h4>贷款购买</h4>
-      <p class="v242yield">预计月均净现金流 <b>${signed(q.loanNet)}</b></p>
       ${rows([
        ['首付',fmt(q.down)],['房贷本金',fmt(q.loan)],
        ['30 年固定利率',(q.apr*100).toFixed(2)+'%'],['月供',fmt(q.payment)],
        ['现金',affordability(q.down)]
       ])}
+      <p class="v242yield">预计月均净现金流 <b>${signed(q.loanNet)}</b></p>
       ${reserveNote(q.down)}
       <button id="v242ConfirmLoan" ${available(q.down)<0?'disabled':''}>确认贷款购买</button>
      </section>
      <section class="v242detail v242plan">
       <h4>全款购买</h4>
-      <p class="v242yield">预计月均净现金流 <b>${signed(q.fullNet)}</b></p>
       ${rows([
        ['本次扣款',fmt(property.price)],['房贷本金与月供',fmt(0)],['现金',affordability(property.price)]
       ])}
+      <p class="v242yield">预计月均净现金流 <b>${signed(q.fullNet)}</b></p>
       ${reserveNote(property.price)}
       <button id="v242ConfirmFull" ${available(property.price)<0?'disabled':''}>确认全款购买</button>
      </section>
@@ -880,16 +899,19 @@ document.addEventListener('click',e=>{if(e.target.closest('button')?.id==='v24Lo
     rent:property.rent,operating:q.operating,cf:full?q.fullNet:q.loanNet,equity:amount
    });
    if(!persist(previous)){purchase(property);return showSaveError()}
-   receipt('购买成功',state.assets.find(asset=>asset.id===id),amount,true);
+   receipt('购买成功',state.assets.find(asset=>asset.id===id),amount,full?'full':'loan');
  }
  function holdings(){
+   page('holdings','房产持仓');
    syncFinance();
    const properties=state.assets.filter(asset=>asset.kind==='rental');
-   content.innerHTML=`<div class="v242toolbar"><b>房产持仓</b><span>可用现金 ${fmt(state.cash)}</span></div>
-    ${properties.map((asset,index)=>`<div class="v242detail"><div class="v242hero">${art(artworkFor(asset))}<strong>${batchEscape(asset.name)}</strong></div>${rows([
+   const cash=`<div class="v242holding-cash">可用现金 ${fmt(state.cash)}</div>`;
+   content.innerHTML=`${properties.map((asset,index)=>`<div class="v242detail">
+    <div class="v242hero">${art(artworkFor(asset))}<strong>${batchEscape(asset.name)}</strong></div>${index===0?cash:''}${rows([
      ['当前估值',fmt(asset.value??asset.purchasePrice)],['房产净值',fmt(asset.equity)],
      ['月租金',fmt(asset.rent)],['剩余房贷本金',fmt(asset.mortgage||0)],['预计月均净现金流',signed(asset.cf)]
-    ])}${asset.mortgage>0?`<button data-payoff="${index}">提前结清房贷</button>`:'<p>无房贷</p>'}<button data-sell-property="${index}">出售房产</button></div>`).join('')||'<p>目前没有投资房。</p>'}
+    ])}<div class="v242holding-actions">${asset.mortgage>0?`<button data-payoff="${index}">提前结清房贷</button>`:'<span>无房贷</span>'}
+    <button data-sell-property="${index}">出售房产</button></div></div>`).join('')||cash+'<p class="v242notice">目前没有投资房。</p>'}
     <div class="v242actions"><button id="v242Back">返回房产列表</button></div>`;
    for(const button of content.querySelectorAll('[data-payoff]')){
     button.onclick=()=>payoffPreview(properties[Number(button.dataset.payoff)]);
@@ -912,13 +934,16 @@ document.addEventListener('click',e=>{if(e.target.closest('button')?.id==='v24Lo
  function payoffPreview(asset){
    const amount=roundCash(asset.mortgage||0);
    if(amount<=0)return holdings();
-   content.innerHTML=`<div class="v242detail"><div class="v242hero">${art(artworkFor(asset))}<strong>${batchEscape(asset.name)} · 提前结清房贷</strong></div>
-    <p>一次付清剩余本金。结清后停止收取房贷月供，无提前还款费用。</p>${rows([
-     ['可用现金',fmt(state.cash)],['本次扣款',fmt(amount)],['现金',affordability(amount)],
+   page('payoff','提前结清房贷');
+   const cashAfter=available(amount);
+   content.innerHTML=`<div class="v242detail"><div class="v242hero">${art(artworkFor(asset))}<strong>${batchEscape(asset.name)}</strong></div>
+    <p class="v242notice">一次付清剩余本金。结清后停止收取房贷月供，无提前还款费用。</p>${rows([
+     ['可用现金',fmt(state.cash)],['本次扣款',fmt(amount)],[cashAfter<0?'现金缺口':'结清后剩余现金',fmt(Math.abs(cashAfter))],
      ['结清后房贷余额',fmt(0)],['结清后预计月均净现金流',signed(roundCash(asset.rent-asset.operating))]
     ])}${reserveNote(amount)}</div>
     <div class="v242actions"><button id="v242ConfirmPayoff" ${available(amount)<0?'disabled':''}>确认结清</button>
     <button id="v242Back">返回房产持仓</button></div>`;
+   if(cashAfter<0)content.querySelector('dl').children[2].classList.add('v242shortfall');
    content.querySelector('#v242ConfirmPayoff').onclick=()=>payoff(asset,amount);
    content.querySelector('#v242Back').onclick=holdings;
    scrollToTop();
@@ -943,11 +968,13 @@ document.addEventListener('click',e=>{if(e.target.closest('button')?.id==='v24Lo
    message.textContent='操作未保存，请重试。';
    content.prepend(message);
  }
- function receipt(title,asset,amount,purchased=false){
-   content.innerHTML=`<div class="v242detail"><div class="v242hero">${art(artworkFor(asset))}<strong>${title} · ${batchEscape(asset.name)}</strong></div>${rows([
-    ['现金扣款',fmt(amount)],['剩余现金',fmt(state.cash)],['房贷余额',fmt(asset.mortgage)],
+ function receipt(title,asset,amount,purchaseMethod){
+   page('receipt',title);
+   const debitLabel=purchaseMethod==='loan'?'首付扣款':purchaseMethod==='full'?'全款扣款':'现金扣款';
+   content.innerHTML=`<div class="v242detail"><div class="v242hero">${art(artworkFor(asset))}<strong>${batchEscape(asset.name)}</strong></div>${rows([
+    [debitLabel,fmt(amount)],['房贷余额',fmt(asset.mortgage)],['剩余现金',fmt(state.cash)],
     ['预计月均净现金流',signed(asset.cf)]
-   ])}${purchased?'<p class="v242notice">已自动出租，租金和持有成本在月末结算。</p>':''}</div><div class="v242actions"><button id="v242Holdings">查看房产持仓</button>
+   ])}${purchaseMethod?'<p class="v242notice">已自动出租，租金和持有成本在月末结算。</p>':''}</div><div class="v242actions"><button id="v242Holdings">查看房产持仓</button>
    <button id="v242Back">返回房产列表</button></div>`;
    content.querySelector('#v242Holdings').onclick=holdings;
    content.querySelector('#v242Back').onclick=list;
