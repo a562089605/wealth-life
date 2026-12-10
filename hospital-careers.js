@@ -1,7 +1,7 @@
 // Approved hospital career artwork and image-space hit targets.
 window.HospitalCareers=(()=>{
  const roles={
-  doctor:{label:'医生',english:'Doctor',age:60,jobs:['住院医师 / Resident','医生']},
+  doctor:{label:'医生',english:'Doctor',age:26,jobs:['住院医师 / Resident','医生']},
   nurse:{label:'护士',english:'Nurse',age:22,jobs:['注册护士 RN','护士']},
   'rehab-therapist':{label:'康复治疗师',english:'Rehabilitation Therapist',age:24,jobs:['康复治疗师']}
  };
