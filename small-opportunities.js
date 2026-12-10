@@ -1,4 +1,9 @@
 const SMALL_OPPORTUNITY_RULES={
+ 'dryer-partnership':{cost:500,hours:0,monthly:40,workHours:0,certain:true,once:true},
+ 'community-lockers':{cost:360,hours:2,monthly:25,workHours:0,certain:true,once:true},
+ 'apartment-coffee':{cost:600,hours:0,monthly:55,workHours:3,certain:true,once:true,closeAfterMisses:true},
+ 'market-tents':{cost:6000,hours:8,monthly:1000,workHours:0,certain:true,once:true},
+
  'ice-cream-freezer':{cost:240,hours:2,monthly:20,workHours:0,certain:true,once:true},
  'breakfast-pickup':{cost:180,hours:0,monthly:35,workHours:2,certain:true,once:true},
  'flower-stand':{cost:220,hours:0,monthly:40,workHours:2,certain:true,once:true,closeAfterMisses:true},
@@ -127,6 +132,7 @@ function showApprovedOpportunity(card,message){
 }
 function openSmallOpportunity(move,offer,project,message=''){
  const id=project.id,rules=SMALL_OPPORTUNITY_RULES[id],owner=state,chosenSlot=slot;
+ const deckTitle=offer.deck==='big'?'大机会':'小机会';
  const valid=()=>owner===state&&chosenSlot===slot&&townOpportunityMove()===move&&move.offers===offer&&!offer.resolved;
  const shortfall=rules.cost>0?roundCash(rules.cost-state.cash):0,block=smallOpportunityBlock(rules);
  const unavailable=!smallOpportunityAvailable(id);
@@ -156,7 +162,7 @@ function openSmallOpportunity(move,offer,project,message=''){
   const base=SMALL_OPPORTUNITY_CARDS[id][success?'success':'failure'];
   const card={...base,rows:[...base.rows]};
   if(result.xp)card.rows.push(['手冲咖啡经验','+'+result.xp.gain+' XP','energy'],['服务经验','+'+result.xp.service+' XP','happiness']);
-  smallOpportunityDisplay('小机会',card,[['继续',finish,true]]);
+  smallOpportunityDisplay(deckTitle,card,[['继续',finish,true]]);
  };
  const actions=[[SMALL_OPPORTUNITY_CARDS[id].main.action??(id==='pet-photos'?'去帮忙布置':id==='bakery-bulk'?'接下这条配送线':id==='resale'?'确认出资':id==='sound'?'确认出资':'确认参与'),settle,true,shortfall>0||!!block||unavailable]];
  if(shortfall>0)actions.push(['申请贷款',()=>{
@@ -171,7 +177,7 @@ function openSmallOpportunity(move,offer,project,message=''){
  const card=rules.deferred?{...base,body:base.body+' 本月月底结算。'}:rules.coffee?{...base,rows:[...base.rows,
   ['客流好 · 手冲与服务','+5／+4 XP','happiness'],
   ['客流冷清 · 手冲与服务','+3／+2 XP','happiness']]}:base;
- smallOpportunityDisplay('小机会',card,actions,message||block||(unavailable?'已经持有该项目。':''));
+ smallOpportunityDisplay(deckTitle,card,actions,message||block||(unavailable?'已经持有该项目。':''));
 }
 function smallOpportunityCredit(s,settlement,id,amount){
  townProjectCredit(s,id,amount,s.month,SMALL_OPPORTUNITY_CARDS[id].main.title);

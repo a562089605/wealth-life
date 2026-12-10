@@ -1,4 +1,9 @@
 const SMALL_OPPORTUNITY_CARDS={
+ "dryer-partnership":{"main":{"title":"合伙添置烘干机","action":"确认合伙","art":"dryer-partnership-approved.png","approved":[9,55,86,96]},"success":{"title":"合伙添置烘干机已确认","body":"次月起开始结算。","rows":[["已支付","$500","cash"],["次月起每月收入","$40","cash"]]}},
+ "community-lockers":{"main":{"title":"社区储物柜出租","action":"买入并出租","art":"community-lockers-approved.png","approved":[6,55,86,96]},"success":{"title":"社区储物柜出租已确认","body":"次月起开始结算。","rows":[["已支付","$360","cash"],["次月起每月收入","$25","cash"],["本次耗时","2 小时","hours"]]}},
+ "apartment-coffee":{"main":{"title":"公寓自助咖啡机","action":"开设咖啡点","art":"apartment-coffee-approved.png","approved":[8,56,87,97]},"success":{"title":"公寓自助咖啡机已确认","body":"次月起开始结算。","rows":[["已支付","$600","cash"],["次月起每月收入","$55","cash"],["每月经营时间","3 小时","hours"]]}},
+ "market-tents":{"main":{"title":"农贸市场帐篷出租","action":"订购并出租","art":"market-tents-approved.png","approved":[10,56,86,95]},"success":{"title":"农贸市场帐篷出租已确认","body":"次月起开始结算。","rows":[["已支付","$6,000","cash"],["次月起每月收入","$1,000","cash"],["本次耗时","8 小时","hours"]]}},
+
  "ice-cream-freezer":{"main":{"title":"网红雪糕冷柜出租","action":"买入并出租","art":"ice-cream-freezer-approved.png","approved":[7,49,86.5,95]},"success":{"title":"网红雪糕冷柜出租已确认","body":"次月起开始结算。","rows":[["已支付","$240","cash"],["次月起每月收入","$20","cash"],["本次耗时","2 小时","hours"]]}},
  "breakfast-pickup":{"main":{"title":"社区早餐自提点","action":"开办自提点","art":"breakfast-pickup-approved.png","approved":[5,50,85,95]},"success":{"title":"社区早餐自提点已确认","body":"次月起开始结算。","rows":[["已支付","$180","cash"],["次月起每月收入","$35","cash"],["每月经营时间","2 小时","hours"]]}},
  "flower-stand":{"main":{"title":"社区自助花摊","action":"开办花摊","art":"flower-stand-approved.png","approved":[10,50,86,95]},"success":{"title":"社区自助花摊已确认","body":"次月起开始结算。","rows":[["已支付","$220","cash"],["次月起每月收入","$40","cash"],["每月经营时间","2 小时","hours"]]}},
