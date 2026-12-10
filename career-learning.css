@@ -1252,9 +1252,9 @@ body.career-pages-open{overflow:hidden}.career-overlay{position:fixed;inset:0;z-
  position: absolute;
  z-index: 2;
  inset: 0;
- border: solid transparent;
- border-width: 0 1.56cqw;
- border-image: url("./assets/career-crayon/profile-header.webp") 75 16 12 16 / 0 1.56cqw / 0 round;
+ background:
+  url("./assets/career-crayon/profile-side-left.webp") left top / 2.34375% auto repeat-y,
+  url("./assets/career-crayon/profile-side-right.webp") right top / 2.34375% auto repeat-y;
  pointer-events: none;
 }
 
