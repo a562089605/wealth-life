@@ -85,7 +85,14 @@
   const forest=forestActivities.has(kind);
   ctx.paper.classList.add('relationship-interaction','relationship-confirm');
   if(forest)ctx.paper.classList.add('relationship-forest-activity');
-  ctx.paper.append(illustration(actionArt[kind]),node('p',p.name+' · '+label(p),'relationship-subtitle'),resources(q,forest));
+  const art=illustration(actionArt[kind]),subtitle=node('p',p.name+' · '+label(p),'relationship-subtitle');
+  if(kind==='chat'){
+   ctx.paper.classList.add('relationship-chat-paper');
+   ctx.paper.append(subtitle,art);
+  }else{
+   ctx.paper.append(art,subtitle);
+  }
+  ctx.paper.append(resources(q,forest));
   if(!q.ok)ctx.paper.append(node('p',q.reason,'relationship-reason'));
   const confirm=()=>execute(ctx,kind,ids,token);
   ctx.paper.append(forest?forestAction(ctx,'确认'+name,kind,confirm,!q.ok):ctx.button('确认'+name,confirm,'relationship-primary',!q.ok),
