@@ -124,7 +124,7 @@
   render();
  }
  function detail(id){const p=person(id);if(!p)return contacts();const ctx=panel(p.name,contacts);
-  ctx.paper.classList.add('relationship-detail','relationship-interaction','relationship-crayon','relationship-forest-detail');
+  ctx.paper.classList.add('relationship-detail','relationship-interaction','relationship-crayon','relationship-forest-detail','relationship-paper-detail');
   const heading=ctx.paper.querySelector('h1'),hero=node('div',null,'relationship-detail-hero');
   const identity=node('div',null,'relationship-detail-identity');
   heading.before(hero);

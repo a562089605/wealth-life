@@ -1089,3 +1089,71 @@
  color:#234c31;background-color:#ffd260;border-color:#d6a044;
  box-shadow:inset 0 -2px 0 #d398355e;
 }
+
+/* Contact details use the same paper and warm palette as the directory. */
+.relationship-overlay:has(.relationship-paper-detail){align-items:flex-start;overflow-y:auto;padding:12px 7px}
+.relationship-overlay .relationship-paper.relationship-forest-detail.relationship-paper-detail{
+ display:block;box-sizing:border-box;width:min(100%,440px);max-height:none;min-height:0;overflow:visible;
+ margin:0 auto;padding:13px;
+ border:0;border-radius:22px;color:#234c31;
+ background:#fff7e6 url("assets/finance/paper.webp") center;
+ background-blend-mode:luminosity;box-shadow:0 4px 12px #4e381326;
+}
+.relationship-paper-detail > header{height:0;position:relative;z-index:2}
+.relationship-paper-detail > header .relationship-tag{display:none}
+.relationship-paper-detail > header .relationship-close{position:absolute;top:-4px;right:-4px;width:32px;height:32px;min-height:0;padding:0;border:0;background:#fff5df;box-shadow:none}
+.relationship-paper-detail.relationship-forest-detail .relationship-detail-hero{
+ position:relative;display:flex;align-items:center;justify-content:center;gap:14px;
+ min-height:100px;margin:0 0 6px;padding:7px 34px 7px 10px;
+ background:#f8e7bc url("assets/finance/paper.webp") center;background-blend-mode:multiply;
+ border:0;border-radius:9% 15% 10% 13% / 33% 25% 29% 26%;
+}
+.relationship-paper-detail .relationship-detail-hero::after{
+ content:"";position:absolute;right:5%;bottom:9px;width:41px;height:26px;
+ background:url("assets/approved-skills/crayon-b/leaf.webp") center/contain no-repeat;
+}
+.relationship-paper-detail.relationship-forest-detail .relationship-detail-hero .relationship-avatar{width:76px;height:76px;border:2px solid #c79e56}
+.relationship-paper-detail.relationship-forest-detail .relationship-detail-identity h1{color:#234c31;overflow-wrap:anywhere}
+.relationship-paper-detail.relationship-forest-detail .relationship-detail-identity{min-width:0}
+.relationship-paper-detail.relationship-forest-detail .relationship-ribbon{background:none;padding:0;color:#365439;box-shadow:none}
+.relationship-paper-detail.relationship-forest-detail .relationship-profile{margin:0;padding:8px 10px;border:0;box-shadow:none;background:none;gap:7px 12px}
+.relationship-paper-detail .relationship-profile dt{color:#284b32}
+.relationship-paper-detail .relationship-profile dd{color:#42583b}
+.relationship-paper-detail.relationship-forest-detail .relationship-meter{background:#eee6ba;border:0;margin:0;padding:7px 10px}
+.relationship-paper-detail.relationship-forest-detail .relationship-detail-actions-heading{margin:8px 0 5px}
+.relationship-paper-detail .relationship-detail-actions-heading .relationship-note{margin:2px 0;color:#49603b}
+.relationship-paper-detail.relationship-forest-detail .relationship-option,
+.relationship-paper-detail.relationship-forest-detail .relationship-primary{
+ display:grid;grid-template-columns:51px minmax(0,1fr) auto;gap:9px;align-items:center;
+ width:100%;min-height:52px;margin:4px 0;padding:4px 9px;text-align:left;
+ background:#f9e9bf url("assets/finance/paper.webp") center;background-blend-mode:multiply;
+ color:#234c31;border:0;border-radius:11% 8% 9% 10% / 29% 36% 31% 39%;box-shadow:none;
+}
+.relationship-paper-detail.relationship-forest-detail .relationship-option:nth-of-type(even){background-color:#faedca}
+.relationship-paper-detail .relationship-option .relationship-option-art{width:50px;height:42px;border:0;border-radius:0;box-shadow:none;mix-blend-mode:multiply;mask-image:radial-gradient(ellipse,#000 48%,transparent 75%)}
+.relationship-paper-detail.relationship-forest-detail .relationship-option strong{font-size:20px}
+.relationship-paper-detail .relationship-option small{color:#465b3e}
+.relationship-paper-detail.relationship-forest-detail .relationship-primary{display:block;text-align:center;background-color:#eee7c7;min-height:38px}
+.relationship-paper-detail.relationship-forest-detail .relationship-primary:disabled{color:#596348;opacity:.76}
+.relationship-paper-detail.relationship-forest-detail .relationship-reason{margin:0 0 2px 10px}
+.relationship-paper-detail.relationship-forest-detail .relationship-secondary{
+ display:block;width:77%;min-height:42px;margin:9px auto 0;padding:3px 12px;text-align:center;
+ border:1px solid #d6a044;border-radius:23px;
+ background:#ffd260 url("assets/finance/paper.webp") center;background-blend-mode:multiply;
+ box-shadow:inset 0 -2px #d398355e;color:#234c31;
+}
+.relationship-paper-detail.relationship-forest-detail .relationship-secondary::before{display:none}
+.relationship-paper-detail.relationship-forest-detail .relationship-primary:disabled{
+ background:#eee7c7 url("assets/finance/paper.webp") center;
+ background-blend-mode:multiply;color:#57604a;opacity:1;
+}
+.relationship-paper-detail.relationship-forest-detail .relationship-detail-identity .relationship-ribbon {
+ background:#dce9a5;
+ padding:0 7px;
+}
+.relationship-paper-detail.relationship-forest-detail .relationship-option.walk:not(:disabled) {
+ background-color:#eef0d1;
+}
+.relationship-paper-detail.relationship-forest-detail .relationship-option:disabled {
+ background-color:#eee7d9;
+}
