@@ -5,6 +5,14 @@
 .room-screen #game>:not(#roomView):not(.event):not(#eventBackdrop){display:none!important}
 .room-screen #game>.event:not(.event-active){display:none!important}
 .room-screen #roomView:not([hidden]){position:fixed;inset:0;display:flex!important;align-items:flex-start;justify-content:center;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);box-sizing:border-box;background:none;overflow-y:auto;overscroll-behavior:contain}
+/* Soften the lower edge where the room scrolls into the phone safe area. */
+@media (max-width:480px){
+ .room-screen #roomView:not([hidden]){
+  --room-edge-fade:24px;
+  padding-bottom:calc(env(safe-area-inset-bottom,0px) + var(--room-edge-fade));
+  mask-image:linear-gradient(to bottom,#000 0 calc(100% - env(safe-area-inset-bottom,0px) - var(--room-edge-fade)),transparent calc(100% - env(safe-area-inset-bottom,0px)));
+ }
+}
 #roomView[hidden]{display:none!important}
 .room-canvas{position:relative;aspect-ratio:853/1844;width:min(100%,480px);flex:none}
 .room-canvas>img{display:block;width:100%;height:auto}
