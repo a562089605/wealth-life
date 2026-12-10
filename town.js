@@ -71,12 +71,15 @@ function renderTown(){
  $('wlFreeTimeValue').textContent=currentCareerTime().free+'h';
  const locked=townPending()||townAnimating||state.gameOver?.final;
  const die=last?.die||1;
- const pawnArt=globalThis.SchoolCareer?.role(state.job) ? 'teacher.webp'
+ const hospitalRole=window.HospitalCareers.roleFor(state.job);
+ const pawnArt=hospitalRole?'hospital-'+hospitalRole+'.webp'
+  : globalThis.SchoolCareer?.role(state.job) ? 'teacher.webp'
   : coffeeSalaryRole(state.job)==='barista' ? 'barista.webp' : null;
+ const hospitalPawn=hospitalRole?'<img src="'+TOWN_ART+pawnArt+'" alt="">':'●';
  if(onFastBoard()){
   box.innerHTML=`<div class="town-map-scene town-stepping-board fast-track-board">
    <img src="assets/finance/fast-track-board-no-pawn.webp" alt="快车道环形地图，设有投资、资产管理、梦想和结算格">
-   <span class="town-pawn fast-track-pawn" data-town-pawn style="left:${pos.x}%;top:${pos.y}%" aria-label="当前位置第${t.position+1}格">●</span>
+   <span class="town-pawn fast-track-pawn${hospitalRole?' fast-track-hospital-pawn':''}" data-town-pawn style="left:${pos.x}%;top:${pos.y}%" aria-label="当前位置第${t.position+1}格">${hospitalPawn}</span>
    <img class="town-flight-die" data-town-flight alt="" hidden>
    <button type="button" class="fast-board-roll" data-town="roll" aria-label="掷骰子" ${locked?'disabled':''}></button>
    <button type="button" class="fast-board-return" data-town="fast-return" aria-label="返回小镇" ${locked?'disabled':''}></button>
@@ -391,7 +394,7 @@ const townFinishBefore=finish;finish=function(){townFinishBefore();if(!townEnabl
 const townMonthlyEventBefore=monthlyEvent;monthlyEvent=function(){if(townEnabled()){finish();return}townMonthlyEventBefore()};
 const townSettlementBefore=settleMonth;settleMonth=function(){if(townEnabled()){const move=state.town?.movement;if(!move||move.resolved||!move.payExpected||state.month>=move.payExpected)return}townSettlementBefore()};
 const townOpenBefore=openGame;openGame=function(){townVisible=!!state.townMode;townOpenBefore();if(townEnabled()&&townPending()){if(state.roomLocation==='home'&&window.leaveTownRoom){townVisible=false;return window.leaveTownRoom();}if(townHousingBlocked())return;clearModals();resumeTownMove()}};
-const townShowBefore=showEvent;showEvent=function(type,title,desc,data=[],actions=[]){if(type==='读档成功'&&townEnabled()&&townPending())return;if(type==='START'){type='小镇起点';desc=state.job?'初始现金 $10,000.00，已入职咖啡师。先确认住房，再安排本月生活、工作与学习；工资月末到账，不提前发放。':'初始现金 $10,000.00。先确认住房，再安排本月工作与学习。';actions=[['进入起步小镇',townStart,true],['开始本月安排',()=>{state.townMode=false;townVisible=false;clearModals();startV24Turn(false)},false]]}townShowBefore(type,title,desc,data,actions)};
+const townShowBefore=showEvent;showEvent=function(type,title,desc,data=[],actions=[]){if(type==='读档成功'&&townEnabled()&&townPending())return;if(type==='START'){type='小镇起点';desc=state.job?'初始现金 $10,000.00，'+(isCoffeeRole(state.job)?'已入职咖啡师。':'开局已入职。')+'先确认住房，再安排本月生活、工作与学习；工资月末到账，不提前发放。':'初始现金 $10,000.00。先确认住房，再安排本月工作与学习。';actions=[['进入起步小镇',townStart,true],['开始本月安排',()=>{state.townMode=false;townVisible=false;clearModals();startV24Turn(false)},false]]}townShowBefore(type,title,desc,data,actions)};
 for(const id of ['qOverview','qCareer','qLife','qAssets']){const previous=$(id).onclick;$(id).onclick=()=>{townVisible=false;document.body.classList.remove('town-map');previous?.()}}
 $('qNext').onclick=$('hubNext').onclick=()=>townEnabled()?showTown():continueLife();
 $('wlResume').onclick=()=>{$('wlCloseMenu').click();if(townEnabled())showTown();else continueLife()};
@@ -411,6 +414,7 @@ townPaydayStyles.textContent=`
 #townView .fast-board-return{left:64%;width:29%}
 #townView .fast-track-board>button:focus-visible{outline:3px solid #315139}
 #townView .fast-track-board>.fast-track-pawn{width:5%;height:auto;aspect-ratio:1;background:#fff2c1;border:2px solid #294b34;border-radius:50%;display:grid;place-items:center;color:#315139;z-index:2;transform:translate(-50%,-50%)}
+#townView .fast-track-board>.fast-track-hospital-pawn{aspect-ratio:auto;background:none;border:0;border-radius:0;transform:translate(-50%,-96%)}
 #townView .town-asset-controls {display:flex;justify-content:center;padding:6px 0 12px;}
 #townView .town-asset-controls button {min-height:44px;padding:5px 16px;border:1px solid #b8ae85;border-radius:999px;background:#fbf2d8;color:#284836;font-size:.86rem;}
 

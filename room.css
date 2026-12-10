@@ -175,3 +175,15 @@
  color:#254b35;
  font:700 clamp(15px,4cqw,20px)/1 WealthHand,KaiTi,serif;
 }
+
+/* Hospital rooms carry approved illustrated controls; real buttons follow their image coordinates. */
+#roomView.room-hospital .room-canvas{aspect-ratio:var(--hospital-room-ratio)}
+#roomView.room-hospital .room-date{background:#fff0d5;border-radius:5cqw}
+#roomView.room-hospital .room-date::before{display:none}
+#roomView.room-hospital .room-date strong{font-size:4.8cqw}
+#roomView.room-hospital .room-date span{font-size:3.1cqw}
+#roomView.room-hospital .room-status{top:12%}
+#roomView.room-hospital .room-canvas .room-menu{
+ min-width:44px;min-height:44px;padding:0;border:0;background:transparent;color:transparent;font-size:0
+}
+#roomView.room-hospital .room-menu:focus-visible{outline:3px solid #285d41}

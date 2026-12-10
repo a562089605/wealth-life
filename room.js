@@ -46,6 +46,12 @@
    el('game').append(box);
   }
   const apartment=state.housing==='rent1',studio=state.housing==='studio',shared=state.housing==='shared',family=state.housing==='family';
+  const hospitalRoom=window.HospitalCareers.roomFor(state.job,state.housing);
+  const hadHospitalRoom=box.classList.contains('room-hospital');
+  box.classList.toggle('room-hospital',!!hospitalRoom);
+  if(hospitalRoom||hadHospitalRoom)window.HospitalCareers.positionRoom(box,hospitalRoom);
+  if(hospitalRoom)box.style.setProperty('--hospital-room-ratio',hospitalRoom.width+'/'+hospitalRoom.height);
+  else box.style.removeProperty('--hospital-room-ratio');
   const school=!!window.SchoolCareer?.role(state.job);
   const schoolApartment=school&&apartment;
   const teacherRoom=school&&Object.hasOwn(teacherRooms,state.housing)?teacherRooms[state.housing]:null;
@@ -59,10 +65,10 @@
   box.classList.toggle('room-family',family);
   const img=box.querySelector('.room-canvas>img');
   // Use the approved corgi scene as the default art without selecting housing.
-  const src=teacherRoom?.art??(schoolApartment?'assets/school-career/teacher-apartment.webp':window.roomArtworkForHousing(state.housing));
+  const src=hospitalRoom?.art??teacherRoom?.art??(schoolApartment?'assets/school-career/teacher-apartment.webp':window.roomArtworkForHousing(state.housing));
   if(img.getAttribute('src')!==src)img.setAttribute('src',src);
-  img.width=teacherRoom?.width??(family?935:853);img.height=teacherRoom?.height??(family?1683:1844);
-  img.alt=teacherRoom?'暖色蜡笔插画：小学教师在房间阅读，柯基在地毯上休息。':'温暖的手绘房间：人物在沙发阅读，柯基在地毯上休息。';
+  img.width=hospitalRoom?.width??teacherRoom?.width??(family?935:853);img.height=hospitalRoom?.height??teacherRoom?.height??(family?1683:1844);
+  img.alt=hospitalRoom?'医院职业住房插画。':teacherRoom?'暖色蜡笔插画：小学教师在房间阅读，柯基在地毯上休息。':'温暖的手绘房间：人物在沙发阅读，柯基在地毯上休息。';
   box.classList.toggle('room-default',!(apartment||studio||shared||family));
   el('roomHousingTitle').textContent=(family?'与家人同住':shared?'合租':studio?'Studio':apartment?'小公寓':'房屋')+' · 本月安排';
   const values=[priceText(state.cash),state.happiness??0,state.stress??0,currentCareerTime().free+'小时',state.energy??0];

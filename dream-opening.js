@@ -39,7 +39,7 @@
   };
   const title=make('h2','选择你的梦想');
   title.id='dreamOpeningTitle';
-  const heading=make('p','已选职业：'+JOBS[career.value][0].split(' ')[0],'dream-career');
+  const heading=make('p','已选职业：'+(window.HospitalCareers.byId(career.value)?.label??JOBS[career.value][0].split(' ')[0]),'dream-career');
   const list=make('fieldset','','dream-options');
   list.append(make('legend','梦想及所需资金','dream-sr'));
   for(const [id,goal] of Object.entries(DreamGoals.goals)){

@@ -202,7 +202,7 @@ const monthlyShow=showEvent;
 showEvent=function(type,title,desc,data=[],actions=[]){
  if(type==='START'){
   restoreMonthlyPlay();type='月度起点';
-  desc=state.job?'初始现金 $10,000.00，已入职咖啡师。先选择住房，再安排本月生活；工资月末到账。':'初始现金 $10,000.00。先选择住房，再安排本月生活和工作。每次只结算一个月，所有消费确认后才付款。';
+  desc=state.job?'初始现金 $10,000.00，'+(isCoffeeRole(state.job)?'已入职咖啡师。':'开局已入职。')+'先选择住房，再安排本月生活；工资月末到账。':'初始现金 $10,000.00。先选择住房，再安排本月生活和工作。每次只结算一个月，所有消费确认后才付款。';
   actions=[['开始本月安排',()=>{clearModals();startV24Turn(false)},true]];
  }
  monthlyShow(type,title,desc,data,actions);

@@ -127,7 +127,22 @@
     render();management('本次课程已保存。',back);
    }});
  }
- function career(){if(SchoolCareer.role(state.job)){if(showReadySchoolPromotion(schoolWork))return;return schoolWork();}coffeeCareerData();const k=R.role(state.job),p=panel('我的职业','career',room,state.month,true),work=p.box('工作'),x=coffeeMonthlyIncome();work.classList.add('career-job-summary');p.row(work,'岗位',state.job||'未就业');p.row(work,'工资',money(x?.baseWages??(state.job&&!state.retired&&!state.unemployedMonths?state.salary:0))+'/月');p.row(work,'时间',state.job&&!state.retired?(state.workHoursPerWeek||R.roles[k]?.weekly||40)+'小时/周':'—');p.row(work,'小费',money(x?.baseTips||0)+'/月');
+ function hospitalCareer(id){
+  const role=window.HospitalCareers.byId(id),p=panel('我的职业','career',room,state.month,true);
+  p.section.classList.remove('career-cafe-home');
+  p.section.querySelector('.career-scene img').src=window.HospitalCareers.path(id,'portrait');
+  const work=p.box('工作'),time=currentCareerTime();
+  p.row(work,'岗位',role.label);
+  p.row(work,'工资',money(state.retired||state.unemployedMonths?0:state.salary)+'/月');
+  p.row(work,'基础工时',time.weeklyHours+'小时/周');
+  p.row(work,'本月自由时间',time.free+'小时');
+  if(state.pendingJobChange)p.row(work,'下个月入职',state.pendingJobChange.offer.name);
+  p.button('查看其他工作机会',opportunities);
+  p.button(state.pendingResignation?'已安排下个月离职':'申请辞职',resignation,{disabled:!!state.retired});
+  p.button('返回房屋',room).classList.add('career-back');
+  window.showRoomBehindPanel?.();
+ }
+ function career(){const hospital=window.HospitalCareers.roleFor(state.job);if(hospital)return hospitalCareer(hospital);if(SchoolCareer.role(state.job)){if(showReadySchoolPromotion(schoolWork))return;return schoolWork();}coffeeCareerData();const k=R.role(state.job),p=panel('我的职业','career',room,state.month,true),work=p.box('工作'),x=coffeeMonthlyIncome();work.classList.add('career-job-summary');p.row(work,'岗位',state.job||'未就业');p.row(work,'工资',money(x?.baseWages??(state.job&&!state.retired&&!state.unemployedMonths?state.salary:0))+'/月');p.row(work,'时间',state.job&&!state.retired?(state.workHoursPerWeek||R.roles[k]?.weekly||40)+'小时/周':'—');p.row(work,'小费',money(x?.baseTips||0)+'/月');
   if(state.pendingJobChange)p.row(work,'下个月入职',state.pendingJobChange.offer.name);
   if(k==='manager')p.section.classList.add('career-store-manager');
   if(window.CafeEquityPages){
@@ -608,7 +623,7 @@
   return result;
  };
  const generalCareerMarket=openCareerMarket;
- function opportunities(){close();const offers=window.CafeEquity?.hasDelegatedControl(state)?CAREERS:CAREERS.filter(c=>c.acceptsGeneralDegree);return generalCareerMarket(offers,career);}
+ function opportunities(){close();const offers=window.CafeEquity?.hasDelegatedControl(state)?CAREERS:CAREERS.filter(c=>c.acceptsGeneralDegree||window.HospitalCareers.roleFor(state.job)&&window.HospitalCareers.roleFor(c.name));return generalCareerMarket(offers,career);}
  function adjustment(){return resignation();}
  function resignation(){const job=state.job,scheduled=state.pendingResignation,p=panel('辞职确认','resignation',career);p.content.append(node('p',job||'未就业'),node('h2','确定离开当前工作吗？'),node('p','本月仍正常结算应得工资，辞职从下个月开始生效。'),p.message);
   const keepsShares=window.CafeEquity?.position(state).some(a=>a.managing&&a.shares>0&&a.trade?.target!==0||a.trade?.buy&&a.trade.from===0);

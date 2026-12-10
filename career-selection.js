@@ -13,6 +13,17 @@
   .replace('咖啡师 <small>Barista</small>','小学教师 <small>Elementary Teacher</small>')
   .replace('20岁 · 高中学历','22岁 · 本科学历')
   .replace('基础年薪 $32,000.00 ＋ 浮动小费','基础年薪 '+teacherPay());
+ window.hospitalSelectionMarkup=function(id){
+  const role=window.HospitalCareers.byId(id),job=JOBS[id];
+  return window.coffeeSelectionMarkup()
+   .replace('assets/career/barista-character-20261101.webp',window.HospitalCareers.path(id,'portrait'))
+   .replace('width="1254" height="1254"','width="640" height="640"')
+   .replace('咖啡师小人物：丸子头、绿色围裙，双手捧着一杯拿铁',role.label+'职业小像')
+   .replace('咖啡师 <small>Barista</small>',role.label+' <small>'+role.english+'</small>')
+   .replace('20岁 · 高中学历',role.age+'岁 · '+EDU[job[5]].name)
+   .replace('基础年薪 $32,000.00 ＋ 浮动小费','基础年薪 '+money(job[1]))
+   .replace('<button type="button" data-career-selection="browse">浏览该职业 →</button>','');
+ };
  function teacherOverview(){
   return `<section id="careerSelection" class="teacher-overview" aria-label="小学教师职业总览">
    <img src="assets/school-career/teacher-overview.webp" width="1221" height="1289" alt="小学教师。22 岁，本科学历，开局已入职，初始现金 10,000 美元，无债务。税前年薪 50,400 美元，每月 4,200 美元，寒暑假照常发薪。正常教学月上班 160 小时，自由时间 100 小时。12 月寒假上班 96 小时，自由时间 164 小时。6、7 月暑假不上班，自由时间 260 小时。压力中等，收入稳定性高。职业技能为教学设计、沟通协调、学校管理。晋升路线为小学教师、资深小学教师、年级组长、副校长、校长。">
