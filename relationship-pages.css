@@ -1261,3 +1261,40 @@
  color:#415735;
  border-color:transparent;
 }
+
+/* Shared directory layout for every career. */
+.relationship-paper.relationship-directory.relationship-directory-paper {color:#24482e}
+.relationship-directory.relationship-directory-paper .relationship-contact-link {min-height:31px;display:flex;align-items:center;justify-content:center}
+.relationship-directory.relationship-directory-paper .relationship-meter {grid-template-columns:minmax(18px,84px) max-content}
+.relationship-paper.relationship-directory.relationship-directory-paper {
+ border:3px double #a07742;border-radius:17px;padding:8px 11px 13px;
+ background:#fff6e3 url("assets/finance/paper.webp") center;
+ display:flex;flex-direction:column;
+}
+.relationship-directory.relationship-directory-paper > header {order:0}
+.relationship-paper.relationship-directory.relationship-directory-paper > .relationship-subtitle {
+ position:static;transform:none;margin:2px auto 7px 3px;order:1;padding:3px 7px;background:#f4e5be;
+}
+.relationship-directory.relationship-directory-paper .relationship-directory-art {
+ order:2;width:100%;margin:0;aspect-ratio:2.25;mask-image:none;border:1px solid #bd9354;border-radius:8px;
+}
+.relationship-paper.relationship-directory.relationship-directory-paper > h1 {
+ order:3;position:static;transform:none;font-size:clamp(23px,7.2vw,34px);
+ margin:0 auto;padding:2px 6px;background:#f8e4ae;width:95%;max-width:none;border-radius:0 0 10px 10px;
+}
+.relationship-directory.relationship-directory-paper .relationship-list {order:4;gap:5px;margin:9px 0 3px}
+.relationship-directory.relationship-directory-paper .relationship-contact {
+ grid-template-columns:42px minmax(0,1fr) auto;
+ border:1px solid #d2b485;border-radius:8px;mask-image:none;background:#fff2d6;min-height:62px;
+}
+.relationship-directory.relationship-directory-paper .relationship-avatar:not(.large) {width:39px;height:39px}
+.relationship-directory.relationship-directory-paper .relationship-contact-text > strong {font-size:21px}
+.relationship-directory.relationship-directory-paper .relationship-contact-link {padding:0 6px;background:#f6e0a4;border-radius:6px}
+.relationship-paper.relationship-directory.relationship-directory-paper > .relationship-secondary {order:5;width:92%;border-radius:9px}
+.relationship-directory.relationship-interaction.relationship-directory-paper .relationship-contact:nth-child(n) {
+ border:1px solid #d2b485;border-radius:8px;background:#fff2d6;
+}
+.relationship-directory.relationship-interaction.relationship-directory-paper .relationship-contact-link {
+ background:#f6e0a4;border-radius:6px;
+}
+.relationship-directory-paper .relationship-empty {order:4}
