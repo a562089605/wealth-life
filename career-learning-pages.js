@@ -552,6 +552,7 @@
  function promotion(notice=''){if(typeof notice!=='string')notice='';coffeeCareerData();const next=R.next(state);if(!next)return career();const p=panel(next==='manager'?'晋升店长':'晋升值班主管',next==='manager'?'manager-promotion':'shift-promotion',career),box=p.box('晋升条件'),token=R.promotionToken(state),pending=state.coffee.progression.pending;
   p.section.classList.add('career-crayon-cards','career-crayon-promotion');
   const baristaPromotion=next==='shiftLead';
+  if(baristaPromotion)p.section.classList.add('career-barista-promotion');
   if(next==='manager')p.section.classList.add('career-manager-promotion');
   p.section.querySelector('.career-scene img').src='assets/promotion-crayon/'+next+'-scene.webp';
   function requirement(id,label,value,met){
@@ -597,6 +598,15 @@
   const cfg=R.roles[next],pay=p.box('晋升后待遇');p.row(pay,'岗位基础年薪',money(cfg.base));p.row(pay,'晋升后预计年薪',money(R.promotionAnnual(state,next)));const calendarMonth=coffeeCalendar().month,tips=next==='manager'?coffeeSeason(calendarMonth).tips*1.5:shiftBaseTips(calendarMonth);p.row(pay,'本季基础小费',money(tips)+'/月');if(next==='manager'){p.row(pay,'固定奖金',money(500)+'/月');pay.append(node('p','当月有缺席则无固定奖金，加班不能补回。','career-note'));}p.row(pay,'每周工作',cfg.weekly+'小时');p.row(pay,'基础自由时间',(260-R.monthlyHours(cfg.weekly))+'小时/月');
   p.content.append(p.message);p.message.textContent=notice||'';const miss=R.missing(state);p.button(pending?'已确认，下个月生效':miss.length?'条件尚未满足':'确认晋升，下个月生效',b=>{b.disabled=true;const r=R.promote(state,token,save);if(!r.ok){p.message.textContent=r.reason;b.disabled=false;return;}render();promotion('晋升安排已保存，下个月生效。');},{primary:true,disabled:!!pending||!!miss.length});p.button('返回我的职业',career).classList.add('career-back');compactCareer(p,true);
  }
+ const showCareerResult=showEvent;
+ showEvent=function(type,title,...args){
+  const result=showCareerResult(type,title,...args);
+  const heading=$('eventTitle'),modal=heading.closest('.event');
+  const matched=type==='CAREER'&&heading.textContent===title;
+  modal.classList.toggle('career-job-result',matched&&['求职成功','这次没有录取'].includes(title));
+  modal.classList.toggle('job-hired',matched&&title==='求职成功');
+  return result;
+ };
  const generalCareerMarket=openCareerMarket;
  function opportunities(){close();const offers=window.CafeEquity?.hasDelegatedControl(state)?CAREERS:CAREERS.filter(c=>c.acceptsGeneralDegree);return generalCareerMarket(offers,career);}
  function adjustment(){return resignation();}
@@ -605,37 +615,34 @@
   if(keepsShares)p.content.insertBefore(node('p','离职后保留门店股份和按股比分红的资格。已确认的首次入股照常交割，离职后由店长管理。'),p.message);
   p.button(scheduled?'已安排，下个月离职':'确认辞职',b=>{if(state.job!==job||!job||state.pendingJobChange||state.pendingResignation)return;b.disabled=true;const r=R.atomic(state,()=>{state.pendingResignation={from:job,requestedCycle:state.month,effectiveCycle:state.month+1};if(state.coffee?.progression)state.coffee.progression.pending=null;return {};},save);if(!r.ok){p.message.textContent=r.reason;b.disabled=false;return;}render();career();},{disabled:!!scheduled||!!state.pendingJobChange||!job});p.button(scheduled?'返回我的职业':'继续当前工作',career,{primary:true});compactCareer(p);
  }
- function paintArrivalIncome(p){
-  p.section.classList.add('career-arrival-income');
-  const paper=p.section.querySelector('.career-paper');
-  const scene=paper.querySelector('.career-scene');
+ function layoutCareerIncome(p,status,total,automatic){
+  const paper=p.section.querySelector('.career-paper'),scene=paper.querySelector('.career-scene');
+  const header=p.content.querySelector('header'),back=p.content.querySelector('.career-back');
+  header.append(p.content.querySelector('h1'));
+  header.classList.add('income-header');
+  if(automatic){
+   const close=header.querySelector('button');close.textContent='×';close.setAttribute('aria-label','返回房屋');
+  }
   scene.querySelector('img').src='assets/career-learning-20261115/income-crayon.webp';
-  const header=p.content.querySelector('header');
-  const title=p.content.querySelector('h1');
-  header.prepend(title);
-  const closeButton=header.querySelector('button');
-  closeButton.textContent='×';
-  closeButton.setAttribute('aria-label','返回房屋');
-  const back=p.content.querySelector('.career-back');
+  p.section.classList.add('income-redraw');
   paper.prepend(header);
-  p.content.prepend(scene);
-  paper.append(back);
-  p.content.tabIndex=0;
-  p.content.setAttribute('aria-label','职业收入明细');
-  closeButton.focus({preventScroll:true});
+  if(total){
+   const statusLabel=status.querySelector('p');
+   p.section.dataset.settled=String(statusLabel.textContent==='已结算');
+   statusLabel.className='income-state';
+   const summary=node('section',null,'income-summary');
+   summary.append(node('span','税前合计'),node('strong',money(total.amount)),statusLabel);
+   scene.after(summary);
+  }
+  paper.append(...p.content.children,back);
+  p.content.remove();
+  header.querySelector('button').focus({preventScroll:true});
  }
  function income(receipt=null,automatic=false){const settled=receipt||state.lastSettlement,hasActual=!!settled?.careerIncome,x=hasActual?settled.careerIncome:coffeeMonthlyIncome(),month=hasActual?settled.month-1:state.month,p=panel('本月职业收入','income-banner',automatic?room:career,month,automatic);
-  if(!automatic)p.section.classList.add('career-income-fixed');
-  const layout=automatic?paintArrivalIncome:compactCareer;
-  if(!x){p.content.append(node('p','本月没有职业收入记录。'));p.button(automatic?'返回房屋':'返回我的职业',automatic?room:career).classList.add('career-back');layout(p);return;}
-  if(automatic){
-   const total=node('div',null,'career-arrival-total');
-   total.append(node('span','税前合计'),node('strong',money(x.total)));
-   p.content.append(total);
-  }
-  const box=p.box('收入明细'),table=node('table',null,'career-income-table'),head=node('thead'),headRow=node('tr');table.setAttribute('aria-label',hasActual?'本月已结算职业收入':'本月预计职业收入');for(const label of ['项目','金额']){const th=node('th',label);th.scope='col';headRow.append(th);}head.append(headRow);table.append(head);const body=node('tbody');table.append(body);function entry(label,amount){const row=node('tr'),th=node('th',label);th.scope='row';row.append(th,node('td',money(amount)));body.append(row);}if(automatic)head.className='career-arrival-table-head';entry('基础工资',x.baseWages);entry('基础小费',x.baseTips);if(x.fixedBonus!=null)entry('固定奖金',x.fixedBonus);const eventWages=x.eventWages??x.extraWages;if(eventWages)entry(x.familyLeave?.hours?'工资调整（含请假）':x.eventId==='cut'&&eventWages<0?'排班工资调整':'加班工资',eventWages);if(x.eventBonus)entry('职业事件奖金',x.eventBonus);if(x.extraTips)entry('小费调整',x.extraTips);if(!automatic){const foot=node('tfoot'),sum=node('tr'),sumLabel=node('th','税前合计');sumLabel.scope='row';sum.append(sumLabel,node('td',money(x.total)));foot.append(sum);table.append(foot);}box.append(table);
+  if(!x){p.content.append(node('p','本月没有职业收入记录。'));p.button(automatic?'返回房屋':'返回我的职业',automatic?room:career).classList.add('career-back');layoutCareerIncome(p,null,null,automatic);return;}
+  const box=p.box('收入明细'),table=node('table',null,'career-income-table'),head=node('thead'),headRow=node('tr');table.setAttribute('aria-label',hasActual?'本月已结算职业收入':'本月预计职业收入');for(const label of ['项目','金额']){const th=node('th',label);th.scope='col';headRow.append(th);}head.append(headRow);table.append(head);const body=node('tbody');table.append(body);function entry(label,amount){const row=node('tr'),th=node('th',label);th.scope='row';row.append(th,node('td',money(amount)));body.append(row);}entry('基础工资',x.baseWages);entry('基础小费',x.baseTips);if(x.fixedBonus!=null)entry('固定奖金',x.fixedBonus);const eventWages=x.eventWages??x.extraWages;if(eventWages)entry(x.familyLeave?.hours?'工资调整（含请假）':x.eventId==='cut'&&eventWages<0?'排班工资调整':'加班工资',eventWages);if(x.eventBonus)entry('职业事件奖金',x.eventBonus);if(x.extraTips)entry('小费调整',x.extraTips);box.append(table);
   const status=p.box('结算状态');status.append(node('p',hasActual?'已结算':'待月末结算'),node('p',hasActual?'本月职业收入已按月末账单结算。':'这是本月预计收入，尚未到账。','career-note'));
-  const t=p.box('工作时间');p.row(t,'基础工时',x.baseWeeklyHours+'小时/周');p.row(t,'本月临时工时',(x.workHoursDelta>0?'+':'')+x.workHoursDelta+'小时');p.row(t,'本月自由时间',x.freeHours+'小时');p.button(automatic?'返回房屋':'返回我的职业',automatic?room:career).classList.add('career-back');layout(p);
+  const t=p.box('工作时间');p.row(t,'基础工时',x.baseWeeklyHours+'小时/周');p.row(t,'本月临时工时',(x.workHoursDelta>0?'+':'')+x.workHoursDelta+'小时');p.row(t,'本月自由时间',x.freeHours+'小时');p.button(automatic?'返回房屋':'返回我的职业',automatic?room:career).classList.add('career-back');layoutCareerIncome(p,status,{amount:x.total},automatic);
  }
  function afterArrival(){const a=state?.homeArrival,r=state?.careerLearning?.receipts?.[state?.month-1];if(!a||a.status!=='completed'||a.fromMonth!==state.month-1||!r||r.shown||state.requiredIncident||isRecoveryMonth(state)||state.gameOver?.final)return false;
   const result=R.atomic(state,()=>{r.shown=true;return {};},save);if(!result.ok)return false;income(r.settlement,true);return true;

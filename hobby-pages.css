@@ -389,3 +389,5 @@ body:has(#roomView:not([hidden])) .hobby-overlay.approved-skill-card {
  mask-image:none;
  mix-blend-mode:normal;
 }
+
+.career-service-detail .approved-skill-note{padding:9px 12px;color:#314a2b}

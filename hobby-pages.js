@@ -23,11 +23,12 @@
   ctx.button(skills?'返回房屋':'饮品制作专项',skills?room:()=>menu('specialist'));if(!skills)ctx.button('返回房屋',room);
  }
  function skill({id,title,back,backLabel,level,xp,max,progressText,stats=[],note,notice='',action,disabled=false,confirm}){
-  const ctx=panel(title,'assets/approved-skills/'+id+'.webp',back);
+  const ctx=panel(title,'assets/approved-skills/'+(id==='service'?'crayon-b/service':id)+'.webp',back);
   const {content}=ctx,section=content.closest('.hobby-overlay');
   section.classList.add('approved-skill-card');
   const experienceIcon={latte:'xp-latte',pourOver:'xp-pour',management:'xp-management'}[id];
-  if(experienceIcon)section.classList.add('career-texture');
+  if(experienceIcon||id==='service')section.classList.add('career-texture');
+  if(id==='service')section.classList.add('career-service-detail');
   window.showRoomBehindPanel?.();
   const header=content.querySelector('header');
   header.querySelector('button').textContent='← '+backLabel;

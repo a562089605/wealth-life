@@ -197,6 +197,65 @@
   });
   for(const panel of box.querySelectorAll(':scope > .career-event-effects'))formatBaristaEffects(panel,id);
  }
+ const fullBaristaFaces={
+  busy:{height:450,values:[[87,259,94,24],[191,259,94,24],[76,301,56,18],[203,301,51,18],[73,339,51,24],[195,342,70,23]],buttons:[[365,36],[403,36]]},
+  staff:{height:450,values:[[89,260,95,20],[199,260,81,20],[75,295,54,20],[213,298,51,16],[77,330,44,16],[202,329,65,18],[163,352,54,23]],buttons:[[379,33],[412,33]]},
+  departure:{height:450,values:[[90,258,96,22],[191,258,83,22],[65,295,65,20],[203,298,58,16],[73,328,46,19],[200,327,68,21],[163,352,55,22]],buttons:[[379,33],[412,33]]},
+  cut:{height:434,values:[[89,277,93,22],[185,275,105,25],[55,315,49,23],[151,315,41,23],[241,314,44,23]],buttons:[[346,41],[391,34]]}
+ };
+ function useFullBaristaFace(box,id){
+  const layout=fullBaristaFaces[id];
+  if(!layout)return;
+  const options=[...box.querySelectorAll('.career-event-option')];
+  const amounts=[...box.querySelectorAll('.career-event-option .career-event-effects strong')];
+  if(amounts.length!==layout.values.length||options.length!==layout.buttons.length||
+    options.some(option=>option.disabled||!option.querySelector('.barista-approved-button')))return;
+  const art=document.createElement('div');
+  art.className='c-artboard';
+  art.style.aspectRatio='300/'+layout.height;
+  art.style.setProperty('--c-original-art','url("assets/barista-painted/'+id+'.webp")');
+  const percent=(value,total)=>100*value/total+'%';
+  amounts.forEach((amount,index)=>{
+   const [x,y,w,h]=layout.values[index],value=amount.textContent.trim();
+   const label=document.createElement('span');
+   label.className='c-value';label.textContent=value;label.setAttribute('aria-hidden','true');
+   Object.assign(label.style,{left:percent(x,300),top:percent(y,layout.height),width:percent(w,300),
+    height:percent(h,layout.height),fontSize:Math.min(6.05,w/Math.max(4,value.length)*.49)+'cqw'});
+   art.append(label);
+  });
+  options.forEach((option,index)=>{
+   const [y,height]=layout.buttons[index];
+   option.style.top=percent(y,layout.height);
+   option.style.height=percent(height,layout.height);
+   for(const child of option.children)child.classList.add('c-hidden');
+   art.append(option);
+  });
+  box.querySelector('.career-event-hero').classList.add('c-hidden');
+  $('eventDesc').classList.add('c-hidden');
+  box.closest('.event').classList.add('c-source-face');
+  box.prepend(art);
+ }
+ function baristaPaperFilter(){
+  if(document.getElementById('tip-paper-key'))return;
+  const filter=document.createElement('div');
+  filter.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
+  filter.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true"><filter id="tip-paper-key" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 -5.4 0 4.05" result="paperKey"/><feComposite in="SourceGraphic" in2="paperKey" operator="in"/></filter></svg>';
+  document.body.append(filter);
+ }
+ function styleBaristaFollowup(box){
+  const option=box.querySelector('.career-event-option'),effects=box.querySelector(':scope > .career-event-effects');
+  if(!option?.querySelector('.barista-approved-button')||!effects)return;
+  option.classList.add('cut-option-redraw');
+  option.prepend(effects);
+  const crops=[
+   ['tip',[87,978,210,154]],['busy',[72,982,163,114]],
+   ['busy',[534,982,146,114]],['busy',[55,1109,173,136]]
+  ];
+  const icons=effects.querySelectorAll('i');
+  if(icons.length!==crops.length)return;
+  icons.forEach((icon,index)=>baristaArt(icon,...crops[index]));
+  baristaPaperFilter();
+ }
  const paintedIcons={
   coin:[61,847,195,114],time:[77,974,158,92],energy:[544,975,133,94],
   stress:[73,1084,152,101],service:[485,1083,161,102],trust:[111,1195,178,95]
@@ -246,6 +305,7 @@
     button(box,'确认结果',()=>settleCoffeeCutFollow(r.cycle));
    }
    paintBarista(box,'cut-followup');
+   if(!r.follow.settled)styleBaristaFollowup(box);
    return true;
   }
   const d=D['barista-'+r.eventId],box=screen(d.id,d.title,d.story||COFFEE_EVENTS[r.eventId].desc);
@@ -284,6 +344,8 @@
    }
   });
   if(paintedBarista[r.eventId])paintBarista(box,r.eventId);
+  if(r.eventId==='tip')baristaPaperFilter();
+  else useFullBaristaFace(box,r.eventId);
   if(r.eventId==='busy')box.querySelector('.career-event-option:not(:disabled)')?.focus({preventScroll:true});
   return true;
  }
@@ -419,6 +481,8 @@
   },true);
  }
  function restoreEventHeader(){
+  $('eventTitle').closest('.event').classList.remove('c-source-face');
+  $('eventDesc').classList.remove('c-hidden');
   const title=$('eventTitle'),modal=title.closest('.event');
   if(modal.classList.contains('manager-map-painted')){
    $('eventData').before(title,$('eventDesc'));

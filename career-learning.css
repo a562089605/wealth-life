@@ -1837,3 +1837,206 @@ body:has(#roomView:not([hidden])) .cafe-equity-purchase.career-overlay.career-fi
  background:linear-gradient(#3d5926b0,#405b28d6),url("./assets/finance/paper.webp") center;
  box-shadow:inset 0 0 0 1px #d6d4935c;
 }
+
+
+.career-barista-promotion.career-fixed .career-fixed-heading h1::before,
+.career-barista-promotion.career-fixed .career-fixed-heading h1::after {
+ background-image:url("./assets/approved-skills/crayon-b/leaf.webp");
+ mix-blend-mode:multiply;opacity:.65;filter:saturate(.68);
+}
+.career-barista-promotion.career-fixed .career-panel h2::before{content:none}
+.career-barista-promotion.career-fixed .career-panel h2{background:none;color:#35492b;gap:6px;padding:2px 4px;font-size:21px}
+.career-barista-promotion.career-fixed .career-heading-icon{opacity:.78;mix-blend-mode:multiply}
+.career-barista-promotion.career-fixed .career-heading-icon svg{filter:none;width:23px;height:23px}
+#game > .event.event-active:has(> #eventData > .jobs-art) {
+ color:#294832;
+ background:#fff1d4 url("/assets/finance/paper.webp") repeat;
+ border:1px solid #ad754a; border-radius:17px;
+ box-shadow:inset 0 0 0 4px #c7783130,inset 0 0 0 7px #fff2d6;
+}
+#game > .event.event-active:has(> #eventData > .jobs-art)::before,
+#game > .event.event-active:has(> #eventData > .jobs-art)::after {
+ content:"";position:absolute;inset:2px;pointer-events:none;
+ border:6px solid transparent;
+ border-image:url("/assets/career-crayon/profile-header.webp") 23 22 0 22 / 6px 6px 0 6px stretch;
+}
+#game > .event.event-active:has(> #eventData > .jobs-art)::after {
+ border-image:url("/assets/career-crayon/profile-footer.webp") 0 22 23 22 / 0 6px 6px 6px stretch;
+}
+#game :has(> #eventData > .jobs-art) #eventTitle {
+ font:750 28px/1.2 system-ui,sans-serif;color:#294832;text-shadow:none;
+ background:none;
+}
+#game :has(> #eventData > .jobs-art) .jobs-art {
+ aspect-ratio:2.75;height:auto;object-fit:cover;object-position:center;border-radius:13px;
+}
+#game :has(> #eventData > .jobs-art) .wl-panel:nth-child(n) {
+ display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center;
+ gap:6px 7px; padding:10px; text-align:left; border:1px solid #b18d5d;
+ border-radius:13px 11px 14px 11px; background:#fff2d8b0; box-shadow:none;
+}
+#game :has(> #eventData > .jobs-art) .wl-panel h3 {
+ font:750 clamp(14px,4.4vw,18px)/1.25 system-ui,sans-serif;
+ color:#294832;margin:0;
+}
+#game :has(> #eventData > .jobs-art) .wl-panel:nth-child(n) b {
+ font:700 clamp(12px,3.7vw,16px)/1.3 system-ui,sans-serif;
+ color:#3a5030;background:#e7eac8;padding:4px 7px;border-radius:999px;
+ white-space:nowrap;margin:0;
+}
+#game :has(> #eventData > .jobs-art) .wl-panel p {
+ grid-column:1/-1;margin:0;color:#4c543d;font:500 13px/1.55 system-ui,sans-serif;
+}
+#game :has(> #eventData > .jobs-art) .wl-panel p strong { display:block;font-weight:650;color:#805338; }
+#game :has(> #eventData > .jobs-art) .wl-panel p strong.eligible { color:#35552c; }
+#game :has(> #eventData > .jobs-art) .wl-panel button {
+ grid-column:1/-1;min-height:38px;
+}
+#game > .event.event-active:has(> #eventData > .jobs-art) #eventData .wl-panel button:disabled {
+ background:#eee6cf;color:#685d4a;border-color:#b5a589;opacity:1;
+}
+
+#game > .event.event-active:has(> #eventData > .jobs-art) .wl-panel:nth-child(n){
+ grid-template-columns:minmax(0,1fr);gap:4px;background:#fff1d6;border-color:#be9263;text-align:center;
+}
+#game > .event.event-active:has(> #eventData > .jobs-art) .wl-panel h3{font-size:20px}
+#game > .event.event-active:has(> #eventData > .jobs-art) .wl-panel:nth-child(n) b{
+ justify-self:center;background:none;color:#875535;padding:1px 4px;font-size:17px;
+}
+#game > .event.event-active:has(> #eventData > .jobs-art) .wl-panel p{border-top:1px dashed #c7a675;padding-top:5px}
+#game > .event.event-active.career-job-result {
+ position:relative; padding:18px; max-width:390px; color:#294832;
+ background:#fff1d4 url("/assets/finance/paper.webp") repeat;
+ border:1px solid #ad754a;border-radius:17px;
+ box-shadow:inset 0 0 0 4px #c7783130,inset 0 0 0 7px #fff2d6;
+}
+.career-job-result::before,.career-job-result::after {
+ content:"";position:absolute;inset:2px;pointer-events:none;
+ border:6px solid transparent;
+ border-image:url("/assets/career-crayon/profile-header.webp") 23 22 0 22 / 6px 6px 0 6px stretch;
+}
+.career-job-result::after {
+ border-image:url("/assets/career-crayon/profile-footer.webp") 0 22 23 22 / 0 6px 6px 6px stretch;
+}
+.career-job-result #eventType{display:none}
+.career-job-result #eventMonth{margin:auto;color:#586044}
+.career-job-result #eventClose{background:#fff4da!important;border-color:#aa8758!important;width:34px!important;height:34px!important;min-height:34px!important}
+.career-job-result #eventTitle{
+ display:flex;align-items:center;justify-content:center;gap:8px;
+ margin:12px 0 11px;text-align:center;color:#294832;
+ font:700 clamp(23px,7.5vw,32px)/1.2 WealthHand,'Ma Shan Zheng',sans-serif;
+}
+.career-job-result #eventTitle::before,.career-job-result #eventTitle::after{
+ content:"";width:30px;flex:none;aspect-ratio:1.53;
+ background:url("/assets/approved-skills/crayon-b/leaf.webp") center/contain no-repeat;
+ mix-blend-mode:multiply;opacity:.67;
+}
+.career-job-result #eventTitle::after{transform:scaleX(-1)}
+.career-job-result #eventDesc {
+ margin:8px 0 12px;padding:10px 12px;
+ border:1px solid #b99869;border-radius:12px 10px 12px 10px;
+ font:500 14px/1.6 system-ui,sans-serif;color:#48513b;background:#fff4dc9c;text-align:center;
+}
+.career-job-result.job-hired #eventDesc{background:#ecedceae;border-color:#a5ad7c}
+.career-job-result #eventData .box{
+ background:#fff1d5;border:1px solid #bb9767;border-radius:11px;
+ text-align:center;padding:9px;
+}
+.career-job-result #eventData .value{color:#805538;font-variant-numeric:tabular-nums}
+.career-job-result #actions button {
+ min-height:42px;border:1px solid #a58b50;border-radius:999px;color:#294832;background:#fff3d7;
+}
+.career-job-result #actions button:first-child{
+ background:#667747;color:#fff7de;border-color:#53623a;
+}
+#game > .event.event-active.career-job-result #actions {gap:8px}
+#game > .event.event-active.career-job-result #actions > button {
+ position:relative;
+ min-height:43px;
+ border:1px solid #ab8957;
+ border-radius:16px 13px 15px 13px;
+ background:#f8edce url("/assets/finance/paper.webp") center;
+ background-blend-mode:multiply;
+ color:#3e5236;
+ box-shadow:0 2px 0 #a17b4025;
+}
+#game > .event.event-active.career-job-result #actions > button:first-child {
+ color:#263d28;
+ border-color:#78834b;
+ background-color:#e2e7b8;
+ box-shadow:0 2px 0 #69784340;
+}
+#game > .event.event-active.career-job-result #actions > button::after {
+ content:"";
+ position:absolute;
+ inset:3px;
+ border:1px solid #94754365;
+ border-radius:12px 10px 11px 10px;
+ pointer-events:none;
+}
+#game > .event.event-active.career-job-result #actions > button:first-child::after {
+ border-color:#6a793d65;
+}
+.income-redraw .career-paper {
+ position:relative; width:min(100%,390px);max-height:none;  padding:14px; display:block;
+ border:1px solid #b37a48;border-radius:17px;color:#294832;
+ background:#fff1d4 url("/assets/finance/paper.webp") repeat;
+ box-shadow:inset 0 0 0 4px #c7783130,inset 0 0 0 7px #fff2d6;
+}
+.income-redraw .career-paper::before,.income-redraw .career-paper::after {
+ content:"";position:absolute;inset:2px;pointer-events:none;border:6px solid transparent;
+ border-image:url("/assets/career-crayon/profile-header.webp") 23 22 0 22 / 6px 6px 0 6px stretch;
+}
+.income-redraw .career-paper::after{
+ border-image:url("/assets/career-crayon/profile-footer.webp") 0 22 23 22 / 0 6px 6px 6px stretch;
+}
+.income-redraw .career-paper .income-header{
+ display:grid;grid-template-columns:1fr auto;gap:5px;position:static;padding:0;margin:0 0 8px;
+ border:0;background:none;align-items:center;
+ font:600 12px/1.4 system-ui,sans-serif;color:#586044;
+}
+.income-redraw .income-header button{
+ grid-column:1;grid-row:1;justify-self:start;border:1px solid #a98958;border-radius:999px;
+ padding:4px 10px;min-height:32px;background:#fff4dd;color:#354a32;
+}
+.income-redraw .income-header>span{grid-column:2;grid-row:1}
+.income-redraw .income-header h1{
+ display:flex;justify-content:center;align-items:center;gap:7px;grid-column:1/-1;grid-row:2;
+ margin:3px 0;text-align:center;color:#284631;font:700 clamp(23px,7vw,30px)/1.25 system-ui,sans-serif;
+}
+.income-redraw h1::before,.income-redraw h1::after{
+ content:"";flex:0 0 28px;aspect-ratio:1.53;opacity:.72;
+ background:url("/assets/approved-skills/crayon-b/leaf.webp") center/contain no-repeat;
+}
+.income-redraw h1::after{transform:scaleX(-1)}
+.income-redraw .career-paper .career-scene{height:auto;aspect-ratio:3.05;margin:0 0 9px;border-radius:12px;overflow:hidden}
+.income-redraw .career-paper .career-scene img{width:100%;height:100%;object-fit:cover;transform:none}
+.income-redraw .income-summary{
+ display:grid;grid-template-columns:1fr auto;gap:3px 8px;
+ align-items:center;margin:0 0 9px;padding:8px 11px;
+ background:#eef0cf;border:1px solid #a1a775;border-radius:13px 11px;
+ font:650 14px/1.4 system-ui,sans-serif;
+}
+.income-redraw .income-summary strong{grid-column:1;grid-row:2;font-size:clamp(22px,7vw,29px);white-space:nowrap;color:#294832}
+.income-redraw .income-summary .income-state{grid-column:2;grid-row:1/3;padding:4px 7px;border-radius:999px;background:#f7e8bc;color:#634c2d;font-size:12px}
+.income-redraw[data-settled="true"] .income-summary .income-state{background:#dce6b8;color:#345131}
+.income-redraw .career-paper .career-panel{
+ margin:0 0 7px;padding:7px 10px;border:1px solid #bf9e6e;border-radius:12px 10px;
+ background:#fff4dcaa;box-shadow:none;color:#294832;font:500 13px/1.45 system-ui,sans-serif;
+}
+.income-redraw .career-paper .career-panel h2{
+ font:750 15px/1.4 system-ui,sans-serif;color:#294832;margin:0 0 3px;padding:0;background:none;
+}
+.income-redraw .career-panel h2::before,.income-redraw .career-heading-icon{display:none}
+.income-redraw .career-panel p{margin:0}
+.income-redraw .career-income-table{width:100%;border-collapse:collapse;font:inherit}
+.income-redraw .career-income-table :is(th,td){padding:4px;border:0;border-bottom:1px dashed #c7ae82}
+.income-redraw .career-income-table :is(th,td):last-child,.income-redraw .career-row>span:last-child{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.income-redraw .career-paper .career-row{display:flex;justify-content:space-between;gap:5px;padding:3px 0;font:inherit}
+.income-redraw .career-paper .career-row>span:last-child{font:inherit}
+.income-redraw .career-paper .career-back{
+ display:block;width:100%;min-height:39px;margin:5px 0 0;padding:4px;
+ border:1px solid #77834d;border-radius:14px 12px;
+ background:#e3e8bd;color:#294832;box-shadow:inset 0 0 0 3px #fff6dd9c;
+ font:650 14px/1.4 system-ui,sans-serif;
+}

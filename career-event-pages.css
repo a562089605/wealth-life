@@ -1045,3 +1045,95 @@
 #game .barista-approved-card[data-barista-art="tip"] .career-event-effects > div:last-child {
  border-bottom:0;
 }
+
+#game > .event.event-active.c-source-face {
+ width:min(440px,calc(100vw - 12px));padding:0!important;border:0!important;
+ background:none;overflow:auto;
+}
+.c-source-face .c-artboard {
+ position:relative;aspect-ratio:1024/1536;container-type:inline-size;
+ background:url("/assets/barista-painted/busy.webp") center/100% 100% no-repeat;
+}
+.c-source-face .c-value {
+ position:absolute;display:grid;place-items:center;
+ border-radius:46% 44% 40% 42% / 36% 32% 39% 34%;
+ background:#f9e3a0;color:#0f321d;
+ font:900 6.05cqw/.95 system-ui,sans-serif;
+ font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+.c-source-face .c-value.c-small{font-size:5.5cqw}
+#game .c-source-face .c-artboard > .career-event-option {
+ position:absolute;display:block;margin:0;padding:0;border:none;background:none;
+ width:92%;height:8.4%;left:4%;border-radius:999px;
+}
+#game .c-source-face .c-artboard > .career-event-option:disabled {opacity:1;background:#fff6df99}
+#game .c-source-face .c-artboard > .career-event-option:focus-visible {outline:2px solid #315a34;outline-offset:-3px}
+.c-source-face .c-hidden {
+ position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%);
+}
+#game .c-source-face .c-artboard > .career-event-option:not(:disabled) {
+ background:transparent!important;box-shadow:none!important;
+}
+#game .c-source-face .c-artboard > .career-event-option::before,
+#game .c-source-face .c-artboard > .career-event-option::after {content:none!important}
+.c-source-face .c-artboard {background-image:var(--c-original-art)}
+.c-source-face .c-extra {display:flex;justify-content:space-around;gap:8px;padding:7px 9px;background:#fff1d8;color:#28482d;font:600 13px/1.3 system-ui,sans-serif}
+.c-source-face .c-extra span {display:grid;gap:2px;text-align:center}
+#game .barista-approved-card[data-barista-art="cut-followup"] .cut-option-redraw {
+ border:1.5px solid #a76c33;border-radius:16px 13px;
+ padding:7px;margin:6px 8px 0;background:#fff0cc url("/assets/finance/paper.webp") center;
+}
+#game .barista-approved-card[data-barista-art="cut-followup"] .cut-option-redraw .career-event-effects {
+ gap:4px 5px;padding:0 0 4px;
+}
+#game .barista-approved-card[data-barista-art="cut-followup"] .cut-option-redraw .barista-approved-pay {
+ background:#efdcaa70;border:1px solid #c29a5f;border-radius:9px;padding:5px;
+}
+#game .barista-approved-card[data-barista-art="cut-followup"] .cut-option-redraw .barista-option-label {
+ margin-top:2px;
+}
+#game .barista-approved-card[data-barista-art="cut-followup"] #eventDesc {
+ font:400 clamp(13px,4vw,16px)/1.45 system-ui,sans-serif;
+}
+#game .barista-approved-card[data-barista-art="cut-followup"] .cut-option-redraw .career-event-effects span {
+ font:550 clamp(10px,3.1vw,14px)/1.25 system-ui,sans-serif;
+}
+#game .barista-approved-card[data-barista-art="cut-followup"] .cut-option-redraw .career-event-effects strong {
+ font-variant-numeric:tabular-nums;white-space:nowrap;
+}
+#game .barista-approved-card[data-barista-art="cut-followup"] .cut-option-redraw .career-event-effects i {
+ width:clamp(34px,13vw,60px);
+ mask-image:none;
+ filter:url("#tip-paper-key");
+ mix-blend-mode:normal;
+}
+#game .barista-approved-card[data-barista-art="cut-followup"] .cut-option-redraw .barista-approved-pay {
+ grid-template-columns:clamp(34px,13vw,60px) repeat(2,minmax(0,1fr));
+}
+#game .barista-approved-card[data-barista-art="cut-followup"] .cut-option-redraw .barista-approved-pay {
+ background:none;border:0;border-bottom:1px solid #bd93485f;border-radius:0;
+ padding:3px 2px;
+}
+#game .barista-approved-card[data-barista-art="tip"] .career-event-effects {
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ position:relative;
+}
+#game .barista-approved-card[data-barista-art="tip"] .career-event-effects > div {
+ border-bottom:0!important;
+}
+#game .barista-approved-card[data-barista-art="tip"] .career-event-effects::after {
+ content:"";position:absolute;left:10px;right:10px;bottom:2px;
+ border-bottom:1px solid #bd93485f;pointer-events:none;
+}
+#game .barista-approved-card[data-barista-art="tip"] .career-event-effects i {
+ mask-image:radial-gradient(ellipse 70% 66% at 52% 54%,#000 54%,transparent 78%);
+}
+#game .barista-approved-card[data-barista-art="tip"] :is(#eventDesc,.career-event-effects span) {
+ font-family:"PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+ font-weight:400;
+}
+#game .barista-approved-card[data-barista-art="tip"] .career-event-effects i {
+ mask-image:none;
+ filter:url("#tip-paper-key");
+ mix-blend-mode:normal;
+}
