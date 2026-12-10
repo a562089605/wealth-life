@@ -938,3 +938,154 @@
  flex-direction:column;
  gap:0;
 }
+
+/* Relationship directory on a continuous illustrated paper panel. */
+.relationship-overlay:has(.relationship-directory){
+ align-items:flex-start;overflow-y:auto;padding:12px 7px;
+}
+.relationship-paper.relationship-directory {
+ box-sizing:border-box;width:min(100%,440px);min-height:0;max-height:none;
+ display:block;margin:0 auto;padding:13px 14px 14px;overflow:visible;
+ background:#fff4d9 url("assets/finance/paper.webp") center;border:4px double #b4864e;
+ border-radius:23px;box-shadow:0 12px 26px #49342029;color:#25472f;
+}
+.relationship-directory > header {position:relative;display:block;height:0}
+.relationship-directory > header .relationship-tag{display:none}
+.relationship-directory > header .relationship-close{
+ position:absolute;top:-2px;right:-2px;z-index:2;
+ width:37px;height:37px;min-height:0;padding:0;
+ border:1px solid #b29a64;background:#fff5da;
+ color:#325339;font:25px/1 system-ui,sans-serif;
+}
+.relationship-directory.relationship-interaction > h1{
+ display:flex;align-items:center;justify-content:center;gap:9px;
+ margin:1px 38px 3px;padding:0;color:#25472f;
+ white-space:nowrap;font:750 clamp(25px,8vw,38px)/1.14 WealthHand,serif;
+ text-align:center;
+}
+.relationship-directory > h1::before,.relationship-directory > h1::after {
+ content:"";display:block;flex:0 1 35px;min-width:16px;aspect-ratio:1.52;
+ background:url("assets/approved-skills/crayon-b/leaf.webp") center/contain no-repeat;
+}
+.relationship-directory > h1::after {transform:scaleX(-1)}
+.relationship-directory.relationship-interaction > .relationship-subtitle {
+ width:max-content;margin:6px auto 10px;padding:3px 10px;border-radius:12px;
+ background:#e2e7bd;color:#52613b;font:600 12px/1.2 system-ui,sans-serif;
+}
+.relationship-directory .relationship-directory-art {
+ width:100%;max-height:none;aspect-ratio:3.2;object-fit:cover;
+ border:1px solid #c9a56d;border-radius:13px;
+}
+.relationship-directory .relationship-list{
+ display:grid;gap:0;max-height:none;overflow:visible;scrollbar-gutter:auto;
+ margin:9px 0 11px;padding:0 2px;
+}
+.relationship-directory.relationship-interaction .relationship-contact {
+ display:grid;grid-template-columns:43px minmax(0,1fr) auto;
+ gap:9px;align-items:center;width:100%;min-height:70px;margin:0;padding:7px 1px;
+ border:0;border-bottom:1px solid #b69b6766;border-radius:0;background:none;box-shadow:none;
+ text-align:left;color:#26462e;
+}
+.relationship-directory.relationship-interaction .relationship-avatar:not(.large) {
+ width:43px;height:43px;border-color:#b69250;
+}
+.relationship-directory.relationship-interaction .relationship-contact-text {
+ display:grid;grid-template-columns:minmax(0,1fr);gap:3px;
+ align-content:center;min-width:0;
+}
+.relationship-directory .relationship-contact-text > strong {
+ min-width:0;overflow-wrap:anywhere;font:750 23px/1.08 WealthHand,serif;
+}
+.relationship-directory .relationship-contact-text > span {
+ font:600 12px/1.22 system-ui,sans-serif;
+ color:#586347;
+}
+.relationship-directory .relationship-meter {
+ display:grid;grid-template-columns:minmax(20px,90px) auto;justify-content:start;
+ align-items:center;gap:5px;margin:0;color:#4a603d;
+ font:600 10px/1.1 system-ui,sans-serif;
+}
+.relationship-directory .relationship-track {
+ height:8px;min-width:0;width:100%;background:#fff5dc;border:1px solid #a09162;
+}
+.relationship-directory .relationship-track i {background:#9aad66}
+.relationship-directory.relationship-interaction .relationship-contact-link{
+ width:auto;margin:0;padding:5px 6px;border:0;border-radius:11px;box-shadow:none;
+ background:#e8ebc6;color:#415638;font:700 14px/1.1 WealthHand,serif;white-space:nowrap;
+}
+.relationship-directory.relationship-interaction > .relationship-secondary{
+ position:relative;inset:auto;display:block;width:72%;min-height:44px;margin:10px auto 0;padding:4px 12px;
+ border:2px solid #9d7741;border-radius:23px;background:#f4ce75 url("assets/finance/paper.webp");
+ background-blend-mode:multiply;color:#24472d;text-align:center;font:750 24px/1.1 WealthHand,serif;
+}
+.relationship-directory.relationship-interaction > .relationship-secondary::before{display:none}
+.relationship-paper.relationship-directory {
+ border:1px solid #c6a875;border-radius:22px;overflow:hidden;position:relative;
+ padding:0 13px 13px;background-color:#fff5df;
+}
+.relationship-directory > header .relationship-close {top:9px;right:-3px;width:32px;height:32px;background:#fff5dfde}
+.relationship-directory.relationship-interaction > h1 {
+ position:absolute;z-index:1;top:11px;left:50%;transform:translateX(-50%);
+ margin:0;width:max-content;max-width:calc(100% - 80px);
+ padding:5px 14px 17px;background:#fff5df url("assets/finance/paper.webp");
+ border-radius:43% 46% 40% 41% / 30% 31% 36% 30%;
+ font-size:clamp(23px,7vw,33px);
+}
+.relationship-directory.relationship-interaction > .relationship-subtitle {
+ position:absolute;z-index:1;top:12px;left:50%;transform:translate(-50%,clamp(32px,9vw,43px));
+ margin:0;padding:0;background:none;color:#345036;
+}
+.relationship-directory .relationship-directory-art {
+ display:block;width:calc(100% + 26px);max-width:none;margin:0 -13px;
+ aspect-ratio:1.96;object-fit:cover;object-position:center;
+ border:0;border-radius:0;mask-image:linear-gradient(#000 84%,transparent);
+}
+.relationship-directory .relationship-list {gap:5px;margin:0 0 12px;padding:0}
+.relationship-directory.relationship-interaction .relationship-contact {
+ min-height:67px;padding:6px 10px;border:0;
+ background:linear-gradient(96deg,#eedba156,#f2dca354 78%,#efdba139);
+ border-radius:11% 8% 9% 10% / 29% 36% 31% 39%;
+}
+.relationship-directory.relationship-interaction .relationship-contact:nth-child(even) {
+ border-radius:8% 11% 10% 8% / 39% 31% 36% 29%;
+}
+.relationship-directory.relationship-interaction .relationship-contact-link {
+ background:none;font:700 13px/1.1 system-ui,sans-serif;padding:10px 3px;
+}
+.relationship-directory.relationship-interaction > .relationship-secondary {
+ width:77%;border:1px solid #bb8a3e;background-color:#f8cf65;
+ box-shadow:inset 0 -2px 0 #d39835a8;
+}
+.relationship-paper.relationship-directory {
+ border:0;
+ border-radius:22px;
+ background:#fff7e6 url("assets/finance/paper.webp") center;
+ background-blend-mode:luminosity;
+ box-shadow:0 4px 12px #4e381326;
+}
+.relationship-directory.relationship-interaction > h1 {
+ color:#204b31;
+ background:#fff5dd url("assets/finance/paper.webp") center;
+ background-blend-mode:luminosity;
+}
+.relationship-directory.relationship-interaction > .relationship-subtitle { color:#294b35 }
+.relationship-directory > header .relationship-close {
+ border-color:transparent;background:#fff5dfdf;color:#345238;box-shadow:none;
+}
+.relationship-directory.relationship-interaction .relationship-contact {
+ background:#f9e9bf url("assets/finance/paper.webp") center;
+ background-blend-mode:multiply;
+ mask-image:linear-gradient(to right,transparent,#000 2%,#000 98%,transparent);
+}
+.relationship-directory.relationship-interaction .relationship-contact:nth-child(even) {background-color:#faedca}
+.relationship-directory.relationship-interaction .relationship-avatar:not(.large) {border-color:#c59c57}
+.relationship-directory .relationship-contact-text > strong {color:#20482f}
+.relationship-directory .relationship-contact-text > span,
+.relationship-directory .relationship-meter,
+.relationship-directory.relationship-interaction .relationship-contact-link {color:#365439}
+.relationship-directory .relationship-track {background:#fff7e3;border-color:#ab965d}
+.relationship-directory .relationship-track i {background:#8e9e54}
+.relationship-directory.relationship-interaction > .relationship-secondary {
+ color:#234c31;background-color:#ffd260;border-color:#d6a044;
+ box-shadow:inset 0 -2px 0 #d398355e;
+}
