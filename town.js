@@ -259,7 +259,7 @@ function drawTownOpportunity(move,deck){
  if(townOpportunityMove()!==move||move.offers)return;
  const fast=onFastBoard();
  const marketCards=TOWN_MARKET_CARDS.filter(card=>TOWN_MARKET_DEALS[card.id].unit||!townMarketHoldings().some(holding=>holding.deal===card.id));
- const pool=fast?FAST_PROJECTS:[...V26_OFFERS.map(smallOpportunityProject),...marketCards,...TOWN_PROJECT_CARDS].filter(project=>
+ const pool=fast?FAST_PROJECTS:[...V26_OFFERS.map(smallOpportunityProject),...APPROVED_OPPORTUNITY_OFFERS,...marketCards,...TOWN_PROJECT_CARDS].filter(project=>
   smallOpportunityAvailable(project.id)&&
   !['volunteer','stall','microcompany'].includes(project.id)&&(deck==='small'?project.cost<=TOWN_SMALL_DEAL_LIMIT:project.cost>TOWN_SMALL_DEAL_LIMIT));
  const recent=new Set(townState().history.filter(x=>x.offerId).slice(-3).map(x=>x.offerId));
@@ -325,7 +325,7 @@ function openTownOpportunity(message=''){
  if(move.offers.pool==='map-project'&&!move.offers.resolved)return openTownProjectOffer(move,move.offers.ids[0]);
  if(move.offers.pool==='map-market'&&!move.offers.resolved)return openTownMarketTrade(move,move.offers.ids[0],move.offers.buyerQuote);
  const offer=move.offers,fast=offer.pool==='fast';
- const project=(fast?FAST_PROJECTS:V26_OFFERS).find(option=>option.id===offer.ids[0]);
+ const project=(fast?FAST_PROJECTS:[...V26_OFFERS,...APPROVED_OPPORTUNITY_OFFERS]).find(option=>option.id===offer.ids[0]);
  if(offer.resolved||!project)return finish();
  if(!fast&&SMALL_OPPORTUNITY_RULES[project.id])return openSmallOpportunity(move,offer,project,message);
  const owner=state,chosenSlot=slot,valid=()=>state===owner&&slot===chosenSlot&&townOpportunityMove()===move&&move.offers===offer&&!offer.resolved;

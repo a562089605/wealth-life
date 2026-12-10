@@ -1,4 +1,8 @@
 const SMALL_OPPORTUNITY_RULES={
+ 'ice-cream-freezer':{cost:240,hours:2,monthly:20,workHours:0,certain:true,once:true},
+ 'breakfast-pickup':{cost:180,hours:0,monthly:35,workHours:2,certain:true,once:true},
+ 'flower-stand':{cost:220,hours:0,monthly:40,workHours:2,certain:true,once:true,closeAfterMisses:true},
+
  freelance:{cost:0,reward:180,success:{energy:8},failure:{energy:1}},
  photo:{cost:900,hours:3,energy:4,monthly:65,workHours:3,workEnergy:4},
  editing:{cost:1400,hours:3,energy:5,monthly:95,workHours:3,workEnergy:5},
@@ -15,6 +19,9 @@ const SMALL_OPPORTUNITY_RULES={
  design:{cost:75,hours:3,energy:5,happiness:2,reward:210},
  sound:{cost:300,reward:500,recovery:200,deferred:true},
 };
+const APPROVED_OPPORTUNITY_OFFERS=Object.entries(SMALL_OPPORTUNITY_CARDS)
+ .filter(([,card])=>card.main.approved)
+ .map(([id,card])=>({id,name:card.main.title,cost:SMALL_OPPORTUNITY_RULES[id].cost}));
 const SMALL_MARKET_IDS=new Set(['valley-stock','steady-fund','river-stock','river-fund','flower-equity']);
 const SMALL_ART='assets/small-opportunities/';
 function smallOpportunityAvailable(id,s=state){
@@ -54,13 +61,15 @@ function smallOpportunityArt(id,stage){
 function smallOpportunityDisplay(type,card,actions,message=''){
  showEvent(type,card.title,'',[],actions);
  if($('eventTitle').textContent!==card.title)return;
+ if(card.approved){showApprovedOpportunity(card,message);return;}
+ if(!card.art){$('eventData').style.display='block';}
  const pane=document.createElement('div');
  pane.className='small-opportunity-face';
  const picture=document.createElement('img');
  picture.className='small-opportunity-scene';
- picture.src=SMALL_ART+card.art;
+ if(card.art)picture.src=SMALL_ART+card.art;
  picture.alt='';
- pane.append(picture);
+ if(card.art)pane.append(picture);
  if(card.body){
   const story=document.createElement('p');
   story.textContent=card.body;
@@ -88,6 +97,33 @@ function smallOpportunityDisplay(type,card,actions,message=''){
  }
  $('eventData').replaceChildren(pane);
  $('eventData').style.display='block';
+}
+function showApprovedOpportunity(card,message){
+ const data=$('eventData'), actions=$('actions');
+ const frame=document.createElement('div');
+ frame.className='approved-opportunity';
+ const picture=document.createElement('img');
+ picture.src=SMALL_ART+card.art;
+ picture.alt=card.title;
+ frame.append(picture);
+ const [left,right,top,bottom]=card.approved;
+ const buttons=actions.querySelectorAll('button');
+ [buttons[0],buttons[buttons.length-1]].forEach((button,index)=>{
+  button.classList.add('approved-opportunity-action');
+  Object.assign(button.style,{
+   left:(index?right:left)+'%',top:top+'%',
+   width:(index?96-right:right-left-1)+'%',height:(bottom-top)+'%'
+  });
+  frame.append(button);
+ });
+ data.replaceChildren(frame);
+ if(message){
+  const notice=document.createElement('p');
+  notice.setAttribute('role','status');
+  notice.textContent=message;
+  data.append(notice);
+ }
+ data.style.display='block';
 }
 function openSmallOpportunity(move,offer,project,message=''){
  const id=project.id,rules=SMALL_OPPORTUNITY_RULES[id],owner=state,chosenSlot=slot;
@@ -122,11 +158,11 @@ function openSmallOpportunity(move,offer,project,message=''){
   if(result.xp)card.rows.push(['手冲咖啡经验','+'+result.xp.gain+' XP','energy'],['服务经验','+'+result.xp.service+' XP','happiness']);
   smallOpportunityDisplay('小机会',card,[['继续',finish,true]]);
  };
- const actions=[[id==='pet-photos'?'去帮忙布置':id==='bakery-bulk'?'接下这条配送线':id==='resale'?'确认出资':id==='sound'?'确认出资':'确认参与',settle,true,shortfall>0||!!block||unavailable]];
+ const actions=[[SMALL_OPPORTUNITY_CARDS[id].main.action??(id==='pet-photos'?'去帮忙布置':id==='bakery-bulk'?'接下这条配送线':id==='resale'?'确认出资':id==='sound'?'确认出资':'确认参与'),settle,true,shortfall>0||!!block||unavailable]];
  if(shortfall>0)actions.push(['申请贷款',()=>{
   if(valid())openBankLoan(shortfall,{returnDirect:true,after:()=>{if(valid())openTownOpportunity();}});
  },false]);
- actions.push(['不参与，保留现金',()=>{
+ actions.push([SMALL_OPPORTUNITY_CARDS[id].main.approved?'放弃机会':'不参与，保留现金',()=>{
   if(!valid())return;
   const result=CareerLearningRules.atomic(state,()=>{offer.resolved='未选择';return {};},save);
   if(result.ok)finish();else openTownOpportunity(result.reason);
@@ -168,7 +204,10 @@ function prepareSmallOpportunityMonth(s,settlement){
    contract.misses=0;
    contract.fulfilled=s.month;
    continue;
-  }else contract.misses++;
+  }else{
+   contract.misses++;
+   if(rules.closeAfterMisses&&contract.misses>=3)contract.cancelled=true;
+  }
   (settlement.smallOpportunityNotices??=[]).push({id:contract.id,misses:contract.misses,cancelled:!!contract.cancelled});
  }
 }
@@ -182,7 +221,7 @@ function showSmallOpportunityNotices(settlement,after){
   const art=notice.id==='bakery-bulk'?'bakery-bulk':'photo';
   const card=notice.stage?cards[notice.stage]:{
    title:notice.cancelled?'订单已取消':notice.misses===3?'本月最后一次宽限':'本月履约暂缓',
-   body:notice.cancelled?'你连续三个月没能履约，合作于本月月初取消。':
+   body:notice.cancelled?(SMALL_OPPORTUNITY_RULES[notice.id].closeAfterMisses?'连续停业满三个月，项目已关闭。':'你连续三个月没能履约，合作于本月月初取消。'):
     '月初条件不足，已通知合作方。本月不扣资源，也没有收入。'+
     (notice.misses===3?'订单会在下月月初取消。':'连续三个月未履约会取消订单，中途正常履约一次就清零。'),
    rows:[['项目',cards.main.title,'cash'],['连续未履约',notice.misses+' 个月','hours'],['本月收入',priceText(0),'cash']],

@@ -59,3 +59,14 @@
  border:1px solid #a6aa77;
  color:#374c2f;
 }
+
+.approved-opportunity{position:relative;width:min(100%,480px);margin:auto}
+.approved-opportunity > img{display:block;width:100%;height:auto;border-radius:12px}
+.approved-opportunity .approved-opportunity-action{
+ position:absolute;z-index:1;min-height:0;margin:0;padding:0;
+ color:transparent;background:transparent;border:0;box-shadow:none;
+}
+.approved-opportunity .approved-opportunity-action:focus-visible{outline:3px solid #384521}
+.approved-opportunity .approved-opportunity-action:disabled{background:rgba(255,255,255,.48)}
+.event:has(.approved-opportunity) #eventTitle,
+.event:has(.approved-opportunity) #eventType{display:none}
