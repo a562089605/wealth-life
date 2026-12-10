@@ -1137,3 +1137,43 @@
  filter:url("#tip-paper-key");
  mix-blend-mode:normal;
 }
+
+/* Approved barista tip and negotiated shift option palette. */
+#game > .event.event-active.barista-approved-card[data-barista-art="tip"] #eventData .career-event-option,
+#game > .event.event-active.barista-approved-card[data-barista-art="cut-followup"] #eventData .career-event-option {
+ border-color:#ad712e!important;
+ background:#fdead0!important;
+}
+
+#game .barista-approved-card[data-barista-art="tip"] .career-event-effects::after {
+ border-bottom-color:#dcb33e;
+}
+#game .barista-approved-card[data-barista-art="tip"] .career-event-effects strong {
+ background:#f9e3a0;
+ color:#0f321d;
+}
+#game .barista-approved-card[data-barista-art="tip"] .barista-approved-button {
+ background-color:#fbd95f;
+}
+
+#game .barista-approved-card[data-barista-art="cut-followup"] .barista-approved-button {
+ background-color:#fbd95f;
+}
+#game .barista-approved-card[data-barista-art="cut-followup"] .career-event-effects {
+ position:relative;
+ padding-bottom:6px;
+}
+#game .barista-approved-card[data-barista-art="cut-followup"] .career-event-effects > div {
+ border-bottom:0!important;
+}
+#game .barista-approved-card[data-barista-art="cut-followup"] .career-event-effects::after {
+ content:"";position:absolute;left:10px;right:10px;bottom:2px;
+ border-bottom:1px solid #dcb33e;pointer-events:none;
+}
+#game .barista-approved-card[data-barista-art="cut-followup"] .career-event-effects > .barista-approved-pay {
+ border-bottom:1px solid #dcb33e!important;
+}
+#game .barista-approved-card[data-barista-art="cut-followup"] .career-event-effects strong,
+#game .barista-approved-card[data-barista-art="cut-followup"] .career-event-effects .barista-effect-cost strong {
+ color:#000;
+}
