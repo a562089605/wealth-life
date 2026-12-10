@@ -290,6 +290,7 @@
    const buttons=$('actions');
    const optionalButtons=Array.from(buttons.children).slice(1,-1);
    if(optionalButtons.length){
+    if(premiumsDue)optionalButtons.at(-1).classList.add('overview-insurance-link');
     const options=document.createElement('div');
     options.className='overview-options';
     options.append(...optionalButtons);

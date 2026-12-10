@@ -2143,6 +2143,15 @@
  color:#42502b;
  border-color:#b68c4c;
 }
+#game .finance-overview .overview-options .overview-insurance-link {
+ background:#405322 !important;
+ color:#fff8dc !important;
+ border-color:#34441d;
+}
+#game .finance-overview .overview-options .overview-insurance-link:focus-visible {
+ outline:2px solid #405322;
+ outline-offset:2px;
+}
 .finance-overview .overview-options {display:flex;flex-wrap:wrap;gap:8px;margin:5px 0}
 .finance-overview h1,.finance-overview .asset-block h2 {font-family:WealthHand,serif}
 .finance-overview h1 {margin:0;text-align:center;font-size:39px;line-height:1.1;color:#283d23}
