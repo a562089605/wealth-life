@@ -19,23 +19,9 @@
  clip-path:inset(50%);
  overflow:hidden;
 }
-#game > .event.finance-home #eventMonth {
- position:absolute;
- top:31.2%;
- left:23%;
- right:23%;
- height:5%;
- background:#e5e7b4;
- border-radius:999px;
- display:grid;
- place-items:center;
- margin:0;
- color:#505320;
- font:bold 4.4cqw WealthHand,'PingFang SC',sans-serif;
- white-space:nowrap;
- z-index:1;
-}
+#game > .event.finance-home #eventMonth { display:none; }
 #game > .event.finance-home > #eventData {
+ position:relative;
  flex:0 0 auto;
  max-height:none;
  padding:0 !important;
@@ -43,6 +29,40 @@
  overflow:visible;
 }
 .finance-home-art { display:block; width:100%; height:auto; }
+.finance-home-date {
+ position:absolute;
+ top:31.3%;
+ inset-inline:30%;
+ height:4.1%;
+ display:grid;
+ place-items:center;
+ isolation:isolate;
+ color:#203a15;
+ font:650 3.85cqw/1 system-ui,'PingFang SC','Microsoft YaHei',sans-serif;
+ font-variant-numeric:tabular-nums;
+ white-space:nowrap;
+ pointer-events:none;
+}
+.finance-home-date::before {
+ content:"";
+ position:absolute;
+ inset:-23% -5%;
+ z-index:-1;
+ background:#fdedc8 url("./assets/finance/paper.webp") center / 28cqw auto;
+ background-blend-mode:soft-light;
+ mask-image:linear-gradient(to right,transparent,#000 4% 96%,transparent),
+  linear-gradient(to bottom,transparent,#000 12% 88%,transparent);
+ mask-composite:intersect;
+}
+.finance-home-date::after {
+ content:"";
+ position:absolute;
+ inset:-2% 9%;
+ border:1.5px solid #a5b277;
+ border-inline-color:transparent;
+ border-radius:52% 48% 51% 49% / 63% 56% 44% 37%;
+ pointer-events:none;
+}
 #game > .event.finance-home > #actions {
  position:absolute;
  inset:0;
@@ -2456,24 +2476,99 @@
   cursor: not-allowed;
 }
 
-#game > .card.event.event-active.finance-home:has(#actions > :nth-child(7)) {
- width:min(440px,calc(100% - 16px),calc((100dvh - 88px) * 2 / 3));
- padding-bottom:52px !important;
+#game > .event.event-active.finance-home:has(#actions > :nth-child(7)) {
+ width:min(440px,calc(100% - 16px),calc((100dvh - 32px) / 1.59));
+}
+#game > .event.finance-home:has(#actions > :nth-child(7)) > #eventData {
+ padding-bottom:9cqw!important;
+ background:#fff0cb url("./assets/finance/paper.webp") center;
 }
 #game > .event.finance-home:has(#actions > :nth-child(7)) > #actions {
- bottom:52px;
+ bottom:9cqw;
 }
-#game > .card.event.finance-home #actions > button:nth-child(7) {
- --top:100%;
- --left:19%;
- --width:62%;
- --height:44px;
- margin-top:4px;
- border:2px solid #3f5731 !important;
- background:#fff0bd !important;
- color:#283d20;
- font-size:17px;
- font-weight:800;
+#game > .event.finance-home:has(#actions > :nth-child(7)) .finance-home-date {
+ top:46.95cqw;
+ height:6.15cqw;
+}
+#game > .event.finance-home:has(#actions > :nth-child(7)) > #eventData::after {
+ content:"";
+ position:absolute;
+ inset:113.36cqw 0 0;
+ background:
+  url("./assets/confirmed-20261128/finance-home.webp") center bottom / 100% 100% no-repeat;
+ background-size:100% 150cqw;
+ pointer-events:none;
+}
+#game > .event.finance-home:has(#actions > :nth-child(7)) > #eventData::before {
+ content:"";
+ position:absolute;
+ z-index:1;
+ top:113.36cqw;
+ height:29.3cqw;
+ left:1.6%;
+ right:1.6%;
+ background:#ffefd0 url("./assets/finance/paper.webp") center;
+ background-blend-mode:soft-light;
+ pointer-events:none;
+}
+#game > .card.event.finance-home:has(#actions > :nth-child(7)) #actions > button:nth-child(6) {
+ --top:calc(90% + 9cqw);
+}
+#game > .card.event.finance-home:has(#actions > :nth-child(7)) > #actions { z-index:2; }
+#game > .card.event.finance-home #actions > button:nth-child(7) { --left:50.7%; }
+#game > .card.event.finance-home:has(#actions > :nth-child(7)) #actions > button:is(:nth-child(5),:nth-child(7)) {
+ --top:76.1%;
+ --width:46.5%;
+ --height:18.5%;
+ display:grid;
+ grid-template-rows:minmax(0,1fr);
+ justify-items:center;
+ align-items:center;
+ padding:3px 5px 7.5cqw!important;
+ color:#354322;
+ border:2px solid #c68634!important;
+ border-radius:15px 13px 14px 13px;
+ background:#fcecc6 url("./assets/confirmed-20261128/finance-home-option-paper.webp") center / 26px 34px repeat!important;
+
+}
+@font-face {
+ font-family:FinanceOptionSerif;
+ src:url("./assets/fonts/finance-option-serif.woff") format("woff");
+ font-weight:700;
+ font-display:swap;
+}
+#game > .card.event.finance-home .finance-home-tile-label {
+ position:absolute;
+ left:50%;
+ bottom:6%;
+ transform:translateX(-50%);
+ color:#354322;
+ font:700 5.1cqw/1.1 FinanceOptionSerif,serif;
+ white-space:nowrap;
+ letter-spacing:.025em;
+}
+#game > .card.event.finance-home:not(:has(#actions > :nth-child(7))) #actions > button:nth-child(5) .finance-home-tile-label {
+ left:68%;
+ bottom:50%;
+ transform:translate(-50%,50%);
+}
+#game > .card.event.finance-home:has(#actions > :nth-child(7)) #actions > button:is(:nth-child(5),:nth-child(7)) .finance-home-tile-label {
+ min-width:72%;
+ background:radial-gradient(ellipse at center,#f7de8b 22%,#f7de8bd0 48%,transparent 72%);
+}
+#game > .card.event.finance-home:has(#actions > :nth-child(7)) #actions > button:is(:nth-child(5),:nth-child(7))::before {
+ content:"";
+ display:block;
+ align-self:stretch;
+ width:86%;
+ margin:2px auto;
+}
+#game > .card.event.finance-home:has(#actions > :nth-child(7)) #actions > button:nth-child(5)::before {
+ background:url("./assets/confirmed-20261128/finance-insurance-tile.webp") center/contain no-repeat;
+
+}
+#game > .card.event.finance-home #actions > button:nth-child(7)::before {
+ background:url("./assets/confirmed-20261128/finance-dream-tile.webp") center/contain no-repeat;
 }
 
 #game > .card.event.event-active.dream-fund {

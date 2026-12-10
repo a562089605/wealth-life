@@ -133,7 +133,19 @@
    window.modalReturn=openRoom;
    eventCard.classList.add('finance-home');
    const data=$('eventData');
-   data.innerHTML='<img class="finance-home-art" src="assets/confirmed-20261128/finance-home.webp" width="1024" height="1536" alt="">';
+   data.innerHTML='<img class="finance-home-art" src="assets/confirmed-20261128/finance-home-unlettered.webp" width="1024" height="1536" alt="">';
+   const year=Math.floor(state.month/12)+1,month=state.month%12+1;
+   const date=document.createElement('span');
+   date.className='finance-home-date';
+   date.textContent=`第${year}年 · 第${month}月`;
+   data.append(date);
+   for(const [index,button] of Array.from($('actions').children).entries()){
+    if(index===5)continue;
+    const label=document.createElement('span');
+    label.className='finance-home-tile-label';
+    label.textContent=button.textContent;
+    button.replaceChildren(label);
+   }
    data.style.display='block';
   }
 
