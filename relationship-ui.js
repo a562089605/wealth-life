@@ -86,13 +86,8 @@
   ctx.paper.classList.add('relationship-interaction','relationship-confirm');
   if(forest)ctx.paper.classList.add('relationship-forest-activity');
   const art=illustration(actionArt[kind]),subtitle=node('p',p.name+' · '+label(p),'relationship-subtitle');
-  if(kind==='chat'){
-   ctx.paper.classList.add('relationship-chat-paper');
-   ctx.paper.append(subtitle,art);
-  }else{
-   ctx.paper.append(art,subtitle);
-  }
-  ctx.paper.append(resources(q,forest));
+  ctx.paper.classList.add('relationship-activity-paper');
+  ctx.paper.append(subtitle,art,resources(q,true));
   if(!q.ok)ctx.paper.append(node('p',q.reason,'relationship-reason'));
   const confirm=()=>execute(ctx,kind,ids,token);
   ctx.paper.append(forest?forestAction(ctx,'确认'+name,kind,confirm,!q.ok):ctx.button('确认'+name,confirm,'relationship-primary',!q.ok),
@@ -101,7 +96,7 @@
  function receiptView(r){
   const pane=panel(r.outcomes.length===1?r.outcomes[0].scene:'做客记录',contacts);
   const forest=forestActivities.has(r.kind);
-  pane.paper.classList.add('relationship-interaction','relationship-receipt');
+  pane.paper.classList.add('relationship-interaction','relationship-receipt','relationship-activity-paper');
   if(forest)pane.paper.classList.add('relationship-forest-activity');
   for(const o of r.outcomes){
    const box=node('article',null,'relationship-outcome');
@@ -118,12 +113,12 @@
    const scene=SOCIAL_SCENES.find(item=>item.title===o.scene);
    if(o.success&&scene)content.append(node('p',scene.desc,'relationship-scene-note'));
    content.append(stats([['亲密度',signed(o.appliedGain)],
-    ...(r.outcomes.length===1?[['幸福度',signed(r.happinessChange)]]:[])],forest));
+    ...(r.outcomes.length===1?[['幸福度',signed(r.happinessChange)]]:[])],true));
    box.append(content);
    pane.paper.append(box);
   }
   if(r.outcomes.length>1)pane.paper.append(stats([['本次幸福度',signed(r.happinessChange)]],forest));
-  if(!forest)pane.paper.append(resources(r));
+  if(!forest)pane.paper.append(resources(r,true));
   pane.paper.append(pane.button('返回关系网',contacts,'relationship-secondary'));
  }
  function execute(ctx,kind,ids,token){if(!ctx.valid())return;const result=R.confirm(state,kind,ids,token,{free:freeFor(kind),recovery:recovery(),outcome,save});if(!result.ok){let message=ctx.paper.querySelector('[role=status]');if(!message){message=node('p',null,'relationship-message');message.setAttribute('role','status');ctx.paper.append(message)}message.textContent=result.reason;return;}
@@ -146,7 +141,7 @@
  }
  function visit(ids=[]){
   const selected=ids.filter(id=>person(id)?.relation>=51),ctx=panel('邀请来家做客',contacts);
-  ctx.paper.classList.add('relationship-interaction','relationship-visit','relationship-forest-activity');
+  ctx.paper.classList.add('relationship-interaction','relationship-visit','relationship-forest-activity','relationship-activity-paper');
   ctx.paper.append(illustration(actionArt.visit),node('p','邀请 1–5 位亲密度达到 51 的联系人。','relationship-subtitle game-rule-tip'));
   const list=node('div',null,'relationship-guests');
   for(const p of state.people.filter(p=>p.relation>=51)){
