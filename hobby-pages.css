@@ -215,6 +215,9 @@
 }
 .approved-skill-card h1 {
   display:flex;
+  inline-size:max-content;
+  max-inline-size:100%;
+  white-space:nowrap;
   align-items:center;
   gap:5px;
   text-align:center;
