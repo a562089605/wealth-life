@@ -1298,3 +1298,196 @@
  background:#f6e0a4;border-radius:6px;
 }
 .relationship-directory-paper .relationship-empty {order:4}
+
+/* Compact contact profile and two-column activity choices. */
+.relationship-overlay .relationship-paper.relationship-forest-detail.relationship-contact-grid {
+ padding:9px 11px 13px;border:3px double #a07742;border-radius:17px;
+ background:#fff6e3 url("assets/finance/paper.webp") center;
+}
+.relationship-paper.relationship-forest-detail.relationship-contact-grid .relationship-detail-hero {
+ display:grid;grid-template-columns:minmax(0,1fr);gap:0;
+ padding:0;margin:0 0 7px;border-radius:8px;
+ border:1px solid #c39960;overflow:hidden;
+ background:#faedcc url("assets/finance/paper.webp") center;
+}
+.relationship-contact-grid .relationship-detail-hero::before,
+.relationship-contact-grid .relationship-detail-hero::after {
+ content:"";position:absolute;top:53px;bottom:auto;width:clamp(25px,13vw,62px);height:34px;
+ background:url("assets/approved-skills/crayon-b/leaf.webp") center/contain no-repeat;
+}
+.relationship-contact-grid .relationship-detail-hero::before {left:16%;transform:scaleX(-1)}
+.relationship-contact-grid .relationship-detail-hero::after {right:16%}
+.relationship-paper.relationship-contact-grid .relationship-detail-hero .relationship-avatar {
+ justify-self:center;width:100px;height:100px;margin:9px 0 7px;
+ border:2px solid #ad804b;border-radius:50%;z-index:1;
+}
+.relationship-paper.relationship-contact-grid .relationship-detail-identity {
+ width:100%;padding:3px 9px 6px;text-align:center;
+ border-top:1px solid #d4ac6c;background:#f8e4ae;
+}
+.relationship-paper.relationship-contact-grid .relationship-detail-identity h1 {
+ font-size:clamp(27px,8vw,35px);line-height:1.07;
+}
+.relationship-paper.relationship-contact-grid .relationship-detail-identity .relationship-ribbon {
+ margin:3px auto 0;background:none;padding:0;color:#365439;
+}
+.relationship-paper.relationship-contact-grid .relationship-profile {
+ border:1px solid #d2b485;border-radius:8px;
+ padding:6px 9px;margin:0;background:#fffaea;
+}
+.relationship-paper.relationship-contact-grid .relationship-profile dt{font-size:15px}
+.relationship-paper.relationship-contact-grid .relationship-profile dd{font-size:12px}
+.relationship-paper.relationship-contact-grid .relationship-meter {
+ margin:5px 0 0;padding:5px 7px;border:1px solid #d2b485;border-radius:7px;
+ background:#fff2d6;
+}
+.relationship-paper.relationship-contact-grid .relationship-detail-actions-heading {margin:7px 0 4px}
+.relationship-paper.relationship-contact-grid .relationship-option:nth-of-type(n),
+.relationship-paper.relationship-contact-grid .relationship-primary {
+ background:#fff2d6;border:1px solid #d2b485;border-radius:8px;
+ min-height:47px;padding:2px 8px;
+}
+.relationship-paper.relationship-contact-grid .relationship-option:disabled,
+.relationship-paper.relationship-contact-grid .relationship-primary:disabled {background:#f0e8d4;color:#555e45}
+.relationship-paper.relationship-contact-grid .relationship-option > span:last-child{
+ padding:2px 5px;background:#f6e0a4;border-radius:5px;color:#365439;
+}
+.relationship-paper.relationship-contact-grid .relationship-primary::after {display:none}
+.relationship-paper.relationship-contact-grid > .relationship-secondary {
+ width:92%;border-radius:9px;
+}
+.relationship-paper.relationship-forest-detail.relationship-contact-grid .relationship-detail-identity h1 {
+ display:block;text-align:center;margin:0;padding:0;
+}
+.relationship-paper.relationship-forest-detail.relationship-contact-grid .relationship-profile {
+ border:1px solid #d2b485;border-radius:8px;background:#fffaea;
+}
+.relationship-paper.relationship-crayon.relationship-contact-grid > .relationship-secondary {
+ border-radius:9px;
+}
+.relationship-paper.relationship-forest-detail.relationship-contact-grid {
+ padding:8px 10px 10px;
+}
+.relationship-paper.relationship-forest-detail.relationship-contact-grid .relationship-detail-hero{
+ grid-template-columns:64px minmax(0,1fr);align-items:center;
+ gap:9px;padding:6px 33px 6px 9px;margin-bottom:5px;background:#f8e4ae;
+}
+.relationship-contact-grid .relationship-detail-hero::before,.relationship-contact-grid .relationship-detail-hero::after {display:none}
+.relationship-paper.relationship-contact-grid .relationship-detail-hero .relationship-avatar{
+ width:62px;height:62px;margin:0;
+}
+.relationship-paper.relationship-contact-grid .relationship-detail-identity{
+ padding:0;text-align:left;background:none;border:0;min-width:0;
+}
+.relationship-paper.relationship-forest-detail.relationship-contact-grid .relationship-detail-identity h1{
+ text-align:left;font:750 clamp(22px,6.8vw,29px)/1.08 system-ui,sans-serif;
+}
+.relationship-paper.relationship-contact-grid .relationship-detail-identity .relationship-ribbon{
+ margin:4px 0 0;font:600 13px/1.18 system-ui,sans-serif;
+}
+.relationship-paper.relationship-forest-detail.relationship-contact-grid .relationship-profile{
+ gap:5px 9px;padding:5px 8px;
+}
+.relationship-paper.relationship-contact-grid .relationship-profile dt{
+ margin:0;font:700 13px/1.2 system-ui,sans-serif;
+}
+.relationship-paper.relationship-contact-grid .relationship-profile dd{
+ margin:1px 0 0;font:500 13px/1.2 system-ui,sans-serif;
+}
+.relationship-paper.relationship-contact-grid .relationship-interest{
+ margin:0;padding-top:4px;
+}
+.relationship-paper.relationship-contact-grid .relationship-meter {margin-top:4px;padding:4px 7px}
+.relationship-paper.relationship-contact-grid .relationship-detail-actions-heading{
+ display:flex;justify-content:space-between;flex-wrap:wrap;align-items:baseline;gap:2px 8px;
+ margin:7px 3px 4px;text-align:left;
+}
+.relationship-paper.relationship-contact-grid .relationship-detail-actions-heading h2{
+ background:none;margin:0;padding:0;font:750 16px/1.2 system-ui,sans-serif;
+}
+.relationship-paper.relationship-contact-grid .relationship-detail-actions-heading .relationship-note{
+ padding:0;margin:0;background:none;font:600 12px/1.2 system-ui,sans-serif;
+}
+.relationship-paper.relationship-contact-grid .relationship-option:nth-of-type(n){
+ gap:7px;min-height:45px;margin:3px 0;padding:2px 7px;
+}
+.relationship-paper.relationship-contact-grid .relationship-option strong{
+ font:700 16px/1.15 system-ui,sans-serif;
+}
+.relationship-paper.relationship-contact-grid .relationship-option small{
+ font:600 12px/1.2 system-ui,sans-serif;
+}
+.relationship-paper.relationship-crayon.relationship-contact-grid > :is(.relationship-primary,.relationship-secondary){
+ margin-top:5px;min-height:42px!important;padding-block:4px;
+ font:750 16px/1.2 system-ui,sans-serif;
+}
+.relationship-paper.relationship-forest-detail.relationship-contact-grid .relationship-detail-hero{
+ grid-template-columns:54px minmax(0,1fr);padding-block:5px;
+}
+.relationship-paper.relationship-contact-grid .relationship-detail-hero .relationship-avatar{width:52px;height:52px}
+.relationship-paper.relationship-forest-detail.relationship-contact-grid .relationship-detail-identity h1{
+ font-family:Georgia,"Noto Serif CJK SC",serif;font-weight:700;letter-spacing:.015em;
+}
+.relationship-paper.relationship-forest-detail.relationship-contact-grid .relationship-profile{
+ grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:0 9px;padding:1px 8px;
+}
+.relationship-paper.relationship-contact-grid .relationship-profile > div{
+ display:flex;align-items:baseline;gap:4px 7px;flex-wrap:wrap;min-width:0;
+ padding:5px 0;margin:0;border-bottom:1px solid #c5a87140;
+}
+.relationship-paper.relationship-contact-grid .relationship-profile > div.relationship-interest{
+ grid-column:1/-1;border:none;padding:5px 0;
+}
+.relationship-paper.relationship-contact-grid .relationship-profile dt{color:#586044;font-weight:600}
+.relationship-paper.relationship-contact-grid .relationship-profile dd{margin:0;font-weight:650;color:#234832}
+.relationship-paper.relationship-contact-grid .relationship-option:nth-of-type(n) {
+ min-height:43px;grid-template-columns:43px minmax(0,1fr) auto;
+}
+.relationship-paper.relationship-contact-grid .relationship-option .relationship-option-art{width:42px;height:36px}
+.relationship-paper.relationship-contact-grid .relationship-option strong{font-size:17px}
+.relationship-paper.relationship-contact-grid .relationship-option small{font-size:12px;font-weight:500}
+.relationship-paper.relationship-contact-grid .relationship-option > span:last-child{
+ border-radius:0;background:none;font-size:18px;
+}
+.relationship-paper.relationship-forest-detail.relationship-contact-grid .relationship-detail-hero {
+ grid-template-columns:56px minmax(0,1fr);
+ column-gap:12px;
+}
+.relationship-paper.relationship-forest-detail.relationship-contact-grid .relationship-detail-hero > .relationship-avatar.large {
+ box-sizing:border-box;
+ grid-column:1;
+ width:52px;
+ height:52px;
+ margin:0;
+ justify-self:start;
+}
+.relationship-paper.relationship-forest-detail.relationship-contact-grid .relationship-detail-hero > .relationship-detail-identity {
+ grid-column:2;
+ box-sizing:border-box;
+ min-width:0;
+ max-width:none;
+ width:100%;
+}
+.relationship-paper.relationship-forest-detail.relationship-contact-grid .relationship-detail-identity h1 {
+ overflow-wrap:anywhere;
+}
+.relationship-contact-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.relationship-contact-option {display:grid;grid-template-rows:1fr auto;min-width:0}
+.relationship-contact-option:only-child {grid-column:1/-1}
+.relationship-paper.relationship-contact-grid .relationship-contact-options .relationship-option {
+ height:100%;margin:0;min-height:72px;padding:5px 6px;border-radius:8px;
+ background:#fff1d0;border:1px solid #d3b67a;
+ grid-template-columns:36px minmax(0,1fr) auto;gap:5px;
+}
+.relationship-paper.relationship-contact-grid .relationship-contact-options .relationship-option:is(.chat,.walk,.teacherChat) {background:#f0edcc}
+.relationship-contact-grid .relationship-contact-option .relationship-reason {margin:2px 0 0}
+.relationship-paper.relationship-contact-grid .relationship-contact-options .relationship-option:disabled {opacity:.68}
+.relationship-paper.relationship-contact-grid .relationship-contact-options .relationship-option strong {font-size:15px}
+.relationship-paper.relationship-contact-grid .relationship-contact-options .relationship-option small {font-size:11px;line-height:1.25}
+.relationship-paper.relationship-contact-grid .relationship-contact-options .relationship-option-art {
+ width:35px;height:32px;mask-image:none;
+ background:url("assets/relationships/contact-options-crayon.webp") var(--contact-icon-position,0%) center / 400% 136% no-repeat;
+}
+.relationship-contact-grid .relationship-option:is(.chat,.teacherChat) {--contact-icon-position:33.333%}
+.relationship-contact-grid .relationship-option.walk {--contact-icon-position:66.667%}
+.relationship-contact-grid .relationship-option.visit {--contact-icon-position:100%}
