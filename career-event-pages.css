@@ -1177,3 +1177,10 @@
 #game .barista-approved-card[data-barista-art="cut-followup"] .career-event-effects .barista-effect-cost strong {
  color:#000;
 }
+
+#game .school-map-event.coffee-painted-event .career-event-option,
+#game .school-map-event.coffee-painted-event #actions .primary {
+ background:#dfc28a;
+ border-color:#b99450;
+ color:#24432c;
+}

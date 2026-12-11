@@ -159,7 +159,11 @@
    ? '<img class="painted-image" src="assets/school-career/teacher-rest.webp" width="868" height="1742" alt="休息安排：小学教师在橄榄绿沙发上休息，柯基睡在旁边">'
    : image(page==='life'?'life-monthly-bill':page==='detail'?detailAssets[detailKey][current?1:0]:page);
   const approvedScene=page==='life'?'life-overview':page==='detail'&&detailKey==='rent1'?'housing-apartment-detail':null;
-  if(approvedScene)html+='<img class="painted-approved-scene painted-scene-'+approvedScene+'" src="assets/confirmed-20261128/'+approvedScene+'.webp" alt="">';
+  if(approvedScene){
+   const artFolder = page==='life' && window.SchoolCareer?.role(state.job)
+    ? 'assets/school-career/review-20261211/' : 'assets/confirmed-20261128/';
+   html+='<img class="painted-approved-scene painted-scene-'+approvedScene+'" src="'+artFolder+approvedScene+'.webp" alt="">';
+  }
   if(page==='rest'){
    const missing=restMissing();restQuote={cycle:state.month,count:monthlyRest().entries.length};
    html+=stats(page,teacherRest)

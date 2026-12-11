@@ -11,7 +11,8 @@
  ];
 
  function draw(move, deck) {
-  if (move.schoolCard) return deck.find(card => card.id === move.schoolCard);
+  if (move.schoolCard) return deck.find(card => card.id === move.schoolCard)
+   ?? retiredSchoolMapCards.find(card => card.id === move.schoolCard);
   const seen = state.schoolCareer?.mapCardsSeen || [];
   const unseen = deck.filter(card => !seen.includes(card.id));
   const pool = unseen.length ? unseen : deck;
@@ -37,12 +38,12 @@
   return state[stat] - before;
  }
 
- function accept(move, card, option) {
+ function accept(move, card, option, stage) {
   const free = currentCareerTime().free;
   const effects = option.effects;
   const hours = effects.hours || 0;
-  const forced = card.options.length === 1;
-  if (state.town?.movement !== move || move.resolved || move.schoolAnnouncement || hours > free && !forced) return;
+  const forced = (stage?.options ?? card.options).length === 1;
+  if (state.town?.movement !== move || move.resolved || move.schoolAnnouncement || move.schoolFollowup !== stage || stage?.result || hours > free && !forced) return;
   const ok = PetMapEvents.atomic(state, () => {
    const school = state.schoolCareer ??= {};
    if (hours) {
@@ -55,13 +56,19 @@
     addMapTime(school, used);
    }
    for (const stat of playerStats) changeStat(stat, effects[stat]);
+   const earned = {};
    for (const [skill] of skills) {
     if (!effects[skill]) continue;
-    (school.skills ??= {})[skill] = Math.min(
-     SchoolCareer.thresholds.at(-1), SchoolCareer.xp(state, skill) + effects[skill]
-    );
+    const before = SchoolCareer.xp(state, skill);
+    const after = Math.min(SchoolCareer.thresholds.at(-1), before + effects[skill]);
+    (school.skills ??= {})[skill] = after;
+    if (after > before) earned[skill] = after - before;
    }
-   if (option.announcement) {
+   if (option.next) {
+    move.schoolFollowup = {...option.next, choice:option.label};
+   } else if (option.result) {
+    move.schoolFollowup = {...stage, result:option.result, selected:option.label, earned};
+   } else if (option.announcement) {
     const isClosed = Math.random() < 0.5;
     const result = isClosed ? option.announcement.closed : option.announcement.open;
     const followup = result.effects;
@@ -77,11 +84,12 @@
     move.schoolAnnouncement = {closed:isClosed, story:result.story,
      effects:applied, art:result.art, choice:option.label};
    } else {
-    complete(move, card, option.label);
+    complete(move, card, stage?.choice ?? option.label);
    }
   }, save);
   if (!ok) return retry('本次选择尚未生效，请重试。');
   if (move.schoolAnnouncement) return renderAnnouncement(move, card);
+  if (!move.resolved && move.schoolFollowup) return renderFollowup(move, card);
   clearModals();
   finish();
  }
@@ -91,7 +99,8 @@
   move.completedMonth = state.month;
   (state.town.history ??= []).push({id:move.id, die:move.die, to:move.to,
    month:state.month, type:'career', offerId:card.id, outcome:choice,
-   ...(move.schoolAnnouncement ? {schoolClosed:move.schoolAnnouncement.closed} : {})});
+   ...(move.schoolAnnouncement ? {schoolClosed:move.schoolAnnouncement.closed} : {}),
+   ...(move.schoolFollowup?.selected ? {schoolProject:move.schoolFollowup.selected} : {})});
  }
 
  function retry(message) {
@@ -106,7 +115,7 @@
   const effects = result.effects ?? {stress:result.stress};
   const rows = stats.filter(([key]) => effects[key]).map(([key, label, unit]) =>
    [label, (effects[key] > 0 ? '+' : '−') + Math.abs(effects[key]) + unit]);
-  showEvent('县市政府公告', result.closed ? '明天停课' : '明天照常上课', result.story, rows,
+  showEvent('县市政府公告', result.closed ? '明天停班停课' : '明天照常上课', result.story, rows,
    [['继续', () => {
     if (state !== owner || slot !== chosenSlot || state.month !== month ||
         state.town?.movement !== move || move.resolved) return;
@@ -120,7 +129,7 @@
    const box = $('eventData');
    box.prepend(cardArt(vicePrincipalArt + result.art + '.webp'));
    box.firstElementChild.style.gridColumn = '1 / -1';
-   box.closest('.event').classList.add('coffee-painted-event', 'career-event-live');
+   box.closest('.event').classList.add('coffee-painted-event', 'career-event-live', 'school-map-event');
   }
   $('eventClose').hidden = true;
  }
@@ -135,20 +144,44 @@
   return art;
  }
 
- function renderCard(move, card) {
-  showEvent('职业事件', card.title, card.story, [], []);
-  if ($('eventTitle').textContent !== card.title) return;
+ function renderFollowup(move, card) {
+  const stage = move.schoolFollowup;
+  if (!stage.result) return renderCard(move, card, stage);
+  const owner = state, chosenSlot = slot, month = state.month;
+  const rows = skills.filter(([key]) => stage.earned?.[key])
+   .map(([key, label]) => [label, '+' + stage.earned[key] + ' XP']);
+  showEvent('职业后续', stage.title, stage.result, rows, [['继续', () => {
+   if (state !== owner || slot !== chosenSlot || state.month !== month ||
+       state.town?.movement !== move || move.resolved) return;
+   if (!PetMapEvents.atomic(state, () => complete(move, card, stage.choice), save)) {
+    return retry('完工结果已保留，请重试。');
+   }
+   clearModals();
+   finish();
+  }, true]]);
+  if ($('eventTitle').textContent !== stage.title) return;
+  $('eventData').closest('.event').classList.add('school-map-event', 'coffee-painted-event');
+  $('eventClose').hidden = true;
+ }
+
+ function renderCard(move, card, stage) {
+  const page = stage ?? card;
+  showEvent(stage ? '职业后续' : '职业事件', page.title, page.story, [], []);
+  if ($('eventTitle').textContent !== page.title) return;
   $('actions').replaceChildren();
   const box = $('eventData');
-  const src = card.image ?? (card.art ? vicePrincipalArt + card.art + '.webp'
+  const src = stage ? stage.image : card.image ?? (card.art ? vicePrincipalArt + card.art + '.webp'
    : card.id === 'group-discussion' ? 'assets/confirmed-20261128/group-discussion.webp' : artRoot + card.id + '.webp');
-  const art = cardArt(src);
-  if (card.id.startsWith('teacher-')) art.classList.add('teacher-skill-card-art');
-  box.replaceChildren(art);
+  box.replaceChildren();
+  if (src) {
+   const art = cardArt(src);
+   if (card.id.startsWith('teacher-')) art.classList.add('teacher-skill-card-art');
+   box.append(art);
+  }
   box.style.display = 'block';
   const owner = state, chosenSlot = slot, month = state.month;
   const free = currentCareerTime().free;
-  for (const option of card.options) {
+  for (const option of page.options) {
    const button = document.createElement('button');
    button.type = 'button';
    button.className = 'career-event-option';
@@ -175,17 +208,17 @@
     rows.append(row);
    }
    button.append(rows);
-   const unavailable = card.options.length > 1 && (option.effects.hours || 0) > free;
+   const unavailable = page.options.length > 1 && (option.effects.hours || 0) > free;
    button.disabled = unavailable;
    if (unavailable) button.append('自由时间不足');
    button.onclick = () => {
     if (state !== owner || slot !== chosenSlot || state.month !== month || !button.isConnected || button.disabled) return;
     button.disabled = true;
-    accept(move, card, option);
+    accept(move, card, option, stage);
    };
    box.append(button);
   }
-  box.closest('.event').classList.add('coffee-painted-event', 'career-event-live');
+  box.closest('.event').classList.add('coffee-painted-event', 'career-event-live', 'school-map-event');
   $('eventClose').hidden = true;
  }
 
@@ -194,6 +227,7 @@
   if (!deck || !SchoolCareer.working(state) || !move || move.resolved) return false;
   const card = draw(move, deck);
   if (card && move.schoolAnnouncement) renderAnnouncement(move, card);
+  else if (card && move.schoolFollowup) renderFollowup(move, card);
   else if (card) renderCard(move, card);
   else {
    showEvent('职业事件', '暂未保存', '职业卡尚未保存，请重试。', [],
