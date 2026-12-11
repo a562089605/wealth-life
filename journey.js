@@ -19,7 +19,7 @@ function journeyState(){
   return state.gameProgress;
 }
 function journeyMapPassiveIncome(){
-  const market=typeof townMarketMonthlyIncome==='function'?townMarketMonthlyIncome(state,{forecast:true}):0;
+  const market=typeof townMarketMonthlyIncome==='function'?townMarketMonthlyIncome(state,{forecast:true,passiveOnly:true}):0;
   const projects=typeof townProjectPassiveIncome==='function'?townProjectPassiveIncome(state):0;
   return roundCash(market+projects);
 }
@@ -57,7 +57,7 @@ function openJourney(){
   syncFinance();
   if(j.phase==='rat'){
     const eligible=freedomEligible();
-    showEvent('人生阶段','第一阶段：积累资产','通过资产建立被动收入。被动收入必须严格大于必要月支出，且已确定住房，才能确认进入第二阶段。地图资产按预计月净收入计入，浮动收入按平均值估算。工资、借款到账、投资浮盈和一次性回款不计入。',[['被动收入',priceText(journeyPassiveIncome())+'/月'],['其中地图资产净收入',priceText(journeyMapPassiveIncome())+'/月'],['必要生活/保费/月供',priceText(state.expenses)+'/月'],['离严格超过还差',priceText(Math.max(0,roundCash(state.expenses-journeyPassiveIncome()+.01)))+'/月'],['下一阶段','财务自由 · 快车道']],[['确认进入财务自由',enterFastTrack,true,!eligible],['返回继续积累',finish,false]]);
+    showEvent('人生阶段','第一阶段：积累资产','通过资产建立被动收入。被动收入必须严格大于必要月支出，且已确定住房，才能确认进入第二阶段。地图资产按预计月净收入计入，浮动收入按平均值估算。工资、需要本人持续投入时间的经营收入、借款到账、投资浮盈和一次性回款不计入。',[['被动收入',priceText(journeyPassiveIncome())+'/月'],['其中地图资产净收入',priceText(journeyMapPassiveIncome())+'/月'],['必要生活/保费/月供',priceText(state.expenses)+'/月'],['离严格超过还差',priceText(Math.max(0,roundCash(state.expenses-journeyPassiveIncome()+.01)))+'/月'],['下一阶段','财务自由 · 快车道']],[['确认进入财务自由',enterFastTrack,true,!eligible],['返回继续积累',finish,false]]);
     if($('eventTitle').textContent==='第一阶段：积累资产'){
       const art=document.createElement('img');
       art.className='journey-stage-art';
@@ -173,7 +173,7 @@ function openDreamFund(back=finish,notice=''){
     (fast?'<dl><div><dt>可用现金</dt><dd>'+money(state.cash)+'</dd></div><div><dt>资金缺口</dt><dd>'+money(shortage)+'</dd></div></dl>':
     '<progress max="100" value="'+coverage+'" aria-label="每月被动收入覆盖支出的比例"></progress>'+
     '<dl><div><dt>每月被动收入</dt><dd>'+money(income)+'</dd></div><div><dt>每月支出</dt><dd>'+money(expenses)+'</dd></div></dl>'+
-    '<p>被动收入超过支出后，进入快车道。</p>')+'</section>'+
+    '<p>无需本人持续投入时间的资产净收入超过支出后，可进入快车道。</p>')+'</section>'+
     '<section class="dream-fund-status"><strong>'+status+'</strong><p>'+batchEscape(details)+'</p></section>';
   data.style.display='block';
   if(back!==finish){window.modalReturn=back;window.modalReturnDirect=true;}

@@ -187,9 +187,9 @@ function openSmallOpportunity(move,offer,project,message=''){
  }
  smallOpportunityDisplay(deckTitle,preview,actions,message||block||(unavailable?'已经持有该项目。':''));
 }
-function smallOpportunityCredit(s,settlement,id,amount){
+function smallOpportunityCredit(s,settlement,id,amount,{passive=false}={}){
  townProjectCredit(s,id,amount,s.month,SMALL_OPPORTUNITY_CARDS[id].main.title);
- settlement.dreamMapIncome=(settlement.dreamMapIncome||0)+amount;
+ if(passive)settlement.dreamMapIncome=(settlement.dreamMapIncome||0)+amount;
  settlement.netCF=roundCash(settlement.netCF+amount);
 }
 function settleSmallOpportunities(s,settlement){
@@ -201,7 +201,7 @@ function settleSmallOpportunities(s,settlement){
     const net=roundCash(fees-rules.venueRent);
     smallOpportunityCredit(s,settlement,contract.id,net);
     (settlement.smallOpportunityNotices??=[]).push({id:contract.id,stage:'settlement',month:s.month,sales:contract.sales,fees,net});
-   }else smallOpportunityCredit(s,settlement,contract.id,rules.monthly);
+   }else smallOpportunityCredit(s,settlement,contract.id,rules.monthly,{passive:!rules.workHours});
   }
  }
  const payments=s.smallOpportunityDeferred||[];
@@ -297,10 +297,10 @@ function showSmallOpportunityNotices(settlement,after){
  }
  next(0);
 }
-function smallOpportunityForecast(s){
+function smallOpportunityForecast(s,{passiveOnly=false}={}){
  return (s.smallOpportunityContracts||[]).flatMap(contract=>{
   const rules=SMALL_OPPORTUNITY_RULES[contract.id];
-  return rules&&!contract.cancelled&&contract.start<=s.month&&(!rules.workHours||contract.fulfilled===s.month)?
+  return rules&&!contract.cancelled&&contract.start<=s.month&&(!rules.workHours||(!passiveOnly&&contract.fulfilled===s.month))?
    [{id:contract.id,amount:rules.salesFee?roundCash(contract.sales*rules.salesFee-rules.venueRent):rules.monthly,title:SMALL_OPPORTUNITY_CARDS[contract.id].main.title}]:[];
  });
 }

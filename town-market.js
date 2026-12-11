@@ -35,7 +35,7 @@ function migrateTownBusinessAssets(s){
  }
  if(migrated.size)s.assets=s.assets.filter(asset=>!migrated.has(asset));
 }
-function townMarketMonthlyFlows(s=state,{forecast=false}={}){
+function townMarketMonthlyFlows(s=state,{forecast=false,passiveOnly=false}={}){
  return [
   ...townMarketHoldings(s).flatMap(holding=>{
    const deal=TOWN_MARKET_DEALS[holding.deal];
@@ -51,7 +51,7 @@ function townMarketMonthlyFlows(s=state,{forecast=false}={}){
    return amount?[{id:holding.deal,amount,title:deal.name}]:[];
   }),
   ...townBusinessAssets(s).map(asset=>({id:asset.offerId,amount:asset.cf,title:asset.name})),
-  ...(forecast&&typeof smallOpportunityForecast==='function'?smallOpportunityForecast(s):[])
+  ...(forecast&&typeof smallOpportunityForecast==='function'?smallOpportunityForecast(s,{passiveOnly}):[])
  ];
 }
 function townMarketMonthlyIncome(s=state,options){

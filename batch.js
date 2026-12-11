@@ -255,7 +255,7 @@ takeOpportunity=function(id,back){
   showEvent('机会结果','机会未保存',result.reason,[],[['返回',finish,true]]);
   return;
  }
- const rows=[['本次投入',priceText(project.cost)],[!success&&project.recovery?(project.fallbackLabel||'转卖回收'):'实际一次性收入',priceText(offer.income)],['新增月净收入',priceText(offer.newMonthlyIncome)+'/月'],[mapPurchase?'地图预计月净收入':'当前被动收入',priceText(mapPurchase?journeyMapPassiveIncome():state.passive)+'/月']];
+ const rows=[['本次投入',priceText(project.cost)],[!success&&project.recovery?(project.fallbackLabel||'转卖回收'):'实际一次性收入',priceText(offer.income)],['新增月净收入',priceText(offer.newMonthlyIncome)+'/月'],[mapPurchase?'地图资产被动收入':'当前被动收入',priceText(mapPurchase?journeyMapPassiveIncome():state.passive)+'/月']];
  if(!success&&project.recovery)rows.push(['本次净损失',priceText(project.cost-offer.income)]);
  if(success&&project.successEffects)rows.push(['成功后状态变化',effectText(project.successEffects)]);
  if(project.hours)rows.splice(1,0,['已用自由时间',project.hours+' 小时'],['能量',String(project.effects.energy)]);

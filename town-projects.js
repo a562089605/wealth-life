@@ -64,7 +64,9 @@ function settleTownProjects(s,settlement){
   if(!flow)continue;
   if(item.status==='active'){
    const principal=item.id==='chamber'&&flow.status==='closed'?TOWN_PROJECTS.chamber.cost:0;
-   settlement.dreamMapIncome=(settlement.dreamMapIncome||0)+flow.amount-principal;
+   const personalRestocking=item.id==='vending'&&item.restockMonth===s.month;
+   const passiveAmount=personalRestocking?townProjectContractMonthly(item,TOWN_PROJECTS[item.id]):flow.amount-principal;
+   settlement.dreamMapIncome=(settlement.dreamMapIncome||0)+passiveAmount;
   }
   item.status=flow.status;
   item.lastPaidMonth=settlement.month-1;
