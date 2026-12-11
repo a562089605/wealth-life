@@ -25,14 +25,14 @@
    .replace('基础年薪 $32,000.00 ＋ 浮动小费','基础年薪 '+money(job[1]));
  };
  const overviewDescriptions={
-  doctor:'医生，26 岁，医学专业博士，开局任住院医师。税前年薪 65,000 美元，月薪约 5,417 美元。每周 48 小时，每月自由时间 68 小时。住院培训 3 个游戏年。能量 72，压力 40，幸福度 68。路线为住院医师、独立执业医生、资深医生、竞聘科室负责人。',
+  doctor:'医生，26 岁，医学专业博士，开局任住院医师。税前年薪 65,000 美元，月薪约 5,417 美元。每周 48 小时，每月自由时间 68 小时。住院培训 3 个游戏年。能量 72，压力 40，幸福度 68。职业路线从住院医师到独立执业医生（医院聘用的主治医师），再到资深医生。资深医生可继续临床工作，或自愿竞聘科室负责人。',
   nurse:'护士，22 岁，护理学本科，持 RN 执照入职。税前年薪 68,000 美元，月薪约 5,667 美元。每周 36 小时，3 班，每班 12 小时，每月自由时间 116 小时。能量 74，压力 36，幸福度 68。路线为注册护士、资深护士、当班组长、竞聘护士长。',
   'rehab-therapist':'康复治疗师，24 岁，物理治疗博士，持 PT 执照入职。税前年薪 78,000 美元，月薪 6,500 美元。每周 40 小时，5 天，每天 8 小时，每月自由时间 100 小时。能量 76，压力 32，幸福度 68。路线为康复治疗师、资深康复治疗师、康复组长、竞聘康复科负责人。'
  };
  function hospitalOverview(id){
   const hospital=window.HospitalCareers,role=hospital.byId(id);
   return `<section id="careerSelection" class="teacher-overview hospital-overview" aria-label="${role.label}职业总览">
-   <img src="${hospital.path(id,'overview')}" width="1220" height="1289" alt="${overviewDescriptions[id]} 初始现金 10,000 美元，无债务。">
+   <img src="${hospital.path(id,'overview')}${id==='doctor'?'?v=20261211-doctor-overview1':''}" width="1220" height="1289" alt="${overviewDescriptions[id]} 初始现金 10,000 美元，无债务。">
    <button type="button" class="teacher-overview-back" data-career-selection="back" aria-label="返回职业选择"></button>
    <button type="button" class="teacher-overview-choose" data-career-selection="choose" aria-label="选择这个人生：${role.label}"></button>
    <button type="button" class="teacher-overview-other" data-career-selection="next" aria-label="看看其他职业"></button>

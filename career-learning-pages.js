@@ -172,7 +172,14 @@
   p.row(work,'本月自由时间',time.free+'小时');
   const terms=window.HospitalCareers.stageFor(state)?.current.terms;
   if(terms){
-   if(time.weeklyHours>0)p.row(work,'每周工时分配',terms.clinicalHours+'小时门诊 · '+(terms.weeklyHours-terms.clinicalHours)+'小时'+terms.nonClinicalLabel);
+   p.row(work,'税前基础年薪',money(terms.annualSalary));
+   if(terms.description)work.append(node('p',terms.description));
+   if(time.weeklyHours>0){
+    const nonClinical=terms.managementHours
+     ?terms.followUpHours+'小时病历与随访 · '+terms.managementHours+'小时管理'
+     :(terms.weeklyHours-terms.clinicalHours)+'小时'+terms.nonClinicalLabel;
+    p.row(work,'每周工时分配',terms.clinicalHours+'小时门诊 · '+nonClinical);
+   }
    const duties=p.box(state.job==='独立执业医生'?'独立执业职责':'岗位职责');
    const list=node('ul');
    for(const duty of terms.duties)list.append(node('li',duty));
@@ -184,6 +191,32 @@
   p.button(state.pendingResignation?'已安排下个月离职':'申请辞职',resignation,{disabled:!!state.retired});
   p.button('返回房屋',room).classList.add('career-back');
   window.showRoomBehindPanel?.();
+ }
+ function doctorLeadershipProgress(p,growth){
+  const hospital=window.HospitalCareers,status=hospital.doctorLeadershipStatus(state);
+  growth.append(node('p','竞聘需要在本院担任资深医生满 36 个有效在岗月，并持有有效医生执照和本院临床执业权限。你可以继续担任资深医生。'));
+  const commit=(action,message=p.message)=>{
+   const result=R.atomic(state,()=>action()?{}:false,save);
+   if(!result.ok){message.textContent=result.reason;return;}
+   render();career();
+  };
+  if(status==='eligible'||status==='ineligible'){
+   growth.append(node('p','提交后，院方将在下个游戏月评估临床质量、带教和团队协调经历。'));
+   p.button('提交竞聘申请',()=>commit(()=>hospital.applyForDoctorLeadership(state)),{parent:growth,disabled:status==='ineligible'});
+  }else if(status==='pending'){
+   growth.append(node('p','申请已提交，院方下月完成评估。评估期间继续担任资深医生。'));
+   p.button('撤回申请，继续担任资深医生',()=>commit(()=>hospital.declineDoctorLeadership(state)),{parent:growth});
+  }else{
+   p.button('查看院方评估',()=>{
+    const review=panel('院方评估与任命','career',career,state.month,true);
+    review.section.classList.remove('career-cafe-home');
+    review.section.querySelector('.career-scene img').src=hospital.path('doctor','portrait');
+    review.content.append(node('p','院方审阅了你在资深医生岗位承担的临床质量、带教和团队协调职责，确认任职资格，邀请你担任门诊科室负责人。'),review.message);
+    review.button('接受任命',()=>commit(()=>hospital.advance(state,'科室负责人'),review.message),{primary:true});
+    review.button('婉拒任命，继续担任资深医生',()=>commit(()=>hospital.declineDoctorLeadership(state),review.message));
+   },{parent:growth});
+  }
+  growth.append(p.message);
  }
  function hospitalProgress(p){
   const hospital=window.HospitalCareers,stage=hospital.stageFor(state);
@@ -200,6 +233,7 @@
    p.row(growth,'转岗基础年薪',money(stage.next.terms.annualSalary));
    p.row(growth,'转岗基础工时',stage.next.terms.weeklyHours+'小时/周');
   }
+  if(stage.id==='doctor'&&stage.leadership){doctorLeadershipProgress(p,growth);return;}
   if(stage.leadership)growth.append(node('p','达到任职要求后可自愿竞聘，也可以继续担任现有岗位。'));
   const disabled=worked<required||!!(state.retired||state.unemployedMonths||state.pendingJobChange||state.pendingResignation);
   const promote=()=>{

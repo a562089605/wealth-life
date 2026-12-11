@@ -9,7 +9,9 @@ window.HospitalCareers=(()=>{
   doctor:[
    {job:'住院医师 / Resident',months:36},
    {job:'独立执业医生',months:60,terms:{
-    annualSalary:230000,weeklyHours:44,clinicalHours:36,nonClinicalLabel:'病历、随访与协调',
+    annualSalary:230000,weeklyHours:44,clinicalHours:36,
+    description:'同一家医院聘用的主治医师（Attending Physician），以门诊为主，可独立接诊并承担诊疗责任。',
+    nonClinicalLabel:'病历、随访与协调',
     duties:[
      '独立接诊并制订诊疗计划，承担诊疗和随访责任。',
      '管理慢病，跟进检查回报及复诊安排。',
@@ -24,7 +26,15 @@ window.HospitalCareers=(()=>{
      '带教住院医师，参与转诊、随访和诊疗质量复盘。'
     ]
    }},
-   {job:'科室负责人'}
+   {job:'科室负责人',terms:{
+    annualSalary:300000,weeklyHours:48,clinicalHours:20,followUpHours:8,managementHours:20,
+    description:'同一家医院的门诊科室医疗负责人（Medical Director），兼顾临床与科室管理。',
+    duties:[
+     '保留固定门诊，继续处理病历、检查结果和患者随访。',
+     '协调医生排班和门诊容量，主持病例讨论与安全事件复盘。',
+     '与护理及运营负责人协作，落实临床质量改进。'
+    ]
+   }}
   ],
   nurse:[
    {job:'注册护士 RN',months:36},
@@ -73,6 +83,7 @@ window.HospitalCareers=(()=>{
   if(roleFor(s.job)!=='doctor')return;
   s.medicalDegree??='MD/DO';
   if(tracks.doctor.slice(1).some(stage=>stage.job===s.job)){
+   s.hospitalClinicalPrivileges??=true;
    s.licenses??=[];
    if(!s.licenses.includes('physician'))s.licenses.push('physician');
   }
@@ -106,6 +117,7 @@ window.HospitalCareers=(()=>{
  }
  function syncService(s){
   const stage=stageFor(s);
+  if(s.job!==tracks.doctor[2].job||s.hospitalService?.job!==s.job)delete s.doctorLeadershipApplication;
   if(!stage){delete s.hospitalService;return;}
   if(s.hospitalService?.job===s.job)return;
   const firstTracking=s.hospitalService==null;
@@ -115,11 +127,36 @@ window.HospitalCareers=(()=>{
  function recordWorkMonth(s){
   if(s.hospitalService?.job===s.job)s.hospitalService.months++;
  }
+ function eligibleForNextStage(s,stage){
+  return !!(stage?.next&&!s.retired&&!s.unemployedMonths&&!s.pendingJobChange&&!s.pendingResignation&&
+   s.hospitalService?.job===s.job&&s.hospitalService.months>=stage.current.months);
+ }
+ function doctorLeadershipStatus(s){
+  const stage=stageFor(s);
+  if(stage?.id!=='doctor'||!stage.leadership||!eligibleForNextStage(s,stage)||
+     !s.licenses?.includes('physician')||s.hospitalClinicalPrivileges!==true)return 'ineligible';
+  const application=s.doctorLeadershipApplication;
+  if(!application)return 'eligible';
+  // This hospital reviews applications in the following game month.
+  return s.month>application.month?'offered':'pending';
+ }
+ function applyForDoctorLeadership(s){
+  if(doctorLeadershipStatus(s)!=='eligible')return false;
+  s.doctorLeadershipApplication={month:s.month};
+  return true;
+ }
+ function declineDoctorLeadership(s){
+  if(s.job!==tracks.doctor[2].job||!s.doctorLeadershipApplication)return false;
+  delete s.doctorLeadershipApplication;
+  return true;
+ }
  function advance(s,expected){
   const stage=stageFor(s);
-  if(!stage?.next||stage.next.job!==expected||s.retired||s.unemployedMonths||
-     s.pendingJobChange||s.pendingResignation||s.hospitalService?.job!==s.job||
-     s.hospitalService.months<stage.current.months)return false;
+  if(!eligibleForNextStage(s,stage)||stage.next.job!==expected)return false;
+  if(stage.id==='doctor'&&stage.leadership){
+   if(doctorLeadershipStatus(s)!=='offered')return false;
+   delete s.doctorLeadershipApplication;
+  }
   s.job=stage.next.job;
   syncDoctorCredentials(s);
   syncDoctorTerms(s);
@@ -154,5 +191,5 @@ window.HospitalCareers=(()=>{
     width:hitWidth/room.width*100+'%',height:height/room.height*100+'%'});
   });
  }
- return {byId,roleFor,path,roomFor,positionRoom,stageFor,syncService,recordWorkMonth,advance,sameTrack,syncDoctorCredentials,syncDoctorTerms,doctorWeeklyHours};
+ return {byId,roleFor,path,roomFor,positionRoom,stageFor,syncService,recordWorkMonth,advance,sameTrack,syncDoctorCredentials,syncDoctorTerms,doctorWeeklyHours,doctorLeadershipStatus,applyForDoctorLeadership,declineDoctorLeadership};
 })();
