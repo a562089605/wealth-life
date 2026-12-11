@@ -55,3 +55,10 @@ body:has(#home:not(.hidden) #newGame:not(.hidden) .teacher-overview) main{
  margin-inline:auto;
  border-radius:16px;
 }
+
+
+#wlJob #careerSelection.hospital-overview button{min-height:44px}
+#wlJob .hospital-overview .teacher-overview-back{left:0;top:0;width:27%;height:10%}
+#wlJob .hospital-overview .teacher-overview-choose{left:8%;top:auto;bottom:1%;width:42%;height:11%}
+#wlJob .hospital-overview .teacher-overview-other{left:50.5%;top:auto;bottom:1%;width:47%;height:11%}
+#wlJob #careerSelection.hospital-overview button:focus-visible{outline:3px solid #285d41;outline-offset:-3px}

@@ -38,8 +38,12 @@ function currentCareerTime(){
   const weeklyHours=month===6||month===7?0:month===12?24:40;
   return careerTimeBudget(weeklyHours);
  }
- const c=CAREERS.find(c=>c.name===state.job);
- const weekly=coffeeWorking()?COFFEE_CONFIG.weeklyHours:(state.workHoursPerWeek??c?.weeklyHours??40);
+ // Older doctor and nurse offers may still carry the former 40-hour default.
+ const hospitalId=window.HospitalCareers?.roleFor(state.job);
+ const fixedSchedule=hospitalId==='doctor'||hospitalId==='nurse';
+ const c=CAREERS.find(c=>c.name===(fixedSchedule?JOBS[hospitalId][0]:state.job));
+ const weekly=coffeeWorking()?COFFEE_CONFIG.weeklyHours:
+  (fixedSchedule?c.weeklyHours:(state.workHoursPerWeek??c?.weeklyHours??40));
  return careerTimeBudget(weekly,coffeeRecord()?.workHoursDelta||0);
 }
 function coffeeMonthlyIncome(){

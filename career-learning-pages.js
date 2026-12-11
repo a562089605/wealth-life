@@ -132,15 +132,57 @@
   p.section.classList.remove('career-cafe-home');
   p.section.querySelector('.career-scene img').src=window.HospitalCareers.path(id,'portrait');
   const work=p.box('工作'),time=currentCareerTime();
-  p.row(work,'岗位',role.label);
+  p.row(work,'岗位',state.job);
+  const degree=state.education===JOBS[id][5]?role.degreeLabel:EDU[state.education]?.name;
+  if(degree)p.row(work,'学历',degree);
+  if(id==='rehab-therapist'&&state.licenses?.includes('PT'))p.row(work,'执照','物理治疗师（PT）');
   p.row(work,'工资',money(state.retired||state.unemployedMonths?0:state.salary)+'/月');
   p.row(work,'基础工时',time.weeklyHours+'小时/周');
+  if(id==='nurse'&&time.weeklyHours>0)p.row(work,'基础班制','每周3班 · 每班12小时');
+  if(id==='rehab-therapist'&&time.weeklyHours===40)p.row(work,'基础班制','每周5天 · 每天8小时');
   p.row(work,'本月自由时间',time.free+'小时');
   if(state.pendingJobChange)p.row(work,'下个月入职',state.pendingJobChange.offer.name);
+  hospitalProgress(p);
   p.button('查看其他工作机会',opportunities);
   p.button(state.pendingResignation?'已安排下个月离职':'申请辞职',resignation,{disabled:!!state.retired});
   p.button('返回房屋',room).classList.add('career-back');
   window.showRoomBehindPanel?.();
+ }
+ function hospitalProgress(p){
+  const hospital=window.HospitalCareers,stage=hospital.stageFor(state);
+  if(!stage)return;
+  const growth=p.box('职业发展');
+  p.row(growth,'路线',stage.stages.map(item=>item.job.split(' / ')[0]).join(' → '));
+  if(!stage.next)return;
+  const worked=state.hospitalService?.job===state.job?state.hospitalService.months:0;
+  const required=stage.current.months;
+  const residency=stage.current.job===JOBS.doctor[0];
+  p.row(growth,residency?'住院培训（3 个游戏年）':'本岗位任职',Math.min(worked,required)+' / '+required+' 个月',worked>=required);
+  p.row(growth,stage.leadership?'竞聘岗位':'下一岗位',stage.next.job);
+  if(stage.leadership)growth.append(node('p','达到任职要求后可自愿竞聘，也可以继续担任现有岗位。'));
+  const disabled=worked<required||!!(state.retired||state.unemployedMonths||state.pendingJobChange||state.pendingResignation);
+  const promote=()=>{
+   const result=R.atomic(state,()=>hospital.advance(state,stage.next.job)?{}:false,save);
+   if(!result.ok)return result;
+   render();career();
+   return result;
+  };
+  p.button(stage.leadership?'申请竞聘':residency?'完成培训，转为独立执业':'确认晋升',()=>{
+   if(stage.leadership){
+    const confirmation=panel('竞聘确认','career',career,state.month,true);
+    confirmation.section.classList.remove('career-cafe-home');
+    confirmation.section.querySelector('.career-scene img').src=hospital.path(stage.id,'portrait');
+    confirmation.content.append(node('p','竞聘岗位：'+stage.next.job),node('p','你已达到任职要求，确认后将担任该岗位。'),confirmation.message);
+    confirmation.button('确认竞聘',()=>{
+     const result=promote();
+     if(!result.ok)confirmation.message.textContent=result.reason;
+    },{primary:true});
+    return;
+   }
+   const result=promote();
+   if(!result.ok)p.message.textContent=result.reason;
+  },{parent:growth,disabled});
+  growth.append(p.message);
  }
  function career(){const hospital=window.HospitalCareers.roleFor(state.job);if(hospital)return hospitalCareer(hospital);if(SchoolCareer.role(state.job)){if(showReadySchoolPromotion(schoolWork))return;return schoolWork();}coffeeCareerData();const k=R.role(state.job),p=panel('我的职业','career',room,state.month,true),work=p.box('工作'),x=coffeeMonthlyIncome();work.classList.add('career-job-summary');p.row(work,'岗位',state.job||'未就业');p.row(work,'工资',money(x?.baseWages??(state.job&&!state.retired&&!state.unemployedMonths?state.salary:0))+'/月');p.row(work,'时间',state.job&&!state.retired?(state.workHoursPerWeek||R.roles[k]?.weekly||40)+'小时/周':'—');p.row(work,'小费',money(x?.baseTips||0)+'/月');
   if(state.pendingJobChange)p.row(work,'下个月入职',state.pendingJobChange.offer.name);

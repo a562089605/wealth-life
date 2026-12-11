@@ -116,10 +116,11 @@ function jobChangeBlock(s){
  return '';
 }
 function startAcceptedJob(s,offer){
- s.job=offer.name;
+ s.job=offer.name==='医生'?JOBS.doctor[0]:offer.name;
  s.annualSalary=offer.annualSalary;
  s.salary=roundCash(offer.annualSalary/12);
  s.workHoursPerWeek=offer.weeklyHours;
+ delete s.hospitalService;
  s.careerStartedAt=s.month;
  s.lastPromotionMonth=s.month;
  s.unemployedMonths=0;

@@ -1,28 +1,48 @@
 // Approved hospital career artwork and image-space hit targets.
 window.HospitalCareers=(()=>{
  const roles={
-  doctor:{label:'医生',english:'Doctor',age:26,jobs:['住院医师 / Resident','医生']},
-  nurse:{label:'护士',english:'Nurse',age:22,jobs:['注册护士 RN','护士']},
-  'rehab-therapist':{label:'康复治疗师',english:'Rehabilitation Therapist',age:24,jobs:['康复治疗师']}
+  doctor:{label:'医生',english:'Doctor',age:26,degreeLabel:'医学专业博士（MD/DO）',openingStats:{energy:72,stress:40,happiness:68},jobs:['住院医师 / Resident','医生']},
+  nurse:{label:'护士',english:'Nurse',age:22,degreeLabel:'护理学本科（BSN）',openingStats:{energy:74,stress:36,happiness:68},jobs:['注册护士 RN','护士']},
+  'rehab-therapist':{label:'康复治疗师',english:'Rehabilitation Therapist',age:24,degreeLabel:'物理治疗博士（DPT）',openingStats:{energy:76,stress:32,happiness:68},jobs:['康复治疗师']}
+ };
+ const tracks={
+  doctor:[
+   {job:'住院医师 / Resident',months:36},
+   {job:'独立执业医生',months:60},
+   {job:'资深医生',months:36},
+   {job:'科室负责人'}
+  ],
+  nurse:[
+   {job:'注册护士 RN',months:36},
+   {job:'资深护士',months:24},
+   {job:'当班组长',months:24},
+   {job:'护士长'}
+  ],
+  'rehab-therapist':[
+   {job:'康复治疗师',months:36},
+   {job:'资深康复治疗师',months:24},
+   {job:'康复组长',months:24},
+   {job:'康复科负责人'}
+  ]
  };
  const rooms={
   "doctor": {
    family: [978, 1608, [218, 26], [870, 44], [20, 609], [125, 242], [81, 947], [818, 728], [391, 962], [785, 1100], [380, 1150], [184, 1464]],
-   shared: [978, 1608, [218, 57], [865, 81], [206, 1035], [14, 535], [220, 544], [773, 661], [514, 1063], [781, 1284], [51, 1372], [185, 1480]],
-   studio: [1001, 1572, [229, 42], [891, 64], [35, 733], [235, 428], [609, 474], [832, 668], [25, 1012], [792, 1118], [460, 1370], [196, 1453]],
-   rent1: [1013, 1553, [236, 41], [902, 65], [176, 681], [209, 465], [568, 451], [844, 665], [58, 1366], [836, 1147], [443, 1306], [202, 1448]],
+   shared: [978, 1608, [218, 57], [865, 81], [206, 1035], [14, 535], [220, 544], [773, 661], [514, 1063], [781, 1284], [51, 1372, "bottom"], [185, 1480]],
+   studio: [1001, 1572, [229, 42], [891, 64], [35, 733], [235, 428], [609, 474], [832, 668], [25, 1012], [792, 1118], [460, 1370, "bottom"], [196, 1453]],
+   rent1: [1013, 1553, [236, 41], [902, 65], [176, 681], [209, 465], [568, 451], [844, 665], [58, 1366, "bottom"], [836, 1147], [443, 1306], [202, 1448]],
   },
   "nurse": {
    family: [1001, 1572, [229, 26], [894, 44], [37, 571], [240, 252], [40, 857], [835, 490], [429, 941], [424, 400], [273, 1150], [196, 1433]],
-   shared: [1001, 1572, [229, 51], [888, 75], [45, 1102], [37, 488], [253, 466], [813, 647], [490, 1095], [795, 1329], [806, 1059], [196, 1439]],
+   shared: [1001, 1572, [229, 51], [888, 75], [45, 1102], [37, 488], [253, 466], [813, 647], [490, 1095], [795, 1329, "bottom"], [806, 1059], [196, 1439]],
    studio: [1012, 1554, [235, 43], [900, 65], [756, 879], [318, 550], [38, 720], [696, 523], [26, 1150], [835, 1220], [250, 1287], [202, 1429]],
    rent1: [1013, 1553, [236, 41], [902, 65], [182, 699], [213, 469], [554, 449], [844, 668], [28, 1368], [835, 1130], [505, 1282], [202, 1448]],
   },
   "rehab-therapist": {
    family: [1012, 1554, [235, 26], [908, 45], [20, 567], [252, 285], [42, 898], [839, 493], [423, 969], [841, 689], [315, 1208], [202, 1422]],
    shared: [1012, 1554, [235, 51], [899, 75], [40, 1034], [93, 494], [300, 471], [822, 641], [443, 1094], [818, 1285], [804, 1000], [201, 1425]],
-   studio: [1012, 1554, [235, 43], [900, 65], [429, 1085], [754, 442], [561, 604], [855, 702], [709, 936], [835, 1143], [42, 1374], [202, 1425]],
-   rent1: [1013, 1552, [236, 41], [902, 65], [240, 1191], [213, 459], [556, 425], [852, 662], [40, 1364], [839, 1132], [510, 1320], [202, 1440]],
+   studio: [1012, 1554, [235, 43], [900, 65], [429, 1085], [754, 442], [561, 604], [855, 702], [709, 936], [835, 1143], [42, 1374, "bottom", 148], [202, 1425]],
+   rent1: [1013, 1552, [236, 41], [902, 65], [240, 1191], [213, 459], [556, 425], [852, 662], [40, 1364], [839, 1132], [510, 1320, "bottom"], [202, 1440]],
   },
  };
  const controls={
@@ -30,7 +50,37 @@ window.HospitalCareers=(()=>{
   life:[145,59],relations:[155,62],finance:[158,62],pets:[178,65],leave:[609,105]
  };
  const byId=id=>Object.hasOwn(roles,id)?roles[id]:null;
- const roleFor=job=>Object.keys(roles).find(id=>roles[id].jobs.includes(job));
+ const roleFor=job=>Object.keys(roles).find(id=>roles[id].jobs.includes(job)||tracks[id].some(stage=>stage.job===job));
+ function stageFor(s){
+  const id=roleFor(s.job);
+  if(!id)return null;
+  const stages=tracks[id],index=stages.findIndex(stage=>stage.job===s.job);
+  const position=Math.max(0,index),current=stages[position],next=stages[position+1];
+  return {id,stages,current,next,leadership:position===stages.length-2};
+ }
+ function syncService(s){
+  const stage=stageFor(s);
+  if(!stage){delete s.hospitalService;return;}
+  if(s.hospitalService?.job===s.job)return;
+  const firstTracking=s.hospitalService==null;
+  const oldMonths=Math.max(0,Math.min(s.workMonths??(s.experienceYears||0)*12,s.month-(s.careerStartedAt??0)));
+  s.hospitalService={job:s.job,months:firstTracking&&stage.current===stage.stages[0]?oldMonths:0};
+ }
+ function recordWorkMonth(s){
+  if(s.hospitalService?.job===s.job)s.hospitalService.months++;
+ }
+ function advance(s,expected){
+  const stage=stageFor(s);
+  if(!stage?.next||stage.next.job!==expected||s.retired||s.unemployedMonths||
+     s.pendingJobChange||s.pendingResignation||s.hospitalService?.job!==s.job||
+     s.hospitalService.months<stage.current.months)return false;
+  s.job=stage.next.job;
+  s.careerStartedAt=s.month;
+  s.lastPromotionMonth=s.month;
+  s.hospitalService={job:s.job,months:0};
+  (s.timeline??=[]).push('晋升'+s.job);
+  return true;
+ }
  const path=(id,file)=>'assets/career/hospital/'+id+'/'+file+'.webp';
  function roomFor(job,housing){
   const id=roleFor(job),layout=rooms[id]?.[housing];
@@ -44,13 +94,17 @@ window.HospitalCareers=(()=>{
   Object.entries(controls).forEach(([key,[width,height]],index)=>{
    const style=target(key).style;
    if(!room){
-    for(const prop of ['left','right','top','width','height'])style.removeProperty(prop);
+    for(const prop of ['left','right','top','bottom','width','height'])style.removeProperty(prop);
     return;
    }
-   const [x,y]=room.positions[index];
-   Object.assign(style,{left:x/room.width*100+'%',right:'auto',top:y/room.height*100+'%',
-    width:width/room.width*100+'%',height:height/room.height*100+'%'});
+   const [x,y,anchor,hitWidth=width]=room.positions[index];
+   // Near the exit, grow minimum-height targets upward from the illustrated label.
+   const growsUp=anchor==='bottom';
+   Object.assign(style,{left:x/room.width*100+'%',right:'auto',
+    top:growsUp?'auto':y/room.height*100+'%',
+    bottom:growsUp?(room.height-y-height)/room.height*100+'%':'auto',
+    width:hitWidth/room.width*100+'%',height:height/room.height*100+'%'});
   });
  }
- return {byId,roleFor,path,roomFor,positionRoom};
+ return {byId,roleFor,path,roomFor,positionRoom,stageFor,syncService,recordWorkMonth,advance};
 })();

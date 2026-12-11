@@ -181,7 +181,13 @@ const choicesBefore277=window.v26Choices;window.v26Choices=function(key,api){let
 document.addEventListener('click',e=>{if(e.target.closest('[data-r277=socialContinue]'))completeMonthlyStep(4)});
 // Upgrade only the number of unresolved offers; keep the three existing choices and outcomes.
 const offersBefore277=monthlyOffers;monthlyOffers=function(){const o=offersBefore277();if(o.pool!=='fast'&&!o.resolved&&o.ids.length<4){const extra=V26_OFFERS.filter(x=>!o.ids.includes(x.id));if(extra.length){o.ids.push(extra[((state.offerSeed||0)+state.month)%extra.length].id);save()}}return o};
-const initialBefore277=$('start').onclick;$('start').onclick=()=>{initialBefore277();const bonuses={education:{social:8,happiness:3},film:{happiness:6,energy:-2},design:{happiness:5,social:2},nursing:{health:5,happiness:2},engineering:{energy:5},computing:{energy:3,happiness:3},automotive:{health:5,energy:3},hospitality:{social:6,energy:3},general:{energy:3}}[state.characterDomain]||{};for(const[k,v]of Object.entries(bonuses))state[k]=Math.max(0,Math.min(100,state[k]+v));state.characterStatsApplied=true;save();refreshCardHeader()};
+const initialBefore277=$('start').onclick;$('start').onclick=()=>{initialBefore277();const bonuses={education:{social:8,happiness:3},film:{happiness:6,energy:-2},design:{happiness:5,social:2},nursing:{health:5,happiness:2},engineering:{energy:5},computing:{energy:3,happiness:3},automotive:{health:5,energy:3},hospitality:{social:6,energy:3},general:{energy:3}}[state.characterDomain]||{};
+ const openingStats=window.HospitalCareers?.byId($('job').value)?.openingStats??{};
+ for(const [key,value] of Object.entries(bonuses)){
+  if(!Object.hasOwn(openingStats,key))state[key]=Math.max(0,Math.min(100,state[key]+value));
+ }
+ state.characterStatsApplied=true;save();refreshCardHeader();
+};
 const openBefore277=openGame;openGame=function(){openBefore277();if(state?.requiredIncident?.status==='unpaid')openRequiredIncident()};
 
 // Career reference is a read-only view of the same salary and qualification state.

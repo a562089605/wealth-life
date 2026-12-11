@@ -25,10 +25,36 @@ function syncFinance(){
   delete s.monthlyHousing;delete s.housingChoice;
   if(s.healthInsurance&&!s.insurance.health)s.insurance.health={active:true,monthly:220};
   s.assets=s.assets.filter(a=>{if(a.kind==='cd'&&a.matured){s.cash+=a.cost;return false}return true});
-  s.major??=inferDomain(s.job);s.licenses??=[];if(/护士/.test(s.job||''))s.licenses.push('RN');if(/教师/.test(s.job||''))s.licenses.push('teaching');
+  s.major??=inferDomain(s.job);s.licenses??=[];
+  if(/护士/.test(s.job||'')&&!s.licenses.includes('RN'))s.licenses.push('RN');
+  if(/教师/.test(s.job||''))s.licenses.push('teaching');
   s.domainExperience??={};s.domainExperience[inferDomain(s.job)]??=(s.experienceYears||0)*12;
   s.carValue??=s.carOwned?24000:0;s.carRunningCost??=s.carOwned?150:0;
   s.taxRate??=.15;s.schemaVersion=247;s.yearStartNetWorth??=5000;
+ }
+ // Keep scheduled departures attached to the renamed opening job.
+ if(s.job==='医生'){
+  s.job=JOBS.doctor[0];
+  if(s.pendingJobChange?.from==='医生')s.pendingJobChange.from=s.job;
+  if(s.pendingResignation?.from==='医生')s.pendingResignation.from=s.job;
+ }
+ window.HospitalCareers?.syncService(s);
+ const firstRN=s.licenses?.indexOf('RN')??-1;
+ if(firstRN>=0&&firstRN!==s.licenses.lastIndexOf('RN')){
+  s.licenses=s.licenses.filter((license,index)=>license!=='RN'||index===firstRN);
+ }
+ const [rehabJob,rehabBaseSalary]=JOBS['rehab-therapist'];
+ // Existing rehab characters were already hired before the license was recorded.
+ if(s.job===rehabJob){
+  s.licenses??=[];
+  if(!s.licenses.includes('PT'))s.licenses.push('PT');
+ }
+ // Update the original rehab salary without overwriting a player's adjusted pay.
+ const previousRehabSalary=68000;
+ if(s.job===rehabJob&&!s.retired&&!s.unemployedMonths&&s.annualSalary===previousRehabSalary&&
+    roundCash(s.salary)===roundCash(previousRehabSalary/12)){
+  s.annualSalary=rehabBaseSalary;
+  s.salary=roundCash(rehabBaseSalary/12);
  }
  if(typeof migrateTownBusinessAssets==='function')migrateTownBusinessAssets(s);
  // Changes made by retained life modules adjust only the non-financial living budget.
@@ -148,7 +174,7 @@ sellAsset=function(i,back=finish){
 
 payDebt=function(name){syncFinance();const owed=state.debt[name]||0,amt=Math.min(owed,state.cash,1000);if(amt<=0)return;state.cash-=amt;const loan=state.loans.find(l=>loanDebtName(l)===name),rental=state.assets.find(a=>'投资房 · '+a.id===name);if(loan)loan.balance-=amt;else if(rental)rental.mortgage-=amt;else if(name==='自住房贷款'){state.homeMortgage-=amt;state.homeEquity+=amt}else{state.debt[name]-=amt;if(state.debt[name]<=0){delete state.debt[name];delete state.debtSchedules[name]}}syncFinance();render();};
 // Qualification checks apply to the initial role's credentials and relevant experience.
-function careerMissing(c){const d=c.domain||inferDomain(c.name),miss=[];if((EDU_RANK[state.education]||0)<EDU_RANK[c.edu])miss.push('学历：'+EDU[c.edu].name);if(!c.acceptsGeneralDegree&&d!=='general'&&d!=='hospitality'&&state.major!==d)miss.push('专业：'+d);const exp=d==='general'?(state.experienceYears||0):((state.domainExperience[d]||0)/12);if(exp<c.minExp)miss.push('相关经验 '+c.minExp+' 年');if(d==='nursing'&&!state.licenses.includes('RN'))miss.push('RN 执照');if(d==='education'&&!state.licenses.includes('teaching'))miss.push('教师执照');return miss}
+function careerMissing(c){const d=c.domain||inferDomain(c.name),miss=[];if((EDU_RANK[state.education]||0)<EDU_RANK[c.edu])miss.push('学历：'+EDU[c.edu].name);if(!c.acceptsGeneralDegree&&d!=='general'&&d!=='hospitality'&&state.major!==d)miss.push('专业：'+d);const exp=d==='general'?(state.experienceYears||0):((state.domainExperience[d]||0)/12);if(exp<c.minExp)miss.push('相关经验 '+c.minExp+' 年');if(d==='nursing'&&!state.licenses.includes('RN'))miss.push('RN 执照');if(d==='education'&&!state.licenses.includes('teaching'))miss.push('教师执照');if(c.requiredLicense&&!state.licenses?.includes(c.requiredLicense))miss.push(c.requiredLicense+' 执照');return miss}
 $('jobMarketBtn').onclick=()=>{syncFinance();showEvent('JOB MARKET','工作机会','学历、专业、相关经验和已有执照共同决定资格。',CAREERS.map(c=>[c.name,money(c.salary)+'/年 · '+(careerMissing(c).join(' · ')||'可申请')]),CAREERS.map(c=>['申请 '+c.name,()=>{if(careerMissing(c).length)return;if(Math.random()>=.55+Math.min(.25,(state.experienceYears||0)*.03)){showEvent('CAREER','这次没有录取','可以再次申请，或返回继续本月。',[],[['返回',finish,true]]);return}state.job=c.name;state.salary=roundCash(c.salary/12);state.annualSalary=c.salary;state.unemployedMonths=0;showEvent('CAREER','求职成功','工资从本月月末结算开始计入。',[['职位',c.name]],[['继续',finish,true]])},false,careerMissing(c).length>0]).concat([['返回',finish,true]]))};
 function settleLoan(l,balance){if(balance<=0)return{balance:0,paid:0,interest:0,principal:0};const interest=balance*l.apr/12,paid=l.monthsLeft===1?balance+interest:Math.min(l.payment,balance+interest),principal=paid-interest;l.monthsLeft=Math.max(0,l.monthsLeft-1);return{balance:Math.max(0,roundCash(balance-principal)),paid:roundCash(paid),interest:roundCash(interest),principal:roundCash(principal)}}
 function settleMonthUnsafe(){
@@ -191,7 +217,7 @@ function settleMonthUnsafe(){
   s.homeMortgage=p.balance;s.homeEquity=roundCash(value-p.balance);
  }else if(s.homeMortgage>0){const old=s.homeMortgage,p=settleLoan({apr:ec.rate,payment:s.housingCost,monthsLeft:360},old);s.homeMortgage=p.balance;s.homeEquity+=old-p.balance;}
  const schoolWorked=!recovery&&globalThis.SchoolCareer?.working(s);
- if(!recovery&&s.job&&!s.retired&&!s.unemployedMonths){const d=inferDomain(s.job);s.domainExperience[d]=(s.domainExperience[d]||0)+1;s.workMonths=(s.workMonths??(s.experienceYears||0)*12)+1;s.experienceYears=Math.floor(s.workMonths/12)}
+ if(!recovery&&s.job&&!s.retired&&!s.unemployedMonths){const d=inferDomain(s.job);s.domainExperience[d]=(s.domainExperience[d]||0)+1;s.workMonths=(s.workMonths??(s.experienceYears||0)*12)+1;s.experienceYears=Math.floor(s.workMonths/12);window.HospitalCareers?.recordWorkMonth(s)}
  if(!recovery&&s.burnoutMonths>0){s.burnoutMonths--;if(s.job&&!s.retired)s.salary=roundCash(s.salary*.995)}if(!recovery&&s.stress>90&&Math.random()<.12){s.burnoutMonths=3;s.energy=Math.max(0,s.energy-15);s.happiness=Math.max(0,s.happiness-8)}if(s.unemployedMonths>0)s.unemployedMonths--;if(s.romance)s.romance.months++;
  if(typeof RelationshipHomeRules!=='undefined')settlement.relationships=RelationshipHomeRules.settle(s,s.month);
  if(typeof PetHealth!=='undefined'){ensurePetCare(s);settlement.petHealth=PetHealth.settle(s,s.month);}
@@ -214,7 +240,7 @@ function settleMonthUnsafe(){
  if(allocateSlowLane)delete move.allocateSlowLane;
  settlement.endCash=s.cash;
  if(month%12===0){s.age++;(s.people||[]).forEach(p=>p.age++);const g=goalStats();s.goalProgressHistory.push({year:month/12,age:s.age,pct:g.pct,current:g.current,target:g.target});s.yearStartNetWorth=calcMetrics().nw;s.yearStartCash=s.cash;if(!recovery&&s.job&&!s.retired&&!globalThis.SchoolCareer?.role(s.job)&&!(typeof coffeeSalaryRole==='function'&&coffeeSalaryRole(s.job))){const growth=s.experienceYears<=5?.035:s.experienceYears<=10?.025:.015;s.salary=roundCash(s.salary*(1+growth));s.annualSalary=roundCash(s.salary*12)}}
- if(!recovery&&!globalThis.SchoolCareer?.role(s.job))applyCareerProgression();if(recoveryTreatment){completeTreatment(s,{id:recoveryTreatment.id,completedMonth:month-1,monthEffectsComplete:true});settlement.recoveryTreatmentId=recoveryTreatment.id;}if(typeof applyCoffeeSalaryForNextMonth==='function')applyCoffeeSalaryForNextMonth(settlement);if(typeof deliverAcceptedJob==='function')deliverAcceptedJob(s,settlement);s.turn={month:s.month,index:0,startCash:s.cash};if(typeof prepareSmallOpportunityMonth==='function')prepareSmallOpportunityMonth(s,settlement);if(save()===false)throw Error('Monthly settlement save failed');render();const showSettlementAudit=()=>{if(typeof showMonthlyAudit==='function')showMonthlyAudit(settlement);else showEvent('MONTH END','第 '+month+' 月结算完成','本月已结算。',[['当前现金',money(s.cash)]],[['继续',()=>{clearModals();monthlyEvent()},true]]);};const showAudit=()=>allocateSlowLane&&canAllocateSlowLane()?openSlowLaneAllocation(settlement,showSettlementAudit):showSettlementAudit();const showNext=()=>{if(!globalThis.CareerPages?.showReadySchoolPromotion(showAudit))showAudit();};const showReview=()=>{if(settlement.schoolReview&&globalThis.CareerPages?.schoolReviewResult)CareerPages.schoolReviewResult(settlement.schoolReview,showNext);else showNext();};const showResult=()=>typeof showSmallOpportunityNotices==='function'?showSmallOpportunityNotices(settlement,showReview):showReview();if(typeof showPetDeathNotice==='function'&&showPetDeathNotice(showResult))return;showResult();
+ if(!recovery&&!globalThis.SchoolCareer?.role(s.job)&&!window.HospitalCareers?.roleFor(s.job))applyCareerProgression();if(recoveryTreatment){completeTreatment(s,{id:recoveryTreatment.id,completedMonth:month-1,monthEffectsComplete:true});settlement.recoveryTreatmentId=recoveryTreatment.id;}if(typeof applyCoffeeSalaryForNextMonth==='function')applyCoffeeSalaryForNextMonth(settlement);if(typeof deliverAcceptedJob==='function')deliverAcceptedJob(s,settlement);s.turn={month:s.month,index:0,startCash:s.cash};if(typeof prepareSmallOpportunityMonth==='function')prepareSmallOpportunityMonth(s,settlement);if(save()===false)throw Error('Monthly settlement save failed');render();const showSettlementAudit=()=>{if(typeof showMonthlyAudit==='function')showMonthlyAudit(settlement);else showEvent('MONTH END','第 '+month+' 月结算完成','本月已结算。',[['当前现金',money(s.cash)]],[['继续',()=>{clearModals();monthlyEvent()},true]]);};const showAudit=()=>allocateSlowLane&&canAllocateSlowLane()?openSlowLaneAllocation(settlement,showSettlementAudit):showSettlementAudit();const showNext=()=>{if(!globalThis.CareerPages?.showReadySchoolPromotion(showAudit))showAudit();};const showReview=()=>{if(settlement.schoolReview&&globalThis.CareerPages?.schoolReviewResult)CareerPages.schoolReviewResult(settlement.schoolReview,showNext);else showNext();};const showResult=()=>typeof showSmallOpportunityNotices==='function'?showSmallOpportunityNotices(settlement,showReview):showReview();if(typeof showPetDeathNotice==='function'&&showPetDeathNotice(showResult))return;showResult();
 }
 // Settlement owns its synchronous lock; a stale event flag cannot strand the month.
 let settlementInProgress=false;
