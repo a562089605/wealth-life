@@ -86,7 +86,7 @@
   const forest=forestActivities.has(kind);
   ctx.paper.classList.add('relationship-interaction','relationship-confirm');
   if(forest)ctx.paper.classList.add('relationship-forest-activity');
-  const everyday=['meal','chat','walk'].includes(kind);
+  const everyday=['meal','chat','walk','teacherChat'].includes(kind);
   const art=illustration(everyday?'/assets/relationships/contact-everyday-'+kind+'-c.webp':actionArt[kind]);
   const subtitle=node('p',p.name+' · '+label(p),'relationship-subtitle');
   ctx.paper.classList.add('relationship-activity-paper');
