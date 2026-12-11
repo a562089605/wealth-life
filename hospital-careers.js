@@ -5,7 +5,13 @@ window.HospitalCareers=(()=>{
   nurse:{label:'护士',english:'Nurse',age:22,degreeLabel:'护理学本科（BSN）',openingStats:{energy:74,stress:36,happiness:68},jobs:['注册护士 RN','护士']},
   'rehab-therapist':{label:'康复治疗师',english:'Rehabilitation Therapist',age:24,degreeLabel:'物理治疗博士（DPT）',openingStats:{energy:76,stress:32,happiness:68},jobs:['康复治疗师']}
  };
- const clinicalJudgment=Object.freeze({maxXP:100,practiceXP:10,hours:2,energy:2,earlyMonths:48});
+ const doctorSkillMaxXP=100,doctorSkillXPPerLevel=20,doctorSkillPracticeXP=10;
+ const doctorEarlyReviewMonths=48;
+ const doctorSkills={
+  clinicalJudgment:{name:'临床判断',lesson:'病例复盘',art:'case-review',thumbnail:'case-review',hours:2,energy:2,saveKey:'doctorClinicalJudgment'},
+  coordination:{name:'沟通协调',lesson:'模拟随访沟通',art:'coordination-practice',thumbnail:'coordination',hours:1,energy:1,saveKey:'doctorCoordination'},
+  teamwork:{name:'团队协作',lesson:'模拟病例交接',art:'teamwork-practice',thumbnail:'teamwork',hours:2,energy:2,saveKey:'doctorTeamwork'}
+ };
  const tracks={
   doctor:[
    {job:'住院医师 / Resident',months:36},
@@ -133,29 +139,42 @@ window.HospitalCareers=(()=>{
   return !!(stage?.next&&!s.retired&&!s.unemployedMonths&&!s.pendingJobChange&&!s.pendingResignation&&
    s.hospitalService?.job===s.job&&s.hospitalService.months>=months);
  }
- const clinicalJudgmentXP=s=>s.doctorClinicalJudgment?.xp??0;
- const clinicalPracticeHours=s=>s.doctorClinicalJudgment?.lastPracticeMonth===s.month?clinicalJudgment.hours:0;
- function clinicalPracticeBlock(s,{free,recovery}){
-  if(roleFor(s.job)!=='doctor'||s.retired||s.unemployedMonths)return '当前无法参加病例复盘。';
-  if(clinicalJudgmentXP(s)>=clinicalJudgment.maxXP)return '已达到熟练。';
-  if(clinicalPracticeHours(s))return '本月已完成病例复盘。';
-  if(recovery)return '康复期间暂停病例复盘。';
-  if(!(free>=clinicalJudgment.hours))return '可用自由时间不足。';
-  if(!(s.energy>=clinicalJudgment.energy))return '能量不足。';
+ const doctorSkillXP=(s,id)=>s[doctorSkills[id].saveKey]?.xp??0;
+ const doctorSkillLevel=xp=>Math.floor(Math.min(xp,doctorSkillMaxXP)/doctorSkillXPPerLevel);
+ const practicedThisMonth=(s,skill)=>s[skill.saveKey]?.lastPracticeMonth===s.month;
+ function doctorPracticeHours(s){
+  return Object.values(doctorSkills).reduce((total,skill)=>total+(practicedThisMonth(s,skill)?skill.hours:0),0);
+ }
+ function doctorSkillBenefitLevel(s,id){
+  if(roleFor(s.job)!=='doctor'||s.retired||s.unemployedMonths)return 0;
+  const skill=doctorSkills[id];
+  return practicedThisMonth(s,skill)
+   ?s[skill.saveKey].levelBeforePractice:doctorSkillLevel(doctorSkillXP(s,id));
+ }
+ function doctorPracticeBlock(s,id,{free,recovery}){
+  const skill=doctorSkills[id];
+  if(roleFor(s.job)!=='doctor'||s.retired||s.unemployedMonths)return '当前无法参加'+skill.lesson+'。';
+  if(doctorSkillXP(s,id)>=doctorSkillMaxXP)return '已达 Lv.5。';
+  if(practicedThisMonth(s,skill))return '本月已完成'+skill.lesson+'。';
+  if(recovery)return '康复期间暂停练习。';
+  if(!(free>=skill.hours))return '可用自由时间不足。';
+  if(!(s.energy>=skill.energy))return '能量不足。';
   return '';
  }
- function practiceClinicalJudgment(s,context){
-  if(clinicalPracticeBlock(s,context))return false;
-  s.doctorClinicalJudgment={
-   xp:Math.min(clinicalJudgment.maxXP,clinicalJudgmentXP(s)+clinicalJudgment.practiceXP),
-   lastPracticeMonth:s.month
+ function practiceDoctorSkill(s,id,context){
+  if(doctorPracticeBlock(s,id,context))return false;
+  const skill=doctorSkills[id],xp=doctorSkillXP(s,id);
+  s[skill.saveKey]={
+   xp:Math.min(doctorSkillMaxXP,xp+doctorSkillPracticeXP),
+   lastPracticeMonth:s.month,
+   levelBeforePractice:doctorSkillLevel(xp)
   };
-  s.energy-=clinicalJudgment.energy;
+  s.energy-=skill.energy;
   return true;
  }
  function doctorEarlyReviewStatus(s){
-  if(s.job!==tracks.doctor[1].job||clinicalJudgmentXP(s)<clinicalJudgment.maxXP||
-     !eligibleForNextStage(s,stageFor(s),clinicalJudgment.earlyMonths))return 'ineligible';
+  if(s.job!==tracks.doctor[1].job||doctorSkillXP(s,'clinicalJudgment')<doctorSkillMaxXP||
+     !eligibleForNextStage(s,stageFor(s),doctorEarlyReviewMonths))return 'ineligible';
   if(!s.doctorEarlyReview)return 'eligible';
   return s.month>s.doctorEarlyReview.month?'approved':'pending';
  }
@@ -226,5 +245,5 @@ window.HospitalCareers=(()=>{
     width:hitWidth/room.width*100+'%',height:height/room.height*100+'%'});
   });
  }
- return {byId,roleFor,path,roomFor,positionRoom,stageFor,syncService,recordWorkMonth,advance,sameTrack,syncDoctorCredentials,syncDoctorTerms,doctorWeeklyHours,doctorLeadershipStatus,applyForDoctorLeadership,declineDoctorLeadership,clinicalJudgment,clinicalJudgmentXP,clinicalPracticeHours,clinicalPracticeBlock,practiceClinicalJudgment,doctorEarlyReviewStatus,requestDoctorEarlyReview};
+ return {byId,roleFor,path,roomFor,positionRoom,stageFor,syncService,recordWorkMonth,advance,sameTrack,syncDoctorCredentials,syncDoctorTerms,doctorWeeklyHours,doctorLeadershipStatus,applyForDoctorLeadership,declineDoctorLeadership,doctorSkills,doctorSkillMaxXP,doctorSkillXPPerLevel,doctorSkillPracticeXP,doctorEarlyReviewMonths,doctorSkillXP,doctorSkillLevel,doctorPracticeHours,doctorSkillBenefitLevel,doctorPracticeBlock,practiceDoctorSkill,doctorEarlyReviewStatus,requestDoctorEarlyReview};
 })();

@@ -49,6 +49,12 @@
     symbol.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor" focusable="false">'+icon+'</svg>';
     term.append(symbol,label);
     cell.append(term,document.createElement('dd'));
+    if(label==='自由时间'){
+     const bonus=document.createElement('small');
+     bonus.className='room-coordination-bonus';
+     bonus.hidden=true;
+     cell.append(bonus);
+    }
     stats.append(cell);
    }
    box.querySelector('.room-date').after(stats);
@@ -90,7 +96,11 @@
   img.alt=chefRoom?'暖色蜡笔插画：主厨路线角色在家，蓝猫在身边。':hospitalRoom?'医院职业住房插画。':teacherRoom?'暖色蜡笔插画：小学教师在房间阅读，柯基在地毯上休息。':'温暖的手绘房间：人物在沙发阅读，柯基在地毯上休息。';
   box.classList.toggle('room-default',!(apartment||studio||shared||family));
   el('roomHousingTitle').textContent=(family?'与家人同住':shared?'合租':studio?'Studio':apartment?'小公寓':state.housing==='own'?'自住房':'房屋')+' · 本月安排';
-  const values=[priceText(state.cash),state.happiness??0,state.stress??0,currentCareerTime().free+'小时',state.energy??0];
+  const time=currentCareerTime(),hoursBonus=time.coordinationBonus??0;
+  const bonus=box.querySelector('.room-coordination-bonus');
+  bonus.hidden=hoursBonus===0;
+  bonus.textContent=hoursBonus?'沟通协调 +'+hoursBonus+' 小时':'';
+  const values=[priceText(state.cash),state.happiness??0,state.stress??0,time.free+'小时',state.energy??0];
   box.querySelectorAll('.room-status dd').forEach((entry,index)=>{
    const value=String(values[index]);
    entry.textContent=value;

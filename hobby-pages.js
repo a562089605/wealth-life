@@ -43,15 +43,15 @@
   progress.append(caption,track);content.append(progress);
   if(stats.length){
    const grid=node('dl',null,'approved-skill-stats');
-   stats.forEach(([label,value],index)=>{
+   stats.forEach(([label,value,iconPath],index)=>{
     const cell=node('div'),icon=node('img');
     const icons=experienceIcon?['cost','time','energy',experienceIcon]:['cost','time','energy','xp'];
-    icon.src='assets/approved-skills/'+(experienceIcon?'crayon-b/':'')+icons[index]+'.webp';icon.alt='';
+    icon.src=iconPath??'assets/approved-skills/'+(experienceIcon?'crayon-b/':'')+icons[index]+'.webp';icon.alt='';
     cell.append(node('dt',label),icon,node('dd',value));grid.append(cell);
    });
    content.append(grid);
   }
-  if(note)content.append(node('p',note,'approved-skill-note'));
+  for(const text of [note].flat())if(text)content.append(node('p',text,'approved-skill-note'));
   const status=node('p',notice,'approved-skill-status');
   status.setAttribute('role','status');content.append(status);
   if(action)ctx.button(action,b=>{

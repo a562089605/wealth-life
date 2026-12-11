@@ -87,11 +87,6 @@
  }
  function hobbies(){const p=panel('个人爱好','hobbies',learning),list=node('div',null,'career-list career-hobby-grid');p.section.classList.add('career-hobby-menu');const paper=p.section.querySelector('.career-paper'),heading=node('div',null,'career-skills-heading');heading.append(p.content.querySelector('header'),p.content.querySelector('h1'));paper.prepend(heading);paper.querySelector('.career-scene img').src='assets/learning-redraw/hobbies.webp';p.content.append(list);for(const id of H.hobbies){const a=H.activities[id],xp=H.xp(state,id);p.choice(list,a.name,'Lv.'+H.level(xp)+(xp>=800?' · 已满级':''),'assets/learning-redraw/'+id+'.webp',()=>{close();HobbyPages.detail(id);});const arrow=node('span','›','career-skills-arrow');arrow.setAttribute('aria-hidden','true');list.lastElementChild.append(arrow);}p.button('返回学习',learning).classList.add('career-back');}
  const hospitalSkillTopics={
-  doctor:[
-   ['临床判断','综合病史、检查结果和风险，判断下一步诊疗安排。'],
-   ['沟通协调','向患者及家属解释诊疗计划，并与相关科室沟通。'],
-   ['团队协作','完成病房交接，配合查房并记录重要信息。']
-  ],
   nurse:[
    ['病情观察','监测生命体征，识别变化并及时汇报。'],
    ['护理交接','交代患者状态、护理计划和待办事项。'],
@@ -103,40 +98,98 @@
    ['进度跟踪','记录功能变化，并和患者及团队回顾康复目标。']
   ]
  };
- function clinicalJudgmentCard(p,refresh){
-  const hospital=window.HospitalCareers,rules=hospital.clinicalJudgment;
-  const xp=hospital.clinicalJudgmentXP(state),remaining=Math.ceil((rules.maxXP-xp)/rules.practiceXP);
-  const card=p.box('临床判断 · 病例复盘');
-  p.row(card,'技能进度',xp+' / '+rules.maxXP+' XP'+(remaining?'':' · 熟练'),!remaining);
-  if(remaining)p.row(card,'达到熟练','还需 '+remaining+' 次复盘，共 '+remaining*rules.hours+' 小时');
-  card.append(node('p','复盘教学病例或已接诊病例，梳理判断依据和改进之处。每个游戏月最多一次。'));
-  p.row(card,'每次复盘',rules.hours+' 小时 · 免费 · 能量 −'+rules.energy+' · 压力不变 · +'+rules.practiceXP+' XP');
-  card.append(node('p','临床判断达到 '+rules.maxXP+' XP，且独立执业满 '+rules.earlyMonths+' 个有效在岗月，可申请提前评审。常规晋升仍为 60 个月。'));
-  if(state.job==='独立执业医生'){
-   const months=state.hospitalService?.job===state.job?state.hospitalService.months:0;
-   p.row(card,'提前评审在岗进度',Math.min(months,rules.earlyMonths)+' / '+rules.earlyMonths+' 个月',months>=rules.earlyMonths);
-   p.button('查看晋升进度',career,{parent:card});
-  }
+ function doctorSkillCard(id,back,notice=''){
+  const hospital=window.HospitalCareers,{doctorSkillMaxXP,doctorSkillXPPerLevel,doctorSkillPracticeXP,doctorEarlyReviewMonths}=hospital;
+  const skill=hospital.doctorSkills[id],xp=hospital.doctorSkillXP(state,id),level=hospital.doctorSkillLevel(xp);
   const context=()=>({free:currentCareerTime().free-necessaryPetCareHours(),recovery:isRecoveryMonth(state)});
-  const blocked=hospital.clinicalPracticeBlock(state,context());
-  if(blocked)card.append(node('p',blocked));
-  p.button('完成病例复盘',()=>{
-   const result=R.atomic(state,()=>hospital.practiceClinicalJudgment(state,context())?{}:false,save);
-   if(!result.ok){p.message.textContent=result.reason;return;}
-   render();refresh('病例复盘已记录，临床判断 +'+rules.practiceXP+' XP。');
-  },{parent:card,disabled:!!blocked});
-  card.append(p.message);
+  const blocked=hospital.doctorPracticeBlock(state,id,context());
+  const descriptions={
+   coordination:'向患者解释随访安排，请对方复述确认。',
+   teamwork:'和护士、同事一起交接病例，核对待办和分工。'
+  };
+  const notes=[(descriptions[id]??'')+'每个游戏月最多一次，压力不变。'];
+  if(xp<doctorSkillMaxXP){
+   const remaining=Math.ceil(((level+1)*doctorSkillXPPerLevel-xp)/doctorSkillPracticeXP);
+   notes.push('再练 '+remaining+' 次，共 '+remaining*skill.hours+' 小时，升到 Lv.'+(level+1)+'。');
+  }
+  if(id==='coordination'){
+   const bonus=hospital.doctorSkillBenefitLevel(state,id);
+   notes.push('升一级，从次月起每月多 1 小时自由时间。Lv.5 每月多 5 小时。');
+   notes.push('本月沟通协调奖励 +'+bonus+' 小时。'+(bonus!==level?' 下月起 +'+level+' 小时。':''));
+  }else if(id==='teamwork'){
+   const reduction=hospital.doctorSkillBenefitLevel(state,id);
+   notes.push('升一级，从次月起每个有效在岗月结算时少 1 点压力。Lv.5 最多减 5 点，压力最低为 0。');
+   notes.push('本月结算最多减 '+reduction+' 点压力。'+(reduction!==level?' 下月起最多减 '+level+' 点。':''));
+  }else{
+   const months=state.hospitalService?.job===state.job?state.hospitalService.months:0;
+   const tenure=state.job==='独立执业医生'
+    ?' 当前 '+Math.min(months,doctorEarlyReviewMonths)+' / '+doctorEarlyReviewMonths+' 个有效在岗月。':'';
+   notes.push('临床判断达 Lv.5（'+doctorSkillMaxXP+' XP），且独立执业满 '+doctorEarlyReviewMonths+' 个有效在岗月，可申请提前评审。常规晋升为 60 个月。'+tenure);
+  }
+  const detail=HobbyPages.skill({
+   id,title:skill.lesson,art:hospital.path('doctor',skill.art),
+   back,backLabel:'返回职业技能',level,xp,max:doctorSkillMaxXP,
+   stats:[
+    ['自由时间','−'+skill.hours+' 小时','assets/approved-skills/crayon-b/time.webp'],
+    ['能量','−'+skill.energy,'assets/approved-skills/crayon-b/energy.webp'],
+    [skill.name,'+'+doctorSkillPracticeXP+' XP','assets/approved-skills/crayon-b/xp-management.webp']
+   ],
+   note:notes,notice:[notice,blocked].filter(Boolean).join(' '),action:'完成'+skill.lesson,disabled:!!blocked,
+   confirm(){
+    const reason=hospital.doctorPracticeBlock(state,id,context());
+    if(reason)return reason;
+    const result=R.atomic(state,()=>hospital.practiceDoctorSkill(state,id,context())?{}:false,save);
+    if(!result.ok)return result.reason;
+    render();doctorSkillCard(id,back,skill.lesson+'已记录，'+skill.name+' +'+doctorSkillPracticeXP+' XP。');
+   }
+  });
+  detail.content.closest('.hobby-overlay').classList.add('clinical-judgment-over-home');
  }
- function hospitalSkills(id,back,origin,notice){
-  const hospital=window.HospitalCareers,role=hospital.byId(id),p=panel(role.label+'职业技能','career',back);
+ function hospitalSkills(id,back,origin){
+  const hospital=window.HospitalCareers,role=hospital.byId(id);
+  if(id==='doctor'){
+   const entries=Object.entries(hospital.doctorSkills).map(([key,skill])=>{
+    const xp=hospital.doctorSkillXP(state,key);
+    return [skill.name,'Lv.'+hospital.doctorSkillLevel(xp)+' · '+xp+' / '+hospital.doctorSkillMaxXP+' XP',
+     hospital.path(id,skill.thumbnail),()=>doctorSkillCard(key,()=>hospitalSkills(id,back,origin))];
+   });
+   skillsList(role.label+'职业技能',hospital.path(id,'skills'),back,origin,entries,true);
+   return;
+  }
+  const p=panel(role.label+'职业技能','career',back);
   p.section.classList.remove('career-cafe-home');
   p.section.querySelector('.career-scene img').src=hospital.path(id,'portrait');
-  if(notice)p.content.append(node('p',notice));
-  if(id==='doctor')clinicalJudgmentCard(p,message=>hospitalSkills(id,back,origin,message));
   const topics=p.box('工作技能');
   for(const [title,description] of hospitalSkillTopics[id])p.row(topics,title,description);
-  if(id!=='doctor')p.content.append(node('p','晋升按现岗位的有效在职月数计算，进度可在「我的职业」查看。'));
+  p.content.append(node('p','晋升按现岗位的有效在职月数计算，进度可在「我的职业」查看。'));
   p.button(origin==='career'?'返回我的职业':'返回学习',back).classList.add('career-back');
+ }
+ function skillsList(title,banner,back,origin,entries,keepRoom=false){
+  const p=panel(title,'skills',back,state.month,keepRoom);
+  p.section.classList.add('career-skills-room');
+  if(keepRoom){
+   p.section.classList.add('career-skills-over-home');
+   window.showRoomBehindPanel?.();
+  }
+  const paper=p.section.querySelector('.career-paper');
+  paper.querySelector('.career-scene img').src=banner;
+  const heading=node('div',null,'career-skills-heading'),label=p.content.querySelector('h1');
+  label.textContent='职业技能';
+  heading.append(p.content.querySelector('header'),label);
+  paper.prepend(heading);
+  const list=node('div',null,'career-list');
+  p.content.append(list);
+  for(const [name,progress,thumbnail,open,locked=false] of entries){
+   const entry=p.choice(list,name,progress,thumbnail,open);
+   entry.disabled=locked;
+   if(open){
+    const arrow=node('span',locked?'🔒':'›','career-skills-arrow');
+    arrow.setAttribute('aria-hidden','true');
+    entry.append(arrow);
+   }
+  }
+  p.button(origin==='career'?'返回我的职业':'返回学习',back).classList.add('career-back');
+  heading.querySelector('button').focus({preventScroll:true});
  }
  let skillOrigin='learning';
  function skills(origin=skillOrigin){
@@ -144,39 +197,21 @@
   const back=origin==='career'?career:learning;
   const hospitalId=window.HospitalCareers.roleFor(state.job);
   if(hospitalId)return hospitalSkills(hospitalId,back,origin);
-  const school=window.SchoolCareer?.working(state);
-  const p=panel('职业技能','skills',back);
-  const art='assets/learning-redraw/';
-  p.section.classList.add('career-skills-room');
-  const paper=p.section.querySelector('.career-paper');
-  const scene=paper.querySelector('.career-scene');
-  scene.querySelector('img').src=school?'assets/school-career/skills-list.webp':art+'skills.webp';
-  const heading=node('div',null,'career-skills-heading');
-  heading.append(p.content.querySelector('header'),p.content.querySelector('h1'));
-  paper.prepend(heading);
-  const list=node('div',null,'career-list');
-  p.content.append(list);
-  function skillChoice(title,status,thumbnail,open,locked=false){
-   const entry=p.choice(list,title,status,thumbnail,open);
-   entry.disabled=locked;
-   const arrow=node('span',locked?'🔒':'›','career-skills-arrow');
-   arrow.setAttribute('aria-hidden','true');
-   entry.append(arrow);
-  }
-  if(school){
-   for(const [id,skill] of Object.entries(SchoolCareer.skills)){
+  const school=window.SchoolCareer;
+  if(school?.working(state)){
+   const entries=Object.entries(school.skills).map(([id,skill])=>{
     const locked=id==='administration'&&state.job==='小学教师';
-    const status=locked?'资深小学教师解锁':'Lv.'+SchoolCareer.level(state,id);
-    skillChoice(skill.name,status,'assets/school-career/skills-thumb-'+id+'.webp',
-     ()=>schoolSkillDetail(id,()=>skills(origin)),locked);
-   }
-  }else{
-   skillChoice(H.activities.latte.name,'Lv.'+H.level(H.xp(state,'latte')),art+'latte.webp',()=>{close();HobbyPages.detail('latte');});
-   skillChoice(H.activities.pourOver.name,'Lv.'+H.level(H.xp(state,'pourOver')),art+'pour.webp',()=>{close();HobbyPages.detail('pourOver');});
-   skillChoice('管理课程','Lv.'+R.skillLevel(state,'management'),art+'management.webp',()=>management());
+    const status=locked?'资深小学教师解锁':'Lv.'+school.level(state,id);
+    return [skill.name,status,'assets/school-career/skills-thumb-'+id+'.webp',()=>schoolSkillDetail(id,()=>skills(origin)),locked];
+   });
+   return skillsList('职业技能','assets/school-career/skills-list.webp',back,origin,entries);
   }
-  p.button(origin==='career'?'返回我的职业':'返回学习',back).classList.add('career-back');
-  heading.querySelector('button').focus({preventScroll:true});
+  const art='assets/learning-redraw/';
+  skillsList('职业技能',art+'skills.webp',back,origin,[
+   [H.activities.latte.name,'Lv.'+H.level(H.xp(state,'latte')),art+'latte.webp',()=>{close();HobbyPages.detail('latte');}],
+   [H.activities.pourOver.name,'Lv.'+H.level(H.xp(state,'pourOver')),art+'pour.webp',()=>{close();HobbyPages.detail('pourOver');}],
+   ['管理课程','Lv.'+R.skillLevel(state,'management'),art+'management.webp',()=>management()]
+  ]);
  }
  function management(notice='',back=skills){
   coffeeCareerData();
@@ -282,8 +317,8 @@
    return result;
   };
   if(stage.id==='doctor'&&stage.next.job==='资深医生'&&worked<required){
-   const rules=hospital.clinicalJudgment,review=hospital.doctorEarlyReviewStatus(state);
-   p.row(growth,'提前评审',hospital.clinicalJudgmentXP(state)+' / '+rules.maxXP+' XP · '+Math.min(worked,rules.earlyMonths)+' / '+rules.earlyMonths+' 个月');
+   const {doctorSkillMaxXP,doctorEarlyReviewMonths}=hospital,review=hospital.doctorEarlyReviewStatus(state);
+   p.row(growth,'提前评审',hospital.doctorSkillXP(state,'clinicalJudgment')+' / '+doctorSkillMaxXP+' XP · '+Math.min(worked,doctorEarlyReviewMonths)+' / '+doctorEarlyReviewMonths+' 个月');
    if(review==='pending')growth.append(node('p','申请已提交，院方将在下个游戏月完成评审。'));
    else if(review==='approved'){
     growth.append(node('p','院方已完成提前评审，认可你的独立执业经历和病例复盘记录。'));

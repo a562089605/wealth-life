@@ -45,8 +45,10 @@ function currentCareerTime(){
  const weekly=coffeeWorking()?COFFEE_CONFIG.weeklyHours:
   (fixedSchedule?(window.HospitalCareers?.doctorWeeklyHours?.(state)??c.weeklyHours):(state.workHoursPerWeek??c?.weeklyHours??40));
  const time=careerTimeBudget(weekly,coffeeRecord()?.workHoursDelta||0);
- const clinicalHours=window.HospitalCareers?.clinicalPracticeHours(state)??0;
- return {...time,free:Math.max(0,time.free-clinicalHours)};
+ const hospital=window.HospitalCareers;
+ const practiceHours=hospital?.doctorPracticeHours(state)??0;
+ const coordinationBonus=hospital?.doctorSkillBenefitLevel(state,'coordination')??0;
+ return {...time,coordinationBonus,free:Math.max(0,time.free+coordinationBonus-practiceHours)};
 }
 function coffeeMonthlyIncome(){
  if(!state)return null;coffeeCareerData();const record=coffeeRecord(),working=coffeeWorking(),earned=record?.status==='resolved';if(!working&&!earned)return null;

@@ -60,6 +60,21 @@ body.career-pages-open{overflow:hidden}.career-overlay{position:fixed;inset:0;z-
 .career-skills-room .career-scene{flex:none}
 .career-skills-room .career-content{min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-color:#91a565 #e7d9b6;scrollbar-width:thin}
 .career-overlay.career-skills-room{background-size:auto,auto 135%;background-position:center,center}
+body:has(#roomView:not([hidden])) .career-overlay.career-skills-over-home{background:transparent}
+/* Fill tall viewports with the current room while its controls sit behind a doctor skill panel. */
+body:has(.career-skills-over-home,.clinical-judgment-over-home).room-screen #roomView.room-hospital:not([hidden]){
+ overflow:clip;
+ mask-image:none;
+ padding:0;
+}
+body:has(.career-skills-over-home,.clinical-judgment-over-home) #roomView.room-hospital .room-canvas{
+ width:max(min(100%,480px),calc(100dvh * (var(--hospital-room-ratio))));
+}
+body:has(.career-skills-over-home,.clinical-judgment-over-home) #roomView.room-hospital .room-status{
+ left:50%;
+ width:min(92%,92vw);
+ transform:translateX(-50%);
+}
 /* Approved two-panel artwork: left latte, right pour-over; preserve originals. */
 .career-specialty-thumb img{width:200%;height:100%;max-width:none;left:0;top:0;object-fit:fill}
 .career-pour-thumb img{left:-100%}

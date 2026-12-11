@@ -394,3 +394,56 @@ body:has(#roomView:not([hidden])) .hobby-overlay.approved-skill-card {
 }
 
 .career-service-detail .approved-skill-note{padding:9px 12px;color:#314a2b}
+
+.clinical-judgment-over-home .hobby-paper {
+  background:#f9edd6;
+  border:1px solid #cbb689;
+}
+.clinical-judgment-over-home .hobby-paper::before {display:none}
+.clinical-judgment-over-home :is(h1,.hobby-primary,.approved-skill-progress)::before,
+.clinical-judgment-over-home :is(h1,.hobby-primary,.approved-skill-progress)::after {
+  filter:brightness(1.2) contrast(1.18);
+  mix-blend-mode:multiply;
+  pointer-events:none;
+}
+.clinical-judgment-over-home .hobby-scene {
+  mask-image:radial-gradient(ellipse farthest-corner,#000 64%,transparent 100%);
+}
+.clinical-judgment-over-home :is(.approved-skill-progress,.approved-skill-note,.approved-skill-stats>div) {
+  background:none;
+  border:0;
+}
+.clinical-judgment-over-home .approved-skill-progress {
+  position:relative;
+  padding:4px clamp(24px,10cqw,44px) 8px;
+}
+.clinical-judgment-over-home .approved-skill-progress::before,
+.clinical-judgment-over-home .approved-skill-progress::after {
+  content:"";
+  position:absolute;
+  left:0;
+  top:50%;
+  width:clamp(21px,8cqw,36px);
+  aspect-ratio:1.53;
+  background:url("assets/approved-skills/leaf.webp") center/contain no-repeat;
+  transform:translateY(-50%);
+}
+.clinical-judgment-over-home .approved-skill-progress::after {
+  left:auto;
+  right:0;
+  transform:translateY(-50%) scaleX(-1);
+}
+.clinical-judgment-over-home .approved-skill-stats {
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:0;
+  border-block:1px solid #cfbc94;
+}
+.clinical-judgment-over-home .approved-skill-stats>div {padding:8px 4px}
+.clinical-judgment-over-home .approved-skill-stats img {
+  width:clamp(32px,11cqw,52px);
+  aspect-ratio:1;
+  mix-blend-mode:normal;
+}
+.clinical-judgment-over-home :is(header button,.hobby-primary,.approved-skill-caption strong,.approved-skill-stats dd){
+  background-image:none;
+}

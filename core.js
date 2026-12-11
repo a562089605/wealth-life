@@ -222,6 +222,7 @@ function settleMonthUnsafe(){
   s.homeMortgage=p.balance;s.homeEquity=roundCash(value-p.balance);
  }else if(s.homeMortgage>0){const old=s.homeMortgage,p=settleLoan({apr:ec.rate,payment:s.housingCost,monthsLeft:360},old);s.homeMortgage=p.balance;s.homeEquity+=old-p.balance;}
  const schoolWorked=!recovery&&globalThis.SchoolCareer?.working(s);
+ const teamworkLevel=recovery?0:window.HospitalCareers?.doctorSkillBenefitLevel(s,'teamwork')??0;
  if(!recovery&&s.job&&!s.retired&&!s.unemployedMonths){const d=inferDomain(s.job);s.domainExperience[d]=(s.domainExperience[d]||0)+1;s.workMonths=(s.workMonths??(s.experienceYears||0)*12)+1;s.experienceYears=Math.floor(s.workMonths/12);window.HospitalCareers?.recordWorkMonth(s)}
  if(!recovery&&s.burnoutMonths>0){s.burnoutMonths--;if(s.job&&!s.retired)s.salary=roundCash(s.salary*.995)}if(!recovery&&s.stress>90&&Math.random()<.12){s.burnoutMonths=3;s.energy=Math.max(0,s.energy-15);s.happiness=Math.max(0,s.happiness-8)}if(s.unemployedMonths>0)s.unemployedMonths--;if(s.romance)s.romance.months++;
  if(typeof RelationshipHomeRules!=='undefined')settlement.relationships=RelationshipHomeRules.settle(s,s.month);
@@ -231,6 +232,11 @@ function settleMonthUnsafe(){
  applyPendingEducationRaises(s,month,settlement);
  if(s.study&&typeof EducationPlans!=='undefined'&&EducationPlans.modern(s.study)){EducationPlans.advance(s,month-1,recovery);completeEducation(s,month,settlement);}else if(s.study&&!recovery){s.study.progress++;completeEducation(s,month,settlement);}
  if(!recovery){s.happiness=Math.max(0,s.happiness-1);s.energy=Math.max(0,s.energy-2);s.stress=Math.min(100,s.stress+2);s.social=Math.max(0,s.social-1);s.friendship=Math.max(0,s.friendship-.5);if(s.relationship==='married')s.partnerQuality=Math.max(0,s.partnerQuality-.4);if(typeof RelationshipHomeRules==='undefined')(s.people||[]).forEach(p=>p.relation=Math.max(0,p.relation-.22));}
+ if(teamworkLevel>0){
+  const before=s.stress;
+  s.stress=Math.max(0,before-teamworkLevel);
+  settlement.doctorTeamwork={level:teamworkLevel,before,after:s.stress};
+ }
  s.annualInflation=annualInflation;if(s.worldShock?.monthsLeft>0){s.worldShock.monthsLeft--;if(!s.worldShock.monthsLeft)s.worldShock=null}const infl=Math.pow(1+s.annualInflation,1/12);s.marketIndex=(s.marketIndex||100)*(1+marketChange);s.homeIndex=(s.homeIndex||100)*(1+ec.home);s.cpiIndex=(s.cpiIndex||100)*infl;s.baseLiving=roundCash(s.baseLiving*infl);if(!s.housingLease&&s.housing!=='own')s.housingCost=roundCash(s.housingCost*(1+(infl-1)*.45));
  s._computedExpenses=null;syncFinance();
  s.lastSettlement=settlement;s.history.push(settlement);

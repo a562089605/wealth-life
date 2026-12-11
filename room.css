@@ -96,6 +96,10 @@
 .room-status dt span{display:grid;place-items:center;height:clamp(13px,4.2cqw,23px);margin-bottom:.35cqw}
 .room-status dt svg{display:block;width:clamp(12px,3.8cqw,21px);height:clamp(12px,3.8cqw,21px)}
 .room-status dd{max-width:100%;margin:.35cqw 0 0;font-size:var(--room-value-size,4cqw);line-height:1.15;font-weight:800;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.room-coordination-bonus{
+ max-width:100%;margin-top:.4cqw;color:#3e582b;font-size:clamp(8px,2cqw,11px);
+ line-height:1.15;font-weight:650;overflow-wrap:anywhere;
+}
 .room-status{font-family:system-ui,-apple-system,'PingFang SC',sans-serif}
 .room-status dd{font-size:min(var(--room-value-size,3cqw),3cqw);white-space:nowrap}
 
