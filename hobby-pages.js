@@ -22,11 +22,11 @@
   if(!skills){const old=[...new Set([...Object.keys(state.hobbies||{}),...Object.keys(state.hobbyXP||{})])];if(old.length){const history=node('details',null,'hobby-legacy');history.append(node('summary','原有兴趣记录'));for(const name of old)history.append(node('p',name+(Number.isFinite(state.hobbies?.[name])?' · Lv.'+state.hobbies[name]:'')+(Number.isFinite(state.hobbyXP?.[name])?' · '+state.hobbyXP[name]+' XP':' · 经验未记录')));ctx.content.append(history);}}
   ctx.button(skills?'返回房屋':'饮品制作专项',skills?room:()=>menu('specialist'));if(!skills)ctx.button('返回房屋',room);
  }
- function skill({id,title,back,backLabel,level,xp,max,progressText,stats=[],note,notice='',action,disabled=false,confirm}){
-  const ctx=panel(title,'assets/approved-skills/'+(id==='service'?'crayon-b/service':id)+'.webp',back);
+ function skill({id,art,title,back,backLabel,level,xp,max,progressText,stats=[],note,notice='',action,disabled=false,confirm}){
+  const ctx=panel(title,art||'assets/approved-skills/'+(id==='service'?'crayon-b/service':id)+'.webp',back);
   const {content}=ctx,section=content.closest('.hobby-overlay');
   section.classList.add('approved-skill-card');
-  const experienceIcon={latte:'xp-latte',pourOver:'xp-pour',management:'xp-management'}[id];
+  const experienceIcon={latte:'xp-latte',pourOver:'xp-pour',management:'xp-management',instruction:'xp-management',communication:'xp-management',administration:'xp-management'}[id];
   if(experienceIcon||id==='service')section.classList.add('career-texture');
   if(id==='service')section.classList.add('career-service-detail');
   window.showRoomBehindPanel?.();

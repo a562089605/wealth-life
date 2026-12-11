@@ -118,27 +118,37 @@
   const back=origin==='career'?career:learning;
   const hospitalId=window.HospitalCareers.roleFor(state.job);
   if(hospitalId)return hospitalSkills(hospitalId,back,origin);
-  if(window.SchoolCareer?.working(state))return schoolSkills('',back);
+  const school=window.SchoolCareer?.working(state);
   const p=panel('职业技能','skills',back);
   const art='assets/learning-redraw/';
   p.section.classList.add('career-skills-room');
   const paper=p.section.querySelector('.career-paper');
   const scene=paper.querySelector('.career-scene');
-  scene.querySelector('img').src=art+'skills.webp';
+  scene.querySelector('img').src=school?'assets/school-career/skills-list.webp':art+'skills.webp';
   const heading=node('div',null,'career-skills-heading');
   heading.append(p.content.querySelector('header'),p.content.querySelector('h1'));
   paper.prepend(heading);
   const list=node('div',null,'career-list');
   p.content.append(list);
-  function skillChoice(title,level,thumbnail,open){
-   const entry=p.choice(list,title,'Lv.'+level,art+thumbnail,open);
-   const arrow=node('span','›','career-skills-arrow');
+  function skillChoice(title,status,thumbnail,open,locked=false){
+   const entry=p.choice(list,title,status,thumbnail,open);
+   entry.disabled=locked;
+   const arrow=node('span',locked?'🔒':'›','career-skills-arrow');
    arrow.setAttribute('aria-hidden','true');
    entry.append(arrow);
   }
-  skillChoice(H.activities.latte.name,H.level(H.xp(state,'latte')),'latte.webp',()=>{close();HobbyPages.detail('latte');});
-  skillChoice(H.activities.pourOver.name,H.level(H.xp(state,'pourOver')),'pour.webp',()=>{close();HobbyPages.detail('pourOver');});
-  skillChoice('管理课程',R.skillLevel(state,'management'),'management.webp',()=>management());
+  if(school){
+   for(const [id,skill] of Object.entries(SchoolCareer.skills)){
+    const locked=id==='administration'&&state.job==='小学教师';
+    const status=locked?'资深小学教师解锁':'Lv.'+SchoolCareer.level(state,id);
+    skillChoice(skill.name,status,'assets/school-career/skills-thumb-'+id+'.webp',
+     ()=>schoolSkillDetail(id,()=>skills(origin)),locked);
+   }
+  }else{
+   skillChoice(H.activities.latte.name,'Lv.'+H.level(H.xp(state,'latte')),art+'latte.webp',()=>{close();HobbyPages.detail('latte');});
+   skillChoice(H.activities.pourOver.name,'Lv.'+H.level(H.xp(state,'pourOver')),art+'pour.webp',()=>{close();HobbyPages.detail('pourOver');});
+   skillChoice('管理课程','Lv.'+R.skillLevel(state,'management'),art+'management.webp',()=>management());
+  }
   p.button(origin==='career'?'返回我的职业':'返回学习',back).classList.add('career-back');
   heading.querySelector('button').focus({preventScroll:true});
  }
@@ -356,7 +366,7 @@
   }
   for(const [id,label,action,disabled] of [
    ['back','返回',room,false],
-   ['skills','查看职业技能',schoolSkills,!working],
+   ['skills','查看职业技能',()=>skills('career'),!working],
    ['promotion',state.job==='小学校长'?'职业历程':'查看晋升条件',state.job==='小学校长'?schoolHistory:schoolPromotion,!working],
    ['home','返回房屋',room,false],
   ]){
@@ -375,42 +385,34 @@
   p.button(state.pendingResignation?'已安排下个月离职':'申请辞职',resignation,{parent:other});
   card.querySelector('button').focus({preventScroll:true});
  }
- function schoolSkills(notice='',back=career){
-  const S=SchoolCareer,job=state.job,month=state.month;
-  if(!S.working(state))return career();
-  const p=panel('小学教师职业技能','school',back);
-  if(notice)p.content.append(node('p',notice));
-  p.row(p.box('税前月薪'),'当前技能津贴',money(S.skillAllowance(state))+'/月');
-  for(const [id,skill] of Object.entries(S.skills)){
-   const box=p.box(skill.name),level=S.level(state,id);
-   const progress=level===S.thresholds.length?'已满级':S.xp(state,id)+' / '+S.thresholds[level]+' XP';
-   p.row(box,'Lv.'+level,progress);
-   if(id==='administration'&&job==='资深小学教师')box.append(node('p','升副校长需要学校管理 Lv.3'));
-   if(id!=='administration'||state.job!=='小学教师'){
-    const current=S.skillAllowanceForXP(S.xp(state,id)),next=S.allowanceMilestones.find(m=>m.monthly>current);
-    if(current)p.row(box,'技能津贴','+'+money(current)+'/月');
-    if(next)box.append(node('p','再练 '+Math.ceil((next.xp-S.xp(state,id))/S.practiceXP)+' 次达 Lv.'+next.level+'，月津贴增至 '+money(next.monthly)+'。'));
-   }
-   const blocked=S.practiceBlock(state,id);
-   if(blocked)box.append(node('p',blocked));
-   const list=node('div',null,'school-option-list');
-   box.append(list);
-   const card=p.button('',()=>{
-    if(state.job!==job||state.month!==month)return schoolSkills('',back);
-    const before=S.skillAllowance(state);
-    if(!S.practice(state,id))return schoolSkills('本次未保存，请重试。',back);
-    const increase=S.skillAllowance(state)-before;
-    schoolSkills(increase?skill.name+'达到 Lv.'+S.level(state,id)+'，下次发薪起每月多领 '+money(increase)+'。':'练习已保存。',back);
-   },{parent:list,disabled:!!blocked});
-   const art=node('img');
-   art.src='assets/school-career/skill-'+id+'.webp';
-   art.alt='';
-   const detail=node('span');
-   detail.append(node('strong',skill.practice),node('small',skill.hours+' 小时 · 能量 −2 · +'+S.practiceXP+' XP'));
-   card.append(art,detail);
-  }
-  p.button(back===learning?'返回学习':'返回我的职业',back);
-  compactCareer(p,true);
+ function schoolSkillDetail(id,back,notice=''){
+  const S=SchoolCareer,skill=S.skills[id],job=state.job;
+  if(!S.working(state)||(id==='administration'&&job==='小学教师'))return back();
+  const xp=S.xp(state,id),level=S.level(state,id),maxed=level===S.thresholds.length;
+  const blocked=S.practiceBlock(state,id);
+  const allowance=S.skillAllowanceForXP(xp),next=S.allowanceMilestones.find(m=>m.monthly>allowance);
+  const hints=['现金 '+money(state.cash)+' · 自由时间 '+currentCareerTime().free+'小时 · 能量 '+Math.round(state.energy)];
+  if(!blocked)hints.push('本月可练习 1 次');
+  if(allowance)hints.push('本项技能津贴每月 +'+money(allowance));
+  if(next)hints.push('再获 '+(next.xp-xp)+' XP，月津贴增至 '+money(next.monthly));
+  if(id==='administration'&&job==='资深小学教师')hints.push('升副校长需要学校管理 Lv.3');
+  if(notice&&blocked)notice+=' '+blocked;
+  close();
+  return HobbyPages.skill({id,art:'assets/school-career/skills-detail-'+id+'.webp',title:skill.name,
+   back,backLabel:'返回职业技能',level,xp,max:S.thresholds[level]??S.thresholds.at(-1),
+   progressText:maxed?'已满级':'',
+   stats:[['费用',money(0)],['自由时间','−'+skill.hours+'小时'],['能量','−2'],
+    [skill.name+'经验',maxed?'已满级':'+'+Math.min(S.practiceXP,S.thresholds.at(-1)-xp)+' XP']],
+   note:hints.join(' · '),notice:notice||blocked,action:'开始练习',disabled:!!blocked,
+   confirm(){
+    if(state.job!==job)return '岗位已变化，请重新打开。';
+    const block=S.practiceBlock(state,id);
+    if(block){schoolSkillDetail(id,back);return;}
+    if(!S.practice(state,id))return '保存失败，本次练习已全部撤回，请重试。';
+    const increase=S.skillAllowanceForXP(S.xp(state,id))-allowance;
+    render();
+    schoolSkillDetail(id,back,increase?'下次发薪起每月多领 '+money(increase)+'。':'本次练习已保存。');
+   }});
  }
  function schoolArtwork(p,id,description){
   const img=node('img');
