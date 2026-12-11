@@ -131,6 +131,9 @@ function showApprovedOpportunity(card,message){
  }
  data.style.display='block';
 }
+function smallOpportunityChance(project,rules){
+ return rules.certain?1:rules.fixedChance??opportunityChance({...project,chance:rules.chance??project.chance});
+}
 function openSmallOpportunity(move,offer,project,message=''){
  const id=project.id,rules=SMALL_OPPORTUNITY_RULES[id],owner=state,chosenSlot=slot;
  const deckTitle=offer.deck==='big'?'大机会':'小机会';
@@ -139,7 +142,7 @@ function openSmallOpportunity(move,offer,project,message=''){
  const unavailable=!smallOpportunityAvailable(id);
  const settle=()=>{
   if(!valid()||(rules.cost>0&&state.cash<rules.cost)||smallOpportunityBlock(rules)||!smallOpportunityAvailable(id))return;
-  const chance=rules.certain?1:rules.fixedChance??opportunityChance({...project,chance:rules.chance??project.chance});
+  const chance=smallOpportunityChance(project,rules);
   const success=chance===1||Math.random()<chance;
   const income=(success?rules.reward:rules.recovery)||0;
   const result=CareerLearningRules.atomic(state,()=>{
@@ -178,7 +181,11 @@ function openSmallOpportunity(move,offer,project,message=''){
  const card=rules.deferred?{...base,body:base.body+' 本月月底结算。'}:rules.coffee?{...base,rows:[...(base.rows??[]),
   ['客流好 · 手冲与服务','+5／+4 XP','happiness'],
   ['客流冷清 · 手冲与服务','+3／+2 XP','happiness']]}:base;
- smallOpportunityDisplay(deckTitle,reviewedOpportunityCard(id,'main',card),actions,message||block||(unavailable?'已经持有该项目。':''));
+ const preview=reviewedOpportunityCard(id,'main',card);
+ if(preview.reviewed&&!rules.certain){
+  preview.chance={actual:smallOpportunityChance(project,rules),base:rules.chance??project.chance,fixed:rules.fixedChance!=null};
+ }
+ smallOpportunityDisplay(deckTitle,preview,actions,message||block||(unavailable?'已经持有该项目。':''));
 }
 function smallOpportunityCredit(s,settlement,id,amount){
  townProjectCredit(s,id,amount,s.month,SMALL_OPPORTUNITY_CARDS[id].main.title);
@@ -193,14 +200,14 @@ function settleSmallOpportunities(s,settlement){
     const fees=roundCash(contract.sales*rules.salesFee);
     const net=roundCash(fees-rules.venueRent);
     smallOpportunityCredit(s,settlement,contract.id,net);
-    (settlement.smallOpportunityNotices??=[]).push({id:contract.id,stage:'settlement',sales:contract.sales,fees,net});
+    (settlement.smallOpportunityNotices??=[]).push({id:contract.id,stage:'settlement',month:s.month,sales:contract.sales,fees,net});
    }else smallOpportunityCredit(s,settlement,contract.id,rules.monthly);
   }
  }
  const payments=s.smallOpportunityDeferred||[];
  for(const item of payments.filter(payment=>payment.month===s.month)){
   smallOpportunityCredit(s,settlement,item.id,item.income);
-  (settlement.smallOpportunityNotices??=[]).push({id:item.id,stage:item.success?'success':'failure'});
+  (settlement.smallOpportunityNotices??=[]).push({id:item.id,stage:item.success?'success':'failure',month:item.month});
  }
  if(payments.length)s.smallOpportunityDeferred=payments.filter(payment=>payment.month!==s.month);
 }
@@ -221,7 +228,7 @@ function prepareSmallOpportunityMonth(s,settlement){
    contract.misses=(contract.misses||0)+1;
    if(rules.closeAfterMisses&&contract.misses>=3)contract.cancelled=true;
   }
-  (settlement.smallOpportunityNotices??=[]).push({id:contract.id,misses:contract.misses,cancelled:!!contract.cancelled,reason:smallOpportunityPauseReason(s,rules)});
+  (settlement.smallOpportunityNotices??=[]).push({id:contract.id,month:s.month,misses:contract.misses,cancelled:!!contract.cancelled,reason:smallOpportunityPauseReason(s,rules)});
  }
 }
 function smallOpportunityPauseReason(s,rules){
@@ -235,9 +242,9 @@ function reviewedSettlementCard(notice){
  if(notice.stage==='settlement'){
   const rules=SMALL_OPPORTUNITY_RULES[notice.id];
   return {title:'本月集市结算',values:[
-   [priceText(notice.sales),[40,63,53,5]],
-   [priceText(notice.fees),[40,68,53,5]],
-   [priceText(notice.net),[40,78,53,5]]
+   [priceText(notice.sales),[40,62.35,53,4]],
+   [priceText(notice.fees),[40,67.9,53,4]],
+   [priceText(notice.net),[40,79.15,53,4]]
   ],rows:[['成交额',priceText(notice.sales)],['服务费',priceText(notice.fees)],
    ['场租',priceText(rules.venueRent)],['净额',priceText(notice.net)]]};
  }
@@ -245,11 +252,12 @@ function reviewedSettlementCard(notice){
  const title=SMALL_OPPORTUNITY_CARDS[notice.id].main.title;
  if(notice.cancelled)return {title:title+' · 合作已结束'};
  const count=notice.misses+' 个月';
+ const reason=(notice.reason||'履约条件不足').replace('自由时间不足','时间不足').replace('压力过高','压力高');
  const values={
-  photo:[[notice.reason,[47,70.2,45,5.1]],[count,[47,75.3,45,5.1]]],
-  editing:[[notice.reason,[46,71.5,46,5.1]],[count,[46,76.6,46,5.1]]],
-  'bakery-bulk':[[notice.reason,[48,68.7,45,5]],[count,[48,74,45,5]]],
-  'swap-market':[[count,[49,68,43,5.5]]]
+  photo:[[reason,[43,68.1,51,4],'reason'],[count,[43,73.55,51,4]]],
+  editing:[[reason,[44,68.45,49,4],'reason'],[count,[44,74,49,4]]],
+  'bakery-bulk':[[reason,[44,67.15,50,4],'reason'],[count,[44,73.2,50,4]]],
+  'swap-market':[[count,[49,66.85,43,4]]]
  };
  return {title:title+' · 本月暂停',values:values[notice.id],rows:[['原因',notice.reason||'履约条件不足'],['连续暂停',count]]};
 }
@@ -263,7 +271,7 @@ function showSmallOpportunityNotices(settlement,after){
   const stage=notice.stage??(notice.cancelled?'closed':'pause');
   if(REVIEWED_OPPORTUNITIES[notice.id]?.stages.split(' ').includes(stage)){
    const card=reviewedOpportunityCard(notice.id,stage,reviewedSettlementCard(notice));
-   smallOpportunityDisplay('机会结算',card,[['继续',()=>next(index+1),true]]);
+   showNotice(card,notice,index);
    return;
   }
   const art=notice.id==='bakery-bulk'?'bakery-bulk':'photo';
@@ -275,7 +283,13 @@ function showSmallOpportunityNotices(settlement,after){
    rows:[['项目',cards.main.title,'cash'],['连续未履约',notice.misses+' 个月','hours'],['本月收入',priceText(0),'cash']],
    art:art+(notice.cancelled?'-cancelled.webp':'-pause.webp')
   };
+  showNotice(card,notice,index);
+ }
+ function showNotice(card,notice,index){
   smallOpportunityDisplay('机会结算',card,[['继续',()=>next(index+1),true]]);
+  if(Number.isInteger(notice.month)&&$('eventTitle').textContent===card.title){
+   $('eventMonth').textContent='第 '+(Math.floor(notice.month/12)+1)+' 年 · 第 '+(notice.month%12+1)+' 月';
+  }
  }
  next(0);
 }
@@ -331,7 +345,19 @@ function showReviewedOpportunity(card,message){
  placeReviewedAction(frame,buttons[0],positions[0]);
  if(positions.length>1)placeReviewedAction(frame,buttons.at(-1),positions[1]);
  data.replaceChildren(frame);
- for(const [value,position] of card.values??[])reviewedValue(frame,value,position);
+ for(const [value,position,kind] of card.values??[]){
+  const field=reviewedValue(frame,value,position);
+  if(kind==='reason')field.classList.add('reviewed-opportunity-reason');
+ }
+ if(card.chance){
+  const {actual,base,fixed}=card.chance;
+  const format=chance=>new Intl.NumberFormat('zh-CN',{style:'percent',maximumFractionDigits:1}).format(chance);
+  const chanceLine=document.createElement('p');
+  chanceLine.className='reviewed-opportunity-chance';
+  chanceLine.textContent=fixed?'本次成功率 '+format(actual)+'（固定）':
+   '本次成功率 '+format(actual)+' · 基础 '+format(base);
+  data.prepend(chanceLine);
+ }
  for(const [label,value] of card.rows?.filter(([,value])=>String(value).endsWith(' XP'))??[]){
   const line=document.createElement('p');
   line.textContent=label+' '+value;

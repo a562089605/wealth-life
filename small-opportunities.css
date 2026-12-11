@@ -136,3 +136,21 @@
  background: #fff4dc;
  padding: .4em;
 }
+
+.reviewed-opportunity-reason {
+ font-size: clamp(.46rem, 3.05cqw, .82rem);
+ line-height: 1;
+ white-space: nowrap;
+}
+.reviewed-opportunity-chance {
+ width: min(100%, 480px);
+ margin: 0 auto .45rem;
+ padding: .4rem .65rem;
+ border: 1px solid #cbb885;
+ border-radius: .6rem;
+ background: #fff4dc;
+ color: #3d5028;
+ text-align: center;
+ font-weight: 700;
+ font-size: .85rem;
+}
