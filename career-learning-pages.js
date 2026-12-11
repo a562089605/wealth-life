@@ -34,6 +34,7 @@
   const roomArt=elRoomArtwork();
   const p=panel('学习','learning-banner',room);
   p.section.classList.add('career-study-story');
+  if(window.SchoolCareer?.role(state.job))p.section.classList.add('school-study-menu');
   if(roomArt)p.section.style.setProperty('--learning-room-art','url("'+roomArt+'")');
   const scene=p.section.querySelector('.career-scene');
   const month=p.content.querySelector('header > span');
@@ -117,6 +118,7 @@
   const back=origin==='career'?career:learning;
   const hospitalId=window.HospitalCareers.roleFor(state.job);
   if(hospitalId)return hospitalSkills(hospitalId,back,origin);
+  if(window.SchoolCareer?.working(state))return schoolSkills('',back);
   const p=panel('职业技能','skills',back);
   const art='assets/learning-redraw/';
   p.section.classList.add('career-skills-room');
@@ -305,13 +307,22 @@
  }
  function schoolWork(){
   const S=SchoolCareer,working=S.working(state),p=panel('我的职业','school',room);
-  const allowance=S.skillAllowance(state),monthlySalary=working?roundCash(state.salary+allowance):0;
+  const allowance=S.skillAllowance(state),monthlySalary=working?roundCash(state.salary+allowance+S.doctorateAllowance(state)+S.transferRaise(state)):0;
+  function schoolPayDetails(){
+   const doctorate=S.doctorateAllowance(state),transfer=S.transferRaise(state),stipend=S.role(state.job).allowance;
+   if(!working||!(doctorate||transfer||stipend))return;
+   const pay=p.box('工资明细');
+   if(stipend)p.row(pay,'年级组长岗位津贴','+'+money(stipend/12)+' / 月');
+   if(doctorate)p.row(pay,'博士学历津贴','+'+money(doctorate)+' / 月');
+   if(transfer)p.row(pay,'换校基础工资增幅','+'+money(transfer)+' / 月');
+  }
   if(state.job==='小学校长'){
    const box=p.box('工作'),time=currentCareerTime();
    p.row(box,'岗位',state.job);
    p.row(box,'工资',money(monthlySalary*12)+'/年');
    p.row(box,'本月工作时间',time.monthlyWork+' 小时');
    p.row(box,'本月自由时间',time.free+' 小时');
+   schoolPayDetails();
    const growth=p.box('职业成长');
    growth.append(node('p','已达到本职业最高岗位'));
    p.button('职业历程',schoolHistory,{parent:growth});
@@ -355,6 +366,7 @@
   }
   if(working&&S.reviewTasks(state).length)schoolReviewEntry(p);
   if(working&&state.job==='小学副校长')p.button('全校改进项目 · '+Number(S.projectProgress(state)===3)+'/1',schoolProject);
+  schoolPayDetails();
   const track=p.box('小学教师晋升路线');
   for(const {name,base,allowance=0} of S.stages)p.row(track,name,money(base+allowance)+'/年'+(allowance?'（含 '+money(allowance)+' 岗位津贴）':''));
   p.button('职业历程',schoolHistory,{parent:track});
@@ -363,16 +375,17 @@
   p.button(state.pendingResignation?'已安排下个月离职':'申请辞职',resignation,{parent:other});
   card.querySelector('button').focus({preventScroll:true});
  }
- function schoolSkills(notice=''){
+ function schoolSkills(notice='',back=career){
   const S=SchoolCareer,job=state.job,month=state.month;
   if(!S.working(state))return career();
-  const p=panel('小学教师职业技能','school',career);
+  const p=panel('小学教师职业技能','school',back);
   if(notice)p.content.append(node('p',notice));
   p.row(p.box('税前月薪'),'当前技能津贴',money(S.skillAllowance(state))+'/月');
   for(const [id,skill] of Object.entries(S.skills)){
    const box=p.box(skill.name),level=S.level(state,id);
    const progress=level===S.thresholds.length?'已满级':S.xp(state,id)+' / '+S.thresholds[level]+' XP';
    p.row(box,'Lv.'+level,progress);
+   if(id==='administration'&&job==='资深小学教师')box.append(node('p','升副校长需要学校管理 Lv.3'));
    if(id!=='administration'||state.job!=='小学教师'){
     const current=S.skillAllowanceForXP(S.xp(state,id)),next=S.allowanceMilestones.find(m=>m.monthly>current);
     if(current)p.row(box,'技能津贴','+'+money(current)+'/月');
@@ -383,11 +396,11 @@
    const list=node('div',null,'school-option-list');
    box.append(list);
    const card=p.button('',()=>{
-    if(state.job!==job||state.month!==month)return schoolSkills();
+    if(state.job!==job||state.month!==month)return schoolSkills('',back);
     const before=S.skillAllowance(state);
-    if(!S.practice(state,id))return schoolSkills('本次未保存，请重试。');
+    if(!S.practice(state,id))return schoolSkills('本次未保存，请重试。',back);
     const increase=S.skillAllowance(state)-before;
-    schoolSkills(increase?skill.name+'达到 Lv.'+S.level(state,id)+'，下次发薪起每月多领 '+money(increase)+'。':'练习已保存。');
+    schoolSkills(increase?skill.name+'达到 Lv.'+S.level(state,id)+'，下次发薪起每月多领 '+money(increase)+'。':'练习已保存。',back);
    },{parent:list,disabled:!!blocked});
    const art=node('img');
    art.src='assets/school-career/skill-'+id+'.webp';
@@ -396,7 +409,7 @@
    detail.append(node('strong',skill.practice),node('small',skill.hours+' 小时 · 能量 −2 · +'+S.practiceXP+' XP'));
    card.append(art,detail);
   }
-  p.button('返回我的职业',career);
+  p.button(back===learning?'返回学习':'返回我的职业',back);
   compactCareer(p,true);
  }
  function schoolArtwork(p,id,description){
@@ -428,9 +441,9 @@
   p.row(box,label,task?'已完成 · '+task:'本学年待完成');
   const goal=S.excellence(state);
   p.row(box,'本学年考核','5 月结算');
-  for(const target of goal.targets)p.row(box,'优秀目标 · '+target.name+' Lv.'+target.level,
+  for(const target of goal.targets)p.row(box,'奖金条件 · '+target.name+' Lv.'+target.level,
    target.xp>=target.target?'已达标 ✓':target.xp+' / '+target.target+' XP');
-  p.row(box,'优秀绩效奖','税前 '+money(goal.bonus));
+  p.row(box,'年度绩效奖','年度考核合格且技能达标后发放，税前 '+money(goal.bonus));
   const check=S.requirements(state).find(([name])=>name.startsWith('年度'));
   if(check)p.row(box,check[0],check[1]);
   p.button(label,schoolImprovement,{parent:box});
@@ -524,7 +537,7 @@
   p.row(box,'日常'+label,result.daily?'已完成':'未完成');
   p.row(box,management?'管理跟进':'教学改进',result.task?'已完成 · '+result.task:'未完成');
   p.row(box,'考核结果',result.rating??(result.passed?'合格':'未合格'),result.passed);
-  for(const target of result.targets??[])p.row(box,'优秀目标 · '+target.name,
+  for(const target of result.targets??[])p.row(box,'奖金条件 · '+target.name,
    target.xp>=target.target?'已达标 ✓':target.xp+' / '+target.target+' XP');
   if(result.bonus){
    const paid=state.schoolCareer?.annualAwards?.['school-'+(result.year-1)]?.paidMonth!=null;
@@ -672,6 +685,7 @@
   q.row(pay,'工资',index===3?money(annual)+'/年':money(annual/12)+'/月');
   q.row(pay,'工作时间','160 小时/月');
   q.row(pay,'自由时间','100 小时/月');
+  if(next.name==='资深小学教师')q.content.append(node('p','新岗位解锁学校管理。升副校长需要学校管理 Lv.3。'));
   q.content.append(q.message);
   q.button('接受晋升',()=>{
    if(state.job!==current||state.month!==month)return;

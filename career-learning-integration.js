@@ -65,12 +65,28 @@ window.SchoolCareer=(()=>{
   administration:{name:'学校管理',practice:'学校管理案例研习',hours:4},
  };
  const thresholds=[30,70,120,180,250];
+ const promotionSkills=[
+  [['instruction',2]],
+  [['instruction',3],['communication',2]],
+  [['communication',3],['administration',3]],
+  [['administration',5]],
+ ];
  const xp=(s,id)=>s.schoolCareer?.skills?.[id]??0;
  const level=(s,id)=>thresholds.filter(target=>xp(s,id)>=target).length;
  const practiceXP=10;
  const allowanceMilestones=[{level:3,xp:thresholds[2],monthly:50},{level:5,xp:thresholds[4],monthly:100}];
  function skillAllowanceForXP(value){
   return allowanceMilestones.reduce((amount,milestone)=>value>=milestone.xp?milestone.monthly:amount,0);
+ }
+ function doctorateAllowance(s){
+  if(!working(s)||s.education!=='doctorate')return 0;
+  const graduation=s.educationPlans?.graduates?.find(g=>g.target==='doctorate');
+  return !graduation||graduation.month<s.month?600:0;
+ }
+ function transferRaise(s){
+  if(!working(s)||!(s.schoolCareer?.transfer?.month<=s.month))return 0;
+  const stage=role(s.job);
+  return Math.round(stage.base / 12 * 10)/100;
  }
  function skillAllowance(s){
   if(!working(s))return 0;
@@ -214,6 +230,10 @@ window.SchoolCareer=(()=>{
   const stage=role(s.job),r=entry(s);
   if(!stage?.months)return [];
   const checks=[['当前岗位资历',r.months+' / '+stage.months+' 个月',r.months>=stage.months]];
+  for(const [id,requiredLevel] of promotionSkills[stages.indexOf(stage)]){
+   const current=xp(s,id),target=thresholds[requiredLevel-1];
+   checks.push([skills[id].name+' Lv.'+requiredLevel,current+' / '+target+' XP',current>=target]);
+  }
   if(stage===stages[0]||stage===stages[1]){
    const senior=stage===stages[1],target=senior?3:2;
    const reviews=[openClassRecord(s),...(senior?[r]:[])]
@@ -377,7 +397,7 @@ window.SchoolCareer=(()=>{
   settlement.schoolPromotion={job:s.job,annualSalary:s.annualSalary};
  }
  return {stages,role,working,entry,year,hasMasters,canInterview,completeInterview,interviewStatus,requirements,apply,closeMonth,deliver,
-  skills,thresholds,xp,level,practiceXP,allowanceMilestones,skillAllowanceForXP,skillAllowance,practiceBlock,practice,openClasses,canTeach,drawOpenClass,resolveOpenClass,openClassPasses,openClassRecord,requiredOpenClassPasses,
+  skills,thresholds,xp,level,practiceXP,allowanceMilestones,skillAllowanceForXP,skillAllowance,doctorateAllowance,transferRaise,practiceBlock,practice,openClasses,canTeach,drawOpenClass,resolveOpenClass,openClassPasses,openClassRecord,requiredOpenClassPasses,
   interview,scenarios,collaborationPassed,collaborate,assess,reviewTasks,reviewType,schoolYear,improvement,improve,excellence,awardDue,settleAnnualAwards,projectSteps,projectProgress,advanceProject};
 })();
 

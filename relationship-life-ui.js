@@ -33,6 +33,14 @@
   'regular-americano-peach':[[2.2,65.8,95.6,20.9],[2.4,87.9,95.2,9.6]],
   'regular-americano-bread':[[2.2,74,95.6,23.7]]
  };
+ const mentorStories={
+  'teacher-01-after-class-question':'下课后，你对学校管理案例还有一点疑问。导师正在收讲义，你想趁这会儿问清楚。',
+  'teacher-02-assignment-encouragement':'导师把批改后的课程报告递给你。页边写着：「这次的分析比之前清楚多了，继续保持。」',
+  'teacher-03-revise-assignment':'导师在研究初稿上圈出了几处论据不足的地方，请你修改后再交给她看看。',
+  'teacher-04-campus-lecture':'导师转来一场教育研究讲座，正好和你最近读的内容有关。她也会去，散场后可以一起聊聊。',
+  'school-recommendation':'导师得知一所小学正在招聘，觉得你的教学经验合适，主动写了一封推荐信。',
+  'school-hired':'你收到了新学校的录取通知。下个月起，你将在新学校担任同级岗位，基础工资提高 10%。',
+ };
  const teacherStories={
   "teacher-01-after-class-question":"下课后，你对刚才讲的一处内容还有些疑惑。老师正在整理讲义，还没有离开。",
   "teacher-02-assignment-encouragement":"你拿回批改后的作业，看到老师在旁边写了一句：“这次的思路比之前清楚了，继续保持。”",
@@ -162,9 +170,10 @@
   const petfriendBoxes=!f&&petfriendArtBoxes[r.kind];
   const regularBoxes=!f&&regularArtBoxes[r.kind];
   const illustratedBoxes=coworkerBoxes||petfriendBoxes||regularBoxes;
-  const teacherStory=f?.key==='teacher-manager-offer'
+  const mentorScene=r.schoolMentor&&mentorStories[redrawKey];
+  const teacherStory=mentorScene||(f?.key==='teacher-manager-offer'
    ? '当月按原岗位结算，下月到新店担任店长。小费和奖金按店长原规则计算。'
-   : !f&&teacherStories[r.kind];
+   : !f&&teacherStories[r.kind]);
   const redraw=!illustratedBoxes&&((!f&&r.story)||redraws[redrawKey]);
   const cardArtFolder='assets/relationships/cards/';
   const art=illustratedBoxes?cardArtFolder+r.kind+(regularBoxes?'-confirmed.webp':petfriendBoxes?'-style-a.webp':'-style-c.webp'):f?f.art:def.introduction?def.art:r.art;
@@ -180,12 +189,13 @@
    canvas.classList.add('relationship-redraw','relationship-teacher-card');
    if(!f)canvas.classList.add('relationship-teacher-map');
    const scene=el('div',null,'relationship-teacher-scene');
-   img.src='assets/relationships/teacher-scenes/'+(f?'':'warm/')+r.kind+'.webp';img.alt='';scene.append(img);
+   img.src=mentorScene?'assets/school-career/mentor/'+redrawKey+'.webp':'assets/relationships/teacher-scenes/'+(f?'':'warm/')+r.kind+'.webp';img.alt='';scene.append(img);
    if(def.managerOffer)scene.classList.add('relationship-teacher-offer-scene');
    const heading=el('header',null,'relationship-teacher-heading'),stationery=el('img');
    stationery.src='assets/relationships/teacher-icons/header.svg';stationery.alt='';
    heading.append(el('h2',title),stationery);
    canvas.append(heading,scene,el('p',teacherStory,'relationship-redraw-story'));
+   if(f?.key==='school-hired')canvas.append(el('p','基础工资 +10%','relationship-teacher-offer-pay'));
   }else if(redraw){
    canvas.classList.add('relationship-redraw');
    if(def.role==='经理')canvas.classList.add('relationship-manager-card');
@@ -213,7 +223,7 @@
   if(!f&&options[0]?.studyMonths&&EducationPlans.current(state.study))wrap.append(el('p','接受帮助前，需先付清剩余学费 '+EducationPlans.balance(state.study).toLocaleString('en-US',{style:'currency',currency:'USD'})+'；结清与帮助效果一并保存。','relationship-life-person'));
   const msg=el('p',null,'relationship-life-message');msg.setAttribute('role','status');
   const valid=()=>active===node&&node.isConnected&&state===owner&&slot===chosen&&current()?.id===id&&current()?.status===phase&&state.month===r.month;
-  options.forEach((q,i)=>{const b=el('button',null,(redraw||teacherStory)?'relationship-redraw-option':'relationship-life-hit');b.type='button';if(redraw||teacherStory){drawOption(b,q,def,teacherStory);
+  options.forEach((q,i)=>{const b=el('button',null,(redraw||teacherStory)?'relationship-redraw-option':'relationship-life-hit');b.type='button';if(redraw||teacherStory){drawOption(b,mentorScene?{...q,label:q.label.replace('和老师聊聊','和导师聊聊')}:q,def,teacherStory);
    if(def.managerOffer&&i===0&&r.managerOffer){
     const pay=el('span',null,'relationship-teacher-offer-pay');
     pay.append(el('span','新店长基础年薪'),el('strong',priceText(r.managerOffer.annual)));

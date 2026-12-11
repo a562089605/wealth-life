@@ -43,6 +43,13 @@
  const paper=node('div',null,'education-paper'),scene=node('div',null,'education-scene'),img=node('img');
  const progress=mode==='progress',enrolling=mode==='enroll'&&!!r;
  const room=document.querySelector('#roomView .room-canvas>img')?.getAttribute('src');
+ const teacherDegree=window.SchoolCareer?.role(state.job)&&['master','doctorate'].includes(target);
+ const doctorNotice='博士毕业次月起，每月工资 +$600';
+ if(teacherDegree&&enrolling){
+  section.classList.add('school-degree-enrollment');
+  if(room)section.style.setProperty('--school-degree-room','url("'+room+'")');
+ }
+ if(teacherDegree&&mode==='graduation')paper.classList.add('school-degree-certificate');
  const paintedRoute=['associate','bachelor','bachelorDirect'].includes(target);
  const emergencyEnrollment=enrolling&&['associate','bachelorDirect'].includes(target);
  const paintedEnrollment=paintedRoute&&enrolling&&available()>=E.hours('fast')&&(state.cash>=Math.round(r.cost*100/r.months.slow)/100||emergencyEnrollment&&tuitionFunding(r.cost/r.months.slow));
@@ -50,6 +57,10 @@
  const funding=tuitionFunding(tuitionDue);
  const paintedArrangement=paintedRoute&&mode==='pace'&&E.current(st)&&nextAvailable()>=E.hours('fast');
  img.src=enrolling?'assets/education/enrollment-desk.webp':progress?'assets/education/study-progress-crayon.webp':'assets/education/'+assets[mode==='enroll'?(r?target:'progress'):mode]+'.webp';
+ if(teacherDegree&&(enrolling||progress||mode==='graduation')){
+  const artMode=enrolling?'enroll':progress?'progress':'certificate';
+  img.src='assets/school-career/study-'+artMode+'-'+target+'.webp';
+ }
  img.alt=enrolling?'书桌上的笔记本、课本、书包和台灯':progress?'暖色蜡笔插画：在书桌学习，柯基在旁休息。':'学历学习手绘场景';
  scene.append(img);paper.append(scene);section.append(paper);
  const back=node('button',progress?'← 返回房屋':enrolling?'← 返回':'返回');back.type='button';
@@ -69,7 +80,7 @@
   const heading=node('header',null,'education-progress-heading');
   heading.append(back,node('h1','学习进度'),node('span','第 '+(Math.floor(month/12)+1)+' 年 · 第 '+(month%12+1)+' 月','study-progress-date'));
   paper.prepend(heading);
- }else scene.append(back);
+ }else if(!teacherDegree||mode!=='graduation')scene.append(back);
  const content=node('div',null,'education-content');paper.append(content);const message=node('p',null,'education-message');message.setAttribute('role','status');
  function panel(){const p=node('div',null,'education-panel');content.append(p);return p;}
  function note(text,parent=content){parent.append(node('p',text,'education-notice'));}
@@ -106,7 +117,11 @@
   if(target==='associate')content.append(node('p','毕业后可申请副学士岗位，或继续读本科。','education-enrollment-note'));
   content.append(node('h3','选择学习安排'));blocked=options();
  }
- else if(mode==='graduation'){const p=node('progress',null,'education-progress');p.max=1;p.value=1;course.append(p);note('本次学习计划已完成。',course);}
+ else if(mode==='graduation'&&teacherDegree){
+  paper.prepend(node('h1',names[target]+'毕业证书','school-certificate-title'));
+  note('本次学习计划已完成。',course);
+  if(target==='doctorate')note(doctorNotice,course);
+ }else if(mode==='graduation'){const p=node('progress',null,'education-progress');p.max=1;p.value=1;course.append(p);note('本次学习计划已完成。',course);}
  else if(st){const p=node('progress',null,'education-progress');p.max=st.requiredUnits;p.value=st.completedUnits;course.append(node('span',st.paused?'学习已暂停':st.pace==='fast'?'加快进修':'轻松进修','education-badge'),node('div','课程完成 '+Math.min(100,Math.floor(st.completedUnits/st.requiredUnits*100))+'%','education-progress-count'),p);note('已学习 '+st.elapsedMonths+' 个月 · '+(st.paused?'进度保留': '预计还需 '+E.projection(st,st.pace)+' 个月'),course);
  if(progress){
   const count=course.querySelector('.education-progress-count');
@@ -133,6 +148,10 @@
  if(mode==='enroll'&&r){
   const leadership=target==='master'&&window.SchoolCareer?.role(state.job);
   if(leadership)course.append(node('p','专业方向：教育领导'));
+  if(teacherDegree){
+   content.insertBefore(course,actions);
+   if(target==='doctorate')note(doctorNotice,course);
+  }
   const first=()=>Math.round(r.cost*100/r.months[pace])/100;
   const quote=()=>emergencyEnrollment?tuitionFunding(first()):null;
   let enrollmentFunding=null;
@@ -160,7 +179,7 @@
    const firstLabel='首期 '+money(first());
    const label=enrollmentFunding?.principal?'借款报名':enrollmentFunding?'使用应急金报名':paintedEnrollment?'确认':'确认报名';
    const total='总费用 '+money(r.cost).replace(/\.00$/,'');
-   const labels=paintedEnrollment?[node('span',label),node('span',total,'aa-confirm-total'),node('strong',firstLabel)]:[node('span',label),node('strong',firstLabel)];
+   const labels=paintedEnrollment||teacherDegree?[node('span',label),node('span',total,'aa-confirm-total'),node('strong',firstLabel)]:[node('span',label),node('strong',firstLabel)];
    submit.replaceChildren(...labels);
    submit.setAttribute('aria-label',labels.map(n=>n.textContent).join(' · '));
    submit.disabled=blocked()||!enrollmentFunding&&state.cash<first();

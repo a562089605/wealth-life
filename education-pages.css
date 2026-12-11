@@ -240,3 +240,34 @@
  font:750 clamp(10px,3cqw,16px)/1.15 system-ui,sans-serif;
 }
 .education-enrollment-paper .education-actions > [hidden] {display:none}
+
+.education-enrollment-overlay.school-degree-enrollment {
+ background:linear-gradient(#514a3528,#514a3528),var(--school-degree-room, url("./assets/school-career/teacher-home-family.webp")) center / cover no-repeat;
+ display:grid;
+ place-items:safe center;
+}
+.school-degree-enrollment .education-enrollment-paper {width:min(calc(100% - 20px),408px);min-height:0}
+.school-degree-enrollment .education-enrollment-heading {padding-bottom:0}
+.school-degree-enrollment .education-enrollment-paper .education-content {padding-top:4px}
+.school-degree-enrollment .education-enrollment-fees {text-align:center}
+.school-degree-enrollment .education-enrollment-fees .education-notice {font-weight:800;color:#24502d}
+.school-degree-enrollment .education-option[aria-checked=true] {background:#fae8a6}
+.school-degree-certificate {
+ text-align:center;
+ background:#fff2d3;
+ border:5px double #aa793b;
+}
+.school-degree-certificate .school-certificate-title {
+ margin:24px 10px 14px;
+ font-family:WealthHand,serif;
+ color:#234a2a;
+}
+.school-degree-certificate .education-scene {height:auto;background:none;border:0}
+.school-degree-certificate .education-scene img {
+ width:min(48%,220px);
+ height:auto;
+ display:block;
+ margin:0 auto;
+ border-radius:50%;
+}
+.school-degree-certificate .education-panel {text-align:center}

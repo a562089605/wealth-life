@@ -2040,3 +2040,11 @@ body:has(#roomView:not([hidden])) .cafe-equity-purchase.career-overlay.career-fi
  background:#e3e8bd;color:#294832;box-shadow:inset 0 0 0 3px #fff6dd9c;
  font:650 14px/1.4 system-ui,sans-serif;
 }
+
+.career-study-story.school-study-menu .career-paper {
+ background-image:url("./assets/school-career/study-menu.webp");
+}
+.school-study-menu .career-study-education {top:40.5%;height:15%}
+.school-study-menu .career-study-skills {top:57%;height:15%}
+.school-study-menu .career-study-hobbies {top:73%;height:16%}
+.school-study-menu .career-study-date {top:10%;inset-inline:38%}

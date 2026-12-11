@@ -648,7 +648,11 @@ function showMonthlyAudit(s){
   '<div class="wl-panel"><h3>门店月结'+(cafeResults.length>1?' · 门店 '+(index+1):'')+'</h3><p>门店净利润 <b>'+priceText(result.profit)+
   '</b><br>门店可分红金额 <b>'+priceText(result.pool)+'</b><br>我的分红到账 <b>'+priceText(result.dividend)+'</b></p></div>'
  ).join('');
- const skillPaySummary=s.schoolSkillAllowance?'<div class="wl-panel"><h3>教师工资</h3><p>岗位工资 <b>'+priceText(s.grossSalary-s.schoolSkillAllowance-(s.schoolAnnualBonus||0))+'</b><br>技能津贴 <b>'+priceText(s.schoolSkillAllowance)+'</b><br>本月常规税前工资 <b>'+priceText(s.grossSalary-(s.schoolAnnualBonus||0))+'</b></p></div>':'';
+ const teacherExtras=[['技能津贴',s.schoolSkillAllowance],['博士学历津贴',s.schoolDoctorateAllowance],['换校基础工资增幅',s.schoolTransferRaise]].filter(([,amount])=>amount);
+ const totalTeacherExtras=teacherExtras.reduce((total,[,amount])=>total+amount,0);
+ const skillPaySummary=totalTeacherExtras?'<div class="wl-panel"><h3>教师工资</h3><p>岗位工资 <b>'+priceText(s.grossSalary-totalTeacherExtras-(s.schoolAnnualBonus||0))+'</b>'+
+  teacherExtras.map(([label,amount])=>'<br>'+label+' <b>'+priceText(amount)+'</b>').join('')+
+  '<br>本月常规税前工资 <b>'+priceText(s.grossSalary-(s.schoolAnnualBonus||0))+'</b></p></div>':'';
  const annualBonusSummary=s.schoolAnnualBonus?'<div class="wl-panel"><p>年度绩效奖（税前） <b>'+priceText(s.schoolAnnualBonus)+'</b></p></div>':'';
  $('eventData').innerHTML=cafeSummary+skillPaySummary+annualBonusSummary+'<div class="wl-panel"><p>整月现金实际变化 <b>'+priceText(s.monthCashChange)+'</b><br>月末这一次收付 <b>'+priceText(s.settlementCashChange)+'</b><br>持续月度收支结余 <b>'+priceText(s.totalMonthlyCF)+'</b></p><details><summary>持续收支结余怎么计算？</summary><small>持续月度收支结余 = 税后工资 − 401(k)缴费 + 持续资产收入/本期分红票息 − 必要月支出及应付月供。它不含学费、兴趣、机会投入、买卖资产、借款本金或到期返本；自动再投资另外减少现金。</small></details></div><details><summary>展开完整现金明细</summary><table class="wl-review">'+auditRows(s).map(([k,v])=>'<tr><th>'+batchEscape(k)+'</th><td>'+priceText(v)+'</td></tr>').join('')+'</table></details><h3>贷款本月明细</h3>'+((s.loanPayments||[]).map(x=>'<p>'+batchEscape(x.name)+'：'+(x.status==='paid'?'已付 '+priceText(x.due)+'（本金 '+priceText(x.principal)+' / 利息 '+priceText(x.interest)+'）':'未付；当月利息 '+priceText(x.interest)+' + 逾期费用 '+priceText(x.penalty||0)+' 已入本金')+'</p>').join('')||'<p>无个人月供。</p>')+'<h3>自动购买执行情况</h3>'+((s.autoPurchases||[]).map(x=>'<p>'+batchEscape(V26_INSTRUMENTS.find(i=>i.id===x.instrument)?.name||x.instrument)+'：'+(x.status==='purchased'?'已购买 '+priceText(x.amount):'现金不足，已跳过 '+priceText(x.amount))+'</p>').join('')||'<p>未设置自动购买。</p>');$('eventData').style.display='block';
 }

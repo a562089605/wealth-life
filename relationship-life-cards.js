@@ -47,7 +47,10 @@
   });
  }
  function drawRegular(s,moveId,opts){
-  const choices=regularCandidates(s);
+  const choices=root.SchoolCareer?.working(s)
+   ? Object.values(cards).filter(c=>c.role==='教师'&&!c.managerOffer).flatMap(c=>
+    (s.people||[]).filter(p=>schoolMentor(s,p)&&eligible(s,p,c)).map(p=>({kind:c.id,personId:p.id})))
+   : regularCandidates(s);
   if(!choices.length)return null;
   const random=opts.random||Math.random;
   if(random()>=1/3)return null;
@@ -62,11 +65,19 @@
   return !!(s.study&&!s.study.paused&&project(s)===p.studyProjectId||
    s.educationPlans?.graduates?.some(g=>g.id===p.studyProjectId));
  }
+ function schoolMentor(s,p){
+  const study=s.study?.id===p.studyProjectId?s.study:s.educationPlans?.graduates?.find(g=>g.id===p.studyProjectId);
+  return root.SchoolCareer?.working(s)&&['master','doctorate'].includes(study?.target);
+ }
+ function canTakeSchoolOffer(s){
+  return root.SchoolCareer?.working(s)&&!s.schoolCareer?.transfer&&!s.pendingResignation;
+ }
  function eligible(s,p,c,opts={}){
   if(!p||!c||role(p)!==c.role||!Number.isFinite(p.relation)||p.relation<c.minIntimacy||used(s,p.id,c.id))return false;
   if(c.id==='regular-oat-taste'&&!workingInCoffee(s))return false;
   if(c.id==='manager-extra-shifts'&&showedCut(s))return false;
   if(c.regular&&(c.regularMeet||p.id!==regularId(c.regular)))return false;
+  if(c.schoolOffer)return schoolMentor(s,p)&&teacherAvailable(s,p)&&canTakeSchoolOffer(s);
   if(c.managerOffer)return teacherAvailable(s,p)&&canTakeManagerOffer(s);
   if(c.role==='教师'&&(!s.study||s.study.paused||p.studyProjectId!==project(s)))return false;
   if(c.role==='同学'&&(!s.study||s.study.paused||!project(s)))return false;
@@ -95,7 +106,11 @@
   return atomic(s,()=>{const r={id:s.month+':'+moveId+':'+kind,version:2,kind,month:s.month,moveId,personId:pid,personName:meeting?'咖啡厅常客':p.name,status:'pending',quotes:copy(c.options),art:c.art,title:c.title,boxes:copy(c.boxes),role:c.role,studyProjectId:['同学','教师'].includes(c.role)?project(s):null,leaseKey:c.currentLandlord?s.relationshipHome?.leaseKey:null};
    if(c.story)r.story=c.story;
    if(meeting)r.newRegular=regularProfile(s,c.regular);
-   if(c.role==='教师')r.role=p.teacherLabel||'老师';
+   if(c.role==='教师'){
+    r.role=p.teacherLabel||'老师';
+    if(schoolMentor(s,p))r.schoolMentor=true;
+    if(c.schoolOffer)r.sourceJob=s.job;
+   }
    if(c.managerOffer){
     const R=root.CareerLearningRules,annual=Math.round(R.annual(s,'manager')*130)/100;
     r.studyProjectId=null;
@@ -118,6 +133,19 @@
   if(q.studyMonths&&root.EducationPlans?.current(s.study)&&s.cash<root.EducationPlans.balance(s.study)-q.cash)return {ok:false,reason:'funds'};
   if(s.cash+q.cash<0)return {ok:false,reason:'funds'};
   const def=cards[r.kind];
+  if(def?.schoolOffer){
+   if(index===0&&(!canTakeSchoolOffer(s)||r.sourceJob!==s.job||!schoolMentor(s,p)||!teacherAvailable(s,p)))return {ok:false,reason:'job'};
+   return atomic(s,()=>{
+    if(index===0){
+     (s.schoolCareer??={}).transfer={month:s.month+1};
+     r.status='followup';
+     r.followup={key:'school-hired',title:'新学校录取了你',options:[{label:'继续'}]};
+     return {ok:true,followup:true};
+    }
+    finishMove(s,m,r);
+    return {ok:true};
+   },opts.save)||{ok:false,reason:'save'};
+  }
   if(def?.managerOffer){
    if(index===0&&(!canTakeManagerOffer(s)||r.managerOffer?.from!==s.job))return {ok:false,reason:'job'};
    return atomic(s,()=>{
@@ -155,6 +183,10 @@
   },opts.save);return result||{ok:false,reason:'save'};
  }
  function confirmFollowup(s,id,opts,index=0){const m=s.town?.movement,r=m?.relationshipLifeCard,p=s.people?.find(p=>p.id===r?.personId);if(!r||m.resolved||r.id!==id||r.status!=='followup'||r.month!==s.month||r.moveId!==m.id||!p||!r.followup||typeof opts.save!=='function')return {ok:false,reason:'stale'};
+  if(r.followup.key==='school-hired'){
+   if(index!==0)return {ok:false,reason:'stale'};
+   return atomic(s,()=>{finishMove(s,m,r);return {ok:true};},opts.save)||{ok:false,reason:'save'};
+  }
   if(r.followup.key==='teacher-manager-offer'){
    if(index===1)return atomic(s,()=>{r.status='pending';delete r.followup;return {ok:true,followup:true};},opts.save)||{ok:false,reason:'save'};
    if(index!==0||!canTakeManagerOffer(s)||r.managerOffer?.from!==s.job)return {ok:false,reason:'job'};

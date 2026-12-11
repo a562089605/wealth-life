@@ -165,5 +165,18 @@ RelationshipCardData.cards.push(...[
       {label:'了解店长岗位',hours:0,energy:0,intimacy:0,happiness:0,stress:0,cash:0},
       {label:'暂时不考虑，谢谢老师',hours:0,energy:0,intimacy:0,happiness:0,stress:0,cash:0}
     ]
+  },
+  {
+    id:'school-recommendation',
+    title:'导师的推荐信',
+    role:'教师',
+    minIntimacy:0,
+    schoolOffer:true,
+    art:'assets/school-career/mentor/school-recommendation.webp',
+    boxes:[],
+    options:[
+      {label:'带着推荐信去应聘',hours:0,energy:0,intimacy:0,happiness:0,stress:0,cash:0},
+      {label:'谢谢导师，我想留在原校',hours:0,energy:0,intimacy:0,happiness:0,stress:0,cash:0}
+    ]
   }
 ]);
