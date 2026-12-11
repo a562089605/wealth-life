@@ -70,3 +70,69 @@
 .approved-opportunity .approved-opportunity-action:disabled{background:rgba(255,255,255,.48)}
 .event:has(.approved-opportunity) #eventTitle,
 .event:has(.approved-opportunity) #eventType{display:none}
+
+.reviewed-opportunity {
+ position: relative;
+ width: min(100%, 480px);
+ margin: auto;
+ container-type: inline-size;
+}
+.reviewed-opportunity > img {
+ display: block;
+ width: 100%;
+ height: auto;
+}
+.event:has(.reviewed-opportunity) #eventTitle,
+.event:has(.reviewed-opportunity) #eventType,
+.event:has(.reviewed-opportunity) #eventDesc:empty,
+.event:has(.reviewed-opportunity) #actions:empty {
+ display: none;
+}
+#game #eventData .reviewed-opportunity button.reviewed-opportunity-action {
+ position: absolute;
+ z-index: 1;
+ min-height: 0;
+ margin: 0;
+ padding: 0;
+ color: transparent;
+ background: transparent;
+ text-shadow: none;
+ border: 0;
+ box-shadow: none;
+}
+#game #eventData .reviewed-opportunity button.reviewed-opportunity-action:focus-visible {
+ outline: 3px solid #384521;
+ outline-offset: -2px;
+}
+#game #eventData .reviewed-opportunity button.reviewed-opportunity-action:disabled {
+ background: rgb(255 255 255 / .56);
+ cursor: default;
+}
+.reviewed-opportunity-value {
+ position: absolute;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ color: #3d5028;
+ font-size: clamp(.65rem, 4.3cqw, 1.1rem);
+ font-weight: 700;
+ font-variant-numeric: tabular-nums;
+}
+.reviewed-opportunity-value .town-market-quantity {
+ width: 100%;
+ justify-content: center;
+}
+.reviewed-opportunity-value button {
+ min-height: 0;
+ height: 100%;
+ padding: 0 .65em;
+}
+#game #eventData .reviewed-image-unavailable button.reviewed-opportunity-action,
+.reviewed-image-unavailable .reviewed-opportunity-value {
+ position: static;
+ width: auto !important;
+ height: auto !important;
+ color: #3d5028;
+ background: #fff4dc;
+ padding: .4em;
+}

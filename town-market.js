@@ -90,6 +90,14 @@ function townMarketQuote(move){
  const result=CareerLearningRules.atomic(state,()=>{move.marketQuote=offer;return {};},save);
  return result.ok?offer:null;
 }
+// Image-space coordinates for the blank cells in each approved trade face.
+const REVIEWED_MARKET_LAYOUT={
+ 'valley-stock':{buy:[35,60.4,61,7.9],buyer:[38,54.8,58,5.8],buttons:[[11,86.5,38,9.5],[51,86.5,40,9.5]]},
+ 'steady-fund':{buy:[35,63.2,61,6.7],buyer:[37,56.6,57,5.4],buttons:[[10,86.5,38,9.5],[50,86.5,40,9.5]]},
+ 'river-stock':{buy:[37,61.6,58,7.7],buyer:[38,56.4,57,5.4],buttons:[[13,86.5,36,9.5],[51,86.5,37,9.5]]},
+ 'river-fund':{buy:[37,62.1,57,7.7],buyer:[37,57,57,5.3],buttons:[[13,86.5,37,9.5],[51,86.5,37,9.5]]},
+ 'flower-equity':{buyer:[41,61.3,54,5.4],buttons:[[12,85,37,10],[51,85,42,10]]}
+};
 function openTownMarketTrade(move,dealId,quote=null){
  if(townOpportunityMove()!==move)return;
  const deal=TOWN_MARKET_DEALS[dealId];
@@ -140,13 +148,22 @@ function openTownMarketTrade(move,dealId,quote=null){
  showEvent('地图专用',title,selling&&deal.unit?'有买家想按当前报价收购你持有的'+deal.name+'。':'',[],[[accept,()=>settle(true),true],[decline,()=>settle(false),false]]);
  const data=$('eventData');
  const valleyBuyer=selling&&dealId==='valley-stock';
- const smallMarket=typeof SMALL_MARKET_IDS!=='undefined'&&SMALL_MARKET_IDS.has(dealId);
- const art=smallMarket?smallOpportunityArt(dealId,selling?'buyer':'buy'):
-  'assets/confirmed-20261128/'+(valleyBuyer?'valley-buyer':dealId+(selling?'-buyer':'-purchase'))+'.webp';
- data.innerHTML='<div class="town-opportunity town-market-card'+(smallMarket?' small-opportunity-face':valleyBuyer?' town-valley-buyer':'')+'"><img class="town-opportunity-art'+(smallMarket?' small-opportunity-scene':'')+'" src="' +art+'" alt=""><h3>'+deal.name+'</h3><dl></dl></div>';
- data.style.display='block';
- const list=data.querySelector('dl');
+ const reviewed=REVIEWED_MARKET_LAYOUT[dealId];
  const action=$('actions');
+ const buttons=[...action.querySelectorAll('button')];
+ const acceptButton=buttons[0];
+ let list,frame,fields=[];
+ if(reviewed){
+  const stage=selling?'buyer':'buy';
+  frame=reviewedFrame('reviewed/'+dealId+'-'+stage+'.webp',deal.name+' · '+title);
+  buttons.forEach((button,index)=>placeReviewedAction(frame,button,reviewed.buttons[index]));
+  data.replaceChildren(frame);
+ }else{
+  const art='assets/confirmed-20261128/'+(valleyBuyer?'valley-buyer':dealId+(selling?'-buyer':'-purchase'))+'.webp';
+  data.innerHTML='<div class="town-opportunity town-market-card'+(valleyBuyer?' town-valley-buyer':'')+'"><img class="town-opportunity-art" src="'+art+'" alt=""><h3>'+deal.name+'</h3><dl></dl></div>';
+  list=data.querySelector('dl');
+ }
+ data.style.display='block';
  function row(label,value,kind){
   const block=document.createElement('div'),term=document.createElement('dt'),detail=document.createElement('dd');
   if(kind)block.className=kind;
@@ -155,20 +172,33 @@ function openTownMarketTrade(move,dealId,quote=null){
   block.append(term,detail);list.append(block);
  }
  function update(){
+  if(reviewed){
+   fields.forEach(field=>field.remove());
+   fields=[];
+   const layout=reviewed[selling?'buyer':'buy'];
+   if(layout){
+    const [left,top,width,height]=layout;
+    const values=selling?[priceText(holding.unitCost),priceText(quote.price)]:[priceText(cashPrice)];
+    if(deal.unit)values.push(quantityControl());
+    values.push(priceText(amount()));
+    if(selling)values.push((profit()>0?'+':'')+priceText(profit()));
+    fields=values.map((value,index)=>{
+     const field=reviewedValue(frame,value instanceof Node?'':value,[left,top+height*index,width,height]);
+     if(value instanceof Node)field.append(value);
+     const labels=selling?(deal.unit?['持仓成本','买家出价','卖出数量','预计到账','预计盈亏']:['原始出资','买家报价','预计到账','预计盈亏']):
+      ['买入价','买入数量','预计支出'];
+     field.setAttribute('aria-label',labels[index]+(value instanceof Node?'':' '+value));
+     return field;
+    });
+   }
+   updateAvailability();
+   return;
+  }
   list.replaceChildren();
   if(deal.unit){
    if(selling)row('买入成本',priceText(holding.unitCost)+'／'+deal.unit);
    row(selling?'买家出价':'买入价',priceText(cashPrice)+'／'+deal.unit);
-   const control=document.createElement('span');
-   control.className='town-market-quantity';
-   for(const [delta,label] of [[-1,'−'],[0,quantity+' '+deal.unit],[1,'+']]){
-    if(!delta){control.append(document.createTextNode(label));continue;}
-    const button=Object.assign(document.createElement('button'),{type:'button',textContent:label,disabled:quantity+delta<1||quantity+delta>limit});
-    button.setAttribute('aria-label',delta<0?'减少数量':'增加数量');
-    button.onclick=()=>{quantity+=delta;update();controlFocus(delta)};
-    control.append(button);
-   }
-   row((selling?'卖出':'买入')+(deal.unit==='股'?'股数':'份数'),control,'town-trade-quantity-row');
+   row((selling?'卖出':'买入')+(deal.unit==='股'?'股数':'份数'),quantityControl(),'town-trade-quantity-row');
   }else if(selling){
    if(deal.share){row('出售份额',deal.share+'%');row('原入股金额',priceText(holding.unitCost));}
    row('买家出价',priceText(quote.price));
@@ -188,11 +218,32 @@ function openTownMarketTrade(move,dealId,quote=null){
    if(!deal.share)row(amount()<0?'需补差额':'一共到账',priceText(Math.abs(amount())),'town-trade-total-row');
    row(profit()<0?'本次净亏':profit()>0?'本次净赚':'本次盈亏',priceText(Math.abs(profit())),'town-trade-total-row');
   }else if(deal.unit)row('一共',priceText(amount()));
-  action.querySelector('button').disabled=selling?amount()<0&&state.cash< -amount():alreadyOwned||state.cash<amount();
+  updateAvailability();
  }
- function controlFocus(delta){list.querySelector(delta<0?'.town-market-quantity button:first-child':'.town-market-quantity button:last-child')?.focus();}
+ function updateAvailability(){
+  acceptButton.disabled=selling?amount()<0&&state.cash< -amount():alreadyOwned||state.cash<amount();
+ }
+ function quantityControl(){
+  const control=document.createElement('span');
+  control.className='town-market-quantity';
+  for(const [delta,label] of [[-1,'−'],[0,quantity+' '+deal.unit],[1,'+']]){
+   if(!delta){control.append(document.createTextNode(label));continue;}
+   const button=Object.assign(document.createElement('button'),{type:'button',textContent:label,disabled:quantity+delta<1||quantity+delta>limit});
+   button.setAttribute('aria-label',delta<0?'减少数量':'增加数量');
+   button.onclick=()=>{
+    quantity+=delta;
+    update();
+    if(document.activeElement===document.body){
+     const controls=data.querySelectorAll('.town-market-quantity button');
+     (controls[delta<0?0:1]?.disabled?controls[delta<0?1:0]:controls[delta<0?0:1])?.focus();
+    }
+   };
+   control.append(button);
+  }
+  return control;
+ }
  update();
- if(selling&&!deal.unit){
+ if(!reviewed&&selling&&!deal.unit){
   const reminder=document.createElement('p');
   reminder.textContent=deal.share?'卖出后，不再领取这家花店的分成。':'确认卖出后，本'+(deal.type==='商铺'?'商铺':'房屋')+'不再产生被动收入。';
   data.querySelector('.town-market-card').append(reminder);
@@ -210,7 +261,7 @@ function openTownMarketHoldings(back){
  for(const contract of state.smallOpportunityContracts||[]){
   if(contract.cancelled)continue;
   const rules=SMALL_OPPORTUNITY_RULES[contract.id],card=SMALL_OPPORTUNITY_CARDS[contract.id];
-  if(card&&rules)rows.push([card.main.title,(rules.workHours?'履约后月收入 ':'每月净收入 ')+priceText(rules.monthly)]);
+  if(card&&rules)rows.push([card.main.title,rules.salesFee?'成交额的 5% 减每场 '+priceText(rules.venueRent)+' 场租':(rules.workHours?'履约后月收入 ':'每月净收入 ')+priceText(rules.monthly)]);
  }
  const actions=[];
  for(const item of townProjects().filter(project=>project.status!=='closed')){

@@ -263,7 +263,7 @@ function drawTownOpportunity(move,deck){
  const fast=onFastBoard();
  const marketCards=TOWN_MARKET_CARDS.filter(card=>TOWN_MARKET_DEALS[card.id].unit||!townMarketHoldings().some(holding=>holding.deal===card.id));
  const pool=fast?FAST_PROJECTS:[...V26_OFFERS.map(smallOpportunityProject),...APPROVED_OPPORTUNITY_OFFERS,...marketCards,...TOWN_PROJECT_CARDS].filter(project=>
-  smallOpportunityAvailable(project.id)&&
+  !RETIRED_SMALL_OFFERS.has(project.id)&&smallOpportunityAvailable(project.id)&&
   !['volunteer','stall','microcompany'].includes(project.id)&&(deck==='small'?project.cost<=TOWN_SMALL_DEAL_LIMIT:project.cost>TOWN_SMALL_DEAL_LIMIT));
  const recent=new Set(townState().history.filter(x=>x.offerId).slice(-3).map(x=>x.offerId));
  const fresh=pool.filter(project=>!recent.has(project.id)),available=fresh.length?fresh:pool;

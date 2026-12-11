@@ -8,26 +8,29 @@ const SMALL_OPPORTUNITY_RULES={
  'breakfast-pickup':{cost:180,hours:0,monthly:35,workHours:2,certain:true,once:true},
  'flower-stand':{cost:220,hours:0,monthly:40,workHours:2,certain:true,once:true,closeAfterMisses:true},
 
- freelance:{cost:0,reward:180,success:{energy:8},failure:{energy:1}},
- photo:{cost:900,hours:3,energy:4,monthly:65,workHours:3,workEnergy:4},
- editing:{cost:1400,hours:3,energy:5,monthly:95,workHours:3,workEnergy:5},
+ freelance:{cost:0,hours:4,energy:8,reward:180,certain:true},
+ photo:{cost:900,hours:3,energy:4,fixedChance:.75,monthly:50,workHours:2,workEnergy:2},
+ editing:{cost:300,hours:3,energy:5,chance:.8,monthly:95,workHours:3,workEnergy:5},
  rental:{cost:800,stress:2,monthly:40,workHours:2},
  'weekend-coffee':{cost:240,hours:4,energy:6,reward:360,recovery:120,coffee:true},
- 'pet-photos':{cost:0,hours:2,energy:2,stress:1,reward:40,certain:true},
+ 'pet-photos':{cost:0,hours:2,energy:2,stress:1,reward:80,certain:true},
  'bakery-bulk':{cost:0,monthly:400,workHours:16,workEnergy:8,workStress:8,stressLimit:72,certain:true},
- tutor:{cost:80,hours:3,energy:5,reward:260,failure:{hours:0,energy:0}},
- repair:{cost:200,hours:4,energy:8,reward:480},
- craft:{cost:450,hours:5,energy:5,monthly:30,immediate:true},
+ tutor:{cost:80,hours:3,energy:5,reward:260,failure:{hours:0,energy:1}},
+ repair:{cost:200,hours:3,energy:4,reward:340,recovery:140},
+ craft:{cost:450,hours:3,energy:5,monthly:30,immediate:true},
  'market-research':{cost:20,hours:1,energy:3,reward:90},
- garden:{cost:0,hours:3,energy:6,reward:140,failure:{hours:1,energy:1}},
+ garden:{cost:0,hours:3,energy:6,chance:.95,reward:140,failure:{hours:1,energy:1}},
  resale:{cost:600,monthly:40,certain:true,once:true},
  design:{cost:75,hours:3,energy:5,happiness:2,reward:210},
  sound:{cost:300,reward:500,recovery:200,deferred:true},
+ 'dog-walk':{cost:120,monthly:40,workHours:2,certain:true,once:true,closeAfterMisses:true},
+ 'parcel-pickup':{cost:360,hours:2,monthly:25,certain:true,once:true},
+ 'swap-market':{cost:120,workHours:3,certain:true,once:true,closeAfterMisses:true,salesFee:.05,venueRent:100},
 };
 const APPROVED_OPPORTUNITY_OFFERS=Object.entries(SMALL_OPPORTUNITY_CARDS)
- .filter(([,card])=>card.main.approved)
+ .filter(([id,card])=>card.main.approved||['dog-walk','parcel-pickup','swap-market'].includes(id))
  .map(([id,card])=>({id,name:card.main.title,cost:SMALL_OPPORTUNITY_RULES[id].cost}));
-const SMALL_MARKET_IDS=new Set(['valley-stock','steady-fund','river-stock','river-fund','flower-equity']);
+const RETIRED_SMALL_OFFERS=new Set(['flower-stand','community-lockers','rental']);
 const SMALL_ART='assets/small-opportunities/';
 function smallOpportunityAvailable(id,s=state){
  return !SMALL_OPPORTUNITY_RULES[id]?.once ||
@@ -60,12 +63,10 @@ function smallCoffeeXp(success){
  coffeeSkillGain(effects);
  return {gain,service:effects.service};
 }
-function smallOpportunityArt(id,stage){
- return SMALL_ART+id+'-'+stage+'.webp';
-}
 function smallOpportunityDisplay(type,card,actions,message=''){
  showEvent(type,card.title,'',[],actions);
  if($('eventTitle').textContent!==card.title)return;
+ if(card.reviewed){showReviewedOpportunity(card,message);return;}
  if(card.approved){showApprovedOpportunity(card,message);return;}
  if(!card.art){$('eventData').style.display='block';}
  const pane=document.createElement('div');
@@ -80,7 +81,7 @@ function smallOpportunityDisplay(type,card,actions,message=''){
   story.textContent=card.body;
   pane.append(story);
  }
- if(card.rows.length){
+ if(card.rows?.length){
   const list=document.createElement('dl');
   for(const [label,value,icon] of card.rows){
    const row=document.createElement('div'),key=document.createElement('dt'),amount=document.createElement('dd');
@@ -138,14 +139,14 @@ function openSmallOpportunity(move,offer,project,message=''){
  const unavailable=!smallOpportunityAvailable(id);
  const settle=()=>{
   if(!valid()||(rules.cost>0&&state.cash<rules.cost)||smallOpportunityBlock(rules)||!smallOpportunityAvailable(id))return;
-  const chance=rules.certain?1:opportunityChance(project);
+  const chance=rules.certain?1:rules.fixedChance??opportunityChance({...project,chance:rules.chance??project.chance});
   const success=chance===1||Math.random()<chance;
   const income=(success?rules.reward:rules.recovery)||0;
   const result=CareerLearningRules.atomic(state,()=>{
    if(rules.cost&&!spendConfirmed('opportunity',rules.cost,{offer:id}))return false;
    smallOpportunityEffects(state,{...rules,...(success?rules.success:rules.failure)});
    const xp=rules.coffee?smallCoffeeXp(success):null;
-   if(success&&rules.monthly){
+   if(success&&(rules.monthly||rules.salesFee)){
     (state.smallOpportunityContracts??=[]).push({id,start:state.month+(rules.immediate?0:1),misses:0});
    }
    if(rules.deferred){
@@ -160,24 +161,24 @@ function openSmallOpportunity(move,offer,project,message=''){
   if(!result.ok){openTownOpportunity(result.reason);return;}
   if(rules.deferred){finish();return;}
   const base=SMALL_OPPORTUNITY_CARDS[id][success?'success':'failure'];
-  const card={...base,rows:[...base.rows]};
+  const card={...base,rows:[...(base.rows??[])]};
   if(result.xp)card.rows.push(['手冲咖啡经验','+'+result.xp.gain+' XP','energy'],['服务经验','+'+result.xp.service+' XP','happiness']);
-  smallOpportunityDisplay(deckTitle,card,[['继续',finish,true]]);
+  smallOpportunityDisplay(deckTitle,reviewedOpportunityCard(id,success?'success':'failure',card),[['继续',finish,true]]);
  };
- const actions=[[SMALL_OPPORTUNITY_CARDS[id].main.action??(id==='pet-photos'?'去帮忙布置':id==='bakery-bulk'?'接下这条配送线':id==='resale'?'确认出资':id==='sound'?'确认出资':'确认参与'),settle,true,shortfall>0||!!block||unavailable]];
+ const actions=[[REVIEWED_OPPORTUNITIES[id]?.action??SMALL_OPPORTUNITY_CARDS[id].main.action??(id==='pet-photos'?'去帮忙布置':id==='bakery-bulk'?'接下这条配送线':id==='resale'?'确认出资':id==='sound'?'确认出资':'确认参与'),settle,true,shortfall>0||!!block||unavailable]];
  if(shortfall>0)actions.push(['申请贷款',()=>{
   if(valid())openBankLoan(shortfall,{returnDirect:true,after:()=>{if(valid())openTownOpportunity();}});
  },false]);
- actions.push([SMALL_OPPORTUNITY_CARDS[id].main.approved?'放弃机会':'不参与，保留现金',()=>{
+ actions.push([REVIEWED_OPPORTUNITIES[id]?.pair||SMALL_OPPORTUNITY_CARDS[id].main.approved?'放弃机会':'不参与，保留现金',()=>{
   if(!valid())return;
   const result=CareerLearningRules.atomic(state,()=>{offer.resolved='未选择';return {};},save);
   if(result.ok)finish();else openTownOpportunity(result.reason);
  },false]);
  const base=SMALL_OPPORTUNITY_CARDS[id].main;
- const card=rules.deferred?{...base,body:base.body+' 本月月底结算。'}:rules.coffee?{...base,rows:[...base.rows,
+ const card=rules.deferred?{...base,body:base.body+' 本月月底结算。'}:rules.coffee?{...base,rows:[...(base.rows??[]),
   ['客流好 · 手冲与服务','+5／+4 XP','happiness'],
   ['客流冷清 · 手冲与服务','+3／+2 XP','happiness']]}:base;
- smallOpportunityDisplay(deckTitle,card,actions,message||block||(unavailable?'已经持有该项目。':''));
+ smallOpportunityDisplay(deckTitle,reviewedOpportunityCard(id,'main',card),actions,message||block||(unavailable?'已经持有该项目。':''));
 }
 function smallOpportunityCredit(s,settlement,id,amount){
  townProjectCredit(s,id,amount,s.month,SMALL_OPPORTUNITY_CARDS[id].main.title);
@@ -188,7 +189,12 @@ function settleSmallOpportunities(s,settlement){
  for(const contract of s.smallOpportunityContracts||[]){
   const rules=SMALL_OPPORTUNITY_RULES[contract.id];
   if(rules&&!contract.cancelled&&contract.start<=s.month&&(!rules.workHours||contract.fulfilled===s.month)){
-   smallOpportunityCredit(s,settlement,contract.id,rules.monthly);
+   if(rules.salesFee){
+    const fees=roundCash(contract.sales*rules.salesFee);
+    const net=roundCash(fees-rules.venueRent);
+    smallOpportunityCredit(s,settlement,contract.id,net);
+    (settlement.smallOpportunityNotices??=[]).push({id:contract.id,stage:'settlement',sales:contract.sales,fees,net});
+   }else smallOpportunityCredit(s,settlement,contract.id,rules.monthly);
   }
  }
  const payments=s.smallOpportunityDeferred||[];
@@ -204,18 +210,48 @@ function prepareSmallOpportunityMonth(s,settlement){
   if(!rules?.workHours||contract.cancelled||contract.start>s.month||contract.checked===s.month)continue;
   contract.checked=s.month;
   if(contract.misses>=3)contract.cancelled=true;
-  else if(currentCareerTime().free>=rules.workHours&&s.energy>=(rules.workEnergy||0)&&
-   (rules.stressLimit==null||s.stress<rules.stressLimit)){
+  else if(!smallOpportunityPauseReason(s,rules)){
    smallOpportunityEffects(s,{hours:rules.workHours,energy:rules.workEnergy,stress:rules.workStress});
    contract.misses=0;
    contract.fulfilled=s.month;
+   // Monthly turnover is simulated once and persisted before settlement or reload.
+   if(rules.salesFee)contract.sales=1000+100*Math.floor(Math.random()*21);
    continue;
   }else{
-   contract.misses++;
+   contract.misses=(contract.misses||0)+1;
    if(rules.closeAfterMisses&&contract.misses>=3)contract.cancelled=true;
   }
-  (settlement.smallOpportunityNotices??=[]).push({id:contract.id,misses:contract.misses,cancelled:!!contract.cancelled});
+  (settlement.smallOpportunityNotices??=[]).push({id:contract.id,misses:contract.misses,cancelled:!!contract.cancelled,reason:smallOpportunityPauseReason(s,rules)});
  }
+}
+function smallOpportunityPauseReason(s,rules){
+ const reasons=[];
+ if(currentCareerTime().free<rules.workHours)reasons.push('自由时间不足');
+ if(s.energy<(rules.workEnergy||0))reasons.push('能量不足');
+ if(rules.stressLimit!=null&&s.stress>=rules.stressLimit)reasons.push('压力过高');
+ return reasons.join('、');
+}
+function reviewedSettlementCard(notice){
+ if(notice.stage==='settlement'){
+  const rules=SMALL_OPPORTUNITY_RULES[notice.id];
+  return {title:'本月集市结算',values:[
+   [priceText(notice.sales),[40,63,53,5]],
+   [priceText(notice.fees),[40,68,53,5]],
+   [priceText(notice.net),[40,78,53,5]]
+  ],rows:[['成交额',priceText(notice.sales)],['服务费',priceText(notice.fees)],
+   ['场租',priceText(rules.venueRent)],['净额',priceText(notice.net)]]};
+ }
+ if(notice.stage)return SMALL_OPPORTUNITY_CARDS[notice.id][notice.stage];
+ const title=SMALL_OPPORTUNITY_CARDS[notice.id].main.title;
+ if(notice.cancelled)return {title:title+' · 合作已结束'};
+ const count=notice.misses+' 个月';
+ const values={
+  photo:[[notice.reason,[47,70.2,45,5.1]],[count,[47,75.3,45,5.1]]],
+  editing:[[notice.reason,[46,71.5,46,5.1]],[count,[46,76.6,46,5.1]]],
+  'bakery-bulk':[[notice.reason,[48,68.7,45,5]],[count,[48,74,45,5]]],
+  'swap-market':[[count,[49,68,43,5.5]]]
+ };
+ return {title:title+' · 本月暂停',values:values[notice.id],rows:[['原因',notice.reason||'履约条件不足'],['连续暂停',count]]};
 }
 function showSmallOpportunityNotices(settlement,after){
  const notices=settlement.smallOpportunityNotices||[];
@@ -224,6 +260,12 @@ function showSmallOpportunityNotices(settlement,after){
   if(!notice){after();return;}
   const cards=SMALL_OPPORTUNITY_CARDS[notice.id];
   if(!cards){next(index+1);return;}
+  const stage=notice.stage??(notice.cancelled?'closed':'pause');
+  if(REVIEWED_OPPORTUNITIES[notice.id]?.stages.split(' ').includes(stage)){
+   const card=reviewedOpportunityCard(notice.id,stage,reviewedSettlementCard(notice));
+   smallOpportunityDisplay('机会结算',card,[['继续',()=>next(index+1),true]]);
+   return;
+  }
   const art=notice.id==='bakery-bulk'?'bakery-bulk':'photo';
   const card=notice.stage?cards[notice.stage]:{
    title:notice.cancelled?'订单已取消':notice.misses===3?'本月最后一次宽限':'本月履约暂缓',
@@ -241,6 +283,65 @@ function smallOpportunityForecast(s){
  return (s.smallOpportunityContracts||[]).flatMap(contract=>{
   const rules=SMALL_OPPORTUNITY_RULES[contract.id];
   return rules&&!contract.cancelled&&contract.start<=s.month&&(!rules.workHours||contract.fulfilled===s.month)?
-   [{id:contract.id,amount:rules.monthly,title:SMALL_OPPORTUNITY_CARDS[contract.id].main.title}]:[];
+   [{id:contract.id,amount:rules.salesFee?roundCash(contract.sales*rules.salesFee-rules.venueRent):rules.monthly,title:SMALL_OPPORTUNITY_CARDS[contract.id].main.title}]:[];
  });
+}
+
+function reviewedOpportunityCard(id,stage,card){
+ const layout=REVIEWED_OPPORTUNITIES[id];
+ if(!layout?.stages.split(' ').includes(stage))return card;
+ return {...card,reviewed:{
+  art:'reviewed/'+id+'-'+stage+'.webp',
+  buttons:stage==='main'?(layout.pair??[layout.single]):[[8,87,84,11]]
+ }};
+}
+function reviewedFrame(art,description){
+ const frame=document.createElement('div');
+ frame.className='reviewed-opportunity';
+ const picture=document.createElement('img');
+ picture.src=SMALL_ART+art;
+ picture.alt=description;
+ picture.addEventListener('error',()=>frame.classList.add('reviewed-image-unavailable'),{once:true});
+ frame.append(picture);
+ return frame;
+}
+function positionReviewedControl(element,[left,top,width,height]){
+ Object.assign(element.style,{left:left+'%',top:top+'%',width:width+'%',height:height+'%'});
+}
+function placeReviewedAction(frame,button,position){
+ if(!button||!position)return;
+ button.classList.add('reviewed-opportunity-action');
+ positionReviewedControl(button,position);
+ frame.append(button);
+}
+function reviewedValue(frame,text,position){
+ const value=document.createElement('span');
+ value.className='reviewed-opportunity-value';
+ value.textContent=text;
+ positionReviewedControl(value,position);
+ frame.append(value);
+ return value;
+}
+function showReviewedOpportunity(card,message){
+ const data=$('eventData');
+ const buttons=[...$('actions').querySelectorAll('button')];
+ const description=[card.title,...(card.values??[]).map(([value])=>value)].filter(Boolean).join('。');
+ const frame=reviewedFrame(card.reviewed.art,description);
+ const positions=card.reviewed.buttons;
+ placeReviewedAction(frame,buttons[0],positions[0]);
+ if(positions.length>1)placeReviewedAction(frame,buttons.at(-1),positions[1]);
+ data.replaceChildren(frame);
+ for(const [value,position] of card.values??[])reviewedValue(frame,value,position);
+ for(const [label,value] of card.rows?.filter(([,value])=>String(value).endsWith(' XP'))??[]){
+  const line=document.createElement('p');
+  line.textContent=label+' '+value;
+  data.append(line);
+ }
+ if(message){
+  const notice=document.createElement('p');
+  notice.setAttribute('role','status');
+  notice.textContent=message;
+  data.append(notice);
+ }
+ data.style.display='block';
 }

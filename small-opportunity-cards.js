@@ -24,3 +24,39 @@ const SMALL_OPPORTUNITY_CARDS={
  "bakery-bulk":{"main":{"title":"清晨面包订送","body":"清早，面包店门口又排起了长队。你发现，队伍里好几个人都住在同一条街，便和店主商量，由你每周两次把面包送到订户家里。你建个订送群，每次配送前一晚统计好品种和数量，交给店主确认。第二天清早，店主备好面包，你来取货，再沿街挨家送到。","rows":[["前期投入","$0.00","cash"],["每趟用时","2 小时","hours"],["每趟配送费","$50.00","cash"],["每月自由时间","−16 小时","hours"],["每月能量","−8","energy"],["每月压力","+8","stress"],["每月配送费","$400.00","cash"]],"art":"bakery-bulk-main.webp"},"success":{"title":"配送合作谈妥了","body":"订户把面包钱付给店里，你收配送费。本月建群对接，次月开始配送。月初自由时间少于 16 小时、能量少于 8 点，或压力达到 72 点，本月就暂停。完成当月配送后，月底结算。","rows":[["本月配送费","$0.00","cash"],["每月自由时间","−16 小时","hours"],["每月能量","−8","energy"],["每月压力","+8","stress"],["每月配送费","$400.00","cash"]],"art":"bakery-bulk-success.webp"}},
  "market-research":{"main":{"title":"桌游试玩员","body":"街角的桌游工作室做了一款新游戏，想请几位第一次接触它的人来试玩。你可以去现场，和其他玩家照着说明书玩一局。遇到看不懂的地方就标出来，结束后聊聊哪条规则最容易弄混。","rows":[["往返车费","$20","cash"],["完成试玩一次性到账","$90","cash"],["自由时间","−1 小时","hours"],["能量","−3","energy"]],"art":"market-research-main.webp"},"success":{"title":"试玩结束","body":"你们打完了一局，还发现两个图标太像，开局时好几个人都拿错了牌。设计师记下反馈，当场付给你 $90。","rows":[["一次性到账","$90","cash"],["本次净收入","+$70","cash"],["自由时间","−1 小时","hours"],["能量","−3","energy"]],"art":"market-research-success.webp"},"failure":{"title":"没凑齐一桌","body":"你到店后等了一阵，有位玩家临时来不了。试玩人数不够，工作室取消了这场测试。你没拿到报酬，往返车费花了 $20。","rows":[["本次收入","$0","cash"],["本次净支出","−$20","cash"],["自由时间","−1 小时","hours"],["能量","−3","energy"]],"art":"market-research-failure.webp"}}
 };
+
+// Complete approved card faces. Stages without a reviewed face use the existing renderer.
+const REVIEWED_OPPORTUNITIES={
+ 'breakfast-pickup':{stages:'success pause closed'},
+ 'dog-walk':{stages:'main success pause closed',action:'开办服务',single:[18,87,64,10]},
+ 'apartment-coffee':{stages:'main success pause closed',action:'开设咖啡点',single:[12,87,76,10]},
+ 'parcel-pickup':{stages:'main success',action:'购置设备',single:[23,86,55,11]},
+ 'dryer-partnership':{stages:'main success',action:'确认合伙',single:[15,88,70,10]},
+ 'ice-cream-freezer':{stages:'main success',action:'买入并出租',single:[18,87,64,10]},
+ 'market-tents':{stages:'main success',action:'订购并出租',single:[5,88,90,10]},
+ craft:{stages:'main success failure',action:'购机并试机',single:[20,85,60,12]},
+ resale:{stages:'main success',action:'确认出资',single:[20,86,60,12]},
+ 'bakery-bulk':{stages:'main success pause closed',action:'接下这条配送线',pair:[[5,91,52,7],[59,91,36,7]]},
+ 'swap-market':{stages:'main success settlement pause closed',action:'开办集市',pair:[[8,88,44,10],[54,88,38,10]]},
+ photo:{stages:'main success failure pause closed',action:'确认参与',pair:[[8,88,42,10],[51,88,43,10]]},
+ editing:{stages:'main success failure pause closed',action:'买软件并试剪',pair:[[18,82,64,10],[30,92,40,6]]},
+ 'pet-photos':{stages:'main success',action:'去帮忙布置',pair:[[5,87,44,10],[50,87,45,10]]},
+ freelance:{stages:'main success',action:'接下整理',pair:[[6,85,46,12],[55,85,40,12]]},
+ tutor:{stages:'main success failure',action:'筹办辅导课',pair:[[6,88,44,10],[52,88,42,10]]},
+ repair:{stages:'main success failure',action:'收购并转卖',pair:[[7,87,47,10],[55,87,39,10]]},
+ 'market-research':{stages:'main success failure',action:'去试玩',pair:[[7,87,39,11],[49,87,45,11]]},
+ design:{stages:'main success failure',action:'提交海报样稿',pair:[[6,87,51,11],[59,87,35,11]]},
+ sound:{stages:'main success failure',action:'确认出资',pair:[[6,88,44,10],[53,88,41,10]]},
+ 'weekend-coffee':{stages:'main success failure',action:'出摊卖咖啡',pair:[[7,86,50,12],[58,86,35,12]]},
+ garden:{stages:'main success failure',action:'接下换季工作',pair:[[6,87,51,11],[59,87,35,11]]}
+};
+Object.assign(SMALL_OPPORTUNITY_CARDS,{
+ 'dog-walk':{main:{title:'社区遛狗服务'},success:{title:'遛狗服务已开办'}},
+ 'parcel-pickup':{main:{title:'社区快递代收点'},success:{title:'代收点已开办'}},
+ 'swap-market':{main:{title:'社区闲置交换集市'},success:{title:'集市筹办完成'}}
+});
+Object.assign(SMALL_OPPORTUNITY_CARDS.repair,{
+ main:{title:'二手健身器材转卖'},
+ success:{title:'健身器材卖给个人买家'},
+ failure:{title:'健身器材转卖给旧货店'}
+});
