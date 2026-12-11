@@ -1619,3 +1619,17 @@
 .relationship-visit-directory .relationship-guests input{grid-column:3;grid-row:1;width:17px;height:17px;margin:0;accent-color:#6c7f41}
 .relationship-paper.relationship-activity-paper.relationship-visit.relationship-visit-directory .relationship-visit-summary{margin:0 0 8px}
 .relationship-paper.relationship-activity-paper.relationship-visit.relationship-visit-directory .relationship-visit-summary > span{padding-block:6px}
+
+/* Meal results follow the everyday confirmation card. */
+.relationship-paper.relationship-receipt.relationship-everyday-confirm .relationship-illustration {margin-top:5px}
+.relationship-paper.relationship-receipt.relationship-everyday-confirm .relationship-outcome {margin:0}
+.relationship-paper.relationship-receipt.relationship-everyday-confirm .relationship-outcome-content {padding:0}
+.relationship-paper.relationship-receipt.relationship-everyday-confirm .relationship-outcome-person {
+ gap:8px;padding:5px 8px;margin:0 0 5px;border:1px solid #d2b485;border-radius:8px;background:#fff2d6;
+}
+.relationship-paper.relationship-receipt.relationship-everyday-confirm .relationship-scene-note {
+ margin:0 0 7px;padding:3px 6px;font:550 13px/1.4 system-ui,sans-serif;
+}
+.relationship-paper.relationship-receipt.relationship-everyday-confirm > .relationship-secondary {
+ background:#ffd260 url("assets/finance/paper.webp") center;background-blend-mode:multiply;
+}
