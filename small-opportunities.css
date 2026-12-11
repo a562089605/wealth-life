@@ -120,10 +120,13 @@
 }
 .reviewed-opportunity-value .town-market-quantity {
  width: 100%;
+ height: 100%;
+ align-items: center;
  justify-content: center;
 }
-.reviewed-opportunity-value button {
+#game #eventData .reviewed-opportunity-value button {
  min-height: 0;
+ line-height: 1;
  height: 100%;
  padding: 0 .65em;
 }

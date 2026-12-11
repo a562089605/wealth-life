@@ -266,6 +266,10 @@ function showSmallOpportunityNotices(settlement,after){
  function next(index){
   const notice=notices[index];
   if(!notice){after();return;}
+  if(notice.stage==='market-maturity'){
+   showNotice(townMarketMaturityCard(notice),notice,index);
+   return;
+  }
   const cards=SMALL_OPPORTUNITY_CARDS[notice.id];
   if(!cards){next(index+1);return;}
   const stage=notice.stage??(notice.cancelled?'closed':'pause');

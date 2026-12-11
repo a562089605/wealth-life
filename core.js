@@ -195,6 +195,7 @@ function settleMonthUnsafe(){
   }
  }
 
+ if(typeof settleTownMarketMaturities==='function')settleTownMarketMaturities(s,settlement);
  if(typeof settleTownProjects==='function')settleTownProjects(s,settlement);
  if(typeof settleSmallOpportunities==='function')settleSmallOpportunities(s,settlement);
  globalThis.CafeEquity?.closeMonth(s,settlement);

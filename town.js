@@ -275,7 +275,7 @@ function drawTownOpportunity(move,deck){
  move.offers={month:state.month,deck,pool:fast?'fast':Object.hasOwn(TOWN_MARKET_DEALS,project.id)?'map-market':Object.hasOwn(TOWN_PROJECTS,project.id)?'map-project':'regular',ids:[project.id],resolved:null};
  if(move.offers.pool==='map-market'&&TOWN_MARKET_DEALS[project.id].unit){
   const holding=townMarketHoldings().find(item=>item.deal===project.id&&item.quantity>0);
-  if(holding)move.offers.buyerQuote={holdingId:holding.id,price:townSecurityPrice(project.id,move,'sell')};
+  if(holding)move.offers.buyerQuote={holdingId:holding.id,price:townSecurityPrice(project.id,move,'sell',holding)};
   else move.offers.unitPrice=townSecurityPrice(project.id,move,'buy');
  }
  if(save()===false){
