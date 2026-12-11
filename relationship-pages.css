@@ -1597,3 +1597,25 @@
 .relationship-paper.relationship-activity-paper.relationship-visit.relationship-everyday-confirm .relationship-visit-summary span:nth-child(2) i{background-image:url("assets/approved-skills/crayon-b/cost.webp")}
 .relationship-paper.relationship-activity-paper.relationship-visit.relationship-everyday-confirm .relationship-visit-summary span:nth-child(3) i{background-image:url("assets/approved-skills/crayon-b/time.webp")}
 .relationship-paper.relationship-activity-paper.relationship-visit.relationship-everyday-confirm .relationship-visit-summary span:nth-child(4) i{background-image:url("assets/approved-skills/crayon-b/energy.webp")}
+
+/* Match guest rows to the relationship directory. */
+.relationship-paper.relationship-activity-paper.relationship-visit.relationship-visit-directory > .relationship-activity-date{
+ width:max-content;max-width:calc(100% - 38px);margin:2px auto 7px 3px;padding:3px 7px;border-radius:6px;
+ color:#294b35;background:#f4e5be;font:600 12px/1.2 system-ui,sans-serif;
+}
+.relationship-paper.relationship-activity-paper.relationship-visit.relationship-visit-directory .relationship-illustration{margin-top:0}
+.relationship-paper.relationship-activity-paper.relationship-visit.relationship-visit-directory > h1{font-size:clamp(20px,6.2vw,33px);margin-bottom:8px}
+.relationship-paper.relationship-activity-paper.relationship-visit.relationship-visit-directory .relationship-guests label{
+ display:grid;grid-template-columns:39px minmax(0,1fr) 17px;gap:8px;align-items:center;
+ padding:5px 8px;min-height:52px;color:#365439;
+ background:#fff2d6;border:1px solid #d2b485;border-radius:8px;
+}
+.relationship-paper.relationship-activity-paper.relationship-visit.relationship-visit-directory .relationship-guests label:has(input:checked){
+ background:#f6e5b7;border-color:#bd985f;
+}
+.relationship-visit-directory .relationship-guests .relationship-avatar{grid-column:1;grid-row:1;width:37px;height:37px;border:1px solid #bc9655}
+.relationship-visit-directory .relationship-guests label > span.relationship-guest-name{grid-column:2;grid-row:1;display:grid;gap:3px;font:600 12px/1.2 system-ui,sans-serif}
+.relationship-visit-directory .relationship-guests .relationship-guest-name strong{font:750 21px/1.05 WealthHand,serif;color:#20482f}
+.relationship-visit-directory .relationship-guests input{grid-column:3;grid-row:1;width:17px;height:17px;margin:0;accent-color:#6c7f41}
+.relationship-paper.relationship-activity-paper.relationship-visit.relationship-visit-directory .relationship-visit-summary{margin:0 0 8px}
+.relationship-paper.relationship-activity-paper.relationship-visit.relationship-visit-directory .relationship-visit-summary > span{padding-block:6px}

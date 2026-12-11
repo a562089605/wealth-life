@@ -22,7 +22,8 @@
  function meter(p){const e=node('div',null,'relationship-meter'),track=node('span',null,'relationship-track'),fill=node('i');fill.style.width=Math.max(0,Math.min(100,p.relation||0))+'%';track.append(fill);e.append(track,node('span','亲密度 '+Math.round(p.relation||0)+'/100'));return e;}
  const person=id=>state.people?.find(p=>R.identity(p)===id);
  const label=p=>(p.teacherLabel||p.supervisorTitle||R.role(p))+' · '+R.stage(p);
- function contacts(){if(!state)return;if(window.RelationshipAvatars?.needsSync(state))save();const ctx=panel('我的关系网',home);ctx.paper.classList.add('relationship-interaction','relationship-directory','relationship-directory-paper');ctx.paper.append(node('p','第'+(Math.floor(state.month/12)+1)+'年 · 第'+(state.month%12+1)+'月','relationship-subtitle'));
+ const relationshipDate=()=>'第'+(Math.floor(state.month/12)+1)+'年 · 第'+(state.month%12+1)+'月';
+ function contacts(){if(!state)return;if(window.RelationshipAvatars?.needsSync(state))save();const ctx=panel('我的关系网',home);ctx.paper.classList.add('relationship-interaction','relationship-directory','relationship-directory-paper');ctx.paper.append(node('p',relationshipDate(),'relationship-subtitle'));
   const art=node('img',null,'relationship-directory-art');art.alt='';art.src='assets/confirmed-20261128/relationship-directory.webp';ctx.paper.append(art);
   if(!state.people?.length){const empty=node('div',null,'relationship-empty');empty.append(node('h2','还没有认识的人'),node('p','在生活中慢慢相遇，把新的故事写进这里。'));ctx.paper.append(empty);}else{const list=node('div',null,'relationship-list');list.setAttribute('role','region');list.setAttribute('aria-label','联系人');for(const p of state.people){const id=R.identity(p),b=ctx.button('',()=>detail(id),'relationship-contact'),body=node('span',null,'relationship-contact-text');body.append(node('strong',p.name),node('span',label(p)),meter(p));b.append(avatar(p),body,node('span','联系 ›','relationship-contact-link'));b.setAttribute('aria-label','联系 '+p.name);list.append(b);}ctx.paper.append(list);}ctx.paper.append(ctx.button('返回房屋',home,'relationship-secondary'));
  }
@@ -170,14 +171,17 @@
  }
  function visit(ids=[]){
   const selected=ids.filter(id=>person(id)?.relation>=51),ctx=panel('邀请来家做客',contacts);
-  ctx.paper.classList.add('relationship-interaction','relationship-visit','relationship-forest-activity','relationship-activity-paper','relationship-everyday-confirm');
-  ctx.paper.append(illustration('/assets/relationships/contact-everyday-visit.webp'),ctx.paper.querySelector('h1'),node('p','邀请 1–5 位亲密度达到 51 的联系人。','relationship-subtitle game-rule-tip'));
+  ctx.paper.classList.add('relationship-interaction','relationship-visit','relationship-forest-activity','relationship-activity-paper','relationship-everyday-confirm','relationship-visit-directory');
+  ctx.paper.append(node('p',relationshipDate(),'relationship-activity-date'),illustration('/assets/relationships/contact-everyday-visit-c.webp'),ctx.paper.querySelector('h1'),node('p','邀请 1–5 位亲密度达到 51 的联系人。','relationship-subtitle game-rule-tip'));
   const list=node('div',null,'relationship-guests');
   for(const p of state.people.filter(p=>p.relation>=51)){
    const id=R.identity(p),labelRow=node('label'),input=node('input');
    input.type='checkbox';input.checked=selected.includes(id);input.disabled=!input.checked&&selected.length>=5;
    input.onchange=()=>{if(ctx.valid())visit(input.checked?[...selected,id]:selected.filter(x=>x!==id));};
-   labelRow.append(input,node('span',p.name+' · '+label(p)));list.append(labelRow);
+   const identity=node('span',null,'relationship-guest-name');
+   identity.append(node('strong',p.name),node('span',label(p)));
+   labelRow.append(avatar(p),identity,input);
+   list.append(labelRow);
   }
   const summary=node('p',null,'relationship-ribbon relationship-visit-summary');
   for(const [symbol,text] of [['♧','已选'+selected.length+'人'],['$',priceText(30*selected.length)],['◷','整场3小时'],['ϟ','能量−'+2*selected.length]]){
