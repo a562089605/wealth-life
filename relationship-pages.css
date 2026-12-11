@@ -1570,3 +1570,30 @@
 .relationship-paper.relationship-activity-paper.relationship-everyday-confirm .relationship-stats:has(>div:nth-child(2)):not(:has(>div:nth-child(3))) > div {
  display:grid;grid-template-columns:1fr;justify-items:center;gap:2px;min-height:0;border:0;border-radius:0;padding:5px 2px;background:none;
 }
+
+/* Guest selection and totals on the everyday confirmation card. */
+.relationship-paper.relationship-activity-paper.relationship-visit.relationship-everyday-confirm > header .relationship-close{top:0;right:0}
+.relationship-paper.relationship-activity-paper.relationship-visit.relationship-everyday-confirm .relationship-illustration{margin-top:5px}
+.relationship-paper.relationship-activity-paper.relationship-visit.relationship-everyday-confirm > h1{font-size:clamp(20px,6.1vw,30px)}
+.relationship-paper.relationship-visit.relationship-everyday-confirm .relationship-guests{margin:0 0 7px}
+.relationship-paper.relationship-visit.relationship-everyday-confirm .relationship-guests label{
+ border:1px solid #d2b485;border-radius:8px;background:#fff2d6;padding:7px 9px;
+}
+.relationship-paper.relationship-visit.relationship-everyday-confirm .relationship-guests label:has(input:checked){background:#f5e5b6}
+.relationship-paper.relationship-activity-paper.relationship-visit.relationship-everyday-confirm .relationship-visit-summary{
+ display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:0;margin:0 0 7px;
+ border:1px solid #d2b485;border-radius:8px;background:#fff2d6;overflow:hidden;
+}
+.relationship-paper.relationship-activity-paper.relationship-visit.relationship-everyday-confirm .relationship-visit-summary > span{
+ display:flex;flex-direction:column;align-items:center;gap:3px;
+ padding:5px 2px;font:700 12px/1.2 system-ui,sans-serif;white-space:nowrap;
+}
+.relationship-paper.relationship-activity-paper.relationship-visit.relationship-everyday-confirm .relationship-visit-summary > span + span{box-shadow:inset 1px 0 #d2b485}
+.relationship-paper.relationship-activity-paper.relationship-visit.relationship-everyday-confirm .relationship-visit-summary i{
+ color:transparent;background:transparent center/contain no-repeat;display:block;width:22px;height:22px;
+ border:0;box-shadow:none;
+}
+.relationship-paper.relationship-activity-paper.relationship-visit.relationship-everyday-confirm .relationship-visit-summary span:nth-child(1) i{background-image:url("assets/relationships/contact-options-crayon.webp");background-size:400% 136%;background-position:right center}
+.relationship-paper.relationship-activity-paper.relationship-visit.relationship-everyday-confirm .relationship-visit-summary span:nth-child(2) i{background-image:url("assets/approved-skills/crayon-b/cost.webp")}
+.relationship-paper.relationship-activity-paper.relationship-visit.relationship-everyday-confirm .relationship-visit-summary span:nth-child(3) i{background-image:url("assets/approved-skills/crayon-b/time.webp")}
+.relationship-paper.relationship-activity-paper.relationship-visit.relationship-everyday-confirm .relationship-visit-summary span:nth-child(4) i{background-image:url("assets/approved-skills/crayon-b/energy.webp")}

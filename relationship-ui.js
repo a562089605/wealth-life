@@ -170,8 +170,8 @@
  }
  function visit(ids=[]){
   const selected=ids.filter(id=>person(id)?.relation>=51),ctx=panel('邀请来家做客',contacts);
-  ctx.paper.classList.add('relationship-interaction','relationship-visit','relationship-forest-activity','relationship-activity-paper');
-  ctx.paper.append(illustration(actionArt.visit),node('p','邀请 1–5 位亲密度达到 51 的联系人。','relationship-subtitle game-rule-tip'));
+  ctx.paper.classList.add('relationship-interaction','relationship-visit','relationship-forest-activity','relationship-activity-paper','relationship-everyday-confirm');
+  ctx.paper.append(illustration('/assets/relationships/contact-everyday-visit.webp'),ctx.paper.querySelector('h1'),node('p','邀请 1–5 位亲密度达到 51 的联系人。','relationship-subtitle game-rule-tip'));
   const list=node('div',null,'relationship-guests');
   for(const p of state.people.filter(p=>p.relation>=51)){
    const id=R.identity(p),labelRow=node('label'),input=node('input');
