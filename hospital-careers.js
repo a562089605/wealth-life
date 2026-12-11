@@ -5,6 +5,7 @@ window.HospitalCareers=(()=>{
   nurse:{label:'护士',english:'Nurse',age:22,degreeLabel:'护理学本科（BSN）',openingStats:{energy:74,stress:36,happiness:68},jobs:['注册护士 RN','护士']},
   'rehab-therapist':{label:'康复治疗师',english:'Rehabilitation Therapist',age:24,degreeLabel:'物理治疗博士（DPT）',openingStats:{energy:76,stress:32,happiness:68},jobs:['康复治疗师']}
  };
+ const clinicalJudgment=Object.freeze({maxXP:100,practiceXP:10,hours:2,energy:2,earlyMonths:48});
  const tracks={
   doctor:[
    {job:'住院医师 / Resident',months:36},
@@ -118,6 +119,7 @@ window.HospitalCareers=(()=>{
  function syncService(s){
   const stage=stageFor(s);
   if(s.job!==tracks.doctor[2].job||s.hospitalService?.job!==s.job)delete s.doctorLeadershipApplication;
+  if(s.job!==tracks.doctor[1].job||s.hospitalService?.job!==s.job)delete s.doctorEarlyReview;
   if(!stage){delete s.hospitalService;return;}
   if(s.hospitalService?.job===s.job)return;
   const firstTracking=s.hospitalService==null;
@@ -127,9 +129,40 @@ window.HospitalCareers=(()=>{
  function recordWorkMonth(s){
   if(s.hospitalService?.job===s.job)s.hospitalService.months++;
  }
- function eligibleForNextStage(s,stage){
+ function eligibleForNextStage(s,stage,months=stage?.current.months){
   return !!(stage?.next&&!s.retired&&!s.unemployedMonths&&!s.pendingJobChange&&!s.pendingResignation&&
-   s.hospitalService?.job===s.job&&s.hospitalService.months>=stage.current.months);
+   s.hospitalService?.job===s.job&&s.hospitalService.months>=months);
+ }
+ const clinicalJudgmentXP=s=>s.doctorClinicalJudgment?.xp??0;
+ const clinicalPracticeHours=s=>s.doctorClinicalJudgment?.lastPracticeMonth===s.month?clinicalJudgment.hours:0;
+ function clinicalPracticeBlock(s,{free,recovery}){
+  if(roleFor(s.job)!=='doctor'||s.retired||s.unemployedMonths)return '当前无法参加病例复盘。';
+  if(clinicalJudgmentXP(s)>=clinicalJudgment.maxXP)return '已达到熟练。';
+  if(clinicalPracticeHours(s))return '本月已完成病例复盘。';
+  if(recovery)return '康复期间暂停病例复盘。';
+  if(!(free>=clinicalJudgment.hours))return '可用自由时间不足。';
+  if(!(s.energy>=clinicalJudgment.energy))return '能量不足。';
+  return '';
+ }
+ function practiceClinicalJudgment(s,context){
+  if(clinicalPracticeBlock(s,context))return false;
+  s.doctorClinicalJudgment={
+   xp:Math.min(clinicalJudgment.maxXP,clinicalJudgmentXP(s)+clinicalJudgment.practiceXP),
+   lastPracticeMonth:s.month
+  };
+  s.energy-=clinicalJudgment.energy;
+  return true;
+ }
+ function doctorEarlyReviewStatus(s){
+  if(s.job!==tracks.doctor[1].job||clinicalJudgmentXP(s)<clinicalJudgment.maxXP||
+     !eligibleForNextStage(s,stageFor(s),clinicalJudgment.earlyMonths))return 'ineligible';
+  if(!s.doctorEarlyReview)return 'eligible';
+  return s.month>s.doctorEarlyReview.month?'approved':'pending';
+ }
+ function requestDoctorEarlyReview(s){
+  if(doctorEarlyReviewStatus(s)!=='eligible'||eligibleForNextStage(s,stageFor(s)))return false;
+  s.doctorEarlyReview={month:s.month};
+  return true;
  }
  function doctorLeadershipStatus(s){
   const stage=stageFor(s);
@@ -152,11 +185,13 @@ window.HospitalCareers=(()=>{
  }
  function advance(s,expected){
   const stage=stageFor(s);
-  if(!eligibleForNextStage(s,stage)||stage.next.job!==expected)return false;
+  if(!stage?.next||stage.next.job!==expected)return false;
+  if(!eligibleForNextStage(s,stage)&&doctorEarlyReviewStatus(s)!=='approved')return false;
   if(stage.id==='doctor'&&stage.leadership){
    if(doctorLeadershipStatus(s)!=='offered')return false;
    delete s.doctorLeadershipApplication;
   }
+  delete s.doctorEarlyReview;
   s.job=stage.next.job;
   syncDoctorCredentials(s);
   syncDoctorTerms(s);
@@ -191,5 +226,5 @@ window.HospitalCareers=(()=>{
     width:hitWidth/room.width*100+'%',height:height/room.height*100+'%'});
   });
  }
- return {byId,roleFor,path,roomFor,positionRoom,stageFor,syncService,recordWorkMonth,advance,sameTrack,syncDoctorCredentials,syncDoctorTerms,doctorWeeklyHours,doctorLeadershipStatus,applyForDoctorLeadership,declineDoctorLeadership};
+ return {byId,roleFor,path,roomFor,positionRoom,stageFor,syncService,recordWorkMonth,advance,sameTrack,syncDoctorCredentials,syncDoctorTerms,doctorWeeklyHours,doctorLeadershipStatus,applyForDoctorLeadership,declineDoctorLeadership,clinicalJudgment,clinicalJudgmentXP,clinicalPracticeHours,clinicalPracticeBlock,practiceClinicalJudgment,doctorEarlyReviewStatus,requestDoctorEarlyReview};
 })();

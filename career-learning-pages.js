@@ -103,13 +103,39 @@
    ['进度跟踪','记录功能变化，并和患者及团队回顾康复目标。']
   ]
  };
- function hospitalSkills(id,back,origin){
+ function clinicalJudgmentCard(p,refresh){
+  const hospital=window.HospitalCareers,rules=hospital.clinicalJudgment;
+  const xp=hospital.clinicalJudgmentXP(state),remaining=Math.ceil((rules.maxXP-xp)/rules.practiceXP);
+  const card=p.box('临床判断 · 病例复盘');
+  p.row(card,'技能进度',xp+' / '+rules.maxXP+' XP'+(remaining?'':' · 熟练'),!remaining);
+  if(remaining)p.row(card,'达到熟练','还需 '+remaining+' 次复盘，共 '+remaining*rules.hours+' 小时');
+  card.append(node('p','复盘教学病例或已接诊病例，梳理判断依据和改进之处。每个游戏月最多一次。'));
+  p.row(card,'每次复盘',rules.hours+' 小时 · 免费 · 能量 −'+rules.energy+' · 压力不变 · +'+rules.practiceXP+' XP');
+  card.append(node('p','临床判断达到 '+rules.maxXP+' XP，且独立执业满 '+rules.earlyMonths+' 个有效在岗月，可申请提前评审。常规晋升仍为 60 个月。'));
+  if(state.job==='独立执业医生'){
+   const months=state.hospitalService?.job===state.job?state.hospitalService.months:0;
+   p.row(card,'提前评审在岗进度',Math.min(months,rules.earlyMonths)+' / '+rules.earlyMonths+' 个月',months>=rules.earlyMonths);
+   p.button('查看晋升进度',career,{parent:card});
+  }
+  const context=()=>({free:currentCareerTime().free-necessaryPetCareHours(),recovery:isRecoveryMonth(state)});
+  const blocked=hospital.clinicalPracticeBlock(state,context());
+  if(blocked)card.append(node('p',blocked));
+  p.button('完成病例复盘',()=>{
+   const result=R.atomic(state,()=>hospital.practiceClinicalJudgment(state,context())?{}:false,save);
+   if(!result.ok){p.message.textContent=result.reason;return;}
+   render();refresh('病例复盘已记录，临床判断 +'+rules.practiceXP+' XP。');
+  },{parent:card,disabled:!!blocked});
+  card.append(p.message);
+ }
+ function hospitalSkills(id,back,origin,notice){
   const hospital=window.HospitalCareers,role=hospital.byId(id),p=panel(role.label+'职业技能','career',back);
   p.section.classList.remove('career-cafe-home');
   p.section.querySelector('.career-scene img').src=hospital.path(id,'portrait');
+  if(notice)p.content.append(node('p',notice));
+  if(id==='doctor')clinicalJudgmentCard(p,message=>hospitalSkills(id,back,origin,message));
   const topics=p.box('工作技能');
   for(const [title,description] of hospitalSkillTopics[id])p.row(topics,title,description);
-  p.content.append(node('p','晋升按现岗位的有效在职月数计算，进度可在「我的职业」查看。'));
+  if(id!=='doctor')p.content.append(node('p','晋升按现岗位的有效在职月数计算，进度可在「我的职业」查看。'));
   p.button(origin==='career'?'返回我的职业':'返回学习',back).classList.add('career-back');
  }
  let skillOrigin='learning';
@@ -199,6 +225,7 @@
   }
   if(state.pendingJobChange)p.row(work,'下个月入职',state.pendingJobChange.offer.name);
   hospitalProgress(p);
+  if(id==='doctor')p.button('查看职业技能',()=>skills('career'));
   p.button('查看其他工作机会',opportunities);
   p.button(state.pendingResignation?'已安排下个月离职':'申请辞职',resignation,{disabled:!!state.retired});
   p.button('返回房屋',room).classList.add('career-back');
@@ -254,6 +281,21 @@
    render();career();
    return result;
   };
+  if(stage.id==='doctor'&&stage.next.job==='资深医生'&&worked<required){
+   const rules=hospital.clinicalJudgment,review=hospital.doctorEarlyReviewStatus(state);
+   p.row(growth,'提前评审',hospital.clinicalJudgmentXP(state)+' / '+rules.maxXP+' XP · '+Math.min(worked,rules.earlyMonths)+' / '+rules.earlyMonths+' 个月');
+   if(review==='pending')growth.append(node('p','申请已提交，院方将在下个游戏月完成评审。'));
+   else if(review==='approved'){
+    growth.append(node('p','院方已完成提前评审，认可你的独立执业经历和病例复盘记录。'));
+    p.button('接受提前晋升',()=>{const result=promote();if(!result.ok)p.message.textContent=result.reason;},{parent:growth});
+   }else{
+    p.button('申请提前评审',()=>{
+     const result=R.atomic(state,()=>hospital.requestDoctorEarlyReview(state)?{}:false,save);
+     if(!result.ok){p.message.textContent=result.reason;return;}
+     render();career();
+    },{parent:growth,disabled:review!=='eligible'});
+   }
+  }
   p.button(stage.leadership?'申请竞聘':residency?'完成培训，转为独立执业':'确认晋升',()=>{
    if(stage.leadership){
     const confirmation=panel('竞聘确认','career',career,state.month,true);
