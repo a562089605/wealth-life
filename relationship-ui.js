@@ -107,15 +107,15 @@
   const forest=forestActivities.has(r.kind);
   pane.paper.classList.add('relationship-interaction','relationship-receipt','relationship-activity-paper');
   if(forest)pane.paper.classList.add('relationship-forest-activity');
-  const meal=r.kind==='meal';
-  if(meal){
+  const everyday=r.kind==='meal'||r.kind==='chat';
+  if(everyday){
    pane.paper.classList.add('relationship-everyday-confirm');
-   pane.paper.querySelector('h1').before(illustration('/assets/relationships/contact-everyday-meal-c.webp'));
+   pane.paper.querySelector('h1').before(illustration('/assets/relationships/contact-everyday-'+r.kind+'-c.webp'));
   }
   for(const o of r.outcomes){
    const box=node('article',null,'relationship-outcome');
    box.dataset.tone=!o.success?'quiet':o.happiness<0?'mixed':'warm';
-   if(!meal)box.append(illustration(sceneArt[o.scene]||actionArt[r.kind]||actionArt.chat));
+   if(!everyday)box.append(illustration(sceneArt[o.scene]||actionArt[r.kind]||actionArt.chat));
    const content=node('div',null,'relationship-outcome-content'),p=person(o.person);
    const who=node('div',null,'relationship-outcome-person');
    if(p)who.append(avatar(p));
