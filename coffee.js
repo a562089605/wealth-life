@@ -43,7 +43,7 @@ function currentCareerTime(){
  const fixedSchedule=hospitalId==='doctor'||hospitalId==='nurse';
  const c=CAREERS.find(c=>c.name===(fixedSchedule?JOBS[hospitalId][0]:state.job));
  const weekly=coffeeWorking()?COFFEE_CONFIG.weeklyHours:
-  (fixedSchedule?c.weeklyHours:(state.workHoursPerWeek??c?.weeklyHours??40));
+  (fixedSchedule?(window.HospitalCareers?.doctorWeeklyHours?.(state)??c.weeklyHours):(state.workHoursPerWeek??c?.weeklyHours??40));
  return careerTimeBudget(weekly,coffeeRecord()?.workHoursDelta||0);
 }
 function coffeeMonthlyIncome(){

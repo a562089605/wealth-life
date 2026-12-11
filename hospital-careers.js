@@ -8,8 +8,22 @@ window.HospitalCareers=(()=>{
  const tracks={
   doctor:[
    {job:'住院医师 / Resident',months:36},
-   {job:'独立执业医生',months:60},
-   {job:'资深医生',months:36},
+   {job:'独立执业医生',months:60,terms:{
+    annualSalary:230000,weeklyHours:44,clinicalHours:36,nonClinicalLabel:'病历、随访与协调',
+    duties:[
+     '独立接诊并制订诊疗计划，承担诊疗和随访责任。',
+     '管理慢病，跟进检查回报及复诊安排。',
+     '协调转诊，与护士、康复治疗师及其他专科医生协作。'
+    ]
+   }},
+   {job:'资深医生',months:36,terms:{
+    annualSalary:260000,weeklyHours:44,clinicalHours:32,nonClinicalLabel:'病历、随访、带教与病例讨论',
+    duties:[
+     '继续独立接诊，处理更复杂的病例。',
+     '协助同事复核诊疗计划，组织疑难病例讨论。',
+     '带教住院医师，参与转诊、随访和诊疗质量复盘。'
+    ]
+   }},
    {job:'科室负责人'}
   ],
   nurse:[
@@ -51,12 +65,44 @@ window.HospitalCareers=(()=>{
  };
  const byId=id=>Object.hasOwn(roles,id)?roles[id]:null;
  const roleFor=job=>Object.keys(roles).find(id=>roles[id].jobs.includes(job)||tracks[id].some(stage=>stage.job===job));
+ function sameTrack(s,job){
+  const current=roleFor(s.job);
+  return !!current&&!s.unemployedMonths&&current===roleFor(job);
+ }
+ function syncDoctorCredentials(s){
+  if(roleFor(s.job)!=='doctor')return;
+  s.medicalDegree??='MD/DO';
+  if(tracks.doctor.slice(1).some(stage=>stage.job===s.job)){
+   s.licenses??=[];
+   if(!s.licenses.includes('physician'))s.licenses.push('physician');
+  }
+ }
  function stageFor(s){
   const id=roleFor(s.job);
   if(!id)return null;
   const stages=tracks[id],index=stages.findIndex(stage=>stage.job===s.job);
   const position=Math.max(0,index),current=stages[position],next=stages[position+1];
   return {id,stages,current,next,leadership:position===stages.length-2};
+ }
+ function syncDoctorTerms(s){
+  if(s.independentDoctorTerms){
+   s.doctorTermsJob??=tracks.doctor[1].job;
+   delete s.independentDoctorTerms;
+  }
+  const terms=stageFor(s)?.current.terms;
+  if(!terms||s.doctorTermsJob===s.job||s.retired||s.unemployedMonths)return;
+  if((s.annualSalary??0)<terms.annualSalary){
+   s.annualSalary=terms.annualSalary;
+   s.salary=Math.round(terms.annualSalary/12*100)/100;
+  }
+  s.workHoursPerWeek=terms.weeklyHours;
+  s.doctorTermsJob=s.job;
+ }
+ function doctorWeeklyHours(s){
+  const stage=stageFor(s);
+  if(stage?.id!=='doctor')return undefined;
+  return stage.current.terms?.weeklyHours??
+   (stage.current!==stage.stages[0]&&s.doctorTermsJob?s.workHoursPerWeek:undefined);
  }
  function syncService(s){
   const stage=stageFor(s);
@@ -75,6 +121,8 @@ window.HospitalCareers=(()=>{
      s.pendingJobChange||s.pendingResignation||s.hospitalService?.job!==s.job||
      s.hospitalService.months<stage.current.months)return false;
   s.job=stage.next.job;
+  syncDoctorCredentials(s);
+  syncDoctorTerms(s);
   s.careerStartedAt=s.month;
   s.lastPromotionMonth=s.month;
   s.hospitalService={job:s.job,months:0};
@@ -106,5 +154,5 @@ window.HospitalCareers=(()=>{
     width:hitWidth/room.width*100+'%',height:height/room.height*100+'%'});
   });
  }
- return {byId,roleFor,path,roomFor,positionRoom,stageFor,syncService,recordWorkMonth,advance};
+ return {byId,roleFor,path,roomFor,positionRoom,stageFor,syncService,recordWorkMonth,advance,sameTrack,syncDoctorCredentials,syncDoctorTerms,doctorWeeklyHours};
 })();

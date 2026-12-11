@@ -85,10 +85,38 @@
   EducationPainted.routes(p.section,elRoomArtwork());
  }
  function hobbies(){const p=panel('个人爱好','hobbies',learning),list=node('div',null,'career-list career-hobby-grid');p.section.classList.add('career-hobby-menu');const paper=p.section.querySelector('.career-paper'),heading=node('div',null,'career-skills-heading');heading.append(p.content.querySelector('header'),p.content.querySelector('h1'));paper.prepend(heading);paper.querySelector('.career-scene img').src='assets/learning-redraw/hobbies.webp';p.content.append(list);for(const id of H.hobbies){const a=H.activities[id],xp=H.xp(state,id);p.choice(list,a.name,'Lv.'+H.level(xp)+(xp>=800?' · 已满级':''),'assets/learning-redraw/'+id+'.webp',()=>{close();HobbyPages.detail(id);});const arrow=node('span','›','career-skills-arrow');arrow.setAttribute('aria-hidden','true');list.lastElementChild.append(arrow);}p.button('返回学习',learning).classList.add('career-back');}
+ const hospitalSkillTopics={
+  doctor:[
+   ['临床判断','综合病史、检查结果和风险，判断下一步诊疗安排。'],
+   ['沟通协调','向患者及家属解释诊疗计划，并与相关科室沟通。'],
+   ['团队协作','完成病房交接，配合查房并记录重要信息。']
+  ],
+  nurse:[
+   ['病情观察','监测生命体征，识别变化并及时汇报。'],
+   ['护理交接','交代患者状态、护理计划和待办事项。'],
+   ['当班协调','安排护理任务，配合团队完成本班工作。']
+  ],
+  'rehab-therapist':[
+   ['功能评估','了解患者的活动能力、功能限制和康复目标。'],
+   ['康复训练','根据评估安排训练，并随患者表现调整计划。'],
+   ['进度跟踪','记录功能变化，并和患者及团队回顾康复目标。']
+  ]
+ };
+ function hospitalSkills(id,back,origin){
+  const hospital=window.HospitalCareers,role=hospital.byId(id),p=panel(role.label+'职业技能','career',back);
+  p.section.classList.remove('career-cafe-home');
+  p.section.querySelector('.career-scene img').src=hospital.path(id,'portrait');
+  const topics=p.box('工作技能');
+  for(const [title,description] of hospitalSkillTopics[id])p.row(topics,title,description);
+  p.content.append(node('p','晋升按现岗位的有效在职月数计算，进度可在「我的职业」查看。'));
+  p.button(origin==='career'?'返回我的职业':'返回学习',back).classList.add('career-back');
+ }
  let skillOrigin='learning';
  function skills(origin=skillOrigin){
   skillOrigin=origin;
   const back=origin==='career'?career:learning;
+  const hospitalId=window.HospitalCareers.roleFor(state.job);
+  if(hospitalId)return hospitalSkills(hospitalId,back,origin);
   const p=panel('职业技能','skills',back);
   const art='assets/learning-redraw/';
   p.section.classList.add('career-skills-room');
@@ -135,12 +163,21 @@
   p.row(work,'岗位',state.job);
   const degree=state.education===JOBS[id][5]?role.degreeLabel:EDU[state.education]?.name;
   if(degree)p.row(work,'学历',degree);
+  if(id==='doctor'&&state.licenses?.includes('physician'))p.row(work,'执业资格','独立执业医师');
   if(id==='rehab-therapist'&&state.licenses?.includes('PT'))p.row(work,'执照','物理治疗师（PT）');
   p.row(work,'工资',money(state.retired||state.unemployedMonths?0:state.salary)+'/月');
   p.row(work,'基础工时',time.weeklyHours+'小时/周');
   if(id==='nurse'&&time.weeklyHours>0)p.row(work,'基础班制','每周3班 · 每班12小时');
   if(id==='rehab-therapist'&&time.weeklyHours===40)p.row(work,'基础班制','每周5天 · 每天8小时');
   p.row(work,'本月自由时间',time.free+'小时');
+  const terms=window.HospitalCareers.stageFor(state)?.current.terms;
+  if(terms){
+   if(time.weeklyHours>0)p.row(work,'每周工时分配',terms.clinicalHours+'小时门诊 · '+(terms.weeklyHours-terms.clinicalHours)+'小时'+terms.nonClinicalLabel);
+   const duties=p.box(state.job==='独立执业医生'?'独立执业职责':'岗位职责');
+   const list=node('ul');
+   for(const duty of terms.duties)list.append(node('li',duty));
+   duties.append(list);
+  }
   if(state.pendingJobChange)p.row(work,'下个月入职',state.pendingJobChange.offer.name);
   hospitalProgress(p);
   p.button('查看其他工作机会',opportunities);
@@ -159,6 +196,10 @@
   const residency=stage.current.job===JOBS.doctor[0];
   p.row(growth,residency?'住院培训（3 个游戏年）':'本岗位任职',Math.min(worked,required)+' / '+required+' 个月',worked>=required);
   p.row(growth,stage.leadership?'竞聘岗位':'下一岗位',stage.next.job);
+  if(stage.next.terms){
+   p.row(growth,'转岗基础年薪',money(stage.next.terms.annualSalary));
+   p.row(growth,'转岗基础工时',stage.next.terms.weeklyHours+'小时/周');
+  }
   if(stage.leadership)growth.append(node('p','达到任职要求后可自愿竞聘，也可以继续担任现有岗位。'));
   const disabled=worked<required||!!(state.retired||state.unemployedMonths||state.pendingJobChange||state.pendingResignation);
   const promote=()=>{
