@@ -1633,3 +1633,27 @@
 .relationship-paper.relationship-receipt.relationship-everyday-confirm > .relationship-secondary {
  background:#ffd260 url("assets/finance/paper.webp") center;background-blend-mode:multiply;
 }
+
+/* One result row per guest beneath the shared visit illustration. */
+.relationship-receipt.relationship-everyday-confirm.relationship-group-receipt .relationship-outcome {
+ margin:0 0 6px;padding:0;border:1px solid #d2b485;border-radius:8px;background:#fff2d6;
+}
+.relationship-receipt.relationship-everyday-confirm.relationship-group-receipt .relationship-outcome-content{
+ display:grid;grid-template-columns:minmax(0,1fr) minmax(74px,25%);padding:6px 8px;gap:3px 6px;
+}
+.relationship-receipt.relationship-everyday-confirm.relationship-group-receipt .relationship-outcome-person {
+ grid-column:1;grid-row:1;margin:0;padding:0;border:0;background:none;
+}
+.relationship-receipt.relationship-everyday-confirm.relationship-group-receipt .relationship-outcome-person h2{
+ font-size:clamp(16px,4.5vw,22px);overflow-wrap:anywhere;
+}
+.relationship-receipt.relationship-everyday-confirm.relationship-group-receipt .relationship-scene-note{
+ grid-column:1/-1;grid-row:2;margin:0;padding:2px 0 0;
+}
+.relationship-receipt.relationship-everyday-confirm.relationship-group-receipt .relationship-outcome .relationship-stats {
+ grid-column:2;grid-row:1;margin:0;align-self:center;
+}
+.relationship-receipt.relationship-everyday-confirm.relationship-group-receipt .relationship-stats>div{
+ border-color:#d2b485;background:#fae9be;justify-content:center;gap:4px;flex-wrap:wrap;
+}
+.relationship-receipt.relationship-everyday-confirm.relationship-group-receipt > .relationship-stats{margin:4px 0 7px}
