@@ -107,7 +107,7 @@
   const forest=forestActivities.has(r.kind);
   pane.paper.classList.add('relationship-interaction','relationship-receipt','relationship-activity-paper');
   if(forest)pane.paper.classList.add('relationship-forest-activity');
-  const everyday=r.kind==='meal'||r.kind==='chat';
+  const everyday=['meal','chat','walk'].includes(r.kind);
   if(everyday){
    pane.paper.classList.add('relationship-everyday-confirm');
    pane.paper.querySelector('h1').before(illustration('/assets/relationships/contact-everyday-'+r.kind+'-c.webp'));
