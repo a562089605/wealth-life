@@ -85,12 +85,12 @@
   const forest=forestActivities.has(kind);
   ctx.paper.classList.add('relationship-interaction','relationship-confirm');
   if(forest)ctx.paper.classList.add('relationship-forest-activity');
-  const meal=kind==='meal';
-  const art=illustration(meal?'/assets/relationships/contact-everyday-meal.webp':actionArt[kind]);
+  const everyday=['meal','chat','walk'].includes(kind);
+  const art=illustration(everyday?'/assets/relationships/contact-everyday-'+kind+'.webp':actionArt[kind]);
   const subtitle=node('p',p.name+' · '+label(p),'relationship-subtitle');
   ctx.paper.classList.add('relationship-activity-paper');
-  if(meal){
-   ctx.paper.classList.add('relationship-meal-confirm');
+  if(everyday){
+   ctx.paper.classList.add('relationship-everyday-confirm');
    ctx.paper.append(subtitle,art,ctx.paper.querySelector('h1'));
   }else{
    ctx.paper.append(subtitle,art);
