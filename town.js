@@ -72,14 +72,17 @@ function renderTown(){
  const locked=townPending()||townAnimating||state.gameOver?.final;
  const die=last?.die||1;
  const hospitalRole=window.HospitalCareers.roleFor(state.job);
- const pawnArt=hospitalRole?'hospital-'+hospitalRole+'.webp'
+ const restaurantRole=Object.values(RESTAURANT_CAREERS).find(role=>role.job===state.job);
+ const pawnArt=restaurantRole?'restaurant-'+restaurantRole.art+'.webp'
+  : hospitalRole?'hospital-'+hospitalRole+'.webp'
   : globalThis.SchoolCareer?.role(state.job) ? 'teacher.webp'
   : coffeeSalaryRole(state.job)==='barista' ? 'barista.webp' : null;
- const hospitalPawn=hospitalRole?'<img src="'+TOWN_ART+pawnArt+'" alt="">':'●';
+ const customFastPawn=hospitalRole||restaurantRole;
+ const fastPawn=customFastPawn?'<img src="'+TOWN_ART+pawnArt+'" alt="">':'●';
  if(onFastBoard()){
   box.innerHTML=`<div class="town-map-scene town-stepping-board fast-track-board">
    <img src="assets/finance/fast-track-board-no-pawn.webp" alt="快车道环形地图，设有投资、资产管理、梦想和结算格">
-   <span class="town-pawn fast-track-pawn${hospitalRole?' fast-track-hospital-pawn':''}" data-town-pawn style="left:${pos.x}%;top:${pos.y}%" aria-label="当前位置第${t.position+1}格">${hospitalPawn}</span>
+   <span class="town-pawn fast-track-pawn${customFastPawn?' fast-track-hospital-pawn':''}" data-town-pawn style="left:${pos.x}%;top:${pos.y}%" aria-label="当前位置第${t.position+1}格">${fastPawn}</span>
    <img class="town-flight-die" data-town-flight alt="" hidden>
    <button type="button" class="fast-board-roll" data-town="roll" aria-label="掷骰子" ${locked?'disabled':''}></button>
    <button type="button" class="fast-board-return" data-town="fast-return" aria-label="返回小镇" ${locked?'disabled':''}></button>

@@ -24,6 +24,27 @@
    .replace('20岁 · 高中学历',id==='doctor'?degree+'<br>开局岗位 '+job[0]:degree)
    .replace('基础年薪 $32,000.00 ＋ 浮动小费','基础年薪 '+money(job[1]));
  };
+ window.restaurantSelectionMarkup=function(id){
+  const role=RESTAURANT_CAREERS[id];
+  return window.coffeeSelectionMarkup()
+   .replace('assets/career/barista-character-20261101.webp','assets/career/restaurant/'+role.art+'-portrait.webp')
+   .replace('width="1254" height="1254"','width="640" height="640"')
+   .replace('咖啡师小人物：丸子头、绿色围裙，双手捧着一杯拿铁',role.job+'职业小像')
+   .replace('咖啡师 <small>Barista</small>',role.label+' <small>'+role.english+'</small>')
+   .replace('20岁 · 高中学历','20岁 · 高中学历<br>开局岗位 '+role.job)
+   .replace('基础年薪 $32,000.00 ＋ 浮动小费','基础年薪 '+money(role.salary));
+ };
+ function restaurantOverview(id){
+  const role=RESTAURANT_CAREERS[id];
+  return `<section id="careerSelection" aria-label="${role.label}职业总览">
+   <header><h2>${role.label}</h2></header>
+   <div class="career-character"><img src="assets/career/restaurant/${role.art}-portrait.webp" width="640" height="640" alt="${role.job}职业小像"></div>
+   <h3>开局岗位 · ${role.job}</h3>
+   <p class="career-start-data">${role.steps}</p>
+   <div class="career-selection-actions"><button type="button" data-career-selection="choose">选择该职业，进入游戏 →</button></div>
+   <button type="button" class="career-selection-back" data-career-selection="back">← 返回职业选择</button>
+  </section>`;
+ }
  const overviewDescriptions={
   doctor:'医生，26 岁，医学专业博士，开局任住院医师。税前年薪 65,000 美元，月薪约 5,417 美元。每周 48 小时，每月自由时间 68 小时。住院培训 3 个游戏年。能量 72，压力 40，幸福度 68。职业路线从住院医师到独立执业医生（医院聘用的主治医师），再到资深医生。资深医生可继续临床工作，或自愿竞聘科室负责人。',
   nurse:'护士，22 岁，护理学本科，持 RN 执照入职。税前年薪 68,000 美元，月薪约 5,667 美元。每周 36 小时，3 班，每班 12 小时，每月自由时间 116 小时。能量 74，压力 36，幸福度 68。路线为注册护士、资深护士、当班组长、竞聘护士长。',
@@ -52,6 +73,12 @@
   switch(b.dataset.careerSelection){
    case 'browse':{
     const id=el('job').value;
+    if(RESTAURANT_CAREERS[id]){
+     el('wlJob').innerHTML=restaurantOverview(id);
+     el('careerSelection').scrollIntoView({block:'start'});
+     el('wlJob').querySelector('button').focus({preventScroll:true});
+     break;
+    }
     if(window.HospitalCareers.byId(id)||id==='teacher'){
      el('wlJob').innerHTML=id==='teacher'?teacherOverview():hospitalOverview(id);
      if(id!=='teacher')el('careerSelection').scrollIntoView({block:'start'});

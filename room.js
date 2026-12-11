@@ -14,6 +14,15 @@
   studio: {art:'assets/school-career/teacher-home-studio.webp', width:922, height:1706}
  };
  window.roomArtworkForHousing=housing=>Object.hasOwn(roomArtwork,housing)?roomArtwork[housing]:roomArtwork.rent1;
+ // Label centers in percent of each chef illustration, placed beside its objects.
+ const chefRoomAnchors={
+  family:{work:[84,36],study:[16,36],rest:[15,57],life:[45,71.5],relations:[23,71.5],finance:[50,37],pets:[34,81]},
+  shared:{work:[82,35],study:[43,64],rest:[45,36],life:[66,71.5],relations:[65,54],finance:[20,74],pets:[60,81]},
+  studio:{work:[76,34],study:[40,46.5],rest:[12,50],life:[75,58],relations:[24,36.5],finance:[88,78],pets:[52,81]},
+  rent1:{work:[83,37],study:[36,69],rest:[60,49],life:[88,49],relations:[30,81.5],finance:[88,71.5],pets:[57,71]},
+  own:{work:[34,49],study:[36,63],rest:[69,42],life:[88,54],relations:[14,78],finance:[74,64],pets:[52,81]}
+ };
+ const chefJobs=new Set(['备料厨工','厨师','副主厨','主厨']);
  function activeGame(){return !!state&&!el('game').classList.contains('hidden');}
  function syncRoom(){
   const active=visible&&activeGame();
@@ -46,10 +55,20 @@
    el('game').append(box);
   }
   const apartment=state.housing==='rent1',studio=state.housing==='studio',shared=state.housing==='shared',family=state.housing==='family';
+  const chefAnchors=chefJobs.has(state.job)&&Object.hasOwn(chefRoomAnchors,state.housing)?chefRoomAnchors[state.housing]:null;
+  const chefRoom=!!chefAnchors;
+  box.classList.toggle('room-restaurant-chef',chefRoom);
   const hospitalRoom=window.HospitalCareers.roomFor(state.job,state.housing);
   const hadHospitalRoom=box.classList.contains('room-hospital');
   box.classList.toggle('room-hospital',!!hospitalRoom);
   if(hospitalRoom||hadHospitalRoom)window.HospitalCareers.positionRoom(box,hospitalRoom);
+  if(chefAnchors){
+   for(const [action,[x,y]] of Object.entries(chefAnchors)){
+    const button=box.querySelector('[data-room="'+action+'"]');
+    button.style.setProperty('--room-anchor-x',x+'%');
+    button.style.setProperty('--room-anchor-y',y+'%');
+   }
+  }
   if(hospitalRoom)box.style.setProperty('--hospital-room-ratio',hospitalRoom.width+'/'+hospitalRoom.height);
   else box.style.removeProperty('--hospital-room-ratio');
   const school=!!window.SchoolCareer?.role(state.job);
@@ -65,12 +84,12 @@
   box.classList.toggle('room-family',family);
   const img=box.querySelector('.room-canvas>img');
   // Use the approved corgi scene as the default art without selecting housing.
-  const src=hospitalRoom?.art??teacherRoom?.art??(schoolApartment?'assets/school-career/teacher-apartment.webp':window.roomArtworkForHousing(state.housing));
+  const src=chefRoom?'assets/career/restaurant/chef-room-'+state.housing+'.webp?v='+(state.housing==='shared'?'shared1':state.housing==='studio'?'studio2':state.housing==='rent1'?'rentcat1':'bluecat1'):hospitalRoom?.art??teacherRoom?.art??(schoolApartment?'assets/school-career/teacher-apartment.webp':window.roomArtworkForHousing(state.housing));
   if(img.getAttribute('src')!==src)img.setAttribute('src',src);
-  img.width=hospitalRoom?.width??teacherRoom?.width??(family?935:853);img.height=hospitalRoom?.height??teacherRoom?.height??(family?1683:1844);
-  img.alt=hospitalRoom?'医院职业住房插画。':teacherRoom?'暖色蜡笔插画：小学教师在房间阅读，柯基在地毯上休息。':'温暖的手绘房间：人物在沙发阅读，柯基在地毯上休息。';
+  img.width=chefRoom?1024:hospitalRoom?.width??teacherRoom?.width??(family?935:853);img.height=chefRoom?1536:hospitalRoom?.height??teacherRoom?.height??(family?1683:1844);
+  img.alt=chefRoom?'暖色蜡笔插画：主厨路线角色在家，蓝猫在身边。':hospitalRoom?'医院职业住房插画。':teacherRoom?'暖色蜡笔插画：小学教师在房间阅读，柯基在地毯上休息。':'温暖的手绘房间：人物在沙发阅读，柯基在地毯上休息。';
   box.classList.toggle('room-default',!(apartment||studio||shared||family));
-  el('roomHousingTitle').textContent=(family?'与家人同住':shared?'合租':studio?'Studio':apartment?'小公寓':'房屋')+' · 本月安排';
+  el('roomHousingTitle').textContent=(family?'与家人同住':shared?'合租':studio?'Studio':apartment?'小公寓':state.housing==='own'?'自住房':'房屋')+' · 本月安排';
   const values=[priceText(state.cash),state.happiness??0,state.stress??0,currentCareerTime().free+'小时',state.energy??0];
   box.querySelectorAll('.room-status dd').forEach((entry,index)=>{
    const value=String(values[index]);

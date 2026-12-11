@@ -155,7 +155,10 @@
   const current=state.housing===detailKey;
   if(page==='detail'&&detailKey==='shared'&&!current){box.innerHTML=sharedReservation();return;}
   const teacherRest=page==='rest'&&!!window.SchoolCareer?.role(state.job);
-  let html=teacherRest
+  const chefRest=page==='rest'&&['备料厨工','厨师','副主厨','主厨'].includes(state.job);
+  let html=chefRest
+   ? '<img class="painted-image" src="assets/career/restaurant/chef-rest.webp" width="853" height="1844" alt="休息安排：主厨在沙发上盖着毯子休息，蓝猫睡在旁边">'
+   : teacherRest
    ? '<img class="painted-image" src="assets/school-career/teacher-rest.webp" width="868" height="1742" alt="休息安排：小学教师在橄榄绿沙发上休息，柯基睡在旁边">'
    : image(page==='life'?'life-monthly-bill':page==='detail'?detailAssets[detailKey][current?1:0]:page);
   const approvedScene=page==='life'?'life-overview':page==='detail'&&detailKey==='rent1'?'housing-apartment-detail':null;

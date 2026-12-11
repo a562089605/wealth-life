@@ -9,7 +9,7 @@ const roundCash=n=>Math.round((Number(n)||0)*100)/100;
 function assetId(){state.nextAssetId=(state.nextAssetId||0)+1;return 'asset-'+state.nextAssetId}
 function paymentFor(balance,apr,months){const r=apr/12;return r?balance*r/(1-Math.pow(1+r,-months)):balance/months}
 const INSURANCE={health:['健康保险',220],life:['人寿保险',35],auto:['汽车保险',165],pet:['宠物保险',45],income:['收入保障',65]};
-function inferDomain(job){if(/护士|护理/.test(job||''))return'nursing';if(/教师|年级组长|小学校长|小学副校长/.test(job||''))return'education';if(/机械工程/.test(job||''))return'engineering';if(/软件/.test(job||''))return'computing';if(/汽车技师/.test(job||''))return'automotive';if(/剪辑/.test(job||''))return'film';if(/设计/.test(job||''))return'design';if(/主厨|餐厅/.test(job||''))return'hospitality';return'general'}
+function inferDomain(job){if(/护士|护理/.test(job||''))return'nursing';if(/教师|年级组长|小学校长|小学副校长/.test(job||''))return'education';if(/机械工程/.test(job||''))return'engineering';if(/软件/.test(job||''))return'computing';if(/汽车技师/.test(job||''))return'automotive';if(/剪辑/.test(job||''))return'film';if(/设计/.test(job||''))return'design';if(/主厨|餐厅|备料厨工|吧台助理|调酒师/.test(job||''))return'hospitality';return'general'}
 function loanDebtName(l){return(l.type==='学生贷款'?'学生贷款':'银行贷款')+' · '+l.id}
 function livingBaseAmount(s=state){return Math.max(0,(s.baseLiving||0)-(s.livingBudgetVersion===1&&s.carOwned?150*(s.cpiIndex||100)/100:0))}
 function syncFinance(){

@@ -187,3 +187,43 @@
  min-width:44px;min-height:44px;padding:0;border:0;background:transparent;color:transparent;font-size:0
 }
 #roomView.room-hospital .room-menu:focus-visible{outline:3px solid #285d41}
+
+/* The chef illustrations leave space for the same room controls rendered as live labels. */
+#roomView.room-restaurant-chef .room-canvas{aspect-ratio:2/3;container-type:inline-size}
+#roomView.room-restaurant-chef .room-date{
+ top:2%;left:20%;width:60%;height:8%;background:#fff0d5;border-radius:5cqw
+}
+#roomView.room-restaurant-chef .room-date::before{display:none}
+#roomView.room-restaurant-chef .room-date strong{font-size:4.8cqw}
+#roomView.room-restaurant-chef .room-date span{font-size:3.1cqw}
+#roomView.room-restaurant-chef .room-status{top:11%}
+/* Reuse the painted label art from the approved hospital housing screens. */
+#roomView.room-restaurant-chef .room-canvas :is(.room-menu,.room-hotspot){
+ padding:0;border:0;background:transparent;color:transparent;font-size:0;box-shadow:none;
+ min-height:44px;height:44px
+}
+#roomView.room-restaurant-chef .room-canvas .room-menu{
+ top:2%;left:auto;right:3%;min-width:44px;width:44px;--room-label-offset:100%
+}
+#roomView.room-restaurant-chef .room-hotspot:not(.room-leave){
+ left:var(--room-anchor-x);top:var(--room-anchor-y);right:auto;
+ width:66px;transform:translate(-50%,-50%)
+}
+#roomView.room-restaurant-chef :is(.room-menu,.room-hotspot):not(.room-leave)::after{
+ content:"";position:absolute;left:50%;top:50%;width:clamp(60px,17cqw,80px);
+ aspect-ratio:200/128;transform:translate(-50%,-50%);pointer-events:none;
+ background:url("assets/career/restaurant/chef-room-labels.webp") center var(--room-label-offset)/100% 800% no-repeat
+}
+#roomView.room-restaurant-chef .room-work{--room-label-offset:0%}
+#roomView.room-restaurant-chef .room-study{--room-label-offset:14.285714%}
+#roomView.room-restaurant-chef .room-rest{--room-label-offset:28.571429%}
+#roomView.room-restaurant-chef .room-life{--room-label-offset:42.857143%}
+#roomView.room-restaurant-chef .room-relations{--room-label-offset:57.142857%}
+#roomView.room-restaurant-chef .room-finance{--room-label-offset:71.428571%}
+#roomView.room-restaurant-chef .room-pets{--room-label-offset:85.714286%}
+#roomView.room-restaurant-chef .room-canvas .room-leave{
+ top:auto;bottom:4.5%;left:17%;right:17%;
+ background:url("assets/career/restaurant/chef-room-exit.webp") center/contain no-repeat
+}
+#roomView.room-restaurant-chef .room-hotspot:focus-visible{background:transparent!important}
+#roomView.room-restaurant-chef .room-leave:focus-visible{background:url("assets/career/restaurant/chef-room-exit.webp") center/contain no-repeat!important}
