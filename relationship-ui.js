@@ -85,9 +85,17 @@
   const forest=forestActivities.has(kind);
   ctx.paper.classList.add('relationship-interaction','relationship-confirm');
   if(forest)ctx.paper.classList.add('relationship-forest-activity');
-  const art=illustration(actionArt[kind]),subtitle=node('p',p.name+' · '+label(p),'relationship-subtitle');
+  const meal=kind==='meal';
+  const art=illustration(meal?'/assets/relationships/contact-everyday-meal.webp':actionArt[kind]);
+  const subtitle=node('p',p.name+' · '+label(p),'relationship-subtitle');
   ctx.paper.classList.add('relationship-activity-paper');
-  ctx.paper.append(subtitle,art,resources(q,true));
+  if(meal){
+   ctx.paper.classList.add('relationship-meal-confirm');
+   ctx.paper.append(subtitle,art,ctx.paper.querySelector('h1'));
+  }else{
+   ctx.paper.append(subtitle,art);
+  }
+  ctx.paper.append(resources(q,true));
   if(!q.ok)ctx.paper.append(node('p',q.reason,'relationship-reason'));
   const confirm=()=>execute(ctx,kind,ids,token);
   ctx.paper.append(forest?forestAction(ctx,'确认'+name,kind,confirm,!q.ok):ctx.button('确认'+name,confirm,'relationship-primary',!q.ok),

@@ -1491,3 +1491,74 @@
 .relationship-contact-grid .relationship-option:is(.chat,.teacherChat) {--contact-icon-position:33.333%}
 .relationship-contact-grid .relationship-option.walk {--contact-icon-position:66.667%}
 .relationship-contact-grid .relationship-option.visit {--contact-icon-position:100%}
+
+/* Everyday meal confirmation follows the directory card layout. */
+.relationship-overlay .relationship-paper.relationship-activity-paper.relationship-meal-confirm{
+ border:3px double #a07742;border-radius:17px;
+ background:#fff6e3 url("assets/finance/paper.webp") center;
+ padding:9px 10px 11px;
+}
+.relationship-paper.relationship-activity-paper.relationship-meal-confirm > header {height:24px}
+.relationship-paper.relationship-activity-paper.relationship-meal-confirm > header .relationship-close {right:0;top:-4px}
+.relationship-paper.relationship-activity-paper.relationship-meal-confirm .relationship-illustration{
+ border:1px solid #bd9354;border-radius:8px 8px 0 0;mask-image:none;
+ aspect-ratio:auto;
+}
+.relationship-paper.relationship-activity-paper.relationship-meal-confirm > h1{
+ width:100%;box-sizing:border-box;margin:0;padding:4px 8px 1px;
+ border:1px solid #d2b485;border-top:0;border-bottom:0;border-radius:0;
+ background:#f8e4ae;color:#234c31;font:750 clamp(23px,7vw,30px)/1.12 system-ui,sans-serif;
+}
+.relationship-paper.relationship-activity-paper.relationship-meal-confirm > .relationship-subtitle{
+ box-sizing:border-box;width:100%;margin:0 0 7px;padding:3px 6px 6px;
+ border:1px solid #d2b485;border-top:0;border-radius:0 0 8px 8px;
+ background:#f8e4ae;color:#365439;font:650 13px/1.25 system-ui,sans-serif;
+}
+.relationship-paper.relationship-activity-paper.relationship-meal-confirm .relationship-stats:has(>div:nth-child(3)){
+ grid-template-columns:repeat(3,minmax(0,1fr));gap:0;overflow:hidden;margin:0 0 7px;
+ border:1px solid #d2b485;border-radius:8px;background:#fff1d0;
+}
+.relationship-paper.relationship-activity-paper.relationship-meal-confirm .relationship-stats:has(>div:nth-child(3)) > div{
+ display:grid;grid-template-columns:1fr;justify-items:center;gap:2px;min-height:0;
+ border:0;border-radius:0;padding:5px 2px;background:none;
+}
+.relationship-paper.relationship-activity-paper.relationship-meal-confirm .relationship-stats > div + div {box-shadow:inset 1px 0 #d2b485}
+.relationship-paper.relationship-activity-paper.relationship-meal-confirm .relationship-stats dt{
+ font:650 12px/1.2 system-ui,sans-serif;
+}
+.relationship-paper.relationship-activity-paper.relationship-meal-confirm .relationship-stats dd{
+ margin:0;font:750 16px/1.15 system-ui,sans-serif;
+}
+.relationship-paper.relationship-activity-paper.relationship-meal-confirm .relationship-stat-icon[data-stat="花费"]{
+ display:inline-block;width:22px;height:22px;color:transparent;border:0;
+ background:url("assets/approved-skills/crayon-b/cost.webp") center/contain no-repeat;
+}
+.relationship-paper.relationship-activity-paper.relationship-meal-confirm > :is(.relationship-primary,.relationship-secondary){
+ width:92%;border-radius:9px;min-height:42px;margin-top:5px;
+ font:750 16px/1.2 system-ui,sans-serif;
+}
+.relationship-paper.relationship-activity-paper.relationship-meal-confirm .relationship-stats:has(>div:nth-child(3)) dd {margin-inline:0;justify-self:center}
+.relationship-overlay .relationship-paper.relationship-activity-paper.relationship-meal-confirm{padding:8px 11px 13px}
+.relationship-paper.relationship-activity-paper.relationship-meal-confirm > header{height:0}
+.relationship-paper.relationship-activity-paper.relationship-meal-confirm > .relationship-subtitle{
+ width:fit-content;max-width:calc(100% - 40px);margin:2px auto 7px 3px;padding:3px 7px;
+ border:0;border-radius:6px;background:#f4e5be;text-align:left;
+ font:600 12px/1.2 system-ui,sans-serif;
+}
+.relationship-paper.relationship-activity-paper.relationship-meal-confirm .relationship-illustration{
+ border:1px solid #bd9354;border-radius:8px;
+}
+.relationship-paper.relationship-activity-paper.relationship-meal-confirm > h1{
+ width:95%;margin:0 auto 9px;padding:3px 6px;
+ border:0;border-radius:0 0 10px 10px;
+ font:700 clamp(24px,7.2vw,34px)/1.15 WealthHand,serif;
+}
+.relationship-paper.relationship-activity-paper.relationship-meal-confirm .relationship-stats{
+ background:#fff2d6;
+}
+.relationship-paper.relationship-activity-paper.relationship-meal-confirm > :is(.relationship-primary,.relationship-secondary){
+ min-height:43px;font:750 24px/1.1 WealthHand,serif;
+}
+.relationship-paper.relationship-activity-paper.relationship-meal-confirm > .relationship-primary{
+ background:#ffd260 url("assets/finance/paper.webp") center;background-blend-mode:multiply;
+}
