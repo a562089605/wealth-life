@@ -107,7 +107,8 @@
   const forest=forestActivities.has(r.kind);
   pane.paper.classList.add('relationship-interaction','relationship-receipt','relationship-activity-paper');
   if(forest)pane.paper.classList.add('relationship-forest-activity');
-  const everyday=['meal','chat','walk','visit'].includes(r.kind);
+  const teacherChat=r.kind==='teacherChat';
+  const everyday=forest||teacherChat;
   if(everyday){
    pane.paper.classList.add('relationship-everyday-confirm');
    if(r.kind==='visit'&&r.outcomes.length>1)pane.paper.classList.add('relationship-group-receipt');
@@ -128,7 +129,7 @@
    const scene=SOCIAL_SCENES.find(item=>item.title===o.scene);
    if(o.success&&scene)content.append(node('p',scene.desc,'relationship-scene-note'));
    content.append(stats([['亲密度',signed(o.appliedGain)],
-    ...(r.outcomes.length===1?[['幸福度',signed(r.happinessChange)]]:[])],true));
+    ...(r.outcomes.length===1&&(!teacherChat||r.happinessChange!==0)?[['幸福度',signed(r.happinessChange)]]:[])],true));
    box.append(content);
    pane.paper.append(box);
   }
