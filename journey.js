@@ -160,7 +160,9 @@ function openDreamFund(back=finish,notice=''){
   const index=Object.keys(DreamGoals.goals).indexOf(state.lifeGoal);
   const art=state.lifeGoal==='dreamBookshop'
     ?'<img class="dream-fund-art" src="assets/career-learning-20261115/cafe-storefront-equity.webp" alt="">'
-    :'<div class="dream-fund-icon" aria-hidden="true" style="background-position:'+index/9*100+'% center"></div>';
+    :state.lifeGoal==='dreamRest'
+      ?'<img class="dream-finance-cat-art" src="assets/finance/dream-rest-banner.webp" alt="">'
+      :'<div class="dream-fund-icon" aria-hidden="true" style="background-position:'+index/9*100+'% center"></div>';
   const stage=j.win?'已通关':fast?'快车道':'慢车道';
   const status=j.win?'查看通关记录':atDream?'已到达梦想格':fast?'前往梦想格':'快车道实现梦想';
   const details=j.win?j.win.title:atDream?(shortage?'还差 '+money(shortage):'可以支付费用实现梦想'):'到达梦想格并支付费用';
