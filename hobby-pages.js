@@ -61,6 +61,9 @@
   },true,disabled);
   content.tabIndex=0;
   content.setAttribute('aria-label',title+'，可上下滑动');
+  if(!['latte','pourOver','management','service'].includes(id)||CareerLearningRules.role(state.job)==='barista'){
+   SkillCardArt.detail(ctx,id,header,{level,xp,max,progressText});
+  }
   return ctx;
  }
  function fitnessDetail(back,notice=''){

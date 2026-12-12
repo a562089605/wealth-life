@@ -1,0 +1,78 @@
+.skill-confirmed-overview .career-paper,
+.skill-confirmed-detail .hobby-paper {
+ width:min(390px,100%);
+ max-width:390px;
+ padding:0;
+ border:0;
+ border-radius:17px;
+ background:#fff0d5;
+ box-shadow:0 8px 24px #462a2850;
+}
+.skill-confirmed-overview .career-paper::before,.skill-confirmed-overview .career-paper::after,
+.skill-confirmed-detail .hobby-paper::before,.skill-confirmed-detail .hobby-paper::after,
+.skill-confirmed-detail [hidden],.skill-confirmed-overview [hidden] {display:none!important}
+.skill-art-stage {position:relative;flex:none;container-type:inline-size}
+.skill-art-stage > img {display:block;width:100%;height:auto}
+.skill-art-position {
+ position:absolute;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ color:#442716;
+ font:700 5cqw/1.05 WealthHand,system-ui,sans-serif;
+ text-align:center;
+ white-space:nowrap;
+}
+.skill-art-level {font:750 italic 8cqw/1 system-ui,sans-serif}
+.skill-art-badge,.skill-art-xp,.skill-art-effect,.skill-art-count {font-family:system-ui,sans-serif}
+.skill-art-badge,.skill-art-count {font-size:4.3cqw}
+.skill-art-date {font:700 4.4cqw/1.1 system-ui,sans-serif}
+.skill-art-effect {font-size:4.4cqw}
+.skill-art-stage .skill-art-track {
+ appearance:none;
+ border:0;
+ border-radius:999px;
+ overflow:hidden;
+ background:none;
+}
+.skill-art-track::-webkit-progress-bar {background:transparent}
+.skill-art-track::-webkit-progress-value {background:#778239}
+.skill-art-track::-moz-progress-bar {background:#778239}
+.skill-art-stage button.skill-art-control {
+ position:absolute;
+ min-height:0;
+ min-width:0;
+ margin:0;
+ padding:0;
+ border:0;
+ border-radius:13px;
+ background:transparent;
+ box-shadow:none;
+ color:transparent;
+ cursor:pointer;
+}
+.skill-art-stage .skill-art-control * {opacity:0}
+.skill-art-stage .skill-art-control:focus-visible {outline:3px solid #49602a;outline-offset:-3px}
+.skill-art-stage button.skill-art-control-label,
+.skill-art-stage button.skill-art-control.hobby-primary:disabled {
+ color:#59391c;
+ background:#f3d69b;
+ font:700 4.2cqw/1.1 system-ui,sans-serif;
+}
+.skill-art-stage button.skill-art-control.hobby-primary:disabled {background:#e7d9bb;color:#665b47;cursor:default}
+.skill-art-stage button.skill-art-control::before,.skill-art-stage button.skill-art-control::after {display:none}
+.skill-confirmed-detail .hobby-content {padding:4px 9px 8px;gap:3px}
+.skill-confirmed-detail :is(.approved-skill-progress,.approved-skill-stats) {
+ position:absolute;
+ width:1px;
+ height:1px;
+ clip-path:inset(50%);
+ overflow:hidden;
+}
+.skill-confirmed-detail .approved-skill-note {border:0;background:none}
+.skill-art-school-lock {
+ border-radius:999px;
+ background:#f7c7aa;
+ font:700 4.3cqw/1 system-ui,sans-serif;
+}
+.skill-art-allowance {font:700 3.6cqw/1 system-ui,sans-serif}

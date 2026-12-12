@@ -153,7 +153,7 @@
     return [skill.name,'Lv.'+hospital.doctorSkillLevel(xp)+' · '+xp+' / '+hospital.doctorSkillMaxXP+' XP',
      hospital.path(id,skill.thumbnail),()=>doctorSkillCard(key,()=>hospitalSkills(id,back,origin))];
    });
-   skillsList(role.label+'职业技能',hospital.path(id,'skills'),back,origin,entries,true);
+   skillsList(role.label+'职业技能',hospital.path(id,'skills'),back,origin,entries,true,'doctor');
    return;
   }
   const p=panel(role.label+'职业技能','career',back);
@@ -164,7 +164,7 @@
   p.content.append(node('p','晋升按现岗位的有效在职月数计算，进度可在「我的职业」查看。'));
   p.button(origin==='career'?'返回我的职业':'返回学习',back).classList.add('career-back');
  }
- function skillsList(title,banner,back,origin,entries,keepRoom=false){
+ function skillsList(title,banner,back,origin,entries,keepRoom=false,artId){
   const p=panel(title,'skills',back,state.month,keepRoom);
   p.section.classList.add('career-skills-room');
   if(keepRoom){
@@ -189,7 +189,8 @@
    }
   }
   p.button(origin==='career'?'返回我的职业':'返回学习',back).classList.add('career-back');
-  heading.querySelector('button').focus({preventScroll:true});
+  if(artId)SkillCardArt.overview(p,artId,heading,list,origin);
+  else heading.querySelector('button').focus({preventScroll:true});
  }
  let skillOrigin='learning';
  function skills(origin=skillOrigin){
@@ -205,14 +206,14 @@
     const status=locked?'资深小学教师解锁':'Lv.'+school.level(state,id);
     return [skill.name,status,'assets/school-career/skills-thumb-'+id+'.webp',()=>schoolSkillDetail(id,()=>skills(origin)),locked];
    });
-   return skillsList('职业技能','assets/school-career/skills-list.webp',back,origin,entries);
+   return skillsList('职业技能','assets/school-career/skills-list.webp',back,origin,entries,false,'teacher');
   }
   const art='assets/learning-redraw/';
   skillsList('职业技能',art+'skills.webp',back,origin,[
    [H.activities.latte.name,'Lv.'+H.level(H.xp(state,'latte')),art+'latte.webp',()=>{close();HobbyPages.detail('latte');}],
    [H.activities.pourOver.name,'Lv.'+H.level(H.xp(state,'pourOver')),art+'pour.webp',()=>{close();HobbyPages.detail('pourOver');}],
    ['管理课程','Lv.'+R.skillLevel(state,'management'),art+'management.webp',()=>management()]
-  ]);
+  ],false,R.role(state.job)==='barista'?'barista':undefined);
  }
  function management(notice='',back=skills){
   coffeeCareerData();
