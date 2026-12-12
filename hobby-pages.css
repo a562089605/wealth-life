@@ -479,3 +479,42 @@ body:has(#roomView:not([hidden])) .hobby-overlay.approved-skill-card {
 .fitness-illustrated .hobby-content .fitness-train {inset:89% auto auto 22%;width:56%;height:8.2%}
 .fitness-illustrated .hobby-content .fitness-train:disabled {background:#38241365;opacity:1}
 .fitness-status {inset:97.2% 8% auto;text-align:center;color:#593622;font:650 2.7cqw/1.15 system-ui}
+
+.cooking-art-page :is(.career-paper,.hobby-paper) {max-width:480px;border:0;overflow:hidden;border-radius:18px;}
+.cooking-art-page :is(.career-content,.hobby-content) {position:relative;padding:0;container-type:inline-size;}
+.cooking-art-page :is(.career-content,.hobby-content)>img {display:block;width:100%;height:auto;}
+.cooking-art-page button:is(.cooking-back,.cooking-overview-choice,.cooking-practice,.cooking-book) {
+ position:absolute;min-height:0;padding:0;margin:0;background:transparent;border:0;border-radius:4cqw;
+}
+.cooking-art-page button:focus-visible {outline:2px solid #456132;outline-offset:-2px;}
+.cooking-back {left:2%;top:1.2%;width:45%;height:7%;}
+.cooking-overview-choice {left:2%;width:96%;}
+.cooking-overview-choice span {position:absolute;right:4.5%;top:23%;width:21%;border-radius:999px;background:#fff1d6;color:#432718;font:5cqw WealthHand,sans-serif;}
+.cooking-practice {left:39%;top:54.5%;width:51%;height:4.7%;}
+.cooking-book {left:21%;top:91.4%;width:56%;height:6.4%;}
+.cooking-book span {display:grid;place-items:center;height:100%;border-radius:5cqw;border:2px solid #9a5526;background:#ffdb90;font:6cqw WealthHand,sans-serif;}
+.cooking-live-level,.cooking-live-xp,.cooking-live-progress {position:absolute;}
+.cooking-live-level,.cooking-live-xp {top:21.6%;height:4.7%;display:grid;place-items:center;font-size:4.7cqw;border-radius:999px;color:#422618;}
+.cooking-live-level {left:50%;width:15%;background:#f8b69c;}
+.cooking-live-xp {left:66%;width:29%;background:#fff1d6;}
+.cooking-art-page .cooking-live-progress {left:51%;top:27%;width:43%;height:1.7%;margin:0;accent-color:#687435;}
+.cooking-live-action,.cooking-live-recipes {
+ position:absolute;left:3%;width:94%;padding:3cqw;box-sizing:border-box;background:#fff2d7;color:#422618;
+ border:1px solid #c77d3e;border-radius:4cqw;font-family:system-ui,sans-serif;
+}
+.cooking-live-action {top:39.8%;left:4%;width:92%;height:19%;display:grid;align-content:center;gap:1.6cqw;text-align:center;font-size:3.6cqw;}
+.cooking-live-action strong {font-size:5cqw;}
+.cooking-live-action p {margin:0;line-height:1.2;}
+.cooking-live-action button {margin:0 auto;padding:1.5cqw 4cqw;min-height:0;font-size:4.2cqw;}
+.cooking-live-recipes {top:65.7%;height:25%;display:grid;}
+.cooking-live-recipes div {display:flex;align-items:center;justify-content:space-between;gap:6px;border-bottom:1px solid #efd2a1;font-size:4cqw;}
+.cooking-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
+.cooking-confirm .hobby-scene {display:none;}
+.cooking-confirm .hobby-content>button {margin:5px;}
+.cooking-result .hobby-scene {height:auto;aspect-ratio:auto;background:#fff2d7;}
+.cooking-result .hobby-scene img {display:block;width:100%;height:auto;position:static;transform:none;object-fit:contain;}
+.cooking-result .hobby-content {display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;color:#432718;}
+.cooking-shared-entry {
+ display:block;margin:12px auto 16px;padding:10px 20px;border:1px solid #c99d66;
+ border-radius:12px;background:#fbebce;color:#482e21;font:700 16px system-ui,sans-serif;
+}

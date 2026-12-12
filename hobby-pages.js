@@ -19,7 +19,7 @@
  function menu(kind='hobby'){if(!state)return;if(window.CareerPages)return kind==='specialist'?CareerPages.skills():CareerPages.hobbies();const skills=kind==='specialist',ctx=panel(skills?'饮品制作专项':'兴趣爱好',skills?'latte-art-confirmed':'coffee-tasting-10xp-confirmed',room);
   const list=node('div',null,'hobby-list');ctx.content.append(list);
   for(const [id,a]of Object.entries(H.activities)){if(a.kind!==kind)continue;const n=H.xp(state,id),b=ctx.button('',()=>detail(id),false,false,list);b.className='hobby-choice';b.append(node('strong',a.name),node('span','Lv.'+H.level(n)+(n>=800?' · 已满级':' · '+n+' XP')),node('small',money(a.cost)+' · '+a.hours+'小时 · 能量−'+(id==='fitness'?H.fitnessEffects(H.level(n)).energy:a.energy)));}
-  if(!skills){const old=[...new Set([...Object.keys(state.hobbies||{}),...Object.keys(state.hobbyXP||{})])];if(old.length){const history=node('details',null,'hobby-legacy');history.append(node('summary','原有兴趣记录'));for(const name of old)history.append(node('p',name+(Number.isFinite(state.hobbies?.[name])?' · Lv.'+state.hobbies[name]:'')+(Number.isFinite(state.hobbyXP?.[name])?' · '+state.hobbyXP[name]+' XP':' · 经验未记录')));ctx.content.append(history);}}
+  if(!skills){ctx.button('厨艺',()=>cooking(()=>menu()));const old=[...new Set([...Object.keys(state.hobbies||{}),...Object.keys(state.hobbyXP||{})])];if(old.length){const history=node('details',null,'hobby-legacy');history.append(node('summary','原有兴趣记录'));for(const name of old)history.append(node('p',name+(Number.isFinite(state.hobbies?.[name])?' · Lv.'+state.hobbies[name]:'')+(Number.isFinite(state.hobbyXP?.[name])?' · '+state.hobbyXP[name]+' XP':' · 经验未记录')));ctx.content.append(history);}}
   ctx.button(skills?'返回房屋':'饮品制作专项',skills?room:()=>menu('specialist'));if(!skills)ctx.button('返回房屋',room);
  }
  function skill({id,art,title,back,backLabel,level,xp,max,progressText,stats=[],note,notice='',action,disabled=false,confirm}){
@@ -112,7 +112,122 @@
   SkillCardArt.hobbyDetail(ctx,id,{level:lv,progress:maxed?'800 XP · 已满级':(xp-start)+' / '+(end-start)+' XP',
    xp:maxed?'已满级':'+'+Math.min(a.xp,H.thresholds[5]-xp)+' XP',energy:effects.energy,health:effects.health,action:a.action});
  }
+ const cookingArt='assets/hobbies/cooking/';
+ function cooking(back=()=>CareerPages.hobbies()){
+  const ctx=panel('厨艺',cookingArt+'detail.webp',back);
+  const {content}=ctx,section=content.closest('.hobby-overlay');
+  const xp=H.cookingXP(state),lv=H.cookingLevel(state),recipe=H.recipes[lv],collected=H.cookingCollection(state).length;
+  section.classList.add('cooking-art-page','cooking-detail');
+  section.querySelector('.hobby-scene').remove();
+  const art=node('img');
+  art.src=cookingArt+'detail.webp';
+  art.width=941;
+  art.height=1672;
+  art.alt='';
+  content.replaceChildren(art);
+  const open=()=>cooking(back);
+  function hotspot(label,fn,cls){
+   const b=ctx.button('',fn);
+   b.className=cls;
+   b.setAttribute('aria-label',label);
+   return b;
+  }
+  const backButton=hotspot('返回兴趣爱好',back,'cooking-back');
+  if(xp){
+   const level=node('span','Lv.'+lv,'cooking-live-level');
+   const value=node('span',lv===5?'500 XP · 已满级':xp%100+' / 100 XP','cooking-live-xp');
+   const bar=node('progress',null,'cooking-live-progress');
+   bar.max=100;
+   bar.value=lv===5?100:xp%100;
+   bar.setAttribute('aria-label','厨艺当前等级经验');
+   content.append(level,value,bar);
+  }else{
+   content.append(node('span','Lv.0 · 0 / 100 XP','cooking-sr'));
+  }
+  const first=xp%100>=80;
+  if(lv===0&&!first){
+   hotspot('练习蒸水蛋',()=>cookingConfirm(recipe,open),'cooking-practice');
+   content.append(node('span','本次练习 · 厨艺 +10 XP。首次做成 · 爱好 +20 XP、烹饪技法 +10 XP，计入升厨师进度。','cooking-sr'));
+  }else{
+   const card=node('div',null,'cooking-live-action');
+   content.append(card);
+   if(recipe){
+    const skill=H.cookingSkillName(recipe.skill);
+    card.append(node('strong',recipe.name),
+     node('p',first?'首次做成 · 厨艺 +20 XP、'+skill+' +10 XP':'本次练习 · 厨艺 +10 XP'),
+     node('small','首次做成的职业经验计入对应晋升技能。'));
+    ctx.button((first?'完成':'练习')+recipe.name,()=>cookingConfirm(recipe,open),true,false,card);
+   }else card.append(node('strong','厨艺已满级'),node('p','五道菜均已收录，可从「我的菜谱」再做。'));
+  }
+  if(lv>0){
+   const list=node('div',null,'cooking-live-recipes');
+   H.recipes.slice(1).forEach((entry,i)=>{
+    const row=node('div');
+    row.append(node('strong',entry.name),node('span',i+1<lv?'已收录':i+1===lv?'当前练习':'Lv.'+(i+1)+' 可练'));
+    list.append(row);
+   });
+   content.append(list);
+  }
+  const book=hotspot('我的菜谱 '+collected+' / 5',()=>cookbook(open),'cooking-book');
+  if(collected)book.append(node('span','我的菜谱 '+collected+' / 5'));
+  backButton.focus({preventScroll:true});
+ }
+ function cookingConfirm(recipe,back){
+  const opts=()=>({...options(),recipe:recipe.id});
+  const quote=H.quote(state,'cooking',opts());
+  const expected=H.token(state,'cooking',recipe.id);
+  const ctx=panel((quote.first?'完成':H.recipes.indexOf(recipe)<H.cookingLevel(state)?'再做':'练习')+recipe.name,cookingArt+recipe.id+'.webp',back);
+  ctx.content.closest('.hobby-overlay').classList.add('cooking-confirm');
+  ctx.content.append(node('p','食材与消耗数值暂定'));
+  const lines=[
+   '食材费 '+money(recipe.cost),'自由时间 −'+recipe.hours+' 小时',
+   '能量 −'+recipe.energy,'压力 '+recipe.stress
+  ];
+  if(quote.ok){
+   if(quote.gain)lines.push('厨艺 +'+quote.gain+' XP');
+   if(quote.first)lines.push('首次做成 · 收录菜谱',H.cookingSkillName(quote.skill)+' +'+quote.skillGain+' XP');
+  }
+  for(const line of lines)ctx.content.append(node('p',line));
+  const status=node('p',quote.ok?'':blockedText[quote.reason]||'当前无法练习。');
+  status.setAttribute('role','status');
+  ctx.content.append(status);
+  ctx.button('确认',button=>{
+   button.disabled=true;
+   const result=H.confirm(state,'cooking',expected,opts());
+   if(result.ok){
+    render();
+    if(result.receipt.first)cookingResult(result.receipt,back);
+    else{
+     const done=panel(recipe.name,cookingArt+'detail.webp',back);
+     done.content.closest('.hobby-overlay').classList.add('cooking-confirm');
+     done.content.append(node('p',result.receipt.xp?'厨艺 +'+result.receipt.xp+' XP':'已完成烹饪。'));
+     done.button('返回',back,true);
+    }
+   }else{
+    status.textContent=blockedText[result.reason]||'当前无法练习。';
+    if(result.reason==='save')button.disabled=false;
+   }
+  },true,!quote.ok);
+ }
+ function cookingResult(receipt,back){
+  const ctx=panel('首次做成 · '+receipt.dish,cookingArt+receipt.recipe+'.webp',back);
+  const section=ctx.content.closest('.hobby-overlay');
+  section.classList.add('cooking-result');
+  const art=section.querySelector('.hobby-scene img');
+  art.alt='首次做成 '+receipt.dish+'。恭喜解锁新菜谱！已加入我的菜谱。';
+  ctx.content.replaceChildren(node('p','厨艺 +'+receipt.xp+' XP'),
+   node('p',H.cookingSkillName(receipt.skill)+' +'+receipt.skillGain+' XP'));
+  ctx.button('继续',back,true).focus({preventScroll:true});
+ }
+ function cookbook(back){
+  const ctx=panel('我的菜谱',cookingArt+'detail.webp',back);
+  ctx.content.closest('.hobby-overlay').classList.add('cooking-confirm');
+  const completed=H.cookingCollection(state);
+  if(!completed.length)ctx.content.append(node('p','首次做成后，菜谱会收录到这里。'));
+  for(const entry of completed)ctx.button(entry.name,()=>cookingConfirm(entry,()=>cookbook(back)));
+ }
  function detail(id,notice='',returnToCareer=null){
+  if(id==='cooking')return cooking();
   if(!state||!H.activities[id])return;
   const a=H.activities[id],back=returnToCareer||(()=>menu(a.kind));
   if(id==='fitness')return fitnessDetail(back,notice);

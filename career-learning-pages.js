@@ -85,7 +85,37 @@
   p.button('返回学习',learning).classList.add('career-back');
   EducationPainted.routes(p.section,elRoomArtwork());
  }
- function hobbies(){const p=panel('个人爱好','hobbies',learning),list=node('div',null,'career-list career-hobby-grid');p.section.classList.add('career-hobby-menu');const paper=p.section.querySelector('.career-paper'),heading=node('div',null,'career-skills-heading');heading.append(p.content.querySelector('header'),p.content.querySelector('h1'));paper.prepend(heading);paper.querySelector('.career-scene img').src='assets/learning-redraw/hobbies.webp';p.content.append(list);for(const id of H.hobbies){const a=H.activities[id],xp=H.xp(state,id);p.choice(list,a.name,'Lv.'+H.level(xp)+(xp>=800?' · 已满级':''),(id==='fitness'?'assets/hobby-review/':'assets/learning-redraw/')+id+'.webp',()=>{close();HobbyPages.detail(id);});const arrow=node('span','›','career-skills-arrow');arrow.setAttribute('aria-hidden','true');list.lastElementChild.append(arrow);}p.button('返回学习',learning).classList.add('career-back');const role=R.role(state.job)==='barista'?'barista':window.SchoolCareer?.working(state)?'teacher':window.HospitalCareers?.roleFor(state.job)==='doctor'?'doctor':null;if(role)SkillCardArt.hobbyOverview(p,role,heading,list);}
+ function chefHobbies(){
+  const p=panel('兴趣爱好','chef-profile',learning,state.month,true);
+  p.section.classList.add('cooking-art-page','cooking-overview');
+  p.section.querySelector('.career-scene').remove();
+  const art=node('img');
+  art.src='assets/hobbies/cooking/overview.webp';
+  art.width=941;
+  art.height=1672;
+  art.alt='';
+  p.content.replaceChildren(art);
+  const back=p.button('',learning);
+  back.className='cooking-back';
+  back.setAttribute('aria-label','返回学习');
+  const positions=[28.1,38.8,47.2,55.4,63.8,71.5,79.5,87.7];
+  const ids=['cooking','tasting','baking','photography','drawing','personalReading','gardening','fitness'];
+  ids.forEach((id,index)=>{
+   const a=H.activities[id],level=id==='cooking'?H.cookingLevel(state):H.level(H.xp(state,id));
+   const b=p.button('',()=>{close();HobbyPages.detail(id);});
+   b.className='cooking-overview-choice';
+   b.style.top=positions[index]+'%';
+   b.style.height=(index===0?'10':'7.6')+'%';
+   b.setAttribute('aria-label',a.name+' · Lv.'+level);
+   if(level)b.append(node('span','Lv.'+level+' ›'));
+  });
+  back.focus({preventScroll:true});
+ }
+ function hobbies(){if(chefStage()!==-1)return chefHobbies();const p=panel('个人爱好','hobbies',learning),list=node('div',null,'career-list career-hobby-grid');p.section.classList.add('career-hobby-menu');const paper=p.section.querySelector('.career-paper'),heading=node('div',null,'career-skills-heading');heading.append(p.content.querySelector('header'),p.content.querySelector('h1'));paper.prepend(heading);paper.querySelector('.career-scene img').src='assets/learning-redraw/hobbies.webp';p.content.append(list);for(const id of H.hobbies){const a=H.activities[id],xp=H.xp(state,id);p.choice(list,a.name,'Lv.'+H.level(xp)+(xp>=800?' · 已满级':''),(id==='fitness'?'assets/hobby-review/':'assets/learning-redraw/')+id+'.webp',()=>{close();HobbyPages.detail(id);});const arrow=node('span','›','career-skills-arrow');arrow.setAttribute('aria-hidden','true');list.lastElementChild.append(arrow);}p.button('返回学习',learning).classList.add('career-back');const role=R.role(state.job)==='barista'?'barista':window.SchoolCareer?.working(state)?'teacher':window.HospitalCareers?.roleFor(state.job)==='doctor'?'doctor':null;if(role)SkillCardArt.hobbyOverview(p,role,heading,list);
+  const cooking=p.button('厨艺 · Lv.'+H.cookingLevel(state)+' →',()=>{close();HobbyPages.detail('cooking');});
+  cooking.className='cooking-shared-entry';
+  if(role)paper.append(cooking);
+ }
  const hospitalSkillTopics={
   nurse:[
    ['病情观察','监测生命体征，识别变化并及时汇报。'],
@@ -470,7 +500,15 @@
     const required=requirements[skill.id];
     if(required)p.row(box,skill.name,'要求 Lv.'+required,chefLevel(skill.id)>=required);
    }
-   if(index===2)box.append(node('p','三项满级后可竞聘主厨。'));
+   if(index===2){
+    const cookingLevel=H.cookingLevel(state),recipes=H.cookingCollection(state).length;
+    p.row(box,'厨艺 Lv.5','当前 Lv.'+cookingLevel,cookingLevel===5);
+    p.row(box,'五道菜全部收录',recipes+' / '+H.recipes.length,recipes===H.recipes.length);
+    const ready=chefStage()===2&&!state.retired&&!state.unemployedMonths&&
+     Object.entries(requirements).every(([skill,required])=>chefLevel(skill)>=required)&&
+     cookingLevel===5&&recipes===H.recipes.length;
+    box.append(node('p',ready?'已取得主厨竞聘资格。':'副主厨须满足以上全部条件，方可竞聘主厨。'));
+   }
   });
  }
  function chefCareer(){

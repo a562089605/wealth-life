@@ -2,6 +2,7 @@
 (function(root){'use strict';
  const thresholds=[0,50,150,300,500,800],clamp=n=>Math.max(0,Math.min(100,n));
  const activities={
+  cooking:{name:'厨艺',kind:'recipe'},
   tasting:{name:'咖啡品鉴',kind:'hobby',cost:30,hours:2,energy:1,xp:10,happiness:4,stress:-4,art:'coffee-tasting-10xp-confirmed',action:'参加品鉴',description:'尝试不同的咖啡，认识香气、酸甜与口感。'},
   baking:{name:'烘焙',kind:'hobby',cost:45,hours:3,energy:2,xp:10,happiness:4,stress:-4,art:'baking-confirmed',action:'开始烘焙',description:'亲手制作饼干、蛋糕或面包，享受揉面与烘烤的乐趣。'},
   photography:{name:'摄影',kind:'hobby',cost:20,hours:2,energy:1,xp:10,happiness:4,stress:-4,art:'photography-confirmed',action:'开始摄影',description:'记录咖啡、甜点与街景，发现光线与构图的乐趣。'},
@@ -12,6 +13,21 @@
   latte:{name:'拉花',kind:'specialist',cost:40,hours:2,energy:2,xp:10,happiness:0,stress:0,art:'latte-art-confirmed',action:'开始练习',description:'练习奶泡与注奶，让一杯咖啡开出心形。'},
   pourOver:{name:'手冲咖啡',kind:'specialist',cost:35,hours:2,energy:2,xp:10,happiness:0,stress:0,art:'pour-over-confirmed',action:'开始练习',description:'练习研磨、水温与注水，找到一杯咖啡的好风味。'}
  };
+ // Proposed per-attempt costs and effects for the local review.
+ const recipes=[
+  {id:'egg',name:'蒸水蛋',cost:4,hours:1,energy:2,stress:-3,skill:'cooking'},
+  {id:'loofah',name:'蒜蓉蒸丝瓜',cost:5,hours:1,energy:2,stress:-3,skill:'prep'},
+  {id:'beef',name:'西芹炒牛肉',cost:9,hours:2,energy:3,stress:-3,skill:'prep'},
+  {id:'fish',name:'清蒸鲈鱼',cost:12,hours:2,energy:3,stress:-3,skill:'cooking'},
+  {id:'chicken',name:'白切鸡',cost:14,hours:3,energy:4,stress:-3,skill:'cooking'}
+ ];
+ const cookingXP=s=>Math.max(0,Math.min(500,Math.floor(xp(s,'cooking')/10)*10));
+ const cookingLevel=s=>Math.floor(cookingXP(s)/100);
+ function cookingCollection(s){
+  const completed=new Set((s.hobbyLearning?.receipts||[]).filter(r=>r.activity==='cooking'&&r.first).map(r=>r.recipe));
+  return recipes.filter(recipe=>completed.has(recipe.id));
+ }
+ const cookingSkillName=id=>id==='prep'?'备料与刀工':'烹饪技法';
  const hobbies=Object.keys(activities).filter(id=>activities[id].kind==='hobby');
  const contactHobbies=['tasting','baking','photography','drawing','personalReading'];
  const hobbyByName=name=>hobbies.find(id=>activities[id].name===name);
@@ -23,23 +39,43 @@
   const legacy=a?.kind==='hobby'?s.hobbyXP?.[a.name]:0;return Number.isFinite(legacy)&&legacy>=0?legacy:0;
  }
  const hours=s=>(s.hobbyLearning?.receipts||[]).filter(r=>r.month===s.month).reduce((n,r)=>n+r.hours,0);
- const token=(s,id)=>JSON.stringify([s.month,id,s.hobbyLearning?.sequence||0,xp(s,id)]);
- function quote(s,id,{free=0,reserve=0,recovery=false}={}){const a=activities[id],fail=reason=>({ok:false,reason});
-  if(!a)return fail('activity');const experience=xp(s,id);if(experience>=800&&!a.repeatAtMax)return fail('max');
+ const token=(s,id,recipe)=>JSON.stringify([s.month,id,s.hobbyLearning?.sequence||0,xp(s,id),...(id==='cooking'?[recipe]:[])]);
+ function quote(s,id,{free=0,reserve=0,recovery=false,recipe}={}){let a=activities[id];const fail=reason=>({ok:false,reason});
+  if(!a)return fail('activity');
+  let cooking;
+  if(id==='cooking'){
+   const idx=recipes.findIndex(entry=>entry.id===recipe),lv=cookingLevel(s);
+   if(idx<0||idx>lv)return fail('activity');
+   const item=recipes[idx],first=lv===idx&&cookingXP(s)%100>=80;
+   const xpGain=idx<lv?0:first?100-cookingXP(s)%100:10;
+   const skillXP=Math.max(0,Math.min(500,Math.floor(Number(s.chefCareer?.xp?.[item.skill])||0)));
+   cooking={recipe:item.id,dish:item.name,skill:item.skill,first,skillXP,
+    skillGain:first?Math.min(10,500-skillXP):0,gain:xpGain};
+   a={...a,kind:'hobby',cost:item.cost,hours:item.hours,energy:item.energy,stress:item.stress,happiness:0};
+  }
+  const experience=xp(s,id);
+  if(id!=='cooking'&&experience>=800&&!a.repeatAtMax)return fail('max');
   const effects=id==='fitness'?fitnessEffects(level(experience)):{};
   if(recovery||!Number.isFinite(s.health)||s.health<30)return fail('recovery');
   if(!Number.isFinite(s.cash)||s.cash<a.cost)return fail('funds');
   if(!Number.isFinite(free)||free<a.hours||free-a.hours<reserve)return fail('time');
   if(!Number.isFinite(s.energy)||s.energy<(effects.energy??a.energy))return fail('energy');
-  return {ok:true,...a,...effects,id,gain:Math.max(0,Math.min(a.xp,800-experience))};
+  return {ok:true,...a,...effects,id,gain:Math.max(0,Math.min(a.xp,800-experience)),...cooking};
  }
- function confirm(s,id,expected,opts){if(expected!==token(s,id))return {ok:false,reason:'stale'};const q=quote(s,id,opts);if(!q.ok)return q;
+ function confirm(s,id,expected,opts){if(expected!==token(s,id,opts?.recipe))return {ok:false,reason:'stale'};const q=quote(s,id,opts);if(!q.ok)return q;
   if(typeof opts?.save!=='function')return {ok:false,reason:'save'};
   const before=copy(s);try{const d=s.hobbyLearning??={version:1,xp:{},sequence:0,receipts:[]};
    const receipt={id:'hobby-learning-'+(++d.sequence),activity:id,name:q.name,kind:q.kind,month:s.month,cost:q.cost,hours:q.hours,energy:q.energy,xp:q.gain};
-   d.xp[id]=xp(s,id)+q.gain;s.cash=Math.round((s.cash-q.cost)*100)/100;s.energy=clamp(s.energy-q.energy);
+   if(id==='cooking'){
+    Object.assign(receipt,{recipe:q.recipe,dish:q.dish,first:q.first,skill:q.skill,skillGain:q.skillGain});
+    if(q.skillGain){
+     const chef=s.chefCareer??={};
+     (chef.xp??={})[q.skill]=q.skillXP+q.skillGain;
+    }
+   }
+   d.xp[id]=(id==='cooking'?cookingXP(s):xp(s,id))+q.gain;s.cash=Math.round((s.cash-q.cost)*100)/100;s.energy=clamp(s.energy-q.energy);
    s.happiness=clamp(s.happiness+q.happiness);s.stress=clamp(s.stress+q.stress);if(q.health)s.health=clamp(s.health+q.health);d.receipts.push(receipt);
-   (s.financeLedger??=[]).push({id:receipt.id,kind:q.kind==='hobby'?'hobbyPractice':'specialistPractice',hobby:q.name,month:s.month,amount:q.cost});
+   (s.financeLedger??=[]).push({id:receipt.id,kind:q.kind==='hobby'?'hobbyPractice':'specialistPractice',hobby:q.name,month:s.month,amount:q.cost,...(q.dish?{dish:q.dish}:{})});
    if(opts.save()===false)throw Error('save');return {ok:true,receipt};
   }catch(e){for(const k of Object.keys(s))delete s[k];Object.assign(s,before);return {ok:false,reason:'save'};}
  }
@@ -61,5 +97,5 @@
   const old=p.interests??p.hobbies,names=Array.isArray(old)?old:typeof old==='string'?[old]:old&&typeof old==='object'?Object.keys(old):Object.keys(p.hobbyXP||{});
   return names.filter(n=>typeof n==='string').map(name=>{const n=p.hobbyXP?.[name],stored=old&&!Array.isArray(old)&&typeof old==='object'?old[name]:null;return {name,xp:Number.isFinite(n)?n:null,level:Number.isFinite(n)?Math.floor(n/100):Number.isFinite(stored)?stored:null};});
  }
- const api={activities,hobbies,hobbyByName,thresholds,level,fitnessEffects,xp,hours,token,quote,confirm,generate,syncNewContacts,interestRows};root.HobbyLearning=api;if(typeof module!=='undefined')module.exports=api;
+ const api={recipes,cookingXP,cookingLevel,cookingCollection,cookingSkillName,activities,hobbies,hobbyByName,thresholds,level,fitnessEffects,xp,hours,token,quote,confirm,generate,syncNewContacts,interestRows};root.HobbyLearning=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
