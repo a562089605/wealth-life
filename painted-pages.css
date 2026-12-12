@@ -9,6 +9,15 @@
 .painted-image{display:block;width:100%;height:auto}
 .painted-canvas .painted-hotspot{position:absolute;z-index:3;min-height:44px;margin:0;padding:0;border:0;border-radius:18px;background:transparent;color:transparent;box-shadow:none;font-size:0;cursor:pointer}
 .painted-hotspot:disabled{cursor:default;background:#f5eddd66!important}
+.painted-canvas.rest [data-painted="rest-confirm"]:disabled{
+ min-height:0!important;
+ opacity:1!important;
+ padding:0 5px;
+ border:1px solid #b8aa62;
+ background:#efe4b7!important;
+ color:#685729;
+ font:700 clamp(12px,3.5cqw,17px)/1.2 system-ui,sans-serif;
+}
 .painted-hotspot:focus-visible{outline:3px solid #315f45;outline-offset:2px;background:#fff1a033!important}
 .painted-value,.painted-preview-cover{position:absolute;z-index:2;display:flex;align-items:center;justify-content:center;border-radius:6px;background:#faf2db;color:#123d29;font-size:clamp(16px,6vw,44px);font-weight:750;line-height:1;white-space:nowrap}
 .painted-caption,.painted-date{font-size:clamp(10px,3vw,24px);font-weight:600}

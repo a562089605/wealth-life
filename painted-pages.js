@@ -168,13 +168,12 @@
    html+='<img class="painted-approved-scene painted-scene-'+approvedScene+'" src="'+artFolder+approvedScene+'.webp" alt="">';
   }
   if(page==='rest'){
-   const missing=restMissing();restQuote={cycle:state.month,count:monthlyRest().entries.length};
+   const missing=restMissing(),blockedLabel=missing.join('；').replace('不足4h','不足 4 小时');restQuote={cycle:state.month,count:monthlyRest().entries.length};
    html+=stats(page,teacherRest)
     +button('room','返回房屋',teacherRest?'left:4%;top:3.9%;width:24%;height:3.6%':'left:3%;top:2.2%;width:25%;height:4%')
-    +button('rest-confirm','确认休息4小时',teacherRest?'left:11.6%;top:86.6%;width:76.6%;height:5.6%':'left:11%;top:84.7%;width:78%;height:5%',!!missing.length)
+    +button('rest-confirm',blockedLabel||'确认休息4小时',teacherRest?'left:11.6%;top:86.6%;width:76.6%;height:5.6%':'left:11%;top:84.7%;width:78%;height:5%',!!missing.length)
     +button('room','返回房屋',teacherRest?'left:11.6%;top:92.9%;width:76.6%;height:5.3%':'left:11%;top:90.5%;width:78%;height:5%');
    if(!teacherRest)html+='<div class="painted-preview-cover" style="left:30%;top:96%;width:40%;height:2.5%"></div>';
-   if(missing.length)html+='<div class="painted-alert" role="status">'+esc(missing.join('；'))+'</div>';
   }else if(page==='life'){
    html+=patch(townCalendar(),'','painted-date')+stats(page);
    billQuote=livingBillQuote();const q=billQuote,paid=paymentReceipt();
