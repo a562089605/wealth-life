@@ -403,32 +403,57 @@
   returnButton.focus({preventScroll:true});
  }
  function chefSkillDetail(skill,back){
-  const p=chefSheet(skill.name,back,'返回职业技能');
-  p.section.classList.add('chef-detail-sheet');
-  const xp=chefXP(skill.id),level=chefLevel(skill.id);
-  const progress=p.box('当前进度');
-  p.row(progress,'Lv.'+level,level===5?'500 XP · 已满级':(xp%100)+' / 100 XP');
-  const gauge=node('progress');
-  gauge.max=100;
-  gauge.value=level===5?100:xp%100;
-  gauge.setAttribute('aria-label','本级技能进度');
-  progress.append(gauge);
-  if(level<5)p.row(progress,'累计 '+xp+' XP','下一级 Lv.'+(level+1));
-
-  const requirements=p.box('晋升要求');
+  const p=panel(skill.name,'chef-profile',back,state.month,true);
+  p.section.classList.add('career-chef','chef-approved-skills','chef-approved-detail');
+  p.section.querySelector('.career-scene').remove();
+  const xp=chefXP(skill.id),level=chefLevel(skill.id),maxed=level===5;
+  const levelXP=maxed?100:xp%100;
+  const progress=maxed?'500 XP · 已满级':levelXP+' / 100 XP';
   const stage=chefStage();
   const index=chefRequirements.findIndex((entry,idx)=>idx>=stage&&entry[skill.id]);
-  if(index!==-1){
-   const target=chefRequirements[index][skill.id];
-   requirements.append(node('strong',chefTransition(index)));
-   p.row(requirements,'要求 Lv.'+target,index>stage?'后续岗位':level>=target?'已达标':'尚未达标',level>=target);
-  }else{
-   requirements.append(node('p','已任主厨。'));
-  }
-  p.button('查看全部晋升条件 →',()=>chefPromotion(()=>chefSkillDetail(skill,back),'返回'+skill.name),{parent:requirements});
+  const target=chefRequirements[index]?.[skill.id];
+  const status=index>stage?'后续岗位':level>=target?'已达标':'尚未达标';
 
-  const source=p.box('经验来源');
-  source.append(node('strong',skill.source),node('p',skill.description));
+  const art=node('img');
+  art.src='assets/career/restaurant/chef-detail-'+skill.id+'.webp';
+  art.width=941;
+  art.height=skill.id==='management'?1670:1672;
+  art.alt='';
+  const summary=node('div',null,'chef-detail-summary');
+  summary.append(node('p','主厨路线 · '+state.job),
+   node('p','当前进度 · Lv.'+level+' · '+progress),
+   node('p',target?chefTransition(index)+' · 要求 Lv.'+target+' · '+status:'已任主厨。'),
+   node('p','经验来源 · '+skill.source+'。'+skill.description));
+  p.content.replaceChildren(art,summary);
+  const addLabel=(text,part)=>p.content.append(node('span',text,'chef-detail-value chef-detail-'+part));
+  if(stage>0)addLabel('主厨路线 · '+state.job,'role');
+  if(level>0){
+   addLabel('Lv.'+level,'level');
+   addLabel(maxed?'已满级':'下一级 Lv.'+(level+1),'next');
+  }
+  if(xp>0){
+   addLabel(progress,'xp');
+   const fill=node('span',null,'chef-detail-fill');
+   fill.style.width=(60*levelXP/100)+'%';
+   fill.setAttribute('aria-hidden','true');
+   p.content.append(fill);
+  }
+  const openingIndex=skill.id==='management'?1:0;
+  if(index!==openingIndex){
+   addLabel(target?chefTransition(index):'已任主厨','transition');
+   addLabel(target?'要求 Lv.'+target:'—','target');
+  }
+  if(index!==openingIndex||status!==(openingIndex===1?'后续岗位':'尚未达标')){
+   addLabel(target?status:'—','status');
+  }
+
+  const returnButton=p.button('',back);
+  returnButton.className='chef-art-back';
+  returnButton.setAttribute('aria-label','← 返回职业技能');
+  const promotion=p.button('',()=>chefPromotion(()=>chefSkillDetail(skill,back),'返回'+skill.name));
+  promotion.className='chef-detail-promotion';
+  promotion.setAttribute('aria-label','查看全部晋升条件 →');
+  returnButton.focus({preventScroll:true});
  }
  function chefPromotion(back=career,backLabel='返回我的职业'){
   const p=chefSheet('晋升条件',back,backLabel);

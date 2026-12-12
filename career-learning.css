@@ -2212,14 +2212,6 @@ body:has(#roomView:not([hidden])) .cafe-equity-purchase.career-overlay.career-fi
 .chef-skill-icon[data-skill="prep"] {--skill-art-y:44%;}
 .chef-skill-icon[data-skill="cooking"] {--skill-art-y:68%;}
 .chef-skill-icon[data-skill="management"] {--skill-art-y:91%;}
-.chef-detail-sheet .career-panel h2 {
- width:max-content;
- margin-inline:auto;
- padding:2px 12px;
- border-radius:999px;
- background:#616831;
- color:#fff9e8;
-}
 .chef-promotion-sheet .career-panel {position:relative;padding-left:83px;}
 .chef-promotion-sheet .chef-skill-icon {
  position:absolute;
@@ -2264,3 +2256,38 @@ body:has(#roomView:not([hidden])) .cafe-equity-purchase.career-overlay.career-fi
 .chef-art-xp {top:11%;right:3.4%;width:16.7%;height:21%;border-radius:999px;font-size:5cqw;}
 .chef-art-role {top:21.3%;left:51.2%;width:45%;height:4.7%;border-radius:999px;font-size:4.4cqw;}
 .chef-art-label {inset:8% 6%;border-radius:999px;background:#fff0d7;font-size:4.5cqw;}
+
+.chef-detail-summary {
+ position:absolute;
+ width:1px;
+ height:1px;
+ overflow:hidden;
+ clip-path:inset(50%);
+ white-space:nowrap;
+}
+.chef-approved-detail .chef-detail-promotion {
+ left:32%;
+ top:71%;
+ width:54%;
+ height:5.6%;
+ border-radius:5cqw;
+}
+.chef-detail-value {
+ position:absolute;
+ display:grid;
+ place-items:center;
+ color:#432718;
+ background:#fff0d6;
+ border-radius:999px;
+ font-size:5cqw;
+ white-space:nowrap;
+ pointer-events:none;
+}
+.chef-detail-role {left:51%;top:21.4%;width:45.4%;height:4.9%;background:#fac5aa;font:4.4cqw WealthHand,sans-serif;}
+.chef-detail-level {left:6%;top:43.2%;width:21.5%;height:6.8%;background:#fac5aa;font-size:8cqw;font-weight:bold;}
+.chef-detail-xp {left:47.5%;top:41.5%;width:30%;height:3.3%;font-weight:bold;}
+.chef-detail-next {left:47.5%;top:48.8%;width:30.5%;height:2.9%;background:#ffdfa0;}
+.chef-detail-fill {position:absolute;left:33.4%;top:45.7%;height:1.8%;border-radius:999px;background:#83914b;}
+.chef-detail-transition {left:30%;top:60.5%;width:57%;height:4%;font:6.2cqw WealthHand,sans-serif;}
+.chef-detail-target {left:52.5%;top:66.3%;width:21%;height:3.7%;background:#fac5aa;font-size:4.2cqw;}
+.chef-detail-status {left:74.3%;top:66.3%;width:22%;height:3.7%;background:#9b4126;color:#fff7e5;font-size:4.2cqw;}
