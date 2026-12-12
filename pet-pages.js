@@ -156,6 +156,7 @@
   if(!p||!q)return openOverview();
   const ctx=panel('宠物保险'),held=q.held,paper=plain(ctx,'宠物保险'),id=q.species;
   paper.classList.add('pet-policy-paper');
+  if(id!=='dog')paper.classList.add('pet-policy-gold');
   const art=textNode('img','','pet-policy-art');
   art.src='assets/pets/insurance-review/'+id+'.webp';
   art.alt='';
@@ -200,7 +201,7 @@
   button.classList.add('pet-policy-action');
   action(ctx,paper,'返回宠物资料',()=>openDetail(index)).classList.add('pet-policy-back');
   const painting=insurancePaintings[id];
-  if(painting&&!held&&q.monthly===painting.fee&&q.due===painting.fee&&state.cash>=q.due){
+  if(id==='dog'&&painting&&!held&&q.monthly===painting.fee&&q.due===painting.fee&&state.cash>=q.due){
    const url='assets/pets/insurance-review/'+id+'-card-20261209.webp';
    const cardArt=new Image();
    cardArt.onload=()=>{
