@@ -25,10 +25,10 @@
   }
   return node;
  }
- function stage(parent,id,[width,height]){
+ function stage(parent,id,[width,height],folder='skill-cards-confirmed'){
   const frame=document.createElement('div'),img=document.createElement('img');
   frame.className='skill-art-stage';
-  img.src='assets/skill-cards-confirmed/'+id+'.webp';
+  img.src='assets/'+folder+'/'+id+'.webp';
   img.width=width;
   img.height=height;
   img.alt='';
@@ -107,5 +107,54 @@
   paper.querySelector('.hobby-scene').hidden=true;
   back.focus({preventScroll:true});
  }
- window.SkillCardArt={overview,detail};
+ function hobbyOverview(p,role,heading,list){
+  const size=[852,1846],rows=[491,678,860,1046,1228,1403,1590];
+  const levels=[543,731,916,1104,1278,1457,1644];
+  const recommended={barista:[0,1],teacher:[3,4],doctor:[6]}[role];
+  const paper=p.content.parentElement;
+  const frame=stage(paper,'hobby-'+role,size,'hobby-cards-confirmed');
+  p.section.classList.add('skill-confirmed-overview','hobby-confirmed-overview');
+  const header=heading.querySelector('header'),back=header.querySelector('button');
+  field(frame,header.lastElementChild.textContent,[495,346,290,49],size,'skill-art-date');
+  back.textContent='← 返回学习';
+  control(frame,back,[42,25,338,99],size,'← 返回学习');
+  [...list.children].forEach((button,index)=>{
+   const status=button.querySelector('small').textContent;
+   if(recommended.includes(index))button.setAttribute('aria-label',button.querySelector('strong').textContent+' '+status+' 推荐');
+   field(frame,status.split(' · ')[0],[667,levels[index],134,61],size,'skill-art-badge');
+   control(frame,button,[16,rows[index],820,170],size);
+  });
+  paper.querySelector('.career-scene').hidden=true;
+  heading.hidden=true;
+  p.content.hidden=true;
+  back.focus({preventScroll:true});
+ }
+ function hobbyDetail(ctx,id,data){
+  const {content}=ctx,paper=content.parentElement,section=paper.parentElement;
+  const fitness=id==='fitness',size=[948,1660];
+  section.classList.remove('fitness-illustrated','hobby-latte-card','hobby-crayon-card','personal-hobby-card');
+  section.classList.add('skill-confirmed-detail','hobby-confirmed-detail');
+  const frame=stage(paper,id,size,'hobby-cards-confirmed');
+  const header=paper.querySelector('header');
+  const back=fitness?content.querySelector('.fitness-back'):header.querySelector('button');
+  back.textContent='← 返回个人爱好';
+  control(frame,back,[33,25,407,105],size,'← 返回个人爱好');
+  field(frame,'Lv.'+data.level,[64,654,222,119],size,'skill-art-level');
+  field(frame,data.progress,[332,647,546,62],size,'skill-art-xp');
+  const track=content.querySelector('progress')||document.createElement('progress');
+  if(!track.isConnected){track.max=1;track.value=1;track.setAttribute('aria-label','当前等级经验');}
+  frame.append(place(track,[338,720,537,28],size,'skill-art-track'));
+  field(frame,data.xp,[677,1228,198,63],size,'hobby-art-value');
+  if(fitness){
+   field(frame,'−'+data.energy,[725,1034,112,58],size,'hobby-art-value');
+   field(frame,'+'+data.health,[569,1280,104,60],size,'hobby-art-value');
+   const hint=content.querySelector('.fitness-milestone');
+   field(frame,hint.textContent,[240,1417,466,52],size,'hobby-art-milestone');
+  }
+  control(frame,content.querySelector('.hobby-primary'),fitness?[219,1481,508,133]:[219,1450,508,133],size,data.action);
+  if(header)header.hidden=true;
+  paper.querySelector('.hobby-scene').hidden=true;
+  back.focus({preventScroll:true});
+ }
+ window.SkillCardArt={overview,detail,hobbyOverview,hobbyDetail};
 })();

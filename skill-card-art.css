@@ -76,3 +76,19 @@
  font:700 4.3cqw/1 system-ui,sans-serif;
 }
 .skill-art-allowance {font:700 3.6cqw/1 system-ui,sans-serif}
+.hobby-confirmed-detail.hobby-overlay {display:flex;align-items:flex-start;padding:10px}
+.hobby-confirmed-detail .hobby-paper {min-height:0;margin:auto;overflow:hidden}
+.hobby-confirmed-detail .hobby-content {
+ display:grid;position:relative;inset:auto;gap:3px;padding:4px 9px 8px;margin:0;max-height:none;overflow:visible;
+}
+.hobby-confirmed-detail .hobby-content :is(.hobby-level,.hobby-stats,.fitness-field) {
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+}
+.hobby-confirmed-detail .hobby-resources,.hobby-confirmed-detail .hobby-message,.hobby-confirmed-detail .fitness-status {
+ position:static;margin:0;text-align:center;font-size:12px;color:#56371e;
+}
+.hobby-confirmed-detail :is(.hobby-message,.fitness-status):empty {display:none}
+.hobby-confirmed-detail .skill-art-stage .skill-art-control.hobby-primary {min-height:0}
+.hobby-art-value {font:750 5cqw/1 system-ui,sans-serif}
+.hobby-art-milestone {font:700 3.4cqw/1.08 system-ui,sans-serif}
+.hobby-confirmed-overview .skill-art-badge {font:750 italic 4.7cqw/1 system-ui,sans-serif}

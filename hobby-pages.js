@@ -109,6 +109,8 @@
    render();fitnessDetail(back,'本次训练已保存。');
   },true,!q.ok);
   train.classList.add('fitness-train');
+  SkillCardArt.hobbyDetail(ctx,id,{level:lv,progress:maxed?'800 XP · 已满级':(xp-start)+' / '+(end-start)+' XP',
+   xp:maxed?'已满级':'+'+Math.min(a.xp,H.thresholds[5]-xp)+' XP',energy:effects.energy,health:effects.health,action:a.action});
  }
  function detail(id,notice='',returnToCareer=null){
   if(!state||!H.activities[id])return;
@@ -153,6 +155,8 @@
    });
    ctx.content.tabIndex=0;
    ctx.content.setAttribute('aria-label',a.name+'练习，可上下滑动');
+   SkillCardArt.hobbyDetail(ctx,id,{level:lv,progress:n>=800?'已满级':progress.querySelector('span').textContent,
+    xp:stats[3][1],action:a.action});
   }else{const paper=ctx.content.parentElement,header=ctx.content.querySelector('header'),title=ctx.content.querySelector('h1');header.append(title,node('span','练习档案','hobby-file-label'));paper.prepend(header);
    const level=ctx.content.querySelector('.hobby-level');level.prepend(node('span','当前等级','hobby-level-label'));
    const grid=ctx.content.querySelector('.hobby-stats'),caption=node('h2','本次练习','hobby-practice-heading');grid.before(caption);
