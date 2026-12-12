@@ -295,22 +295,37 @@
   focusFirst(ctx);
  }
  function openClean(index){const p=state.pets?.[index],c=p&&cfg(p);if(!c)return openDetail(index);const ctx=panel(c.name+'清洁护理'),paper=plain(ctx,'清洁护理'),id=spec(p),rules=PET_CARE_RULES[id],recovery=isRecoveryMonth(state),count=state.petCareCoupons||0,ready=due(p,'Clean').length>0;
-  paper.classList.add('pet-coupon-paper');
+  paper.classList.add('pet-coupon-paper','pet-cleaning-card');
   const heading=textNode('header',null,'pet-coupon-heading');
   heading.append(paper.querySelector('h2'),textNode('p',calendar(state.month),'pet-coupon-date'));
+  const back=action(ctx,heading,'←',()=>openDetail(index));
+  back.className='pet-cleaning-back';
+  back.setAttribute('aria-label','返回宠物资料');
+  heading.prepend(back);
   paper.prepend(heading);
+  if(id==='dog'){
+   const banner=textNode('img',null,'pet-cleaning-banner');
+   banner.src='assets/pets/clean-care-corgi-banner.webp';
+   banner.alt='';
+   paper.append(banner);
+  }
   const identity=textNode('div',null,'pet-coupon-identity');
-  const photo=textNode('span',null,'pet-coupon-thumb'+(id==='dog'?' pet-coupon-art':''));
   const cleanArt=method=>'assets/pets/clean-care-a-'+method+'.webp';
-  photo.style.backgroundImage='url("'+(id==='dog'?cleanArt('portrait'):asset('clean-'+id))+'")';
   const petInfo=textNode('div');
   petInfo.append(textNode('strong',petName(p)+' · '+c.name),
    textNode('p',ready?'护理已到期':'下次清洁：'+calendar(preview().pets[index].care?.nextClean)));
-  identity.append(photo,petInfo);
+  if(id!=='dog'){
+   const photo=textNode('span',null,'pet-coupon-thumb');
+   photo.style.backgroundImage='url("'+asset('clean-'+id)+'")';
+   identity.append(photo);
+  }
+  identity.append(petInfo);
   paper.append(identity);
   let selected=recovery?'pro':'self';const buttons=[],factor=(state.cpiIndex||100)/100;
   const amount=m=>m==='coupon'?0:roundCash(rules[m]*factor),hours=m=>recovery?0:rules[(m==='coupon'?'pro':m)+'Hours'];
   const label=m=>m==='coupon'?'使用护理券':['dog','cat'].includes(id)?m==='self'?'自己洗澡':'外出洗澡':m==='self'?'自行清洁':'专业清洁';
+  const options=textNode('div',null,'pet-cleaning-options');
+  paper.append(options);
   for(const m of ['self','pro','coupon']){
    const b=textNode('button',null,'pet-coupon-option');
    const mark=textNode('span','○','pet-coupon-radio');
@@ -328,15 +343,15 @@
    b.disabled=m==='self'&&recovery||m==='coupon'&&count<1;
    b.onclick=()=>{if(validPet(ctx,p,index)){selected=m;update();}};
    buttons.push({m,b,mark});
-   paper.append(b);
+   options.append(b);
   }
-  const helper=textNode('p',needsVet(p)?'需要先就医，治疗后再安排护理':ready?'完成护理：健康+20（上限100）':'尚未到期，仅可预览，不提前使用护理券','pet-coupon-helper'),summary=textNode('p',null,'pet-coupon-summary');paper.append(helper,summary);
+  const helper=textNode('p',needsVet(p)?'需要先就医，治疗后再安排护理':ready?'完成护理：健康+20（上限100）':'尚未到期，仅可预览，不提前使用护理券','pet-coupon-helper');options.append(helper);
   const confirm=action(ctx,paper,'确认选择',()=>{if(validPet(ctx,p,index))openCareConfirm(index,'Clean',selected);},!ready||needsVet(p));
   const navigation=textNode('div',null,'pet-coupon-navigation');
   action(ctx,navigation,'返回宠物资料',()=>openDetail(index));
   action(ctx,navigation,'返回我的宠物',openOverview);
   paper.append(navigation);
-  function update(){for(const {m,b,mark}of buttons){b.classList.toggle('selected',m===selected);b.setAttribute('aria-pressed',String(m===selected));mark.textContent=m===selected?'✓':'○';}summary.textContent=label(selected)+' · '+priceText(amount(selected))+' · 自由时间−'+hours(selected)+'小时';confirm.textContent=selected==='coupon'?'确认使用护理券':'确认选择';}update();focusFirst(ctx);
+  function update(){for(const {m,b,mark}of buttons){b.classList.toggle('selected',m===selected);b.setAttribute('aria-pressed',String(m===selected));mark.textContent=m===selected?'✓':'○';}confirm.textContent=selected==='coupon'?'确认使用护理券':'确认选择';}update();focusFirst(ctx);
  }
 
  function openAnnual(index){const p=state.pets?.[index],id=p&&spec(p),rule=PET_CARE_RULES[id];if(!p||!rule)return openDetail(index);

@@ -703,3 +703,32 @@
 .pet-policy-painted button.pet-policy-back { top:89.9%; height:7.2%; }
 .pet-policy-painted button.pet-solid-button:focus:not(:focus-visible) { outline:none; }
 .pet-policy-painted button.pet-solid-button:focus-visible { outline:2px solid #34583c; outline-offset:2px; }
+
+/* Cleaning care follows the monthly pet expenses card. */
+.pet-paper.pet-coupon-paper.pet-cleaning-card {
+ width:min(100%,450px);padding:11px 11px 13px;border:0;border-radius:21px;
+ background:#fff7e5 url("assets/finance/paper.webp") center;color:#1f422d;
+}
+.pet-cleaning-card .pet-coupon-heading {position:relative;margin:0 0 4px;padding:2px 34px;gap:2px}
+.pet-paper.pet-cleaning-card .pet-coupon-heading h2 {font-size:clamp(29px,9vw,42px);gap:4px;color:#102e1e;white-space:nowrap}
+.pet-cleaning-card .pet-cleaning-back {position:absolute;left:2px;top:2px;border:1px solid #b78737;border-radius:50%;background:#fff2cb;color:#225035;width:34px;height:34px;padding:0;font:700 22px/1 sans-serif}
+.pet-cleaning-card .pet-coupon-date {font:550 11px/1.2 system-ui,sans-serif;color:#526041}
+.pet-cleaning-card .pet-cleaning-banner {display:block;width:calc(100% + 22px);max-width:none;margin:0 -11px;height:auto;mask-image:linear-gradient(#000 85%,transparent)}
+.pet-cleaning-card .pet-coupon-identity {display:block;border:0;background:none;text-align:center;padding:1px 0 6px}
+.pet-cleaning-card .pet-coupon-identity:has(.pet-coupon-thumb){display:flex;justify-content:center}
+.pet-cleaning-card .pet-coupon-identity strong{display:inline-block;padding:2px 16px;background:#e7e7ae;border-radius:45% 39% 33% 30% / 45% 50% 40% 50%;font:750 20px/1.1 Georgia,serif}
+.pet-cleaning-card .pet-coupon-identity p{margin:3px auto 0;padding:0;background:none;font:650 12px/1.25 system-ui,sans-serif}
+.pet-cleaning-card .pet-cleaning-options {padding:3px 7px 5px;border:3px double #be954b;border-radius:21px;background:#fff5da}
+.pet-cleaning-card .pet-coupon-option {grid-template-columns:minmax(50px,23%) minmax(0,1fr) 19px;gap:8px;margin:0;border:0;border-radius:0;padding:5px 2px;background:none}
+.pet-cleaning-card .pet-coupon-option + .pet-coupon-option{border-top:1px solid #d7b97d}
+.pet-cleaning-card .pet-coupon-option.selected{background:#f1edc4;padding:5px 2px}
+.pet-cleaning-card .pet-coupon-option:disabled{opacity:.65}
+.pet-cleaning-card .pet-coupon-radio {grid-column:3;grid-row:1;font-size:15px}
+.pet-cleaning-card .pet-coupon-option .pet-coupon-thumb {grid-column:1;grid-row:1;background-size:contain;aspect-ratio:1.65}
+.pet-cleaning-card .pet-coupon-body {grid-column:2;grid-row:1;gap:2px;font:550 12px/1.2 system-ui,sans-serif}
+.pet-cleaning-card .pet-coupon-body strong {font-size:20px}
+.pet-cleaning-card .pet-coupon-body b {width:max-content;max-width:100%;padding:2px 7px;border-radius:8px;background:#e9e9b8;color:#24482e;font-variant-numeric:tabular-nums}
+.pet-cleaning-card .pet-coupon-helper {margin:6px 0 0;font-size:12px;color:#355338}
+.pet-paper.pet-cleaning-card > .pet-solid-button {margin:2px 0 5px;border:2px solid #a76f24;background:linear-gradient(#ffe7a0,#f7ca58);font:750 22px/1.2 WealthHand,serif;min-height:45px}
+.pet-cleaning-card .pet-coupon-navigation {display:flex;justify-content:center;gap:6px}
+.pet-cleaning-card .pet-coupon-navigation .pet-solid-button {width:auto;padding:5px 9px;border-color:#bd954b;font-size:15px}
