@@ -375,20 +375,32 @@
   return p;
  }
  function chefSkillList(back=career,backLabel='返回我的职业'){
-  const p=chefSheet('职业技能',back,backLabel);
+  const title='职业技能';
+  const p=panel(title,'chef-profile',back,state.month,true);
+  p.section.classList.add('career-chef','chef-approved-skills');
+  p.section.querySelector('.career-scene').remove();
+  const art=node('img');
+  art.src='assets/career/restaurant/chef-skills-art.webp';
+  art.width=941;
+  art.height=1672;
+  art.alt='职业技能 · 主厨路线 · '+state.job;
+  p.content.replaceChildren(art);
+  const returnButton=p.button('',back);
+  returnButton.className='chef-art-back';
+  returnButton.setAttribute('aria-label','← '+backLabel);
+  if(backLabel!=='返回我的职业')returnButton.append(node('span','← '+backLabel,'chef-art-label'));
+  if(chefStage()>0)p.content.append(node('span','主厨路线 · '+state.job,'chef-art-role'));
+
   const reopen=()=>chefSkillList(back,backLabel);
   for(const skill of chefSkills){
-   const box=p.box();
-   box.classList.add('chef-skill-card');
-   const button=p.button('',()=>chefSkillDetail(skill,reopen),{parent:box});
-   const icon=node('span',null,'chef-skill-icon');
-   icon.dataset.skill=skill.id;
-   icon.setAttribute('aria-hidden','true');
-   const copy=node('span',null,'chef-skill-copy');
-   copy.append(node('strong',skill.name),node('small','经验来源 · '+skill.source),
-    node('small','用途 · '+skill.purpose));
-   button.append(icon,copy,node('span',chefXP(skill.id)+' XP','chef-skill-xp'));
+   const xp=chefXP(skill.id);
+   const button=p.button('',()=>chefSkillDetail(skill,reopen));
+   button.className='chef-skill-card';
+   button.dataset.skill=skill.id;
+   button.setAttribute('aria-label',skill.name+' · '+xp+' XP。经验来源：'+skill.source+'。用途：'+skill.purpose);
+   if(xp>0)button.append(node('span',xp+' XP','chef-art-xp'));
   }
+  returnButton.focus({preventScroll:true});
  }
  function chefSkillDetail(skill,back){
   const p=chefSheet(skill.name,back,'返回职业技能');
