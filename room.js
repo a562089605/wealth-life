@@ -27,11 +27,12 @@
  function syncRoom(){
   const active=visible&&activeGame();
   document.body.classList.toggle('room-screen',active);
+  document.body.classList.toggle('room-settlement-context',activeGame()&&state.roomLocation==='home');
   let box=el('roomView');
   if(!active){if(box)box.hidden=true;return;}
   if(!box){
    box=document.createElement('section');box.id='roomView';box.setAttribute('aria-label','房屋：本月安排');
-   box.innerHTML='<div class="room-canvas"><img src="assets/confirmed-20261128/room-apartment.webp" width="853" height="1844" alt="温暖的手绘房间：人物坐在绿沙发阅读，柯基在地毯上休息。地毯上的三色柯基旁有宠物入口。"><div class="room-date"><strong id="roomCalendar"></strong><span id="roomHousingTitle">房屋 · 本月安排</span></div><button type="button" class="room-menu" data-room="menu" aria-label="打开游戏菜单">菜单</button><button type="button" class="room-hotspot room-work" data-room="work" aria-label="工作">工作</button><button type="button" class="room-hotspot room-study" data-room="study" aria-label="学习">学习</button><button type="button" class="room-hotspot room-rest" data-room="rest" aria-label="休息">休息</button><button type="button" class="room-hotspot room-life" data-room="life" aria-label="生活">生活</button><button type="button" class="room-hotspot room-relations" data-room="relations" aria-label="关系">关系</button><button type="button" class="room-hotspot room-finance" data-room="finance" aria-label="财务">财务</button><button type="button" class="room-hotspot room-pets" data-room="pets" aria-label="宠物">宠物</button><button type="button" class="room-hotspot room-leave" data-room="leave" aria-label="确认完成，现在出门">确认完成，现在出门</button></div>';
+   box.innerHTML='<div class="room-canvas"><img src="assets/confirmed-20261128/room-apartment.webp" width="853" height="1844" alt="温暖的手绘房间：人物坐在绿沙发阅读，柯基在地毯上休息。地毯上的三色柯基旁有宠物入口。"><div class="room-date"><strong id="roomCalendar"></strong><span id="roomHousingTitle">房屋 · 本月安排</span></div><button type="button" class="room-menu" data-room="menu" aria-label="打开游戏菜单">菜单</button><button type="button" class="room-hotspot room-work" data-room="work" aria-label="工作">工作</button><button type="button" class="room-hotspot room-study" data-room="study" aria-label="学习">学习</button><button type="button" class="room-hotspot room-rest" data-room="rest" aria-label="休息">休息</button><button type="button" class="room-hotspot room-life" data-room="life" aria-label="生活">生活</button><button type="button" class="room-hotspot room-relations" data-room="relations" aria-label="关系">关系</button><button type="button" class="room-hotspot room-finance" data-room="finance" aria-label="财务">财务</button><button type="button" class="room-hotspot room-pets" data-room="pets" aria-label="宠物">宠物</button><div class="room-month-actions"><button type="button" data-room="settle">结算本月</button><button type="button" data-room="leave">现在出门</button></div></div>';
    const stats=document.createElement('dl');
    stats.className='room-status';
    stats.setAttribute('aria-label','当前状态');
@@ -121,11 +122,53 @@
   if(state?.roomLocation!=='home'||townVisible||!activeGame())return;
   visible=true;syncRoom();
  };
- function leaveRoom(allowOverdueClean=false){
+ function confirmRoomSettlement(){
+  if(!activeGame()||state.roomLocation!=='home'||el('roomSettlementConfirm'))return;
+  const owner=state,month=state.month,activeSlot=slot;
+  const dialog=document.createElement('dialog');
+  dialog.id='roomSettlementConfirm';
+  dialog.setAttribute('aria-labelledby','roomSettlementTitle');
+  dialog.innerHTML='<form method="dialog"><h2 id="roomSettlementTitle">结算本月</h2><p>本月将不再探索小镇。确认结算？</p><div><button value="cancel" autofocus>继续安排</button><button value="settle" class="room-settle-button">确认结算</button></div></form>';
+  dialog.addEventListener('close',()=>{
+   const confirmed=dialog.returnValue==='settle';
+   dialog.remove();
+   if(!confirmed||state!==owner||state.month!==month||slot!==activeSlot||state.roomLocation!=='home')return;
+   window.PetPages?.close();
+   window.PetAdoptionEntry?.close();
+   window.HobbyPages?.close();
+   window.CareerPages?.close();
+   window.RelationshipPages?.close();
+   window.SharedInterestPages?.close();
+   window.closePaintedRoomPage?.();
+   clearModals();
+   leaveRoom(false,true);
+  },{once:true});
+  document.body.append(dialog);
+  dialog.showModal();
+ }
+
+ const settlementShortcut=document.createElement('button');
+ settlementShortcut.type='button';
+ settlementShortcut.className='room-settle-button room-settle-shortcut';
+ settlementShortcut.textContent='结算本月';
+ settlementShortcut.onclick=confirmRoomSettlement;
+ document.body.append(settlementShortcut);
+
+ function settleFromRoom(){
+  const t=townState();
+  t.movement={id:++t.rolls,to:t.position,die:0,type:'payday',month:state.month,resolved:false,payExpected:state.month+1,returnReason:'home'};
+  state.turn={month:state.month,index:9,startCash:state.turn?.month===state.month?state.turn.startCash:state.cash};
+  visible=false;syncRoom();
+  clearModals();settleMonth();
+ }
+
+ function leaveRoom(allowOverdueClean=false,settleAtHome=false){
+  const resume=()=>leaveRoom(allowOverdueClean,settleAtHome);
+  const skipOptionalCare=()=>leaveRoom(true,settleAtHome);
   if(state.gameOver?.final)return showGameOver();
   if(state.requiredIncident)return openRequiredIncident();
   if(window.OwnerHousing?.saleDue())return OwnerHousing.show();
-  if(window.HomeInsurance?.premiumBill().home>0)return HomeInsurance.openPremiumPayment(openRoom,()=>leaveRoom(allowOverdueClean));
+  if(window.HomeInsurance?.premiumBill().home>0)return HomeInsurance.openPremiumPayment(openRoom,resume);
   if(window.HomeInsurance?.checkOnLeave())return;
 
   if(healthTreatmentKind(state.health)||unfinishedTreatment()||isRecoveryMonth(state))return openHealthTreatment();
@@ -135,16 +178,22 @@
   const bill=livingBillQuote();
   if(!bill.selected||bill.blocked||bill.total>0)return window.openLifeOverview();
   // A paused map event retains its identity and resumes instead of being re-rolled.
-  if(townPending() && HomeInsurance.premiumBill().total>0)return HomeInsurance.openPremiumPayment(openRoom,()=>leaveRoom(allowOverdueClean));
+  if(townPending() && HomeInsurance.premiumBill().total>0)return HomeInsurance.openPremiumPayment(openRoom,resume);
   if(townPending()){state.roomLocation='town';save();visible=false;syncRoom();return showTown();}
   if(necessaryBills().length)return openNecessaryBills();
-  const reasons=explorationReturnReasons();
-  if(reasons.length)return showEvent('暂时不能出门','先在房屋调整状态',reasons.join('；'),[],[['返回房屋',openRoom,true]]);
+  if(settleAtHome&&state.homeArrival&&state.month>=state.homeArrival.targetMonth&&state.homeArrival.status!=='completed')return openRoom();
+  const reasons=settleAtHome?[]:explorationReturnReasons();
+  if(reasons.length)return showEvent('暂时不能出门','先在房屋调整状态',reasons.join('；'),[],[['结算本月',confirmRoomSettlement,true],['返回房屋',openRoom,false]]);
   const vetDue=typeof PetHealth==='undefined'?[]:(state.pets||[]).map((p,index)=>({p,index,q:PetHealth.quoteVet(state,index)})).filter(x=>x.q);
-  if(allowOverdueClean!==true&&vetDue.length&&typeof PetPages!=='undefined'&&typeof PetPages.openVetReminder==='function'&&PetPages.openVetReminder(vetDue,{treat:index=>PetPages.openHealth(index),bank:()=>openBankLoan(Math.max(1,Math.ceil(vetDue.reduce((n,x)=>n+x.q.due,0)-state.cash)),{after:openRoom}),later:()=>leaveRoom(true),back:openRoom}))return;
-  if(allowOverdueClean!==true&&vetDue.length)return showEvent('宠物健康','宠物需要就医','请在截止月份结束前完成治疗；三个月内未治疗，宠物将离世。现金不足可申请银行贷款。',vetDue.map(x=>[String(x.p.name||x.p.type).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),'截止第'+(Math.floor(x.q.deadlineMonth/12)+1)+'年'+(x.q.deadlineMonth%12+1)+'月末']),[['前往治疗',()=>PetPages.openHealth(vetDue[0].index),true],['前往银行贷款',()=>openBankLoan(Math.max(1,Math.ceil(vetDue.reduce((n,x)=>n+x.q.due,0)-state.cash)),{after:openRoom}),false,state.cash>=vetDue.reduce((n,x)=>n+x.q.due,0)],['稍后治疗，继续出门',()=>leaveRoom(true),false],['返回房屋',openRoom,false]]);
+  if(!settleAtHome&&allowOverdueClean!==true&&vetDue.length&&typeof PetPages!=='undefined'&&typeof PetPages.openVetReminder==='function'&&PetPages.openVetReminder(vetDue,{treat:index=>PetPages.openHealth(index),bank:()=>openBankLoan(Math.max(1,Math.ceil(vetDue.reduce((n,x)=>n+x.q.due,0)-state.cash)),{after:openRoom}),later:skipOptionalCare,back:openRoom}))return;
+  if(allowOverdueClean!==true&&vetDue.length)return showEvent('宠物健康','宠物需要就医','请在截止月份结束前完成治疗；三个月内未治疗，宠物将离世。现金不足可申请银行贷款。',vetDue.map(x=>[String(x.p.name||x.p.type).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),'截止第'+(Math.floor(x.q.deadlineMonth/12)+1)+'年'+(x.q.deadlineMonth%12+1)+'月末']),[['前往治疗',()=>PetPages.openHealth(vetDue[0].index),true],['前往银行贷款',()=>openBankLoan(Math.max(1,Math.ceil(vetDue.reduce((n,x)=>n+x.q.due,0)-state.cash)),{after:openRoom}),false,state.cash>=vetDue.reduce((n,x)=>n+x.q.due,0)],[settleAtHome?'稍后治疗，继续结算':'稍后治疗，继续出门',skipOptionalCare,false],['返回房屋',openRoom,false]]);
   const cleanDue=typeof petCareTasks==='function'?petCareTasks().filter(t=>t.kind==='Clean'):[];
-  if(allowOverdueClean!==true&&cleanDue.length)return showEvent('宠物护理','清洁护理到期','',cleanDue.map(t=>[t.pet.name||t.pet.type,'健康 '+PetHealth.value(t.pet)+'/100']),[['前往清洁护理',()=>openPetCare(),true],['暂不护理，继续出门',()=>leaveRoom(true),false],['返回房屋',openRoom,false]]);
+  if(allowOverdueClean!==true&&cleanDue.length)return showEvent('宠物护理','清洁护理到期','',cleanDue.map(t=>[t.pet.name||t.pet.type,'健康 '+PetHealth.value(t.pet)+'/100']),[['前往清洁护理',()=>openPetCare(),true],[settleAtHome?'暂不护理，继续结算':'暂不护理，继续出门',skipOptionalCare,false],['返回房屋',openRoom,false]]);
+  if(settleAtHome){
+   if(timeReturnPending())return openForcedTimeReturn();
+   if(state.crisis&&state.crisis.ackMonth!==state.month)return showRecovery();
+   return settleFromRoom();
+  }
   state.townMode=true;state.roomLocation='town';townState();save();visible=false;syncRoom();showTown();
  }
  window.leaveTownRoom=()=>townVisible&&state.roomLocation!=='home'?showTown():leaveRoom();
@@ -167,7 +216,7 @@
  }
  window.openFinanceAssets=()=>window.FinancePages.open(openWealth,true);
  const actions={work:()=>openWorkAdjustment(),study:learning,rest:()=>openExtraRest(),life:living,
-  relations:()=>el('networkBtn').click(),finance:()=>window.FinancePages.open(openWealth),pets:()=>el('petBtn').click(),leave:leaveRoom,menu:()=>el('wlMenu').click()};
+  relations:()=>el('networkBtn').click(),finance:()=>window.FinancePages.open(openWealth),pets:()=>el('petBtn').click(),leave:leaveRoom,settle:confirmRoomSettlement,menu:()=>el('wlMenu').click()};
  document.addEventListener('click',e=>{
   const b=e.target.closest('[data-room]');if(!b||b.disabled||!visible||!activeGame())return;
   if(document.querySelector('.event-active')||!el('wlDrawer').hidden)return;

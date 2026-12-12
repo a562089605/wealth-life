@@ -231,3 +231,58 @@
 }
 #roomView.room-restaurant-chef .room-hotspot:focus-visible{background:transparent!important}
 #roomView.room-restaurant-chef .room-leave:focus-visible{background:url("assets/career/restaurant/chef-room-exit.webp") center/contain no-repeat!important}
+
+.room-month-actions {
+ position:absolute;
+ inset:auto 0 0;
+ aspect-ratio:853 / 151;
+ display:grid;
+ grid-template-columns:1fr .9fr;
+ gap:3%;
+ padding:3% 4%;
+ box-sizing:border-box;
+ background:#fff0cc url("assets/confirmed-20261128/room-month-end.webp") center bottom / 100% auto no-repeat;
+}
+#roomView .room-month-actions button {
+ margin:0;
+ min-height:44px;
+ min-width:0;
+ padding:0;
+ border:0;
+ border-radius:999px;
+ background:transparent !important;
+ color:transparent !important;
+ box-shadow:none!important;
+}
+#roomView .room-month-actions button:focus-visible { outline:3px solid #23492d; }
+.room-settle-shortcut { display:none; }
+body.room-settlement-context:is(.event-open,.painted-screen,.pet-pages-open,.pet-entry-open,.hobby-pages-open,.career-pages-open,.relationship-pages-open,.shared-interest-open) .room-settle-shortcut {
+ position:fixed;
+ right:12px;
+ bottom:calc(6px + env(safe-area-inset-bottom,0px));
+ z-index:120002;
+ display:block;
+}
+body:has(#roomSettlementConfirm[open]) .room-settle-shortcut { display:none; }
+.room-settle-button {
+ min-height:44px;
+ padding:6px 14px;
+ border:1px solid #bb8a40;
+ border-radius:999px;
+ background:#275437 !important;
+ color:#fff6d8 !important;
+ font-weight:700;
+}
+#roomSettlementConfirm {
+ width:min(350px,calc(100vw - 32px));
+ box-sizing:border-box;
+ padding:18px;
+ border:3px double #b1874a;
+ border-radius:18px;
+ background:#fff3d4 url("assets/finance/paper.webp");
+ color:#24452c;
+}
+#roomSettlementConfirm::backdrop { background:#25332688; }
+#roomSettlementConfirm h2 { margin:0; color:inherit; }
+#roomSettlementConfirm form > div { display:flex; flex-wrap:wrap; gap:8px; }
+#roomSettlementConfirm form button { min-height:44px; }

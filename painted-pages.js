@@ -252,6 +252,7 @@
   if(page==='life'&&billFunding)expandFundedLife(box,billFunding);
  }
  function open(name){if(!state)return;window.hideRoom?.();clearModals();page=name;townVisible=false;el('game').classList.remove('v24-running');document.body.classList.remove('town-map');draw();}
+ window.closePaintedRoomPage=close;
  window.openLifeOverview=()=>open('life');
  window.openHousingSelection=()=>open('housing');
  window.openHousingDetail=openDetail;
