@@ -2606,21 +2606,6 @@
  font-size:clamp(17px,5vw,22px);
 }
 .dream-fund-hero { text-align:center; }
-.dream-fund-art {
- display:block;
- width:100%;
- aspect-ratio:16/9;
- object-fit:cover;
- border-radius:8px;
-}
-.dream-fund-icon {
- width:min(100%,168px);
- margin:auto;
- aspect-ratio:1;
- background:url('assets/dream-opening/icons.webp') no-repeat;
- background-size:1000% 100%;
- mix-blend-mode:multiply;
-}
 .dream-fund-hero p {
  display:flex;
  align-items:center;
@@ -3107,40 +3092,40 @@
 }
 
 /* Illustrated financial goals share the warm finance palette. */
-#game > .card.event.event-active.dream-fund:has(.dream-finance-cat-art) {
+#game > .card.event.event-active.dream-fund:has(.dream-finance-banner) {
  border:5px double #ae6135 !important;border-radius:20px;
  padding:9px 9px 10px !important;
  background:#fff4d8 url("assets/finance/paper.webp") center !important;color:#33451f;
 }
-.dream-fund:has(.dream-finance-cat-art) #eventTitle{
+.dream-fund:has(.dream-finance-banner) #eventTitle{
  display:flex;justify-content:center;align-items:center;gap:9px;
  font:700 clamp(30px,9vw,42px)/1.1 WealthHand,serif;color:#39441c;
 }
-.dream-fund:has(.dream-finance-cat-art) #eventTitle::before,.dream-fund:has(.dream-finance-cat-art) #eventTitle::after{
+.dream-fund:has(.dream-finance-banner) #eventTitle::before,.dream-fund:has(.dream-finance-banner) #eventTitle::after{
  content:"";width:34px;height:25px;
  background:url("assets/approved-skills/crayon-b/leaf.webp") center/contain no-repeat;
 }
-.dream-fund:has(.dream-finance-cat-art) #eventTitle::after{transform:scaleX(-1)}
-.dream-fund:has(.dream-finance-cat-art) .dream-fund-hero{
+.dream-fund:has(.dream-finance-banner) #eventTitle::after{transform:scaleX(-1)}
+.dream-fund:has(.dream-finance-banner) .dream-fund-hero{
  padding:0 0 5px;border:0;background:none;
 }
-.dream-fund:has(.dream-finance-cat-art) .dream-fund-hero h3{margin:0 0 3px;font:700 22px/1.1 WealthHand,serif}
-.dream-fund:has(.dream-finance-cat-art) .dream-finance-cat-art{
+.dream-fund:has(.dream-finance-banner) .dream-fund-hero h3{margin:0 0 3px;font:700 22px/1.1 WealthHand,serif}
+.dream-fund:has(.dream-finance-banner) .dream-finance-banner{
  display:block;width:100%;height:auto;margin:0 auto;
  border-radius:12px;mask-image:linear-gradient(#000 89%,transparent);
 }
-.dream-fund:has(.dream-finance-cat-art) .dream-fund-hero p{
+.dream-fund:has(.dream-finance-banner) .dream-fund-hero p{
  margin:3px 0 0;padding:5px 7px;border:1px solid #be8749;border-radius:11px;
  background:#f7e3a0;text-align:center;
 }
-.dream-fund:has(.dream-finance-cat-art) .dream-fund-stage,.dream-fund:has(.dream-finance-cat-art) .dream-fund-status{
+.dream-fund:has(.dream-finance-banner) .dream-fund-stage,.dream-fund:has(.dream-finance-banner) .dream-fund-status{
  border:1px solid #b97545;background:#fff5dd;border-radius:11px;
 }
-.dream-fund:has(.dream-finance-cat-art) section.dream-fund-status{background:#edf0cc}
-.dream-fund:has(.dream-finance-cat-art) .dream-fund-stage h3,.dream-fund:has(.dream-finance-cat-art) .dream-fund-status h3{
+.dream-fund:has(.dream-finance-banner) section.dream-fund-status{background:#edf0cc}
+.dream-fund:has(.dream-finance-banner) .dream-fund-stage h3,.dream-fund:has(.dream-finance-banner) .dream-fund-status h3{
  font:700 21px/1.13 WealthHand,serif;
 }
-#game .dream-fund:has(.dream-finance-cat-art) #actions > button:last-child {
+#game .dream-fund:has(.dream-finance-banner) #actions > button:last-child {
  background:#667036 url("assets/finance/paper.webp") center !important;
  background-blend-mode:multiply !important;color:#fff6dd !important;
  border:2px solid #aa803f !important;border-radius:999px !important;

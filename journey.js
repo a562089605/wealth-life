@@ -157,12 +157,8 @@ function openDreamFund(back=finish,notice=''){
   actions.push([atDream?'继续走格':back===finish?'返回':'返回财务',back,false]);
   showEvent('梦想金','梦想金',notice,[],actions);
   if($('eventTitle').textContent!=='梦想金')return;
-  const index=Object.keys(DreamGoals.goals).indexOf(state.lifeGoal);
-  const art=state.lifeGoal==='dreamBookshop'
-    ?'<img class="dream-fund-art" src="assets/career-learning-20261115/cafe-storefront-equity.webp" alt="">'
-    :state.lifeGoal==='dreamRest'
-      ?'<img class="dream-finance-cat-art" src="assets/finance/dream-rest-banner.webp" alt="">'
-      :'<div class="dream-fund-icon" aria-hidden="true" style="background-position:'+index/9*100+'% center"></div>';
+  const banner=state.lifeGoal.slice('dream'.length).toLowerCase();
+  const art='<img class="dream-finance-banner" src="assets/finance/dream-'+banner+'-banner.webp" alt="">';
   const stage=j.win?'已通关':fast?'快车道':'慢车道';
   const status=j.win?'查看通关记录':atDream?'已到达梦想格':fast?'前往梦想格':'快车道实现梦想';
   const details=j.win?j.win.title:atDream?(shortage?'还差 '+money(shortage):'可以支付费用实现梦想'):'到达梦想格并支付费用';
