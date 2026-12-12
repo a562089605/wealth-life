@@ -74,6 +74,47 @@ function settleTownProjects(s,settlement){
   settlement.netCF=roundCash(settlement.netCF+flow.amount);
  }
 }
+const TOWN_BIG_CARD_LAYOUTS={
+ 'school-flat':{date:[32.5,7.8,35,4.2],buttons:[[9.7,84,39.6,10.8],[50.7,84,39,10.8]]},
+ auction:{date:[32.9,7.8,34.3,4.4],buttons:[[3.3,57.2,93.5,8],[3.3,66.1,93.5,8],[3.3,75,93.5,8],[15.8,86.4,68,9.4]]},
+ truck:{date:[34.3,7.1,31.4,3.7],buttons:[[9,84.5,40.8,10.5],[51,84.5,40.8,10.5]]}
+};
+function applyTownBigCard(id,title,details,description){
+ const layout=TOWN_BIG_CARD_LAYOUTS[id];
+ const data=$('eventData'),actions=$('actions');
+ const frame=reviewedFrame('big-'+id+'.webp',title);
+ frame.classList.add('town-big-reviewed');
+ const date=$('eventMonth')?.textContent.trim();
+ if(state.month!==0&&date){
+  const stamp=reviewedValue(frame,date,layout.date);
+  stamp.classList.add('town-big-date');
+  stamp.setAttribute('aria-hidden','true');
+ }
+ const buttons=[...actions.querySelectorAll('button')];
+ const inCard=id==='truck'?[buttons[0],buttons.at(-1)]:buttons;
+ inCard.forEach((button,index)=>{
+  placeReviewedAction(frame,button,layout.buttons[index]);
+  if(id==='auction'&&index<3){
+   const result=details.querySelectorAll('dd')[index].textContent;
+   button.setAttribute('aria-label',button.textContent+' · '+result);
+   if(button.textContent.startsWith('申请贷款')){
+    button.classList.add('town-big-loan-bid');
+    const terms=document.createElement('small');
+    terms.textContent=result;
+    button.append(terms);
+   }
+  }
+ });
+ details.classList.add('town-big-details');
+ frame.querySelector('img').after(details);
+ data.replaceChildren(frame);
+ if(description){
+  const note=document.createElement('p');
+  note.className='town-big-note';
+  note.textContent=description;
+  data.append(note);
+ }
+}
 function showTownProject(id,title,description,rows,actions,firstOffer=false){
  showEvent('大机会',title,description,[],actions);
  const art=id==='orchard'?'assets/confirmed-20261128/orchard.webp':firstOffer?
@@ -81,6 +122,7 @@ function showTownProject(id,title,description,rows,actions,firstOffer=false){
  $('eventData').innerHTML='<div class="town-opportunity town-market-card"><img class="town-opportunity-art" src="'+art+'" alt=""><dl>'+
   rows.map(([label,value])=>'<div><dt>'+batchEscape(label)+'</dt><dd>'+batchEscape(value)+'</dd></div>').join('')+'</dl></div>';
  $('eventData').style.display='block';
+ if(firstOffer&&TOWN_BIG_CARD_LAYOUTS[id])applyTownBigCard(id,title,$('eventData').querySelector('dl'),description);
 }
 function openTownProjectOffer(move,id){
  const p=TOWN_PROJECTS[id],offer=move.offers,owner=state,chosenSlot=slot;

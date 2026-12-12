@@ -292,6 +292,7 @@ function openTownMarketTrade(move,dealId,quote=null){
   return control;
  }
  update();
+ if(!selling&&dealId==='school-flat')applyTownBigCard(dealId,deal.name,list);
  if(!reviewed&&selling&&!deal.unit){
   const reminder=document.createElement('p');
   reminder.textContent=deal.share?'卖出后，不再领取这家花店的分成。':'确认卖出后，本'+(deal.type==='商铺'?'商铺':'房屋')+'不再产生被动收入。';

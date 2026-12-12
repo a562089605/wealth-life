@@ -157,3 +157,49 @@
  font-weight: 700;
  font-size: .85rem;
 }
+
+.town-big-reviewed:not(.reviewed-image-unavailable) .town-big-details,
+.event:has(.town-big-reviewed:not(.reviewed-image-unavailable)) #eventMonth {
+ position: absolute;
+ width: 1px;
+ height: 1px;
+ overflow: hidden;
+ clip-path: inset(50%);
+ white-space: nowrap;
+}
+.town-big-reviewed .town-big-date {
+ border-radius: 2em;
+ background: #f0d495;
+ color: #384521;
+ font-size: clamp(.65rem, 4.1cqw, 1.2rem);
+}
+#game #eventData .town-big-reviewed button.town-big-loan-bid {
+ display: grid;
+ align-content: center;
+ gap: .12em;
+ border-radius: 1em;
+ border: 1px solid #ad781f;
+ background: #f8d476;
+ color: #384521;
+ font-size: clamp(.65rem, 3.8cqw, 1rem);
+ line-height: 1.1;
+}
+.town-big-loan-bid small {
+ display: block;
+ font-size: .86em;
+}
+.town-big-reviewed.reviewed-image-unavailable .town-big-date {
+ display: none;
+}
+.event:has(.town-big-note) #eventDesc {
+ display: none;
+}
+.town-big-reviewed {
+ margin-top: 1.7rem;
+}
+.town-big-note {
+ margin: .65rem 0 0;
+ color: #505842;
+ font-size: .88rem;
+ line-height: 1.5;
+}
