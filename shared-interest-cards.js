@@ -1,4 +1,4 @@
-// Saved shared-interest events only. No natural map trigger or trigger probability.
+// Shared-interest event snapshots and settlement.
 (function(root){'use strict';
  const D=root.SharedInterestCardData||(typeof require==='function'?require('./shared-interest-card-data'):null);
  const S=root.SharedInterestSelection||(typeof require==='function'?require('./shared-interest-selection'):null);
@@ -19,6 +19,11 @@
    data(s).used.push({id:r.id,personId:pid,kind,month:s.month});m.sharedInterestCard=r;m.opened=true;return {ok:true,record:r};
   },opts.save);
  }
+ function optionEffects(s,q){
+  if(!q.workout)return q.effects;
+  const a=H.activities.fitness,e=H.fitnessEffects(H.level(H.xp(s,'fitness')));
+  return {hours:a.hours,cash:-a.cost,energy:-e.energy,health:e.health,stress:a.stress,xp:a.xp,...q.effects};
+ }
  function quote(s,r,index,opts={}){
   const m=s.town?.movement,p=s.people?.find(p=>p.id===r?.personId),fail=reason=>({ok:false,reason});
   if(!r||m?.sharedInterestCard!==r||m.resolved||r.month!==s.month||r.moveId!==m.id||!p||!Number.isInteger(index)||!['pending','followup'].includes(r.status))return fail('stale');
@@ -26,7 +31,7 @@
   const q=r.status==='followup'?outcome?.options?.[index]||(!outcome?.options&&index===0&&outcome?{label:'继续',effects:outcome.effects}:null):r.options?.[index];
   if(!q)return fail('stale');
   if(opts.recovery||s.requiredIncident||s.gameOver?.final||!Number.isFinite(s.health)||s.health<30)return fail('recovery');
-  const effects={hours:0,cash:0,energy:0,xp:0,happiness:0,stress:0,intimacy:0,...q.effects};
+  const effects={hours:0,cash:0,energy:0,xp:0,happiness:0,stress:0,intimacy:0,...optionEffects(s,q)};
   if(!Object.values(effects).every(Number.isFinite)||effects.hours<0||effects.xp<0)return fail('quote');
   // Reserve enough resources for the already-locked second stage before accepting B.
   const followup=r.status==='pending'&&index===cards[r.kind]?.followup?.choice;
@@ -35,6 +40,7 @@
   if(!Number.isFinite(s.cash)||s.cash+requiredCash<0)return fail('funds');
   if(!Number.isFinite(opts.free)||opts.free<0||!Number.isFinite(opts.reserve??0))return fail('time');
   const available=Math.max(0,opts.free-Math.max(0,opts.reserve||0));
+  if(q.workout&&effects.hours>available)return fail('time');
   if(!Number.isFinite(s.energy)||s.energy+requiredEnergy<0)return fail('energy');
   effects.xp=Math.min(effects.xp,Math.max(0,800-H.xp(s,r.hobby)));
   return {ok:true,label:q.label,effects,followup,available};
@@ -49,6 +55,7 @@
    const p=s.people.find(p=>p.id===r.personId),e=q.effects,d=data(s),prior=p.relation;
    s.cash=Math.round((s.cash+e.cash)*100)/100;
    for(const k of ['energy','happiness','stress'])s[k]=clamp(s[k]+e[k]);
+   if(e.health)s.health=clamp(s.health+e.health);
    p.relation=clamp((p.relation||0)+e.intimacy);if(e.intimacy)p.lastContactMonth=s.month;
    if(e.xp){const beforeXP=H.xp(s,r.hobby);s.hobbyLearning??={version:1,xp:{},sequence:0,receipts:[]};s.hobbyLearning.xp??={};s.hobbyLearning.xp[r.hobby]=beforeXP+e.xp;}
    const receipt={id:receiptId,eventId:r.id,month:s.month,kind:r.kind,personId:r.personId,phase:r.status,choice:index,effects:copy(e),appliedIntimacy:p.relation-prior};
@@ -65,6 +72,6 @@
    return {ok:true,receipt,followup:q.followup};
   },opts.save);
  }
- const api={cards,current,hours,eligible,saveCard,quote,confirm};root.SharedInterestCards=api;
+ const api={cards,current,hours,eligible,saveCard,optionEffects,quote,confirm};root.SharedInterestCards=api;
  if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

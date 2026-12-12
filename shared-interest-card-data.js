@@ -724,6 +724,105 @@
       }
     ],
     "art": "assets/hobbies/events/crayon/reading-film.webp"
+  },
+  {
+    "id": "fitness-invite",
+    "title": "一起去健身房",
+    "scene": "{person}发来消息：「今天要不要一起去健身房？」",
+    "hobby": "fitness",
+    "options": [
+      {
+        "label": "好呀，一起去",
+        "effects": {
+          "intimacy": 3
+        },
+        "workout": true
+      },
+      {
+        "label": "这次先不去了",
+        "effects": {}
+      }
+    ],
+    "art": "assets/hobbies/events/fitness-invite.webp"
+  },
+  {
+    "id": "fitness-notes",
+    "title": "聊聊最近的训练",
+    "scene": "{person}说：「最近感觉练得没那么有效果了。」",
+    "hobby": "fitness",
+    "options": [
+      {
+        "label": "聊聊各自怎么练",
+        "effects": {
+          "hours": 1,
+          "intimacy": 2
+        }
+      },
+      {
+        "label": "先聊到这儿",
+        "effects": {}
+      }
+    ],
+    "art": "assets/hobbies/events/fitness-notes.webp"
+  },
+  {
+    "id": "fitness-news",
+    "title": "分享健身新发现",
+    "scene": "{person}发来照片：镇上新开了一家健身房。",
+    "hobby": "fitness",
+    "options": [
+      {
+        "label": "问问在哪儿",
+        "effects": {
+          "intimacy": 1
+        }
+      },
+      {
+        "label": "收下分享",
+        "effects": {}
+      }
+    ],
+    "art": "assets/hobbies/events/fitness-news.webp"
+  },
+  {
+    "id": "fitness-visit",
+    "title": "一起看看新健身房",
+    "scene": "你们到门口才发现，常用的器械都有人。",
+    "hobby": "fitness",
+    "options": [
+      {
+        "label": "留在这儿等一会儿",
+        "effects": {
+          "hours": 1,
+          "intimacy": 2
+        }
+      },
+      {
+        "label": "换一家看看",
+        "effects": {}
+      }
+    ],
+    "art": "assets/hobbies/events/fitness-visit.webp"
+  },
+  {
+    "id": "fitness-class",
+    "title": "一起上健身课",
+    "scene": "{person}问：「要不要一起去上健身课？」",
+    "hobby": "fitness",
+    "options": [
+      {
+        "label": "一起去上课",
+        "effects": {
+          "intimacy": 2
+        },
+        "workout": true
+      },
+      {
+        "label": "今天按自己的计划练",
+        "effects": {}
+      }
+    ],
+    "art": "assets/hobbies/events/fitness-class.webp"
   }
   ]
 };

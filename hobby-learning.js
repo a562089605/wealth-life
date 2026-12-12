@@ -29,7 +29,7 @@
  }
  const cookingSkillName=id=>id==='prep'?'备料与刀工':'烹饪技法';
  const hobbies=Object.keys(activities).filter(id=>activities[id].kind==='hobby');
- const contactHobbies=['tasting','baking','photography','drawing','personalReading'];
+ const contactHobbies=['tasting','baking','photography','drawing','personalReading','fitness'];
  const hobbyByName=name=>hobbies.find(id=>activities[id].name===name);
  const copy=x=>JSON.parse(JSON.stringify(x));
  const level=xp=>thresholds.reduce((lv,t,i)=>xp>=t?i:lv,0);

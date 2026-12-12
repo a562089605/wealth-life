@@ -109,3 +109,51 @@
 .interest-reading .interest-action[data-choice-letter]::before {content:none}
 .interest-reading-effects {font-size:.85em;white-space:pre-line}
 .interest-reading-effects:empty {display:none}
+
+.interest-fitness .interest-paper {padding:0 0 10px;background:#fff2d9;overflow:hidden;color:#211e18}
+.interest-fitness .interest-paper::before {content:none}
+.interest-fitness .interest-scene {aspect-ratio:auto;border-radius:0}
+.interest-fitness .interest-scene img {height:auto}
+.interest-fitness .interest-paper>.interest-person {margin:8px auto;background:#bcf5db;color:#21342b}
+.interest-fitness .interest-paper>h1 {margin:4px 10px;background:#fff28b;border-radius:999px;color:#211e18}
+.interest-fitness h1::before,.interest-fitness h1::after {display:none}
+.interest-fitness .interest-content {padding:0 10px}
+.interest-fitness .interest-story {border:0;text-align:center;background:none;font-size:clamp(15px,4.2vw,20px)}
+.interest-fitness .interest-option {border:0;background:none;padding:0}
+.interest-fitness .interest-action {
+  display:grid;
+  grid-template-columns:auto 1fr;
+  gap:4px 8px;
+  padding:9px 10px;
+  border:2px solid #d0a62c;
+  border-radius:22px;
+  background:#fff2ae;
+  color:#211e18;
+  font-size:clamp(17px,4.7vw,23px);
+  text-align:center;
+}
+.interest-fitness .interest-option-b .interest-action {background:#bcf5e2;border-color:#54b99e}
+.interest-fitness .interest-action[data-choice-letter]::before {
+  border:0;
+  padding:0;
+  width:31px;
+  height:31px;
+  display:grid;
+  place-items:center;
+  border-radius:50%;
+  color:#fff;
+  background:#c54721;
+}
+.interest-fitness .interest-option-b .interest-action::before {background:#0870bb}
+.interest-fitness-effects {
+  grid-column:1/-1;
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:4px 12px;
+  font:600 clamp(13px,3.5vw,16px)/1.45 system-ui,sans-serif;
+}
+.interest-fitness-stat {display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.interest-fitness-icon {font-size:1.12em}
+.interest-fitness-icon.is-intimacy {color:#b72b32}
+.interest-fitness-icon.is-health {color:#25853c}

@@ -1,4 +1,4 @@
-// Render already-saved events only; no automatic map selection is enabled here.
+// Render shared-interest events saved by the town movement.
 (function(){'use strict';const C=SharedInterestCards;let active=null;
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
  const current=()=>C.current(state),waiting=()=>{const r=current();return !!r&&r.month===state.month&&!state.town.movement.resolved&&['pending','followup'].includes(r.status);};
@@ -17,13 +17,29 @@
    d.append(row);
   }return d;
  }
+ function fitnessSummary(e){
+  const row=el('span',null,'interest-fitness-effects');
+  for(const [key,label,icon] of [
+   ['hours','自由时间','🕒'],['cash','费用','🪙'],['energy','能量','⚡'],['stress','压力','🍃'],
+   ['intimacy','亲密度','♥'],['health','健康','✚'],['xp','健身经验','🏋']
+  ]){
+   const v=e[key];if(!v)continue;
+   const value=key==='cash'?money(Math.abs(v)):Math.abs(v)+(key==='hours'?' 小时':key==='xp'?' XP':'');
+   const stat=el('span',null,'interest-fitness-stat'),mark=el('span',icon,'interest-fitness-icon is-'+key);
+   mark.setAttribute('aria-hidden','true');
+   stat.append(mark,el('span',label+' '+(v>0&&key!=='hours'?'+':'−')+value));
+   row.append(stat);
+  }
+  return row;
+ }
  function open(){if(!waiting()||blocked())return false;if(window.townHousingBlocked?.())return true;close();clearModals();window.RelationshipPages?.close();window.HobbyPages?.close();window.hideRoom?.();
   const r=current(),def=C.cards[r.kind];if(!def)return false;
   const owner=state,chosen=slot,id=r.id,phase=r.status,follow=phase==='followup',art=follow?r.lockedOutcome:def;
   const title=art.title,section=el('section',null,'interest-overlay');active=section;section.setAttribute('role','dialog');section.setAttribute('aria-modal','true');section.setAttribute('aria-label',title);document.body.append(section);document.body.classList.add('shared-interest-open');
   const paper=el('div',null,'interest-paper'),scene=el('div',null,'interest-scene'),img=el('img');
   const artId=follow?def.id+'-'+art.id:def.id;
-  img.src=r.hobby==='personalReading'?art.art:artId==='drawing-invite'?'assets/confirmed-20261128/drawing-invite.webp':def.id==='baking-burnt'?'assets/hobbies/events/baking-earring-crayon.webp':'assets/hobbies/events/crayon/'+artId+'.webp';
+  const fitness=r.hobby==='fitness';
+  img.src=fitness||r.hobby==='personalReading'?art.art:artId==='drawing-invite'?'assets/confirmed-20261128/drawing-invite.webp':def.id==='baking-burnt'?'assets/hobbies/events/baking-earring-crayon.webp':'assets/hobbies/events/crayon/'+artId+'.webp';
   img.alt='';scene.append(img);paper.append(scene);section.append(paper);
   const body=el('div',null,'interest-content'),heading=el('h1',title);
   const category=el('p','共同兴趣事件卡 · '+HobbyLearning.activities[r.hobby].name,'interest-person');
@@ -34,16 +50,22 @@
   const story=(follow?art.scene:def.scene).replaceAll('{person}',()=>r.personName||'书友');
   const reading=r.hobby==='personalReading';
   if(reading)section.classList.add('interest-reading');
+  if(fitness){section.classList.add('interest-fitness');paper.replaceChildren(scene,category,heading,body);}
   body.append(el('p',story,'interest-story'));
   const valid=()=>active===section&&section.isConnected&&state===owner&&slot===chosen&&state.month===r.month&&current()?.id===id&&current()?.status===phase;
   const message=el('p',null,'interest-message');message.setAttribute('role','status');
   const choices=follow?(art.options||[{label:art.label,effects:art.effects}]):r.options;
   choices.forEach((q,index)=>{
-   const quote=C.quote(state,r,index,opts()),effects=quote.ok?quote.effects:{...q.effects};
+   const quote=C.quote(state,r,index,opts()),effects=quote.ok?quote.effects:{...C.optionEffects(state,q)};
    if(effects.xp)effects.xp=Math.min(effects.xp,Math.max(0,800-HobbyLearning.xp(state,r.hobby)));
    const box=el('div',null,'interest-option '+(index===1?'interest-option-b':'')),b=el('button',q.label,'interest-action');b.type='button';
    if(choices.length>1)b.dataset.choiceLetter=index===0?'A':'B';
-   if(reading){
+   if(fitness){
+    const summary=fitnessSummary(effects);
+    b.replaceChildren(el('span',q.label,'interest-fitness-label'));
+    if(summary.childElementCount)b.append(summary);
+    box.append(b);
+   }else if(reading){
     const summary=stats(effects,r.hobby);
     const rows=[...summary.children].map(row=>[...row.querySelectorAll('dt,dd')].map(n=>n.textContent).join(' '));
     b.append(el('span',rows.join(' · '),'interest-reading-effects'));
