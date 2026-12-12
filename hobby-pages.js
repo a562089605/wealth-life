@@ -63,13 +63,57 @@
   content.setAttribute('aria-label',title+'，可上下滑动');
   return ctx;
  }
+ function fitnessDetail(back,notice=''){
+  const id='fitness',a=H.activities[id],xp=H.xp(state,id),lv=H.level(xp),maxed=lv===5;
+  const effects=H.fitnessEffects(lv),expected=H.token(state,id),q=H.quote(state,id,options());
+  const ctx=panel(a.name,'assets/hobby-review/fitness-detail.webp',back);
+  const overlay=ctx.content.closest('.hobby-overlay'),paper=ctx.content.parentElement;
+  overlay.classList.add('fitness-illustrated');
+  paper.querySelector('.hobby-scene img').alt='';
+  const backButton=ctx.content.querySelector('button');
+  backButton.textContent='返回兴趣爱好';
+  backButton.className='fitness-back';
+  ctx.content.replaceChildren(backButton);
+  const add=(label,text,cls)=>{
+   const field=node('p',text,'fitness-field '+cls);
+   if(label)field.setAttribute('aria-label',label+'：'+text);
+   ctx.content.append(field);
+  };
+  add('当前等级','Lv.'+lv,'fitness-level');
+  const start=H.thresholds[lv],end=H.thresholds[lv+1];
+  add('当前经验',maxed?'800 XP · 已满级':(xp-start)+' / '+(end-start)+' XP','fitness-xp');
+  const bar=node('progress',null,'fitness-progress');
+  bar.max=maxed?1:end-start;bar.value=maxed?1:xp-start;
+  bar.setAttribute('aria-label','当前等级经验');ctx.content.append(bar);
+  add(null,maxed?'已满级':'下一级 Lv.'+(lv+1),'fitness-next');
+  add('费用与消耗','$'+a.cost+' · '+a.hours+' 小时 · 能量 −'+effects.energy,'fitness-cost');
+  add('训练效果','压力 −'+Math.abs(a.stress)+' · 健康 +'+effects.health+' · '+(maxed?'经验已满':'经验 +'+Math.min(a.xp,H.thresholds[5]-xp)+' XP'),'fitness-effect');
+  if(maxed){
+   add(null,'满级训练收益已生效','fitness-next-effect');
+   add(null,'每次训练消耗 2 点能量，健康 +2','fitness-milestone');
+  }else{
+   const target=[2,4,5].find(level=>level>lv),future=H.fitnessEffects(target);
+   const benefit=future.energy!==effects.energy?'每次能量消耗降为 '+future.energy+' 点':'每次训练健康 +'+future.health;
+   add(null,'Lv.'+(lv+1)+(target===lv+1?' 可获得新收益':' 训练效果不变'),'fitness-next-effect');
+   add(null,'Lv.'+target+' 起，'+benefit,'fitness-milestone');
+  }
+  const status=node('p',notice||(!q.ok?blockedText[q.reason]:''),'fitness-status');
+  status.setAttribute('role','status');ctx.content.append(status);
+  const train=ctx.button(a.action,button=>{
+   button.disabled=true;
+   const result=H.confirm(state,id,expected,options());
+   if(!result.ok){status.textContent=blockedText[result.reason]||'本次未完成';button.disabled=false;return;}
+   render();fitnessDetail(back,'本次训练已保存。');
+  },true,!q.ok);
+  train.classList.add('fitness-train');
+ }
  function detail(id,notice='',returnToCareer=null){
   if(!state||!H.activities[id])return;
   const a=H.activities[id],back=returnToCareer||(()=>menu(a.kind));
+  if(id==='fitness')return fitnessDetail(back,notice);
   const n=H.xp(state,id),lv=H.level(n),expected=H.token(state,id),q=H.quote(state,id,options());
   const resourcesText='现金 '+money(state.cash)+' · 自由时间 '+currentCareerTime().free+'小时 · 能量 '+Math.round(state.energy);
-  const fitness=id==='fitness',effects=fitness?H.fitnessEffects(lv):a;
-  const stats=[['费用',money(a.cost)],['自由时间','−'+a.hours+'小时'],['能量','−'+effects.energy],[a.name==='咖啡品鉴'?'品鉴经验':a.name==='手冲咖啡'?'手冲经验':a.name+'经验',n>=800?'已满级':'+'+Math.min(a.xp,800-n)+' XP']];
+  const stats=[['费用',money(a.cost)],['自由时间','−'+a.hours+'小时'],['能量','−'+a.energy],[a.name==='咖啡品鉴'?'品鉴经验':a.name==='手冲咖啡'?'手冲经验':a.name+'经验',n>=800?'已满级':'+'+Math.min(a.xp,800-n)+' XP']];
   if(id==='latte'||id==='pourOver'){
    const start=H.thresholds[lv],end=H.thresholds[lv+1];
    return skill({id,title:a.name,back,backLabel:returnToCareer?'返回我的职业':'返回职业技能',
@@ -88,17 +132,8 @@
   const progress=node('div',null,'hobby-level');progress.append(node('strong','Lv.'+lv+(n>=800?' · 已满级':'')));
   if(n<800){const start=H.thresholds[lv],end=H.thresholds[lv+1],bar=node('progress');bar.max=end-start;bar.value=n-start;bar.setAttribute('aria-label','当前等级经验');progress.append(bar,node('span',(n-start)+' / '+(end-start)+' XP'));}ctx.content.append(progress);
   const grid=node('dl',null,'hobby-stats');
-  if(fitness)stats.push(['健康','+'+effects.health],['压力','−4']);
-  else if(a.kind==='hobby')stats.push(['幸福度','+4'],['压力','−4']);
+  if(a.kind==='hobby')stats.push(['幸福度','+4'],['压力','−4']);
   for(const [label,value]of stats){const box=node('div');box.append(node('dt',label),node('dd',value));grid.append(box);}ctx.content.append(grid);
-  if(fitness&&lv<5){
-   const next=H.fitnessEffects(lv+1),nextBenefit=next.energy===effects.energy&&next.health===effects.health?'当前训练效果不变。':'能量 −'+next.energy+' · 健康 +'+next.health+'。';
-   const milestone=[2,4,5].find(target=>target>lv);
-   const future=H.fitnessEffects(milestone);
-   const progress='下一级 Lv.'+(lv+1)+'（'+H.thresholds[lv+1]+' XP）：'+nextBenefit;
-   const reward=milestone!==lv+1?' Lv.'+milestone+' 起，能量 −'+future.energy+'、健康 +'+future.health+'。':'';
-   ctx.content.append(node('p',progress+reward,'hobby-message'));
-  }
   const resources=node('p',resourcesText,'hobby-resources');ctx.content.append(resources);
   const status=node('p',notice||(!q.ok&&q.reason!=='max'?blockedText[q.reason]:''),'hobby-message');status.setAttribute('role','status');ctx.content.append(status);
   ctx.button(n>=800&&!a.repeatAtMax?'已满级':a.action,b=>{b.disabled=true;const r=H.confirm(state,id,expected,options());if(!r.ok){status.textContent=blockedText[r.reason]||'本次未完成';b.disabled=false;return;}render();detail(id,'本次练习已保存。',returnToCareer);},true,!q.ok);

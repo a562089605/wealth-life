@@ -447,3 +447,35 @@ body:has(#roomView:not([hidden])) .hobby-overlay.approved-skill-card {
 .clinical-judgment-over-home :is(header button,.hobby-primary,.approved-skill-caption strong,.approved-skill-stats dd){
   background-image:none;
 }
+
+/* Approved full-card gym artwork with live progress, quotes and button hit areas. */
+.hobby-overlay.fitness-illustrated {padding:12px;background:#372b2366}
+.fitness-illustrated .hobby-paper {
+ position:relative; width:min(100%,460px); min-height:0; padding:0;
+ container-type:inline-size; background:transparent; border-radius:5cqw; overflow:hidden;
+}
+.fitness-illustrated .hobby-scene {aspect-ratio:941/1672;background:transparent}
+.fitness-illustrated .hobby-content {position:absolute;inset:0;padding:0}
+.fitness-field,.fitness-progress,.fitness-status {position:absolute;margin:0}
+.fitness-field {
+ display:grid;place-items:center;text-align:center;border-radius:999px;
+ color:#422614;font:700 3.9cqw/1.1 system-ui,'PingFang SC',sans-serif;
+}
+.fitness-level {inset:40.6% auto auto 6.7%;width:20%;height:6.2%;background:#f8c5a9;font:bold italic 8cqw/1 system-ui}
+.fitness-xp {inset:38.5% 7% auto 33%;height:3.8%;background:#fbe5ca;font:700 5.3cqw/1 system-ui}
+.fitness-progress {inset:42.85% auto auto 34%;width:58.5%;height:1.9%;accent-color:#7d853b;appearance:none;border:0;background:none;border-radius:999px;overflow:hidden}
+.fitness-progress::-webkit-progress-bar {background:transparent}
+.fitness-progress::-webkit-progress-value {background:#7d853b}
+.fitness-next {inset:45.9% 22.5% auto 47%;height:3.4%;background:#f9dda8}
+.fitness-cost {inset:57.7% 5% auto 26.7%;height:3.75%;background:#f9dda8}
+.fitness-effect {inset:62.3% 5% auto 26.7%;height:4%;background:#fac6ac}
+.fitness-next-effect {inset:76% 5% auto 26.7%;height:4%;background:#f9dda8}
+.fitness-milestone {inset:80.85% 5% auto 26.7%;height:4.1%;background:#fac6ac}
+.fitness-illustrated .hobby-content :is(.fitness-back,.fitness-train) {
+ position:absolute;margin:0;padding:0;color:transparent;background:transparent;
+ border:0;border-radius:999px;min-height:0!important;
+}
+.fitness-illustrated .hobby-content .fitness-back {inset:1.4% auto auto 3%;width:44%;height:6.7%}
+.fitness-illustrated .hobby-content .fitness-train {inset:89% auto auto 22%;width:56%;height:8.2%}
+.fitness-illustrated .hobby-content .fitness-train:disabled {background:#38241365;opacity:1}
+.fitness-status {inset:97.2% 8% auto;text-align:center;color:#593622;font:650 2.7cqw/1.15 system-ui}
