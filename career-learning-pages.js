@@ -8,7 +8,7 @@
  function panel(title,art,back,month=state.month,keepRoom=false){close();clearModals();window.HobbyPages?.close();window.EducationPages?.close();window.RelationshipPages?.close();window.PetPages?.close();if(!keepRoom)window.hideRoom?.();
   const owner=state,chosen=slot,cycle=state.month,section=node('section',null,'career-overlay');active=section;section.setAttribute('role','dialog');section.setAttribute('aria-modal','true');section.setAttribute('aria-label',title);document.body.append(section);document.body.classList.add('career-pages-open');
   const valid=()=>state===owner&&slot===chosen&&state.month===cycle&&active===section&&section.isConnected;
-  const paper=node('div',null,'career-paper'),scene=node('div',null,'career-scene'),img=node('img');scene.dataset.art=art;img.src='assets/career-learning-20261115/'+art+'.webp';if(art==='management'||art==='customer-service')img.src='assets/practice-crayon/'+art+'.webp';if(art==='career'){section.classList.add('career-cafe-home');img.src='assets/career-crayon/cafe.webp';}if(art==='school'){section.classList.add('career-school');img.src='assets/school-career/classroom.webp';}img.alt='';scene.append(img);paper.append(scene);section.append(paper);
+  const paper=node('div',null,'career-paper'),scene=node('div',null,'career-scene'),img=node('img');scene.dataset.art=art;img.src='assets/career-learning-20261115/'+art+'.webp';if(art==='management'||art==='customer-service')img.src='assets/practice-crayon/'+art+'.webp';if(art==='career'){section.classList.add('career-cafe-home');img.src='assets/career-crayon/cafe.webp';}if(art==='chef-profile')img.src='assets/career/restaurant/'+RESTAURANT_CAREERS['restaurant-chef'].art+'-portrait.webp';if(art==='school'){section.classList.add('career-school');img.src='assets/school-career/classroom.webp';}img.alt='';scene.append(img);paper.append(scene);section.append(paper);
   const content=node('div',null,'career-content'),header=node('header');paper.append(content);const returnButton=node('button','← 返回');returnButton.type='button';returnButton.onclick=()=>{if(valid())back();};header.append(returnButton,node('span',date(month)));content.append(header,node('h1',title));
   const message=node('p','','career-message');message.setAttribute('role','status');
   function button(label,fn,{primary=false,disabled=false,parent=content}={}){const b=node('button',label,primary?'career-primary':'');b.type='button';b.disabled=disabled;b.onclick=()=>{if(valid())fn(b);};parent.append(b);return b;}
@@ -195,6 +195,7 @@
  function skills(origin=skillOrigin){
   skillOrigin=origin;
   const back=origin==='career'?career:learning;
+  if(chefStage()!==-1)return chefSkillList(back,origin==='career'?'返回我的职业':'返回学习');
   const hospitalId=window.HospitalCareers.roleFor(state.job);
   if(hospitalId)return hospitalSkills(hospitalId,back,origin);
   const school=window.SchoolCareer;
@@ -348,7 +349,160 @@
   },{parent:growth,disabled});
   growth.append(p.message);
  }
- function career(){const hospital=window.HospitalCareers.roleFor(state.job);if(hospital)return hospitalCareer(hospital);if(SchoolCareer.role(state.job)){if(showReadySchoolPromotion(schoolWork))return;return schoolWork();}coffeeCareerData();const k=R.role(state.job),p=panel('我的职业','career',room,state.month,true),work=p.box('工作'),x=coffeeMonthlyIncome();work.classList.add('career-job-summary');p.row(work,'岗位',state.job||'未就业');p.row(work,'工资',money(x?.baseWages??(state.job&&!state.retired&&!state.unemployedMonths?state.salary:0))+'/月');p.row(work,'时间',state.job&&!state.retired?(state.workHoursPerWeek||R.roles[k]?.weekly||40)+'小时/周':'—');p.row(work,'小费',money(x?.baseTips||0)+'/月');
+ const chefSkills=[
+  {id:'prep',name:'备料与刀工',source:'日常备料',purpose:'独立备齐工位用料',
+   description:'切配、称量和分装，备齐工位用料。'},
+  {id:'cooking',name:'烹饪技法',source:'跟练与灶台出餐',purpose:'掌握火候与出餐节奏',
+   description:'备料厨工可跟练火候与调味。升任厨师后，可通过灶台出餐积累经验。'},
+  {id:'management',name:'厨房管理',source:'协助带班',purpose:'分配工位、协调出餐',
+   description:'升任厨师后，可通过协助带班积累经验，学习分配工位、协调出餐。'}
+ ];
+ const chefRequirements=[{prep:3,cooking:2},{prep:4,cooking:3,management:2},{prep:5,cooking:5,management:5}];
+ const chefStage=()=>CHEF_STAGES.findIndex(({job})=>job===state.job);
+ const chefXP=id=>Math.max(0,Math.min(500,Math.floor(Number(state.chefCareer?.xp?.[id])||0)));
+ const chefLevel=id=>Math.floor(chefXP(id)/100);
+ const chefTransition=index=>CHEF_STAGES[index].job+' → '+CHEF_STAGES[index+1].job;
+ function chefSheet(title,back,backLabel){
+  const p=panel(title,'chef-profile',back,state.month,true);
+  p.section.classList.add('career-chef','chef-sheet');
+  p.section.querySelector('.career-scene').remove();
+  p.content.querySelector('header button').textContent='← '+backLabel;
+  const art=node('div',null,'chef-sheet-art');
+  art.setAttribute('aria-hidden','true');
+  const hero=node('div',null,'chef-sheet-hero'),heading=p.content.querySelector('h1');
+  p.content.insertBefore(hero,heading);
+  hero.append(art,heading,node('p','主厨路线 · '+state.job));
+  return p;
+ }
+ function chefSkillList(back=career,backLabel='返回我的职业'){
+  const p=chefSheet('职业技能',back,backLabel);
+  const reopen=()=>chefSkillList(back,backLabel);
+  for(const skill of chefSkills){
+   const box=p.box();
+   box.classList.add('chef-skill-card');
+   const button=p.button('',()=>chefSkillDetail(skill,reopen),{parent:box});
+   const icon=node('span',null,'chef-skill-icon');
+   icon.dataset.skill=skill.id;
+   icon.setAttribute('aria-hidden','true');
+   const copy=node('span',null,'chef-skill-copy');
+   copy.append(node('strong',skill.name),node('small','经验来源 · '+skill.source),
+    node('small','用途 · '+skill.purpose));
+   button.append(icon,copy,node('span',chefXP(skill.id)+' XP','chef-skill-xp'));
+  }
+ }
+ function chefSkillDetail(skill,back){
+  const p=chefSheet(skill.name,back,'返回职业技能');
+  p.section.classList.add('chef-detail-sheet');
+  const xp=chefXP(skill.id),level=chefLevel(skill.id);
+  const progress=p.box('当前进度');
+  p.row(progress,'Lv.'+level,level===5?'500 XP · 已满级':(xp%100)+' / 100 XP');
+  const gauge=node('progress');
+  gauge.max=100;
+  gauge.value=level===5?100:xp%100;
+  gauge.setAttribute('aria-label','本级技能进度');
+  progress.append(gauge);
+  if(level<5)p.row(progress,'累计 '+xp+' XP','下一级 Lv.'+(level+1));
+
+  const requirements=p.box('晋升要求');
+  const stage=chefStage();
+  const index=chefRequirements.findIndex((entry,idx)=>idx>=stage&&entry[skill.id]);
+  if(index!==-1){
+   const target=chefRequirements[index][skill.id];
+   requirements.append(node('strong',chefTransition(index)));
+   p.row(requirements,'要求 Lv.'+target,index>stage?'后续岗位':level>=target?'已达标':'尚未达标',level>=target);
+  }else{
+   requirements.append(node('p','已任主厨。'));
+  }
+  p.button('查看全部晋升条件 →',()=>chefPromotion(()=>chefSkillDetail(skill,back),'返回'+skill.name),{parent:requirements});
+
+  const source=p.box('经验来源');
+  source.append(node('strong',skill.source),node('p',skill.description));
+ }
+ function chefPromotion(back=career,backLabel='返回我的职业'){
+  const p=chefSheet('晋升条件',back,backLabel);
+  p.section.classList.add('chef-promotion-sheet');
+  chefRequirements.forEach((requirements,index)=>{
+   const box=p.box(chefTransition(index));
+   if(index===2)box.querySelector('h2').append(node('small','竞聘资格'));
+   const icon=node('span',null,'chef-skill-icon');
+   icon.dataset.skill=chefSkills[index].id;
+   icon.setAttribute('aria-hidden','true');
+   box.prepend(icon);
+   for(const skill of chefSkills){
+    const required=requirements[skill.id];
+    if(required)p.row(box,skill.name,'要求 Lv.'+required,chefLevel(skill.id)>=required);
+   }
+   if(index===2)box.append(node('p','三项满级后可竞聘主厨。'));
+  });
+ }
+ function chefCareer(){
+  const role=RESTAURANT_CAREERS['restaurant-chef'];
+  const p=panel('我的职业','chef-profile',room,state.month,true);
+  p.section.classList.add('career-chef');
+  const portrait=p.section.querySelector('.career-scene img');
+  portrait.alt='戴厨师帽、穿砖红围裙，端着备料碗的备料厨工';
+
+  const profile=node('section',null,'chef-profile');
+  p.content.append(profile);
+  const scene=portrait.parentElement;
+  profile.append(node('p',role.label,'chef-route-label'),node('h2',state.job),
+   node('p',state.age+' 岁 · '+(state.education==='highschool'?'高中学历':EDU[state.education]?.name||''),'chef-education'),scene);
+
+  const time=currentCareerTime();
+  const working=!state.retired&&!state.unemployedMonths;
+  const annual=state.annualSalary??state.salary*12;
+  const work=p.box('薪资与工时');
+  const terms=node('dl',null,'chef-terms');
+  work.append(terms);
+  const entries=[
+   ['税前年薪',money(working?annual:0).replace(/\.00$/,'')],
+   ['税前月薪',money(working?state.salary:0)],
+   ['基础工时',time.weeklyHours+' 小时／周'],
+   ['本月工作',time.monthlyWork+' 小时']
+  ];
+  for(const [label,value] of entries){
+   const term=node('div');
+   term.append(node('dt',label),node('dd',value));
+   terms.append(term);
+  }
+
+  const progression=p.box('晋升路线');
+  const table=node('table',null,'chef-ladder');
+  table.setAttribute('aria-label','晋升路线与税前基础待遇');
+  const heading=node('tr');
+  for(const label of ['岗位','小时／周','小时／月','税前年薪','税前月薪']){
+   const column=node('th',label);
+   column.scope='col';
+   heading.append(column);
+  }
+  const head=node('thead'),body=node('tbody');
+  head.append(heading);
+  for(const {job,weeklyHours,annualSalary} of CHEF_STAGES){
+   const row=node('tr');
+   const position=node('th',job);
+   position.scope='row';
+   if(job===state.job)position.setAttribute('aria-current','true');
+   row.append(position,node('td',weeklyHours),node('td',careerTimeBudget(weeklyHours).baseMonthlyWork),
+    node('td',money(annualSalary).replace(/\.00$/,'')),node('td',money(annualSalary/12)));
+   body.append(row);
+  }
+  table.append(head,body);
+  progression.append(table);
+
+  const links=node('div',null,'chef-career-links');
+  p.content.append(links);
+  p.button('职业技能 →',()=>chefSkillList(),{parent:links});
+  p.button('晋升条件 →',()=>chefPromotion(),{parent:links});
+
+  const other=node('details',null,'chef-other');
+  other.append(node('summary','其他选择'));
+  p.content.append(other);
+  p.button('查看其他工作机会',()=>{close();openCareerMarket();},{parent:other});
+  p.button(state.pendingResignation?'已安排下个月离职':'申请辞职',resignation,{parent:other});
+ }
+ function career(){
+  if(chefStage()!==-1)return chefCareer();
+  const hospital=window.HospitalCareers.roleFor(state.job);if(hospital)return hospitalCareer(hospital);if(SchoolCareer.role(state.job)){if(showReadySchoolPromotion(schoolWork))return;return schoolWork();}coffeeCareerData();const k=R.role(state.job),p=panel('我的职业','career',room,state.month,true),work=p.box('工作'),x=coffeeMonthlyIncome();work.classList.add('career-job-summary');p.row(work,'岗位',state.job||'未就业');p.row(work,'工资',money(x?.baseWages??(state.job&&!state.retired&&!state.unemployedMonths?state.salary:0))+'/月');p.row(work,'时间',state.job&&!state.retired?(state.workHoursPerWeek||R.roles[k]?.weekly||40)+'小时/周':'—');p.row(work,'小费',money(x?.baseTips||0)+'/月');
   if(state.pendingJobChange)p.row(work,'下个月入职',state.pendingJobChange.offer.name);
   if(k==='manager')p.section.classList.add('career-store-manager');
   if(window.CafeEquityPages){

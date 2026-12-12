@@ -36,6 +36,12 @@
  };
  function restaurantOverview(id){
   const role=RESTAURANT_CAREERS[id];
+  if(id==='restaurant-chef')return `<section id="careerSelection" class="teacher-overview hospital-overview" aria-label="主厨路线职业总览">
+   <img src="assets/career/restaurant/chef-overview.webp" width="1220" height="1289" alt="主厨路线。20 岁，高中学历，开局任备料厨工。税前年薪 $32,000，税前月薪 $2,666.67，每周工作 40 小时，每月工作 160 小时，自由时间 100 小时。初始现金 $10,000，无债务。开局能量 76，压力 28，幸福度 68。晋升路线：备料厨工、厨师、副主厨、主厨。">
+   <button type="button" class="teacher-overview-back" data-career-selection="back" aria-label="返回职业选择"></button>
+   <button type="button" class="teacher-overview-choose" data-career-selection="choose" aria-label="选择这个人生：主厨路线"></button>
+   <button type="button" class="teacher-overview-other" data-career-selection="next" aria-label="看看其他职业"></button>
+  </section>`;
   return `<section id="careerSelection" aria-label="${role.label}职业总览">
    <header><h2>${role.label}</h2></header>
    <div class="career-character"><img src="assets/career/restaurant/${role.art}-portrait.webp" width="640" height="640" alt="${role.job}职业小像"></div>

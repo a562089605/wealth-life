@@ -2063,3 +2063,192 @@ body:has(#roomView:not([hidden])) .cafe-equity-purchase.career-overlay.career-fi
 .school-study-menu .career-study-skills {top:57%;height:15%}
 .school-study-menu .career-study-hobbies {top:73%;height:16%}
 .school-study-menu .career-study-date {top:10%;inset-inline:38%}
+
+.career-chef {
+ --chef-ink:#43332a;
+ --chef-accent:#873f2c;
+ --chef-edge:#d5b98d;
+ color:var(--chef-ink);
+ background:#47372c99;
+ font-family:system-ui,'PingFang SC',sans-serif;
+}
+.career-chef .career-paper {
+ max-width:480px;
+ border-color:var(--chef-edge);
+ background:#fbf1db;
+ box-shadow:inset 0 0 0 2px #fff8e8,0 12px 34px #38271f44;
+}
+.career-chef .career-content {padding:16px;}
+.career-chef .career-content header {color:#735948;font-size:13px;}
+.career-chef .career-content header button {
+ min-height:42px;
+ padding:6px 11px;
+ border-color:var(--chef-edge);
+ background:#fff9e9;
+ color:var(--chef-ink);
+ font-size:14px;
+}
+.career-chef .career-content h1,
+.career-chef .chef-profile h2 {font-family:WealthHand,'PingFang SC',sans-serif;}
+.career-chef .career-content h1 {margin:9px 0 13px;}
+.career-chef .chef-profile {
+ position:relative;
+ isolation:isolate;
+ overflow:hidden;
+ display:flex;
+ min-height:143px;
+ flex-direction:column;
+ justify-content:center;
+ align-items:flex-start;
+ padding:18px 45% 18px 14px;
+ border:1px solid var(--chef-edge);
+ border-radius:17px;
+ background:#f4e5c8;
+}
+.career-chef .chef-profile .career-scene {
+ position:absolute;
+ inset:0 0 0 auto;
+ z-index:-1;
+ width:51%;
+ height:100%;
+ mask-image:linear-gradient(to right,transparent,#000 18%);
+ aspect-ratio:auto;
+ background:none;
+}
+.career-chef .chef-profile img {
+ height:100%;
+ object-fit:contain;
+ transform:none;
+ mix-blend-mode:multiply;
+}
+.career-chef .chef-profile h2 {font-size:30px;margin:2px 0 5px;}
+.career-chef .chef-profile p {margin:0;font-size:14px;}
+.career-chef .chef-route-label {color:var(--chef-accent);font-weight:700;}
+.career-chef .chef-education {color:#735948;}
+.career-chef .career-panel {
+ margin:10px 0 0;
+ padding:12px;
+ border-color:var(--chef-edge);
+ border-radius:15px;
+ background:#fffaec;
+}
+.career-chef .career-panel h2 {
+ display:flex;
+ align-items:baseline;
+ gap:8px;
+ margin:0 0 9px;
+ font-size:17px;
+}
+.career-chef .career-panel h2 small {font-size:12px;color:var(--chef-accent);}
+.chef-terms {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:7px;
+ margin:0;
+}
+.chef-terms div {padding:6px 8px;border-radius:8px;background:#f8ecd4;}
+.chef-terms dt {font-size:12px;color:#735948;}
+.chef-terms dd {margin:2px 0 0;font-size:16px;font-weight:700;}
+.chef-ladder {
+ width:100%;
+ border-collapse:collapse;
+ font-size:12px;
+ font-variant-numeric:tabular-nums;
+}
+.chef-ladder th,.chef-ladder td {padding:7px 2px;text-align:right;}
+.chef-ladder th:first-child {text-align:left;padding-left:5px;}
+.chef-ladder thead {color:#735948;}
+.chef-ladder tbody tr {border-top:1px solid #ead9b7;}
+.chef-ladder tr:has([aria-current]) {background:#f4ddc7;color:var(--chef-accent);font-weight:700;}
+.chef-other {margin-top:10px;font-size:14px;}
+.chef-other summary {cursor:pointer;padding:8px 0;color:#735948;}
+.career-chef .chef-other button {
+ margin:0 6px 4px 0;
+ font-size:14px;
+}
+@media(max-width:350px) {
+ .career-chef .career-content {padding:12px;}
+ .career-chef .chef-profile h2 {font-size:25px;}
+}
+
+.chef-career-links {display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;}
+.career-chef .chef-career-links button,
+.chef-sheet .career-content button {font-size:14px;}
+.chef-sheet-hero {
+ display:grid;
+ grid-template-columns:42% 1fr;
+ grid-template-rows:1fr 1fr;
+ align-items:center;
+ gap:3px 10px;
+ margin-top:12px;
+ overflow:hidden;
+ border:1px solid var(--chef-edge);
+ border-radius:17px;
+ background:#fff3db;
+}
+.chef-sheet-art,.chef-skill-icon {
+ background-image:url("assets/career/restaurant/chef-skills-art.webp");
+ background-repeat:no-repeat;
+}
+.chef-sheet-art {
+ grid-row:span 2;
+ width:100%;
+ aspect-ratio:1;
+ background-size:222% auto;
+ background-position:left 11%;
+}
+.chef-sheet .chef-sheet-hero h1 {align-self:end;margin:0;font-size:clamp(22px,6.5vw,30px);}
+.chef-sheet-hero p {align-self:start;margin:0;color:var(--chef-accent);font-size:13px;}
+.chef-sheet .career-panel h2 {color:#586032;}
+.chef-sheet .career-panel > p {margin:8px 0 0;}
+.chef-sheet .career-panel > button {margin-top:8px;}
+.chef-sheet .chef-skill-card {padding:0;}
+.chef-sheet .chef-skill-card button {
+ display:grid;
+ width:100%;
+ grid-template-columns:64px minmax(0,1fr) auto;
+ align-items:center;
+ gap:7px;
+ margin:0;
+ padding:9px;
+ text-align:left;
+ background:transparent;
+ border:0;
+}
+.chef-skill-icon {
+ width:64px;
+ aspect-ratio:1;
+ border-radius:7px;
+ background-size:370% auto;
+ background-position:5% var(--skill-art-y);
+}
+.chef-skill-icon[data-skill="prep"] {--skill-art-y:44%;}
+.chef-skill-icon[data-skill="cooking"] {--skill-art-y:68%;}
+.chef-skill-icon[data-skill="management"] {--skill-art-y:91%;}
+.chef-skill-copy strong,.chef-skill-copy small {display:block;}
+.chef-skill-copy strong {font-size:17px;margin-bottom:4px;}
+.chef-skill-copy small {color:#735948;}
+.chef-skill-xp {align-self:start;color:var(--chef-accent);font-weight:700;}
+.chef-detail-sheet .career-panel h2 {
+ width:max-content;
+ margin-inline:auto;
+ padding:2px 12px;
+ border-radius:999px;
+ background:#616831;
+ color:#fff9e8;
+}
+.chef-promotion-sheet .career-panel {position:relative;padding-left:83px;}
+.chef-promotion-sheet .chef-skill-icon {
+ position:absolute;
+ left:10px;
+ top:50%;
+ transform:translateY(-50%);
+}
+.chef-promotion-sheet .career-row {padding:5px 0;font-size:14px;}
+.chef-promotion-sheet .career-row > span:last-child {
+ padding:0 6px;
+ border-radius:7px;
+ background:#f4ddc7;
+ color:var(--chef-accent);
+}
+.chef-promotion-sheet .career-panel p {font-size:14px;}
