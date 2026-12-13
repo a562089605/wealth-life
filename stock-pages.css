@@ -182,129 +182,24 @@
  pointer-events:none;
 }
 
-/* Illustrated buy cards use the artwork only for the scene. */
-#game > .event.event-active:has(.stock-buy-art) {
-  background: #fff0cf url("./assets/finance/paper.webp") center / cover !important;
-  padding: 12px !important;
-  border: 2px solid #b68342 !important;
-  border-radius: 16px !important;
-}
-#game > .event.event-active:has(.stock-buy-art) :is(#eventType, #eventMonth, #eventClose) {
-  color: #22442c;
-  background: transparent !important;
-  box-shadow: none;
-}
-.event:has(.stock-buy-art) #eventMonth { margin-right: 36px; }
-.event:has(.stock-buy-art) #eventTitle {
-  padding: 0 26% 0 0;
-  font-size: clamp(1.45rem, 6vw, 2rem);
-}
-.event:has(.stock-buy-art) #eventData {
-  position: relative;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 6px;
-}
-.stock-buy-illustration {
-  width: 100%;
-  aspect-ratio: 3.65;
-  background-size: 111% auto;
-  background-position: center 15.5%;
-  border-radius: 8px;
-}
-.stock-buy-quotes {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 1.12fr 1fr;
-}
-.event:has(.stock-buy-art) #eventData .stat {
-  display: flex;
-  gap: 4px;
-  align-items: baseline;
-  justify-content: space-between;
-  padding: 3px 7px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-}
-.stock-buy-quotes .stat + .stat { border-left: 1px solid #bc8e46 !important; }
-.event:has(.stock-buy-art) #eventData .label {
-  color: inherit;
-  font: 1rem/1.2 WealthHand, serif;
-}
-.event:has(.stock-buy-art) #eventData .value {
-  color: inherit;
-  font-size: 0.95rem;
-  font-weight: 750;
-}
-.stock-buy-holdings, .stock-buy-art .stock-chart {
-  border: 1px solid #bc8e46;
-  border-radius: 9px;
-  background: transparent;
-}
-.event:has(.stock-buy-art) .stock-buy-holdings .stat + .stat {
-  border-top: 1px solid #bc8e4680 !important;
-}
-.stock-buy-art .stock-chart { text-align: center; }
-.event:has(.stock-buy-art) .stock-chart .wl-chart { height: 39px; }
-.event:has(.stock-buy-art) .stock-form {
-  padding: 0;
-  border: 0;
-  background: transparent;
-}
-.event:has(.stock-buy-art) .stock-form label {
-  font: 1.25rem/1.3 WealthHand, serif;
-}
-.event:has(.stock-buy-art) #stockTradeAmount {
-  min-height: 34px;
-  padding: 3px;
-  background: transparent;
-  border: 1px solid #bc8e46;
-  color: #22442c;
-  font-weight: 750;
-}
-.event:has(.stock-buy-art) #actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-#game > .event.event-active:has(.stock-buy-art) #actions button {
-  color: #22442c !important;
-  border: 1px solid #bc8e46;
-  background: transparent !important;
-  box-shadow: none;
-  font-family: WealthHand, serif;
-  padding: 4px;
-  min-height: 44px !important;
-}
-.event:has(.stock-buy-art) #actions button.primary {
-  grid-column: 1 / -1;
-  font-size: 1.35rem;
-}
-#game > .event.event-active:has(.stock-buy-art) #actions button:nth-child(4) {
-  position: absolute;
-  right: 12px;
-  /* The title and settings share the row below the date. */
-  top: 43px;
-  width: 25%;
-  border: 0;
-  z-index: 2;
-  font-size: 1rem;
-}
-
-/* NOVA uses the approved illustration as the complete card. */
-.stock-nova-approved {
+/* The approved NOVA card supplies the shared buy layout. */
+.stock-approved-buy-approved {
   position: relative;
   color: #173e26;
 }
-.stock-nova-paper {
+.stock-approved-buy-paper {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
-.stock-nova-paper [hidden] { display: none; }
-.stock-nova-approved .stock-nova-original-ink,
-#game > .event:has(.stock-nova-approved) #eventMonth.stock-nova-original-ink {
+.stock-approved-buy-paper [hidden] { display: none; }
+.stock-approved-buy-approved .stock-approved-buy-original-ink,
+#game > .event:has(.stock-approved-buy-approved) #eventMonth.stock-approved-buy-original-ink {
   color: transparent !important;
 }
-#game > .event.finance-original:has(.stock-nova-approved) #eventMonth {
+#game > .event.finance-original:has(.stock-approved-buy-approved) #eventMonth {
   inset: 1.9% auto auto 53%;
   width: 30%;
   height: 3.1%;
@@ -312,12 +207,12 @@
   color: #173e26;
   font-size: 4cqw;
 }
-#game > .event.finance-original:has(.stock-nova-approved) #eventClose {
+#game > .event.finance-original:has(.stock-approved-buy-approved) #eventClose {
   inset: 1.7% 2.5% auto auto;
   width: 7.7%;
   height: 4.7%;
 }
-.stock-nova-approved .stock-chart {
+.stock-approved-buy-approved .stock-chart {
   position: absolute;
   inset: 35.7% auto auto 32%;
   width: 36%;
@@ -328,23 +223,23 @@
   background: transparent;
   text-align: center;
 }
-.event:has(.stock-nova-approved) .stock-chart .wl-chart {
+.event:has(.stock-approved-buy-approved) .stock-chart .wl-chart {
   width: 62%;
   height: 65%;
   display: block;
   margin-inline: auto;
 }
-.stock-nova-approved .stock-chart polyline {
+.stock-approved-buy-approved .stock-chart polyline {
   stroke: #173e26;
   stroke-width: 4;
 }
-.stock-nova-approved .stock-chart small {
+.stock-approved-buy-approved .stock-chart small {
   display: block;
   color: inherit;
   font: 3.2cqw/1 WealthHand, serif;
   white-space: nowrap;
 }
-.stock-nova-approved .stock-nova-value {
+.stock-approved-buy-approved .stock-approved-buy-value {
   position: absolute;
   inset: var(--row) 5.15% auto auto;
   width: 27%;
@@ -357,33 +252,33 @@
   border-radius: 0;
   background: transparent;
 }
-.stock-nova-approved :is(.stock-nova-value .label, .stock-form label) {
+.stock-approved-buy-approved :is(.stock-approved-buy-value .label, .stock-form label) {
   position: absolute;
   width: 1px;
   height: 1px;
   clip-path: inset(50%);
   overflow: hidden;
 }
-.stock-nova-approved .stock-nova-value .value {
+.stock-approved-buy-approved .stock-approved-buy-value .value {
   color: #173e26;
   font: 750 4cqw/1 system-ui,sans-serif;
   white-space: nowrap;
 }
-.stock-nova-approved .stock-nova-value-0 {
+.stock-approved-buy-approved .stock-approved-buy-value-0 {
   --row: 30.65%;
   left: 25.6%;
   right: auto;
   justify-content: flex-start;
   width: 23%;
 }
-.stock-nova-value-3 { --row: 30.65%; right: 7% !important; width: 18% !important; }
-.stock-nova-value-1 { --row: 45.4%; }
-.stock-nova-value-2 { --row: 48.45%; }
-.stock-nova-value-4 { --row: 51.7%; }
-.stock-nova-value-5 { --row: 54.95%; }
-.stock-nova-value-6 { --row: 58.1%; }
-.stock-nova-approved .stock-form { display: contents; }
-.stock-nova-approved #stockTradeAmount {
+.stock-approved-buy-value-3 { --row: 30.65%; right: 7% !important; width: 18% !important; }
+.stock-approved-buy-value-1 { --row: 45.4%; }
+.stock-approved-buy-value-2 { --row: 48.45%; }
+.stock-approved-buy-value-4 { --row: 51.7%; }
+.stock-approved-buy-value-5 { --row: 54.95%; }
+.stock-approved-buy-value-6 { --row: 58.1%; }
+.stock-approved-buy-approved .stock-form { display: contents; }
+.stock-approved-buy-approved #stockTradeAmount {
   position: absolute;
   inset: 67.1% auto auto 27.5%;
   width: 45%;
@@ -397,9 +292,9 @@
   font: 750 4.6cqw/1 system-ui,sans-serif;
   appearance: textfield;
 }
-.stock-nova-approved #stockTradeAmount::-webkit-inner-spin-button { appearance: none; }
-.stock-nova-approved #stockTradeAmount:focus-visible { outline: 2px solid #56672e; }
-.stock-nova-approved .stock-form p {
+.stock-approved-buy-approved #stockTradeAmount::-webkit-inner-spin-button { appearance: none; }
+.stock-approved-buy-approved #stockTradeAmount:focus-visible { outline: 2px solid #56672e; }
+.stock-approved-buy-approved .stock-form p {
   position: absolute;
   inset: 72% 15% auto;
   height: 5.45%;
@@ -410,22 +305,22 @@
   font: 3.4cqw/1.15 WealthHand, serif;
   text-align: center;
 }
-#game > .card.event.finance-original:has(.stock-nova-approved) #actions > button {
+#game > .card.event.finance-original:has(.stock-approved-buy-approved) #actions > button {
   color: transparent !important;
   min-height: 0 !important;
 }
-#game > .event.finance-original:has(.stock-nova-approved) #actions > button {
+#game > .event.finance-original:has(.stock-approved-buy-approved) #actions > button {
   inset: 78.88% auto auto 5.78%;
   width: 43.26%;
   height: 7.59%;
 }
-#game > .event.finance-original:has(.stock-nova-approved) #actions > button:nth-child(even) { left: 50.96%; }
-#game > .event.finance-original:has(.stock-nova-approved) #actions > button:nth-child(n + 3) { top: 88.25%; }
-#game > .event.finance-original:has(.stock-nova-approved) #actions > button:first-child:disabled {
+#game > .event.finance-original:has(.stock-approved-buy-approved) #actions > button:nth-child(even) { left: 50.96%; }
+#game > .event.finance-original:has(.stock-approved-buy-approved) #actions > button:nth-child(n + 3) { top: 88.25%; }
+#game > .event.finance-original:has(.stock-approved-buy-approved) #actions > button:first-child:disabled {
   backdrop-filter: grayscale(.85);
   border-radius: 999px !important;
 }
-#game > .event.finance-original:has(.stock-nova-approved) #eventDesc:not(:empty) {
+#game > .event.finance-original:has(.stock-approved-buy-approved) #eventDesc:not(:empty) {
   position: absolute;
   inset: 76% 12% auto;
   z-index: 2;

@@ -33,7 +33,7 @@
  }
 
  function page(title,description,rows,actions,back,item,chart=false,kind=item?.kind??'股票',stage=item?'position':'holdings'){
-  $('eventMonth').classList.remove('stock-nova-original-ink');
+  $('eventMonth').classList.remove('stock-approved-buy-original-ink');
   showEvent(kind+'投资',title,description,rows,actions);
   if($('eventTitle').textContent!==title)return null;
   window.modalReturn=back;
@@ -159,10 +159,10 @@
   return parts;
  }
 
- function illustrateApprovedNova(data){
+ function illustrateApprovedBuy(data,item){
   data.closest('.event').classList.add('finance-original','finance-approved-tall');
   const frame=document.createElement('div');
-  frame.className='stock-nova-approved';
+  frame.className='stock-approved-buy-approved';
   const assetRoot='assets/finance/stock-buy-20261209/';
   const art=document.createElement('img');
   art.className='finance-original-art';
@@ -173,8 +173,8 @@
 
   // Expose the clean paper only where live ink differs from the approved art.
   const paper=document.createElement('template');
-  paper.innerHTML=`<svg class="stock-nova-paper" viewBox="0 0 1038 1515" aria-hidden="true">
-    <clipPath id="stockNovaLiveInk">
+  paper.innerHTML=`<svg class="stock-approved-buy-paper" viewBox="0 0 1038 1515" aria-hidden="true">
+    <clipPath id="stockApprovedBuyLiveInk">
       <rect x="330" y="541" width="380" height="109"/>
       <rect data-field="date" x="584" y="27" width="236" height="52"/>
       <rect data-field="price" x="264" y="461" width="194" height="49"/>
@@ -187,15 +187,25 @@
       <rect data-field="amount" x="420" y="1017" width="198" height="49"/>
       <rect data-field="estimate" x="274" y="1083" width="502" height="89"/>
     </clipPath>
-    <image href="${assetRoot}nova-approved.webp?v=20261213-clean-paper1" width="1038" height="1515" clip-path="url(#stockNovaLiveInk)"/>
+    <image href="${assetRoot}nova-approved.webp?v=20261213-clean-paper1" width="1038" height="1515" clip-path="url(#stockApprovedBuyLiveInk)"/>
   </svg>`;
+  if(item.id!=='nova'){
+   const stockArt=assetRoot+item.id+'.png';
+   paper.content.firstElementChild.insertAdjacentHTML('afterbegin',`
+    <svg x="136" y="93" width="614" height="82" viewBox="165 98 700 89" preserveAspectRatio="none">
+      <image href="${stockArt}" width="1024" height="1536"/>
+    </svg>
+    <svg x="40" y="183" width="958" height="261" viewBox="50 192 923 266" preserveAspectRatio="none">
+      <image href="${stockArt}" width="1024" height="1536"/>
+    </svg>`);
+  }
   const chart=data.querySelector('.stock-chart');
   chart.querySelector('svg').setAttribute('preserveAspectRatio','none');
   frame.append(art,paper.content,chart);
 
   const setLiveInk=(field,element,showLive)=>{
    frame.querySelector('[data-field="'+field+'"]').toggleAttribute('hidden',!showLive);
-   element.classList.toggle('stock-nova-original-ink',!showLive);
+   element.classList.toggle('stock-approved-buy-original-ink',!showLive);
   };
   setLiveInk('date',$('eventMonth'),state.month>=1);
   const sampleRows=[
@@ -205,33 +215,13 @@
   data.querySelectorAll(':scope > .stat').forEach((row,index)=>{
    const [field,sample]=sampleRows[index];
    const value=row.querySelector('.value');
-   row.classList.add('stock-nova-value','stock-nova-value-'+index);
+   row.classList.add('stock-approved-buy-value','stock-approved-buy-value-'+index);
    setLiveInk(field,value,value.textContent!==sample);
    frame.append(row);
   });
   data.replaceChildren(frame);
   data.style.display='block';
   return {frame,setLiveInk};
- }
-
- function illustrateBuy(data,item){
-  const header=data.querySelector('.stock-header');
-  header.classList.add('stock-buy-art');
-  const art=document.createElement('div');
-  art.className='stock-buy-illustration';
-  art.style.backgroundImage='url("assets/finance/stock-buy-20261209/'+item.id+'.png")';
-  header.querySelector('.stock-icon').replaceWith(art);
-
-  const rows=[...data.querySelectorAll(':scope > .stat')];
-  const quotes=document.createElement('div');
-  quotes.className='stock-buy-quotes';
-  quotes.append(rows[0],rows[3]);
-  art.after(quotes);
-
-  const holdings=document.createElement('div');
-  holdings.className='stock-buy-holdings';
-  holdings.append(rows[1],rows[2],...rows.slice(4));
-  data.append(holdings);
  }
 
  function trade(item,market,holdings,mode){
@@ -288,13 +278,11 @@
   },true,!all],[mode==='buy'?'返回股票品种':'返回持仓',back,false],
    ...(mode==='buy'?[['取消',finish,false],['定投设置',()=>openInvestSettings(item.id,reopen),false]]:[])],back,item,true,item.kind,mode==='sell'?'reduce':mode);
   if(!data||all)return;
-  const nova=artwork&&item.id==='nova';
-  const approved=nova?illustrateApprovedNova(data):null;
+  const approved=artwork?illustrateApprovedBuy(data,item):null;
   if(approved){
    const actions=$('actions');
    actions.firstElementChild.after(actions.lastElementChild);
   }
-  if(artwork&&!nova)illustrateBuy(data,item);
   const form=document.createElement('div');
   form.className='stock-form';
   form.innerHTML='<label for="stockTradeAmount">'+(selling?'本次卖出'+shareLabel:'本次投入金额')+'</label>'+
