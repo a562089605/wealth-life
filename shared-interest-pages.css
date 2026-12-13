@@ -340,3 +340,37 @@
 .interest-invite-value.is-stress {inset:73.5% 15% 21.9% 63.4%;--invite-size:5.3cqw}
 .interest-invite-value.is-intimacy {inset:80.55% 27.2% 13.65% 46.2%;--invite-size:5.5cqw}
 .interest-invite-approved .interest-option:empty {display:none}
+
+
+.interest-notes-approved .interest-invite-art [data-choice-letter="A"] {top:74.65%;height:12.85%}
+.interest-notes-approved .interest-invite-art [data-choice-letter="B"] {top:88.7%;height:8.5%}
+
+.interest-trial-approved .interest-invite-art [data-choice-letter="B"] {height:9.5%}
+.interest-trial-approved .interest-invite-value.is-xp {
+  inset:81.15% 4.5% 15.2% 74.2%;
+  --invite-size:3.3cqw;
+  --invite-paper:#fff4d8;
+}
+
+.interest-fitness-visit-approved .interest-invite-art [data-choice-letter="A"] {top:69.3%;height:16.5%}
+.interest-fitness-visit-approved .interest-invite-art [data-choice-letter="B"] {top:87.3%;height:10.9%}
+.interest-fitness-visit-train-approved .interest-invite-art .interest-action {top:73.5%;height:25.4%}
+.interest-fitness-visit-leave-approved .interest-invite-art .interest-action {top:87%;height:11.5%}
+.interest-fitness-visit-train-approved .interest-invite-value {--invite-size:3.8cqw;--invite-paper:#fcf4e1}
+.interest-fitness-visit-train-approved .interest-invite-value.is-energy {inset:92.7% 58% 2.8% 16%}
+.interest-fitness-visit-train-approved .interest-invite-value.is-health {inset:86.4% 4% 8.3% 63%}
+.interest-fitness-visit-train-approved .interest-invite-value.is-xp {inset:80.2% 4% 14.5% 63%}
+
+.interest-fitness-visit-alternate-approved .interest-invite-art [data-choice-letter="A"] {top:63.5%;height:24.7%}
+.interest-fitness-visit-alternate-approved .interest-invite-art [data-choice-letter="B"] {top:89.5%;height:9%}
+.interest-fitness-visit-alternate-approved .interest-invite-value {--invite-size:3.8cqw;--invite-paper:#fcf4e1}
+.interest-fitness-visit-alternate-approved .interest-invite-value.is-energy {inset:82% 52% 13% 17.5%}
+.interest-fitness-visit-alternate-approved .interest-invite-value.is-health {inset:76.3% 4% 18.5% 63%}
+.interest-fitness-visit-alternate-approved .interest-invite-value.is-xp {inset:70.4% 4% 24.5% 63%}
+
+.interest-fitness-class-approved .interest-invite-art [data-choice-letter="A"] {top:64.1%;height:23.4%}
+.interest-fitness-class-approved .interest-invite-art [data-choice-letter="B"] {top:88.3%;height:8.6%}
+.interest-fitness-class-approved .interest-invite-value {--invite-size:4.05cqw;--invite-paper:#fff4d8}
+.interest-fitness-class-approved .interest-invite-value.is-energy {inset:74.4% 52.5% 22.1% 22.5%}
+.interest-fitness-class-approved .interest-invite-value.is-health {inset:78.45% 52.5% 18% 22.5%}
+.interest-fitness-class-approved .interest-invite-value.is-xp {inset:74.4% 3.4% 22.1% 60.7%}

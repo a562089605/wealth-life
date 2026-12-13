@@ -784,25 +784,28 @@
   {
     "id": "fitness-news",
     "title": "分享健身新发现",
-    "scene": "{person}发来照片：镇上新开了一家健身房。",
+    "scene": "{person}发来照片：新开的健身房有免费私教体验课。",
+    "previousScene": "{person}发来照片：镇上新开了一家健身房。",
     "hobby": "fitness",
     "options": [
       {
-        "label": "问问在哪儿",
+        "label": "预约一堂体验课",
         "effects": {
-          "intimacy": 1
+          "hours": 1,
+          "energy": -2,
+          "xp": 10
         }
       },
       {
-        "label": "收下分享",
-        "effects": {}
+        "label": "谢谢你告诉我",
+        "effects": { "intimacy": 1 }
       }
     ],
     "art": "assets/hobbies/events/fitness-news.webp"
   },
   {
     "id": "fitness-visit",
-    "title": "一起看看新健身房",
+    "title": "健身房今天有点挤",
     "scene": "你们到门口才发现，常用的器械都有人。",
     "hobby": "fitness",
     "options": [
@@ -818,7 +821,57 @@
         "effects": {}
       }
     ],
-    "art": "assets/hobbies/events/fitness-visit.webp"
+    "art": "assets/hobbies/events/fitness-visit.webp",
+    "followup": {
+      "choice": 0,
+      "alternate": {
+        "id": "alternate-gym",
+        "title": "另一家有空位",
+        "scene": "你们走到街角的另一家健身房，正好有空着的器械。",
+        "art": "assets/hobbies/events/fitness-visit-alternate-approved.webp",
+        "options": [
+          { "label": "一起练一会儿", "workout": true, "effects": {} },
+          { "label": "今天先不练了", "effects": {} }
+        ]
+      },
+      "weights": [
+        70,
+        30
+      ],
+      "outcomes": [
+        {
+          "id": "wait-train",
+          "title": "器械空出来了",
+          "scene": "你们聊了一会儿，终于轮到你们了。",
+          "art": "assets/hobbies/events/fitness-visit-train-approved.webp",
+          "options": [
+            {
+              "label": "一起去练",
+              "workout": true,
+              "effects": {}
+            },
+            {
+              "label": "结束这次活动",
+              "effects": {}
+            }
+          ]
+        },
+        {
+          "id": "wait-leave",
+          "title": "等太久了",
+          "scene": "等了好久，器械还是没空。你们决定今天先不练了。",
+          "art": "assets/hobbies/events/fitness-visit-leave-approved.webp",
+          "options": [
+            {
+              "label": "算了，不练了吧",
+              "effects": {
+                "stress": 1
+              }
+            }
+          ]
+        }
+      ]
+    }
   },
   {
     "id": "fitness-class",
