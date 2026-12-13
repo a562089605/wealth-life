@@ -35,7 +35,7 @@ const REVIEWED_OPPORTUNITIES={
  'ice-cream-freezer':{stages:'main success',action:'买入并出租',mainArt:'ice-cream-freezer-paired.webp',pair:[[3.7,85,45.7,10.4],[51,85,45.5,10.4]]},
  'market-tents':{stages:'main success',action:'订购并出租',single:[5,88,90,10]},
  craft:{stages:'main success failure',action:'购机并试机',resultButton:[27,86.3,46,10],mainArt:'craft-paired.webp',chanceCell:[57.3,70.5,36,5.3],pair:[[7.1,88.8,42.2,7.7],[50.7,88.8,41.8,7.7]]},
- resale:{stages:'main success',action:'确认出资',single:[20,86,60,12]},
+ resale:{stages:'main success',action:'确认出资',mainArt:'resale-paired.webp',pair:[[9.4,87.7,40,8.5],[50.8,87.7,39.5,8.5]]},
  'bakery-bulk':{stages:'main success pause closed',action:'接下这条配送线',pair:[[5,91,52,7],[59,91,36,7]]},
  'swap-market':{floating:true,stages:'main success settlement pause closed',action:'开办集市',pair:[[8,88,44,10],[54,88,38,10]]},
  photo:{stages:'main success failure pause closed',action:'确认参与',resultButton:[25,86,50,10.5],mainArt:'photo-paired.webp',chanceCell:[54.2,61.4,38,5],pair:[[9.5,89.8,40.1,7.2],[51.3,89.8,39.4,7.2]]},
