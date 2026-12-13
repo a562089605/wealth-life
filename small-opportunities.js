@@ -369,7 +369,7 @@ function showReviewedOpportunity(card,message){
   }else if(card.reviewed.chanceCell){
    const field=reviewedValue(frame,format(actual),card.reviewed.chanceCell);
    field.classList.add('reviewed-actual-chance');
-   field.setAttribute('aria-label','按目标价卖出的概率 '+format(actual));
+   field.setAttribute('aria-label','本次成功率 '+format(actual));
   }else data.prepend(chanceLine);
  }
  for(const [label,value] of card.rows?.filter(([,value])=>String(value).endsWith(' XP'))??[]){
