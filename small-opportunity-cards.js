@@ -29,7 +29,7 @@ const SMALL_OPPORTUNITY_CARDS={
 const REVIEWED_OPPORTUNITIES={
  'breakfast-pickup':{stages:'success pause closed'},
  'dog-walk':{stages:'main success pause closed',action:'开办服务',single:[18,87,64,10]},
- 'apartment-coffee':{stages:'main success pause closed',action:'开设咖啡点',single:[12,87,76,10]},
+ 'apartment-coffee':{stages:'main success pause closed',action:'开设咖啡点',mainArt:'apartment-coffee-paired.webp',pair:[[3.7,85,45.7,10.4],[51,85,45.5,10.4]]},
  'parcel-pickup':{stages:'main success',action:'购置设备',single:[23,86,55,11]},
  'dryer-partnership':{stages:'main success',action:'确认合伙',mainArt:'dryer-partnership-paired.webp',pair:[[3.6,80.2,45.8,11.5],[51,80.2,45.7,11.5]]},
  'ice-cream-freezer':{stages:'main success',action:'买入并出租',single:[18,87,64,10]},

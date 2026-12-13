@@ -220,7 +220,7 @@
 .reviewed-floating-card:not(.reviewed-image-unavailable) {
  clip-path: inset(.55% .75% .76% round 6% / 4%);
 }
-.reviewed-floating-card:has(> img[src$="dryer-partnership-paired.webp"]):not(.reviewed-image-unavailable) {
+.reviewed-floating-card:has(> img[src$="-paired.webp"]):not(.reviewed-image-unavailable) {
  clip-path: inset(0 round 5% / 3.4%);
 }
 .reviewed-floating-card .reviewed-coffee-chance {
