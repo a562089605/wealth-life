@@ -309,3 +309,6 @@ body.town-map:has(#game > .event-active[data-town-opportunity]) #wlHeader {
  font-size: clamp(.65rem, 4.15cqw, 1.2rem);
  font-weight: 700;
 }
+body.town-map.event-open #game:has(> .card.event-active[data-town-opportunity] #eventData .reviewed-floating-card > img[src$="/market-research-paired.webp"]) > #townView {
+ display: block !important;
+}
