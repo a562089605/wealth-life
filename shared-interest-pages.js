@@ -7,11 +7,12 @@
  function close(){active?.remove();active=null;document.body.classList.remove('shared-interest-open');}
  const text={funds:'现金不足，请先筹措费用。',time:'自由时间不足，或需预留宠物照护时间。',energy:'能量不足，请先休息。',recovery:'请先处理当前健康或必要事项。',stale:'页面已过期，请重新打开。',save:'本次未保存，所有变化已撤回，请重试。'};
  const effectIcons={cash:'cost',hours:'time',energy:'energy',xp:'xp',happiness:'happiness',stress:'stress',intimacy:'happiness'};
- function stats(e,hobby){const d=el('dl',null,'interest-stats');
+ function stats(e,hobby,reviewed=false){const d=el('dl',null,'interest-stats');
   for(const [k,label]of [['cash','金钱'],['hours','自由时间'],['energy','能量'],['xp',hobby==='tasting'?'品鉴经验':HobbyLearning.activities[hobby].name+'经验'],['happiness','幸福度'],['stress','压力'],['intimacy','亲密度']]){
    if(!e[k])continue;const v=e[k],row=el('div');row.append(el('dt',label),el('dd',k==='cash'?(v>0?'+':'−')+money(Math.abs(v)):k==='hours'?'−'+v+'小时':(v>0?'+':'−')+Math.abs(v)+(k==='xp'?' XP':'')));if(effectIcons[k]){
     const icon=el('img',null,'interest-effect-icon');
-    icon.src='assets/hobby-review/stat-'+effectIcons[k]+'.webp';icon.alt='';
+    const reviewedIcon=k==='xp'?(hobby==='gardening'?'garden-xp':'reading-xp'):k==='hours'?'time':k;
+    icon.src=reviewed?'assets/hobbies/events/reviewed/icon-'+reviewedIcon+'.webp':'assets/hobby-review/stat-'+effectIcons[k]+'.webp';icon.alt='';
     row.prepend(icon);
    }
    d.append(row);
@@ -39,7 +40,8 @@
   const paper=el('div',null,'interest-paper'),scene=el('div',null,'interest-scene'),img=el('img');
   const artId=follow?def.id+'-'+art.id:def.id;
   const fitness=r.hobby==='fitness';
-  img.src=fitness||r.hobby==='personalReading'?art.art:artId==='drawing-invite'?'assets/confirmed-20261128/drawing-invite.webp':def.id==='baking-burnt'?'assets/hobbies/events/baking-earring-crayon.webp':'assets/hobbies/events/crayon/'+artId+'.webp';
+  const reviewed=def.reviewed;
+  img.src=reviewed||fitness||r.hobby==='personalReading'?art.art:artId==='drawing-invite'?'assets/confirmed-20261128/drawing-invite.webp':def.id==='baking-burnt'?'assets/hobbies/events/baking-earring-crayon.webp':'assets/hobbies/events/crayon/'+artId+'.webp';
   img.alt='';scene.append(img);paper.append(scene);section.append(paper);
   const body=el('div',null,'interest-content'),heading=el('h1',title);
   const category=el('p','共同兴趣事件卡 · '+HobbyLearning.activities[r.hobby].name,'interest-person');
@@ -49,7 +51,8 @@
   paper.append(body);
   const story=(follow?art.scene:def.scene).replaceAll('{person}',()=>r.personName||'书友');
   const reading=r.hobby==='personalReading';
-  if(reading)section.classList.add('interest-reading');
+  if(reviewed){section.classList.add('interest-reviewed');category.textContent='兴趣生活卡 · '+HobbyLearning.activities[r.hobby].name;paper.replaceChildren(scene,category,heading,body);}
+  else if(reading)section.classList.add('interest-reading');
   if(fitness){section.classList.add('interest-fitness');paper.replaceChildren(scene,category,heading,body);}
   body.append(el('p',story,'interest-story'));
   const valid=()=>active===section&&section.isConnected&&state===owner&&slot===chosen&&state.month===r.month&&current()?.id===id&&current()?.status===phase;
@@ -60,7 +63,12 @@
    if(effects.xp)effects.xp=Math.min(effects.xp,Math.max(0,800-HobbyLearning.xp(state,r.hobby)));
    const box=el('div',null,'interest-option '+(index===1?'interest-option-b':'')),b=el('button',q.label,'interest-action');b.type='button';
    if(choices.length>1)b.dataset.choiceLetter=index===0?'A':'B';
-   if(fitness){
+   if(reviewed){
+    if(def.installments)box.append(el('p','次月起每月 +'+money(def.installments.amount)+'，持续 '+def.installments.months+' 个月','interest-installments'));
+    box.append(stats(effects,r.hobby,true));
+    if(q.note)box.append(el('p',q.note,'interest-reviewed-note'));
+    box.append(b);
+   }else if(fitness){
     const summary=fitnessSummary(effects);
     b.replaceChildren(el('span',q.label,'interest-fitness-label'));
     if(summary.childElementCount)b.append(summary);

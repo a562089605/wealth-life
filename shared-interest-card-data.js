@@ -570,46 +570,47 @@
   {
     "id": "reading-thought",
     "title": "想起你",
-    "scene": "朋友发来一张书页的照片。页边写着：「你上次说，你好像总在等生活开始。我读到这里，突然想起你。」\n过了一会儿，对方又发来一条消息：「书我给你留着。那天的话，你还没说完呢。」",
-    "file": "assets/hobbies/events/crayon/reading-thought.webp",
-    "sha256": "1fb1c43271089f78faf25fb7f3c17b93089989309f7f5916550809f707766aed",
+    "scene": "傍晚，书友经过公园的荷塘，拍了张照片发给你。照片里，你们上次坐过的长椅空着。\n「今天路过这儿，风一吹，真能闻见荷花香。刚在网上翻到一句：『荷风送香气，竹露滴清响。』上回咱俩光顾着聊天了，谁也没留意。」\n过了一会儿，书友又发来一句：「下次我们来这里读书吧。」",
+    "file": "assets/hobbies/events/reviewed/reading-thought.webp",
+    "sha256": "3f82549b2f397f0600ce576866e6142b875f3348b69a7ab333461681450f77f4",
     "hobby": "personalReading",
     "options": [
       {
-        "label": "明天我们就见面！",
+        "label": "好啊，我带书来。",
         "effects": {
           "happiness": 3,
           "intimacy": 3
         }
       }
     ],
-    "art": "assets/hobbies/events/crayon/reading-thought.webp"
+    "art": "assets/hobbies/events/reviewed/reading-thought.webp",
+    "reviewed": true
   },
   {
     "id": "reading-spoiler",
     "title": "还差三页",
     "scene": "你和朋友约好读完这本推理小说再聊。眼看就要揭晓凶手，你翻过一页，发现最后三页被撕掉了。\n你拍了张照片发过去：「我这本缺了结局。」\n朋友秒回一条语音。你刚点开，就听见：「啊？就是管家啊。」",
-    "file": "assets/hobbies/events/crayon/reading-spoiler.webp",
-    "sha256": "0e1947c8a678aa27a960f9b8f25d01cc187fda481f125b97d0abd04790cf9d5c",
+    "file": "assets/hobbies/events/reviewed/reading-spoiler.webp",
+    "sha256": "b6aa57134b357b61f25d3b7487fa85153a6b3c294a4ae3ad2c8fd101ace5c3b0",
     "hobby": "personalReading",
     "options": [
       {
         "label": "……我还没问呢。",
         "effects": {
           "happiness": -2,
-          "energy": -1,
           "intimacy": 1
         }
       }
     ],
-    "art": "assets/hobbies/events/crayon/reading-spoiler.webp"
+    "art": "assets/hobbies/events/reviewed/reading-spoiler.webp",
+    "reviewed": true
   },
   {
     "id": "reading-restock",
     "title": "终于补货了",
     "scene": "等了整整一个月，那本畅销书终于到货。你和{person}刚约好下班去买，{person}就收到出差通知。\n「我得直接去车站。等我回来，估计又卖光了。」",
-    "file": "assets/hobbies/events/crayon/reading-restock.webp",
-    "sha256": "cf18ab425770ccfc0c1ff56d72872b1b1900ae8ee81df8e61ae9224c8b853a62",
+    "file": "assets/hobbies/events/reviewed/reading-restock.webp",
+    "sha256": "a7c64d957e9fc82e3622f6362703fb005afd06a180b4af3e25ebfdfed7af3c89",
     "hobby": "personalReading",
     "options": [
       {
@@ -629,14 +630,15 @@
         }
       }
     ],
-    "art": "assets/hobbies/events/crayon/reading-restock.webp"
+    "art": "assets/hobbies/events/reviewed/reading-restock.webp",
+    "reviewed": true
   },
   {
     "id": "reading-bookshop",
     "title": "找了好久的那本书",
-    "scene": "你在旧书店翻到了那本一直没买到的书。封面有折痕，书页里还有铅笔批注。书友说：「隔壁街那家店可能还有新书，但他们半小时后就关门了。」",
-    "file": "assets/hobbies/events/crayon/reading-bookshop.webp",
-    "sha256": "08ed4dc3376e27d90c26b36638b98aa6903095b8bb86533e2f3c603fb5dcc842",
+    "scene": "你在旧书店找到了那本一直没买到的书。封面有折痕，书页里还有铅笔批注。书友说，隔壁街那家店可能有新书，但再过半小时就关门了。",
+    "file": "assets/hobbies/events/reviewed/reading-bookshop.webp",
+    "sha256": "217aa4f57524593f9e1577b02a1c4c0a84ef61a8c005ee7c95613fe7d5d2215e",
     "hobby": "personalReading",
     "options": [
       {
@@ -655,10 +657,10 @@
           "energy": -1,
           "intimacy": 3
         },
-        "note": "60% 找到新书，可选 $25 买下\n扑空则幸福度 −1"
+        "note": "60% 找到新书，可选 $25 买下（幸福度 +5）\n40% 扑空，幸福度 −1"
       }
     ],
-    "art": "assets/hobbies/events/crayon/reading-bookshop.webp",
+    "art": "assets/hobbies/events/reviewed/reading-bookshop.webp",
     "followup": {
       "choice": 1,
       "weights": [
@@ -670,14 +672,15 @@
           "id": "found",
           "title": "找到新书了",
           "scene": "店员正准备打烊，柜台上还留着一本新书。",
-          "art": "assets/hobbies/events/crayon/reading-bookshop.webp",
-          "file": "assets/hobbies/events/crayon/reading-bookshop.webp",
-          "sha256": "08ed4dc3376e27d90c26b36638b98aa6903095b8bb86533e2f3c603fb5dcc842",
+          "art": "assets/hobbies/events/reviewed/reading-bookshop-found.webp",
+          "file": "assets/hobbies/events/reviewed/reading-bookshop-found.webp",
+          "sha256": "5d6b95a7aee860bb4aae910525f0bc1c4f5fbfd8ef712912fc902580bc16f75d",
           "options": [
             {
               "label": "花 $25 买下。",
               "effects": {
-                "cash": -25
+                "cash": -25,
+                "happiness": 5
               }
             },
             {
@@ -690,23 +693,24 @@
           "id": "missed",
           "title": "还是来晚了",
           "scene": "店里已经没有那本书了。你和书友并肩往回走。",
-          "art": "assets/hobbies/events/crayon/reading-bookshop.webp",
-          "file": "assets/hobbies/events/crayon/reading-bookshop.webp",
-          "sha256": "08ed4dc3376e27d90c26b36638b98aa6903095b8bb86533e2f3c603fb5dcc842",
+          "art": "assets/hobbies/events/reviewed/reading-bookshop-missed.webp",
+          "file": "assets/hobbies/events/reviewed/reading-bookshop-missed.webp",
+          "sha256": "79b4c1154d04125e2669cd3d378b3e1e140184ce49e401f1ff21c5d3a030f840",
           "label": "下次再找吧。",
           "effects": {
             "happiness": -1
           }
         }
       ]
-    }
+    },
+    "reviewed": true
   },
   {
     "id": "reading-film",
     "title": "你喜欢的书拍成电影了",
     "scene": "你最喜欢的那本书拍成了电影。预告片里，主角推开门，门后却站着一个原著里早就离开的人。书友发来消息：「今晚首映。要不要去看看他们到底改成什么样了？」",
-    "file": "assets/hobbies/events/crayon/reading-film.webp",
-    "sha256": "a776872587ce11c35506eceadafbaee207deb1dd2828d8124bdfbc979e30e949",
+    "file": "assets/hobbies/events/reviewed/reading-film.webp",
+    "sha256": "c3806e0281bf27396a53897b9774a317410bdd5c01e27fc6a5145c6746cf4253",
     "hobby": "personalReading",
     "options": [
       {
@@ -723,7 +727,8 @@
         "effects": {}
       }
     ],
-    "art": "assets/hobbies/events/crayon/reading-film.webp"
+    "art": "assets/hobbies/events/reviewed/reading-film.webp",
+    "reviewed": true
   },
   {
     "id": "fitness-invite",
@@ -823,7 +828,165 @@
       }
     ],
     "art": "assets/hobbies/events/fitness-class.webp"
-  }
+  },
+    {
+      "id": "reading-audiobook",
+      "title": "一起录的有声书",
+      "scene": "出版社之前请你和书友一起录一本你们都喜欢的小说。你读旁白，书友读对白。今天，书友发来链接：「上架了！你听，最后那句重录三遍的台词，他们用了最后一版。」出版社也发来了付款通知，你的录制报酬从下个月起分 12 个月到账。",
+      "hobby": "personalReading",
+      "options": [
+        {
+          "label": "点开听听我们的声音",
+          "effects": {
+            "happiness": 4,
+            "intimacy": 2
+          }
+        }
+      ],
+      "art": "assets/hobbies/events/reviewed/reading-audiobook.webp",
+      "file": "assets/hobbies/events/reviewed/reading-audiobook.webp",
+      "sha256": "98aa9e17d76bec6874c19b693550c5bdbce8a104390b428afc6f967f54183998",
+      "reviewed": true,
+      "minIntimacy": 80,
+      "oncePerSave": true,
+      "installments": {
+        "amount": 80,
+        "months": 12
+      }
+    },
+    {
+      "id": "garden-seeds",
+      "title": "同一包种子",
+      "scene": "上回你和朋友分了一包罗勒种子，各自带回家种。今天，朋友发来一张照片。同一天播的种，你那盆已经长出几片叶子，朋友那盆才刚发芽。朋友问：「你怎么养的？」",
+      "hobby": "gardening",
+      "options": [
+        {
+          "label": "把养护方法整理成笔记发给朋友，方便他照着做。",
+          "effects": {
+            "hours": 1,
+            "xp": 5,
+            "intimacy": 2
+          }
+        },
+        {
+          "label": "打个电话，听听他是怎么养的，再说说自己的做法。",
+          "effects": {
+            "hours": 1,
+            "intimacy": 3
+          }
+        }
+      ],
+      "art": "assets/hobbies/events/reviewed/garden-seeds.webp",
+      "file": "assets/hobbies/events/reviewed/garden-seeds.webp",
+      "sha256": "43fbf016f337dbc160842a0534cb8e1f23c153b65ffc20638643f1c9a978f30b",
+      "reviewed": true
+    },
+    {
+      "id": "garden-cutting",
+      "title": "这一枝送给你",
+      "scene": "你去朋友家时，朋友正在修剪窗边那盆薄荷。剪下的几枝还很新鲜，朋友挑了一枝递给你：「这枝你带回去吧，先插在水里，长根了再种。」",
+      "hobby": "gardening",
+      "options": [
+        {
+          "label": "留下来，和朋友一起把剪下的枝条插好。",
+          "effects": {
+            "hours": 1,
+            "xp": 5,
+            "intimacy": 2
+          }
+        },
+        {
+          "label": "收下这一枝，回家放在窗边。",
+          "effects": {
+            "happiness": 2
+          }
+        }
+      ],
+      "art": "assets/hobbies/events/reviewed/garden-cutting.webp",
+      "file": "assets/hobbies/events/reviewed/garden-cutting.webp",
+      "sha256": "22e298d381d5786bb862fac6513867623c3ca3dcd3ce06a9495d15f36255039c",
+      "reviewed": true
+    },
+    {
+      "id": "garden-water",
+      "title": "周末帮我浇个水",
+      "scene": "朋友发来一条消息：「我周末不在家，阳台那盆绣球前两天就有点蔫。你周日要是路过，能帮我看看吗？钥匙我可以留给你。」",
+      "hobby": "gardening",
+      "options": [
+        {
+          "label": "行，我周日过去看看，土干了就帮你浇。",
+          "effects": {
+            "hours": 1,
+            "xp": 5,
+            "intimacy": 2
+          }
+        },
+        {
+          "label": "我周日过不去。我帮你问问隔壁邻居有没有空。",
+          "effects": {
+            "intimacy": 1
+          }
+        }
+      ],
+      "art": "assets/hobbies/events/reviewed/garden-water.webp",
+      "file": "assets/hobbies/events/reviewed/garden-water.webp",
+      "sha256": "7006b9369e37e6325f2428fa03993ddb836f0f3bbbafffb15e04f190e80d5526",
+      "reviewed": true
+    },
+    {
+      "id": "garden-strawberries",
+      "title": "草莓一下子都熟了",
+      "scene": "见面时，朋友递给你一小盒草莓：「我阳台上种的，今天早上刚摘。一下子熟了好多，就给你带了点。尝尝，这几颗特别甜。」",
+      "hobby": "gardening",
+      "options": [
+        {
+          "label": "一起尝尝，顺便跟朋友请教怎么把阳台草莓养得这么甜。",
+          "effects": {
+            "hours": 1,
+            "xp": 10,
+            "intimacy": 2
+          }
+        },
+        {
+          "label": "谢谢",
+          "effects": {
+            "happiness": 3,
+            "intimacy": 2
+          }
+        }
+      ],
+      "art": "assets/hobbies/events/reviewed/garden-strawberries.webp",
+      "file": "assets/hobbies/events/reviewed/garden-strawberries.webp",
+      "sha256": "6bc79f110d24172ed0e99b7c472c5702cdbb278c492b4c997a01635d4342602e",
+      "reviewed": true
+    },
+    {
+      "id": "garden-pots",
+      "title": "花盆倒了一排",
+      "scene": "昨晚风很大。早上，朋友发来一张照片：阳台上倒了一排花盆，泥土撒得到处都是。他把镜头拉近：「你看，盆都裂了，这株倒是一片叶子都没掉。」过了一会儿，他又问：「你家是不是还有个空盆？」",
+      "hobby": "gardening",
+      "options": [
+        {
+          "label": "带个空盆过去，和朋友一起把倒下的几盆重新栽好。",
+          "effects": {
+            "hours": 2,
+            "energy": -1,
+            "xp": 10,
+            "intimacy": 3
+          }
+        },
+        {
+          "label": "空盆放在门口了，你路过顺手拿。",
+          "effects": {
+            "intimacy": 2
+          }
+        }
+      ],
+      "art": "assets/hobbies/events/reviewed/garden-pots.webp",
+      "file": "assets/hobbies/events/reviewed/garden-pots.webp",
+      "sha256": "539fefb850f25d1c3d7beadbabef66781e649a32f32bf598b59f95e934390c35",
+      "reviewed": true
+    }
   ]
 };
  root.SharedInterestCardData=data;

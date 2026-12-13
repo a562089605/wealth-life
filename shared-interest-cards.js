@@ -7,6 +7,10 @@
  const cards=Object.fromEntries(D.cards.map(c=>[c.id,c])),copy=x=>JSON.parse(JSON.stringify(x)),clamp=x=>Math.max(0,Math.min(100,x));
  const current=s=>s.town?.movement?.sharedInterestCard;
  const hours=s=>(s.sharedInterestCards?.receipts||[]).filter(r=>r.month===s.month).reduce((n,r)=>n+(r.time?.used??r.effects.hours),0);
+ function installmentDue(s){
+  const award=s.sharedInterestCards?.installmentAward;
+  return award&&s.month>=award.startMonth&&s.month<award.startMonth+award.months?award.amount:0;
+ }
  function data(s){return s.sharedInterestCards??={version:1,used:[],receipts:[]};}
  function atomic(s,fn,save){const before=copy(s);try{const result=fn();if(save()===false)throw Error('save');return result;}catch(e){for(const k of Object.keys(s))delete s[k];Object.assign(s,before);return {ok:false,reason:'save'};}}
  function eligible(s,kind,pid){return S.groups(s).some(g=>g.people.some(p=>p.personId===pid&&p.cards.some(c=>c.id===kind)));}
@@ -65,6 +69,8 @@
     const prior=s.forcedTimeReturn?.month===s.month?s.forcedTimeReturn:null;
     s.forcedTimeReturn={...prior,month:s.month,id:prior?.id||time.id,debt:(prior?.debt||0)+time.debt};
    }
+   const installments=cards[r.kind]?.installments;
+   if(installments)d.installmentAward={...installments,startMonth:s.month+1};
    d.receipts.push(receipt);
    if(e.cash)(s.financeLedger??=[]).push({id:receiptId,kind:e.cash>0?'sharedInterestIncome':'sharedInterestExpense',eventId:r.id,month:s.month,amount:Math.abs(e.cash),personId:p.id});
    if(r.status==='pending')r.choice=index;
@@ -72,6 +78,6 @@
    return {ok:true,receipt,followup:q.followup};
   },opts.save);
  }
- const api={cards,current,hours,eligible,saveCard,optionEffects,quote,confirm};root.SharedInterestCards=api;
+ const api={cards,current,hours,installmentDue,eligible,saveCard,optionEffects,quote,confirm};root.SharedInterestCards=api;
  if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

@@ -157,3 +157,17 @@
 .interest-fitness-icon {font-size:1.12em}
 .interest-fitness-icon.is-intimacy {color:#b72b32}
 .interest-fitness-icon.is-health {color:#25853c}
+
+.interest-reviewed .interest-paper {padding:0 0 8px;background:#fff8e8;border-radius:14px;overflow:hidden}
+.interest-reviewed .interest-scene {aspect-ratio:2.15;border-radius:0}
+.interest-reviewed .interest-person {margin:8px auto 3px;background:#baf0dd;color:#234528}
+.interest-reviewed h1 {background:#fce991;width:fit-content;margin:4px auto 8px;padding:0 10px;border-radius:12px}
+.interest-reviewed .interest-content {padding:0 10px}
+.interest-reviewed .interest-story {white-space:pre-line;border:0;background:none}
+.interest-reviewed .interest-option {border:1px solid #dfb650;background:#fff9e9}
+.interest-reviewed .interest-action {display:block;background:#f1d16f;color:#26351b;text-align:center}
+.interest-reviewed .interest-option-b .interest-action {background:#bfe6ce}
+.interest-reviewed .interest-stats:empty {display:none}
+.interest-reviewed .interest-stats {justify-content:center;margin:4px 0 7px}
+.interest-reviewed .interest-installments,.interest-reviewed-note {text-align:center;margin:5px 0;white-space:pre-line}
+.interest-reviewed .interest-installments {font-weight:bold}

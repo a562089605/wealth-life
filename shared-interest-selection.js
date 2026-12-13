@@ -3,13 +3,13 @@
  const D=root.SharedInterestCardData||(typeof require==='function'?require('./shared-interest-card-data'):null);
  const H=root.HobbyLearning||(typeof require==='function'?require('./hobby-learning'):null);
  const copy=x=>JSON.parse(JSON.stringify(x));
- const used=(s,pid,id)=>(s.sharedInterestCards?.used||[]).some(r=>r.personId===pid&&r.kind===id);
+ const used=(s,pid,id)=>(s.sharedInterestCards?.used||[]).some(r=>r.kind===id&&(r.personId===pid||D.cards.some(c=>c.id===id&&c.oncePerSave)));
  function groups(s){
   return H.hobbies.flatMap(hobby=>{
    if(H.xp(s,hobby)<50)return [];
    const name=H.activities[hobby].name;
    const people=(s.people||[]).filter(p=>p.id!=null&&H.interestRows(p).some(r=>r.name===name)).flatMap(p=>{
-    const cards=D.cards.filter(c=>c.hobby===hobby&&!used(s,p.id,c.id));
+    const cards=D.cards.filter(c=>c.hobby===hobby&&(!c.minIntimacy||p.relation>=c.minIntimacy)&&!used(s,p.id,c.id));
     return cards.length?[{personId:p.id,cards}]:[];
    });
    return people.length?[{hobby,people}]:[];

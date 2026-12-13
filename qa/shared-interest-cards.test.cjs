@@ -1,6 +1,6 @@
 const a=require('node:assert/strict'),C=require('../shared-interest-cards'),D=require('../shared-interest-card-data'),H=require('../hobby-learning');
 let assertions=0;const eq=(x,y)=>{a.deepEqual(x,y);assertions++},copy=x=>JSON.parse(JSON.stringify(x));
-const seed=()=>({month:2,cash:1000,health:80,energy:80,happiness:50,stress:50,salary:2600,pets:[{name:'保留'}],study:{id:'old',progress:12,total:48},hobbies:{音乐:3},hobbyXP:{音乐:360},coffee:{skills:{coffee:{xp:123}}},hobbyLearning:{xp:{tasting:50,baking:50,photography:50,drawing:50,personalReading:50}},people:[{id:'p',name:'同好',relation:0,interestProfile:{version:2,skills:{咖啡品鉴:100,烘焙:100,摄影:100,绘画:100,个人阅读:100}}}],town:{movement:{id:3,month:2,to:4,resolved:false},history:[]}});
+const seed=()=>({month:2,cash:1000,health:80,energy:80,happiness:50,stress:50,salary:2600,pets:[{name:'保留'}],study:{id:'old',progress:12,total:48},hobbies:{音乐:3},hobbyXP:{音乐:360},coffee:{skills:{coffee:{xp:123}}},hobbyLearning:{xp:{tasting:50,baking:50,photography:50,drawing:50,personalReading:50,gardening:50,fitness:50}},people:[{id:'p',name:'同好',relation:80,interestProfile:{version:2,skills:{咖啡品鉴:100,烘焙:100,摄影:100,绘画:100,个人阅读:100,园艺:100,健身:100}}}],town:{movement:{id:3,month:2,to:4,resolved:false},history:[]}});
 const opts={free:100,reserve:0,save:()=>true,random:()=>0};
 function reserve(s,kind,extra={}){return C.saveCard(s,kind,'p',3,{...opts,...extra});}
 for(const def of D.cards)for(let i=0;i<def.options.length;i++){
@@ -12,14 +12,14 @@ for(const def of D.cards)for(let i=0;i<def.options.length;i++){
  if(result.followup){const before=copy(s);eq(C.confirm(s,id,0,'followup',{...opts,save:()=>false}).reason,'save');eq(s,before);eq(C.confirm(s,id,0,'followup',opts).ok,true);eq(C.hours(s),def.hobby==='personalReading'?1:2);eq(s.sharedInterestCards.used.length,1);eq(s.sharedInterestCards.receipts.length,2);}
  eq(C.current(s).status,'resolved');eq(s.month,original.month);eq(s.salary,original.salary);eq(s.study,original.study);eq(s.coffee,original.coffee);eq(s.pets,original.pets);eq(s.hobbyXP,original.hobbyXP);eq(s.hobbies,original.hobbies);eq(s.town.history.length,1);
 }
-for(const [random,choice,expectedCash,expectedHappiness] of [[.599,0,0,50],[.599,1,25,50],[.6,0,25,49]]){
+for(const [random,choice,expectedCash,expectedHappiness] of [[.599,0,0,55],[.599,1,25,50],[.6,0,25,49]]){
  const s=seed();s.cash=25;s.people[0].name='林小秋';
  eq(reserve(s,'reading-bookshop',{random:()=>random}).ok,true);
  const r=C.current(s);eq(r.personName,'林小秋');eq(r.lockedOutcome.id,random<.6?'found':'missed');
  eq(C.confirm(s,r.id,1,'pending',opts).followup,true);
  const restored=copy(s);eq(C.confirm(restored,r.id,choice,'followup',opts).ok,true);
  eq([restored.cash,restored.happiness,restored.energy,restored.people[0].relation,C.hours(restored)],
-    [expectedCash,expectedHappiness,79,3,1]);
+    [expectedCash,expectedHappiness,79,83,1]);
 }
 {
  const s=seed();s.cash=0;eq(reserve(s,'reading-bookshop').ok,true);
@@ -30,13 +30,13 @@ for(const [random,choice,expectedCash,expectedHappiness] of [[.599,0,0,50],[.599
 for(const [random,key]of [[0,'queue'],[1/3,'no-queue'],[2/3,'no-suitable-cafe']]){
  const s=seed();eq(reserve(s,'tasting-queue',{random:()=>random}).ok,true);eq(C.current(s).lockedOutcome.id,key);
  const restored=copy(s);eq(C.current(restored).lockedOutcome,C.current(s).lockedOutcome);eq(C.confirm(restored,C.current(restored).id,1,'pending',opts).ok,true);eq(C.confirm(restored,C.current(restored).id,0,'followup',opts).ok,true);
- eq(restored.cash,key==='no-suitable-cafe'?1000:970);eq(C.hours(restored),2);eq(restored.people[0].relation,key==='no-suitable-cafe'?1:3);
+ eq(restored.cash,key==='no-suitable-cafe'?1000:970);eq(C.hours(restored),2);eq(restored.people[0].relation,key==='no-suitable-cafe'?81:83);
 }
 for(const [field,value,options,reason]of [['cash',20,{},'funds'],['energy',0,{},'energy'],['health',20,{},'recovery'],['health',80,{free:-1},'time'],['health',80,{recovery:true},'recovery']]){
  const s=seed();reserve(s,'tasting-queue');s[field]=value;const before=copy(s);eq(C.confirm(s,C.current(s).id,1,'pending',{...opts,...options}).reason,reason);eq(s,before);
 }
 for(const n of [798,800]){const s=seed();s.hobbyLearning.xp.drawing=n;reserve(s,'drawing-colors');eq(C.confirm(s,C.current(s).id,0,'pending',opts).ok,true);eq(H.xp(s,'drawing'),800);eq(s.cash,1100);eq(s.financeLedger[0].kind,'sharedInterestIncome');}
-const s=seed();reserve(s,'baking-burnt');eq(C.confirm(s,C.current(s).id,1,'pending',opts).ok,true);eq([s.cash,s.energy,s.stress,s.people[0].relation],[980,79,51,1]);eq(H.xp(s,'baking'),50);
+const s=seed();reserve(s,'baking-burnt');eq(C.confirm(s,C.current(s).id,1,'pending',opts).ok,true);eq([s.cash,s.energy,s.stress,s.people[0].relation],[980,79,51,81]);eq(H.xp(s,'baking'),50);
 for(const marker of ['relationshipLifeCard','sharedInterestCard']){const s=seed();s.town.movement[marker]={};eq(reserve(s,'tasting-invite').ok,false);}
 {const s=seed();s.town.movement.payExpected=3;eq(reserve(s,'tasting-invite').ok,false);}
 {const s=seed();s.people=[];eq(reserve(s,'tasting-invite').ok,false);}
