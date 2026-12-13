@@ -23,7 +23,7 @@
   }return d;
  }
  const inviteArt='assets/hobbies/events/fitness-invite/';
- function fitnessSummary(e,invite){
+ function fitnessSummary(e){
   const row=el('span',null,'interest-fitness-effects');
   for(const [key,label,icon] of [
    ['hours','自由时间','🕒'],['cash','费用','🪙'],['energy','能量','⚡'],['stress','压力','🍃'],
@@ -32,16 +32,35 @@
    const v=e[key];if(!v)continue;
    const value=key==='cash'?money(Math.abs(v)):Math.abs(v)+(key==='hours'?' 小时':key==='xp'?' XP':'');
    const stat=el('span',null,'interest-fitness-stat'),mark=el('span',icon,'interest-fitness-icon is-'+key);
-   if(invite){
-    const art=el('img');art.src=inviteArt+key+'.webp';art.alt='';
-    mark.replaceChildren(art);
-    stat.classList.add('is-'+key);
-   }
    mark.setAttribute('aria-hidden','true');
    stat.append(mark,el('span',label+' '+(v>0&&key!=='hours'?'+':'−')+value));
    row.append(stat);
   }
   return row;
+ }
+ function showApprovedFitnessInvite(section,paper,body,effects,valid){
+  const frame=el('div',null,'interest-invite-art'),image=el('img');
+  image.src=inviteArt+'approved.png';
+  image.alt='';
+  frame.append(image);
+  image.decode().then(()=>{
+   if(!valid())return;
+   const display=[
+    ['energy','−'+Math.abs(effects.energy)],
+    ['health','+'+effects.health]
+   ];
+   if(effects.xp!==10)display.push(['xp',effects.xp?'+'+effects.xp+' XP':'已满级']);
+   for(const [kind,value] of display){
+    const amount=el('span',value,'interest-invite-value is-'+kind);
+    amount.setAttribute('aria-hidden','true');
+    frame.append(amount);
+   }
+   const focused=document.activeElement;
+   for(const button of body.querySelectorAll('.interest-option .interest-action'))frame.append(button);
+   paper.prepend(frame);
+   section.classList.add('interest-invite-approved');
+   if(frame.contains(focused))focused.focus({preventScroll:true});
+  }).catch(()=>{}); // The fully interactive text layout remains available if art fails to load.
  }
  const gardenBPositions={
   'garden-seeds':{intimacy:79},
@@ -93,7 +112,6 @@
   const fitness=r.hobby==='fitness',invite=def.id==='fitness-invite';
   const reviewed=def.reviewed;
   img.src=reviewed||fitness||r.hobby==='personalReading'?art.art:artId==='drawing-invite'?'assets/confirmed-20261128/drawing-invite.webp':def.id==='baking-burnt'?'assets/hobbies/events/baking-earring-crayon.webp':'assets/hobbies/events/crayon/'+artId+'.webp';
-  if(invite)img.src=inviteArt+'top.webp';
   img.alt='';scene.append(img);paper.append(scene);section.append(paper);
   const body=el('div',null,'interest-content'),heading=el('h1',title);
   const category=el('p','共同兴趣事件卡 · '+HobbyLearning.activities[r.hobby].name,'interest-person');
@@ -111,12 +129,12 @@
    category.replaceChildren(el('span','📖 兴趣生活卡'),el('span','个人阅读'));
   }
   if(fitness){section.classList.add('interest-fitness');paper.replaceChildren(scene,category,heading,body);}
-  if(invite)section.classList.add('interest-fitness-invite');
   body.append(el('p',story,'interest-story'));
   const valid=()=>active===section&&section.isConnected&&state===owner&&slot===chosen&&state.month===r.month&&current()?.id===id&&current()?.status===phase;
   const message=el('p',null,'interest-message');message.setAttribute('role','status');
   const garden=def.hobby==='gardening'&&!follow&&def.reviewed;
   const gardenEffects=[];
+  let inviteEffects;
   const choices=follow?(art.options||[{label:art.label,effects:art.effects}]):r.options;
   choices.forEach((q,index)=>{
    const quote=C.quote(state,r,index,opts()),baseEffects=quote.ok?quote.effects:{...C.optionEffects(state,q)};
@@ -141,7 +159,8 @@
     if(q.note)box.append(el('p',q.note,'interest-reviewed-note'));
     box.append(b);
    }else if(fitness){
-    const summary=fitnessSummary(effects,invite);
+    const summary=fitnessSummary(effects);
+    if(invite&&!index)inviteEffects=effects;
     b.replaceChildren(el('span',q.label,'interest-fitness-label'));
     if(summary.childElementCount)b.append(summary);
     box.append(b);
@@ -173,6 +192,7 @@
     close();if(result.followup){open();return;}render();finish();
    };
   });body.append(message);
+  if(invite&&inviteEffects)showApprovedFitnessInvite(section,paper,body,inviteEffects,valid);
   if(garden)showApprovedGardenCard(section,paper,body,def,gardenEffects,valid);
   section.onkeydown=e=>{if(e.key==='Tab'){const all=[...section.querySelectorAll('button')].filter(b=>!b.disabled),first=all[0],last=all.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};section.querySelector('button:not(:disabled)')?.focus({preventScroll:true});return true;
  }

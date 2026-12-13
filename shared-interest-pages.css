@@ -298,68 +298,32 @@
 .interest-reading-confirmed .interest-stats dt,.interest-reading-confirmed .interest-stats dd {font-size:clamp(11px,3.2vw,14px)}
 .interest-reading-confirmed .interest-stats dd {color:#254022}
 
-/* The approved invitation art supplies the heading and button labels.
-   Keep their text available to assistive technology and render values live. */
-.interest-fitness-invite .interest-paper {background:#faf0dc;border-radius:0}
-.interest-fitness-invite .interest-paper>.interest-person,
-.interest-fitness-invite .interest-paper>h1,
-.interest-fitness-invite .interest-story,
-.interest-fitness-invite .interest-fitness-label {
-  position:absolute;
-  width:1px;
-  height:1px;
-  padding:0;
-  margin:0;
-  overflow:hidden;
-  clip-path:inset(50%);
-  white-space:nowrap;
+/* Original full-card art with live values and focusable choices. */
+.interest-invite-approved .interest-paper {padding:0;border-radius:0}
+.interest-invite-art {position:relative;container-type:inline-size}
+.interest-invite-art>img {display:block;width:100%;height:auto}
+.interest-invite-approved .interest-scene {display:none}
+.interest-invite-approved .interest-paper>.interest-person,
+.interest-invite-approved .interest-paper>h1,
+.interest-invite-approved .interest-story,
+.interest-invite-art .interest-action>span {
+  position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;
+  clip-path:inset(50%);white-space:nowrap;
 }
-.interest-fitness-invite .interest-content {padding:0 2.2%}
-.interest-fitness-invite .interest-option {margin:0 0 8px}
-.interest-fitness-invite .interest-action {
-  position:relative;
-  display:block;
-  padding:7.2% 2% 1%;
-  border:3px solid #f5e45d;
-  border-radius:26px;
-  background:#fff4d8;
+.interest-invite-art .interest-action {
+  position:absolute;left:2%;width:96%;min-height:0;
+  padding:0;border:0;border-radius:5cqw;background:transparent;cursor:pointer;
 }
-.interest-fitness-invite .interest-action[data-choice-letter]::before {
-  position:absolute;
-  inset:-3% 15% auto;
-  display:block;
-  width:auto;
-  height:auto;
-  aspect-ratio:656/110;
-  border-radius:0;
-  content:'';
-  background:url('assets/hobbies/events/fitness-invite/accept.webp') center/contain no-repeat;
+.interest-invite-art .interest-action[data-choice-letter]::before {content:none}
+.interest-invite-art [data-choice-letter="A"] {top:53.8%;height:33.3%}
+.interest-invite-art [data-choice-letter="B"] {top:88.3%;height:8.7%}
+.interest-invite-art .interest-action:focus-visible {outline:3px solid #285d43}
+.interest-invite-value {
+  position:absolute;display:grid;place-items:center;
+  height:4.3%;background:#fff2d7;color:#142118;
+  font:700 clamp(14px,5.2cqw,26px)/1 WealthHand,system-ui,sans-serif;
 }
-.interest-fitness-invite .interest-option-b .interest-action {
-  padding:0;
-  border:0;
-  min-height:0;
-  aspect-ratio:988/138;
-  background:url('assets/hobbies/events/fitness-invite/decline.webp') center/contain no-repeat;
-}
-.interest-fitness-invite .interest-option-b .interest-action::before {content:none}
-.interest-fitness-invite .interest-fitness-effects {
-  display:grid;
-  grid-template-columns:repeat(2,minmax(0,1fr));
-  gap:0;
-  font-size:clamp(12px,3.6vw,18px);
-}
-.interest-fitness-invite .interest-fitness-stat {
-  min-height:34px;
-  justify-content:center;
-  border-bottom:1px solid #e9d553;
-  white-space:normal;
-}
-.interest-fitness-invite .is-cash.interest-fitness-stat {order:0}
-.interest-fitness-invite .is-hours.interest-fitness-stat {order:1}
-.interest-fitness-invite .is-energy.interest-fitness-stat {order:2}
-.interest-fitness-invite .is-xp.interest-fitness-stat {order:3}
-.interest-fitness-invite .is-health.interest-fitness-stat {order:4}
-.interest-fitness-invite .is-stress.interest-fitness-stat {order:5}
-.interest-fitness-invite .is-intimacy.interest-fitness-stat {order:6;grid-column:1/-1;border:0}
-.interest-fitness-invite .interest-fitness-icon img {display:block;width:clamp(24px,8vw,52px);mix-blend-mode:multiply}
+.interest-invite-value.is-energy {top:66.9%;left:30.4%;width:16.2%}
+.interest-invite-value.is-health {top:73.5%;left:30.4%;width:16.2%}
+.interest-invite-value.is-xp {top:66.9%;left:80%;width:15.6%;font-size:clamp(12px,4.5cqw,22px)}
+.interest-invite-approved .interest-option:empty {display:none}
