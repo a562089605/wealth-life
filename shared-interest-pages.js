@@ -80,7 +80,7 @@
  }
  function open(){if(!waiting()||blocked())return false;if(window.townHousingBlocked?.())return true;close();clearModals();window.RelationshipPages?.close();window.HobbyPages?.close();window.hideRoom?.();
   const r=current(),def=C.cards[r.kind];if(!def)return false;
-  const owner=state,chosen=slot,id=r.id,phase=r.status,follow=phase==='followup',art=follow?r.lockedOutcome:def;
+  const owner=state,chosen=slot,id=r.id,phase=r.status,follow=phase==='followup',art=follow?r.lockedOutcome:def.legacy&&!r.readingRedraw?def.legacy:def;
   const title=art.title,section=el('section',null,'interest-overlay');active=section;section.setAttribute('role','dialog');section.setAttribute('aria-modal','true');section.setAttribute('aria-label',title);document.body.append(section);document.body.classList.add('shared-interest-open');
   const paper=el('div',null,'interest-paper'),scene=el('div',null,'interest-scene'),img=el('img');
   const artId=follow?def.id+'-'+art.id:def.id;
@@ -94,10 +94,15 @@
   section.classList.add('interest-illustrated-event');
   paper.prepend(category,heading);
   paper.append(body);
-  const story=(follow?art.scene:def.scene).replaceAll('{person}',()=>r.personName||'书友');
+  const story=art.scene.replaceAll('{person}',()=>r.personName||'书友');
   const reading=r.hobby==='personalReading';
+  const readingRedraw=reading&&art.readingRedraw;
   if(reviewed){section.classList.add('interest-reviewed');category.textContent='兴趣生活卡 · '+HobbyLearning.activities[r.hobby].name;paper.replaceChildren(scene,category,heading,body);}
   else if(reading)section.classList.add('interest-reading');
+  if(readingRedraw){
+   section.classList.add('interest-reading-confirmed');
+   category.replaceChildren(el('span','📖 兴趣生活卡'),el('span','个人阅读'));
+  }
   if(fitness){section.classList.add('interest-fitness');paper.replaceChildren(scene,category,heading,body);}
   body.append(el('p',story,'interest-story'));
   const valid=()=>active===section&&section.isConnected&&state===owner&&slot===chosen&&state.month===r.month&&current()?.id===id&&current()?.status===phase;
@@ -113,7 +118,16 @@
    const label=garden?def.options[index].label:q.label;
    const box=el('div',null,'interest-option '+(index===1?'interest-option-b':'')),b=el('button',label,'interest-action');b.type='button';
    if(choices.length>1)b.dataset.choiceLetter=index===0?'A':'B';
-   if(reviewed){
+   if(readingRedraw){
+    box.append(b);
+    const summary=stats(effects,r.hobby,true);
+    if(def.installments){
+     const row=el('div'),icon=el('img',null,'interest-effect-icon');icon.src='assets/hobbies/events/reviewed/icon-cash.webp';icon.alt='';
+     row.append(icon,el('dt','录制报酬'),el('dd',money(def.installments.amount)+'/月 × '+def.installments.months+'个月'));
+     summary.append(row);
+    }
+    if(summary.childElementCount)box.append(summary);
+   }else if(reviewed){
     if(def.installments)box.append(el('p','次月起每月 +'+money(def.installments.amount)+'，持续 '+def.installments.months+' 个月','interest-installments'));
     box.append(stats(effects,r.hobby,true));
     if(q.note)box.append(el('p',q.note,'interest-reviewed-note'));

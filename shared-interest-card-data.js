@@ -571,8 +571,8 @@
     "id": "reading-thought",
     "title": "想起你",
     "scene": "傍晚，书友经过公园的荷塘，拍了张照片发给你。照片里，你们上次坐过的长椅空着。\n「今天路过这儿，风一吹，真能闻见荷花香。刚在网上翻到一句：『荷风送香气，竹露滴清响。』上回咱俩光顾着聊天了，谁也没留意。」\n过了一会儿，书友又发来一句：「下次我们来这里读书吧。」",
-    "file": "assets/hobbies/events/reviewed/reading-thought.webp",
-    "sha256": "3f82549b2f397f0600ce576866e6142b875f3348b69a7ab333461681450f77f4",
+    "file": "assets/hobbies/events/reviewed/reading-thought-confirmed.webp",
+    "sha256": "e68aac828e6806d4caee46780aa63700f4b826c6d7d6f4d2c85823b7998c9956",
     "hobby": "personalReading",
     "options": [
       {
@@ -583,15 +583,16 @@
         }
       }
     ],
-    "art": "assets/hobbies/events/reviewed/reading-thought.webp",
-    "reviewed": true
+    "art": "assets/hobbies/events/reviewed/reading-thought-confirmed.webp",
+    "reviewed": true,
+    "readingRedraw": true
   },
   {
     "id": "reading-spoiler",
     "title": "还差三页",
     "scene": "你和朋友约好读完这本推理小说再聊。眼看就要揭晓凶手，你翻过一页，发现最后三页被撕掉了。\n你拍了张照片发过去：「我这本缺了结局。」\n朋友秒回一条语音。你刚点开，就听见：「啊？就是管家啊。」",
-    "file": "assets/hobbies/events/reviewed/reading-spoiler.webp",
-    "sha256": "b6aa57134b357b61f25d3b7487fa85153a6b3c294a4ae3ad2c8fd101ace5c3b0",
+    "file": "assets/hobbies/events/reviewed/reading-spoiler-confirmed.webp",
+    "sha256": "d6e8c78e769b0e5ee7ea5ea48385589350ce1ec025a159561cf088213ddd59ff",
     "hobby": "personalReading",
     "options": [
       {
@@ -602,15 +603,16 @@
         }
       }
     ],
-    "art": "assets/hobbies/events/reviewed/reading-spoiler.webp",
-    "reviewed": true
+    "art": "assets/hobbies/events/reviewed/reading-spoiler-confirmed.webp",
+    "reviewed": true,
+    "readingRedraw": true
   },
   {
     "id": "reading-restock",
-    "title": "终于补货了",
+    "title": "心心念念的畅销书",
     "scene": "等了整整一个月，那本畅销书终于到货。你和{person}刚约好下班去买，{person}就收到出差通知。\n「我得直接去车站。等我回来，估计又卖光了。」",
-    "file": "assets/hobbies/events/reviewed/reading-restock.webp",
-    "sha256": "a7c64d957e9fc82e3622f6362703fb005afd06a180b4af3e25ebfdfed7af3c89",
+    "file": "assets/hobbies/events/reviewed/reading-restock-confirmed.webp",
+    "sha256": "0af6fbd68957e191b21569668d84111c53ca3d9e4367be6fd4ccab91419b03e6",
     "hobby": "personalReading",
     "options": [
       {
@@ -630,19 +632,20 @@
         }
       }
     ],
-    "art": "assets/hobbies/events/reviewed/reading-restock.webp",
-    "reviewed": true
+    "art": "assets/hobbies/events/reviewed/reading-restock-confirmed.webp",
+    "reviewed": true,
+    "readingRedraw": true
   },
   {
     "id": "reading-bookshop",
-    "title": "找了好久的那本书",
-    "scene": "你在旧书店找到了那本一直没买到的书。封面有折痕，书页里还有铅笔批注。书友说，隔壁街那家店可能有新书，但再过半小时就关门了。",
-    "file": "assets/hobbies/events/reviewed/reading-bookshop.webp",
-    "sha256": "217aa4f57524593f9e1577b02a1c4c0a84ef61a8c005ee7c95613fe7d5d2215e",
+    "title": "一起去签售会",
+    "scene": "书友约你去书店参加签售会。普通版 $15，带书签的签售套装 $25。首批号码已经发完，店员说如果有人没来，就按登记顺序叫候补。",
+    "file": "assets/hobbies/events/reviewed/reading-bookshop-confirmed.webp",
+    "sha256": "3841508d01148408f3f00b6084949a35a1708df84aa7e860642c18e4f8cc2819",
     "hobby": "personalReading",
     "options": [
       {
-        "label": "就这本吧，我还想看看别人读到了什么。",
+        "label": "买普通版吧，陪我翻一会儿？",
         "effects": {
           "cash": -15,
           "hours": 1,
@@ -651,16 +654,15 @@
         }
       },
       {
-        "label": "陪我去隔壁街看看？",
+        "label": "我们登记候补，一起等叫号吧。",
         "effects": {
           "hours": 1,
           "energy": -1,
           "intimacy": 3
-        },
-        "note": "60% 找到新书，可选 $25 买下（幸福度 +5）\n40% 扑空，幸福度 −1"
+        }
       }
     ],
-    "art": "assets/hobbies/events/reviewed/reading-bookshop.webp",
+    "art": "assets/hobbies/events/reviewed/reading-bookshop-confirmed.webp",
     "followup": {
       "choice": 1,
       "weights": [
@@ -670,47 +672,55 @@
       "outcomes": [
         {
           "id": "found",
-          "title": "找到新书了",
-          "scene": "店员正准备打烊，柜台上还留着一本新书。",
-          "art": "assets/hobbies/events/reviewed/reading-bookshop-found.webp",
-          "file": "assets/hobbies/events/reviewed/reading-bookshop-found.webp",
-          "sha256": "5d6b95a7aee860bb4aae910525f0bc1c4f5fbfd8ef712912fc902580bc16f75d",
+          "title": "轮到我们了",
+          "scene": "有位读者没来，店员在柜台叫到你们：「现在可以买签售套装领号了。」",
+          "art": "assets/hobbies/events/reviewed/reading-bookshop-found-confirmed.webp",
+          "file": "assets/hobbies/events/reviewed/reading-bookshop-found-confirmed.webp",
+          "sha256": "c4d80afd586e384e4d7dc9eea98b948e303abcf7f387af0dee4a9bb2dbe5ac88",
           "options": [
             {
-              "label": "花 $25 买下。",
+              "label": "花 $25 买套装，领号去签名。",
               "effects": {
                 "cash": -25,
                 "happiness": 5
               }
             },
             {
-              "label": "这次先不买了。",
+              "label": "谢谢，把名额留给下一位吧。",
               "effects": {}
             }
-          ]
+          ],
+          "readingRedraw": true
         },
         {
           "id": "missed",
-          "title": "还是来晚了",
-          "scene": "店里已经没有那本书了。你和书友并肩往回走。",
-          "art": "assets/hobbies/events/reviewed/reading-bookshop-missed.webp",
-          "file": "assets/hobbies/events/reviewed/reading-bookshop-missed.webp",
-          "sha256": "79b4c1154d04125e2669cd3d378b3e1e140184ce49e401f1ff21c5d3a030f840",
-          "label": "下次再找吧。",
+          "title": "没排到签名",
+          "scene": "最后一个候补号码叫完了。店员收起登记表，朝你们摆摆手：「今天的签售名额都用完了。」",
+          "art": "assets/hobbies/events/reviewed/reading-bookshop-missed-confirmed.webp",
+          "file": "assets/hobbies/events/reviewed/reading-bookshop-missed-confirmed.webp",
+          "sha256": "52e8bedf0738740141f4e7bb3b644bd666da5bb375cb5ef03bdd7add194dee3e",
+          "label": "下次再来吧。",
           "effects": {
             "happiness": -1
-          }
+          },
+          "readingRedraw": true
         }
       ]
     },
-    "reviewed": true
+    "reviewed": true,
+    "legacy": {
+      "title": "找了好久的那本书",
+      "scene": "你在旧书店找到了那本一直没买到的书。封面有折痕，书页里还有铅笔批注。书友说，隔壁街那家店可能有新书，但再过半小时就关门了。",
+      "art": "assets/hobbies/events/reviewed/reading-bookshop.webp"
+    },
+    "readingRedraw": true
   },
   {
     "id": "reading-film",
     "title": "你喜欢的书拍成电影了",
     "scene": "你最喜欢的那本书拍成了电影。预告片里，主角推开门，门后却站着一个原著里早就离开的人。书友发来消息：「今晚首映。要不要去看看他们到底改成什么样了？」",
-    "file": "assets/hobbies/events/reviewed/reading-film.webp",
-    "sha256": "c3806e0281bf27396a53897b9774a317410bdd5c01e27fc6a5145c6746cf4253",
+    "file": "assets/hobbies/events/reviewed/reading-film-confirmed.webp",
+    "sha256": "25780b0a85c10f0fc55637b4e864adb7f64ae490f7b3031178b2168c7905ec97",
     "hobby": "personalReading",
     "options": [
       {
@@ -727,8 +737,9 @@
         "effects": {}
       }
     ],
-    "art": "assets/hobbies/events/reviewed/reading-film.webp",
-    "reviewed": true
+    "art": "assets/hobbies/events/reviewed/reading-film-confirmed.webp",
+    "reviewed": true,
+    "readingRedraw": true
   },
   {
     "id": "fitness-invite",
@@ -843,16 +854,17 @@
           }
         }
       ],
-      "art": "assets/hobbies/events/reviewed/reading-audiobook.webp",
-      "file": "assets/hobbies/events/reviewed/reading-audiobook.webp",
-      "sha256": "98aa9e17d76bec6874c19b693550c5bdbce8a104390b428afc6f967f54183998",
+      "art": "assets/hobbies/events/reviewed/reading-audiobook-confirmed.webp",
+      "file": "assets/hobbies/events/reviewed/reading-audiobook-confirmed.webp",
+      "sha256": "aada88abebdc729ebbe2ac46c24cd2ce0ae09c505d9712daf28b82b2c8d07d72",
       "reviewed": true,
       "minIntimacy": 80,
       "oncePerSave": true,
       "installments": {
         "amount": 80,
         "months": 12
-      }
+      },
+      "readingRedraw": true
     },
     {
       "id": "garden-seeds",

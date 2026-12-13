@@ -19,6 +19,7 @@
   if(!m||m.id!==moveId||m.month!==s.month||m.resolved||m.opened||m.payExpected||m.sharedInterestCard||m.relationshipLifeCard||s.petMapEvents?.records?.[s.month+':'+moveId]||!c||!p||!eligible(s,kind,pid)||typeof opts.save!=='function')return {ok:false,reason:'stale'};
   return atomic(s,()=>{
    const r={version:1,id:'shared-interest:'+s.month+':'+moveId+':'+kind,kind,hobby:c.hobby,personId:pid,personName:p.name,month:s.month,moveId,status:'pending',options:copy(c.options)};
+   if(c.legacy)r.readingRedraw=true;
    if(c.followup){const n=(opts.random||Math.random)();if(!Number.isFinite(n)||n<0||n>=1)throw Error('random');const {weights,outcomes}=c.followup;let remaining=n*weights.reduce((sum,weight)=>sum+weight,0);r.lockedOutcome=copy(outcomes.find((_,i)=>(remaining-=weights[i])<0)||outcomes.at(-1));}
    data(s).used.push({id:r.id,personId:pid,kind,month:s.month});m.sharedInterestCard=r;m.opened=true;return {ok:true,record:r};
   },opts.save);
@@ -32,7 +33,7 @@
   const m=s.town?.movement,p=s.people?.find(p=>p.id===r?.personId),fail=reason=>({ok:false,reason});
   if(!r||m?.sharedInterestCard!==r||m.resolved||r.month!==s.month||r.moveId!==m.id||!p||!Number.isInteger(index)||!['pending','followup'].includes(r.status))return fail('stale');
   const outcome=r.lockedOutcome;
-  const q=r.status==='followup'?outcome?.options?.[index]||(!outcome?.options&&index===0&&outcome?{label:'继续',effects:outcome.effects}:null):r.options?.[index];
+  const q=r.status==='followup'?outcome?.options?.[index]||(!outcome?.options&&index===0&&outcome?{label:outcome.label||'继续',effects:outcome.effects}:null):r.options?.[index];
   if(!q)return fail('stale');
   if(opts.recovery||s.requiredIncident||s.gameOver?.final||!Number.isFinite(s.health)||s.health<30)return fail('recovery');
   const effects={hours:0,cash:0,energy:0,xp:0,happiness:0,stress:0,intimacy:0,...optionEffects(s,q)};
