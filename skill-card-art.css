@@ -98,7 +98,12 @@
 .hobby-art-value {font:750 5cqw/1 system-ui,sans-serif}
 .hobby-art-milestone {font:700 3.4cqw/1.08 system-ui,sans-serif}
 .hobby-confirmed-overview .skill-art-badge {font:750 italic 4.7cqw/1 system-ui,sans-serif}
+.hobby-art-cooking-icon {
+ background:url("assets/hobby-cards-confirmed/cooking-row-icon.webp") center / 100% 100% no-repeat;
+}
 .hobby-art-cooking-title {
- justify-content:flex-start;
- font:750 7.9cqw/1 WealthHand,serif;
+ background:url("assets/hobby-cards-confirmed/cooking-row-title.webp") left center / contain no-repeat;
+}
+.hobby-art-cooking-underline {
+ background:url("assets/hobby-cards-confirmed/cooking-row-underline.webp") center / 100% 100% no-repeat;
 }

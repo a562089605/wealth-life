@@ -133,7 +133,9 @@
    field(frame,status.split(' · ')[0],[667,levels[index],134,61],size,'skill-art-badge');
    control(frame,button,[16,rows[index],820,170],size);
   });
-  field(frame,'厨艺',[309,1799,186,75],size,'hobby-art-cooking-title');
+  field(frame,'',[55,1789,215,158],size,'hobby-art-cooking-icon').ariaHidden='true';
+  field(frame,'',[317,1810,149,69],size,'hobby-art-cooking-title').ariaHidden='true';
+  field(frame,'',[297,1889,228,34],size,'hobby-art-cooking-underline').ariaHidden='true';
   field(frame,'Lv.'+cookingLevel,[667,1831,134,61],size,'skill-art-badge');
   cooking.classList.remove('cooking-shared-entry');
   control(frame,cooking,[16,1778,820,172],size);
