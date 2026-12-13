@@ -257,8 +257,12 @@
  function stockCardHeader(item,layout){
   if(item.id==='nova')return '';
   const source=stockCardAssets+item.id+'.png';
-  const title=layout?'x="197" y="98" width="614" height="79"':'x="136" y="93" width="614" height="82"';
-  const banner=layout==='add'?'x="70" y="194" width="885" height="226"':layout==='position'?'x="57" y="180" width="910" height="235"':'x="40" y="183" width="958" height="261"';
+  const geometry={
+   add:['x="197" y="98" width="614" height="79"','x="70" y="194" width="885" height="226"'],
+   position:['x="197" y="98" width="614" height="79"','x="57" y="180" width="910" height="235"'],
+   addReceipt:['x="179" y="100" width="660" height="85"','x="48" y="191" width="980" height="256"']
+  };
+  const [title,banner]=geometry[layout]||['x="136" y="93" width="614" height="82"','x="40" y="183" width="958" height="261"'];
   return `<svg ${title} viewBox="165 98 700 89" preserveAspectRatio="none">
       <image href="${source}" width="1024" height="1536"/>
     </svg>
@@ -457,12 +461,14 @@
   </div>`;
  }
 
- function illustrateBuyReceipt(data,item){
+ function illustrateStockReceipt(data,item,adding){
   data.closest('.event').classList.add('finance-original','finance-approved-tall');
   const frame=document.createElement('div');
-  frame.className='stock-buy-receipt-art';
-  frame.innerHTML=`<img class="finance-original-art" width="1038" height="1515" alt="" src="${stockCardAssets}receipt-approved.webp?v=20261213-receipt-chart1">
-    <svg class="stock-approved-buy-paper" viewBox="0 0 1038 1515" aria-hidden="true">${stockCardHeader(item)}</svg>`;
+  frame.className=adding?'stock-buy-receipt-art stock-add-receipt-art':'stock-buy-receipt-art';
+  const [asset,width,height]=adding?['add-receipt-approved.webp',1076,1462]:
+   ['receipt-approved.webp?v=20261213-receipt-chart1',1038,1515];
+  frame.innerHTML=`<img class="finance-original-art" width="${width}" height="${height}" alt="" src="${stockCardAssets}${asset}">
+    <svg class="stock-approved-buy-paper" viewBox="0 0 ${width} ${height}" aria-hidden="true">${stockCardHeader(item,adding?'addReceipt':undefined)}</svg>`;
 
   frame.insertAdjacentHTML('beforeend',receiptChart(item));
   const values=document.createElement('div');
@@ -493,7 +499,7 @@
    [selling?'剩余持有':'持仓市值',selling?sharesText(p.shares):priceText(p.value)],[selling?'实现盈亏':'浮动盈亏',priceText(selling?roundCash(amount-cost):p.profit)]
   ],[[fundPurchase?'查看持仓':item.kind==='基金'?'管理基金持仓':'管理投资持仓',next,true],['返回'+item.kind+'品种',market,false]],holdings,item,true);
   if(!result)return;
-  if(mode==='buy'&&illustratedStocks.has(item.id))illustrateBuyReceipt(result,item);
+  if(!selling&&illustratedStocks.has(item.id))illustrateStockReceipt(result,item,mode==='add');
   else result.querySelector('.stock-header')?.classList.add('stock-receipt');
  }
 

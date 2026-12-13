@@ -668,3 +668,29 @@
   backdrop-filter: grayscale(.8);
   border-radius: 999px !important;
 }
+
+#game > .event.finance-original:has(.stock-add-receipt-art) #eventMonth {
+  inset: 1.9% auto auto 55%;
+  width: 26%;
+  height: 4%;
+  font-size: 4.3cqw;
+}
+#game > .event.finance-original:has(.stock-add-receipt-art) #eventClose {
+  inset: 1.7% 3.3% auto auto;
+  width: 8%;
+  height: 5.8%;
+}
+.stock-add-receipt-art .stock-receipt-chart { inset: 37% 14% auto; }
+.stock-add-receipt-art .stock-receipt-chart svg { height: 13.3cqw; }
+.stock-add-receipt-art .stock-receipt-grid { display: none; }
+.stock-add-receipt-art .stock-buy-receipt-values {
+  inset: 48.85% 9.55% auto 52%;
+  height: 31.23%;
+}
+.stock-add-receipt-art .stock-buy-receipt-values .value { font-size: 4.6cqw; }
+#game > .card.event.finance-original:has(.stock-add-receipt-art) #actions > button {
+  inset: 84.95% auto auto 5.2%;
+  width: 43.8%;
+  height: 8.5%;
+}
+#game > .card.event.finance-original:has(.stock-add-receipt-art) #actions > button:nth-child(2) { left: 51.15%; }
