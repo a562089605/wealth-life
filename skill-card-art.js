@@ -47,6 +47,14 @@
   if(expected&&button.textContent.trim()!==expected)button.classList.add('skill-art-control-label');
   frame.append(button);
  }
+ function finishDetail(frame,content){
+  content.removeAttribute("tabindex");
+  const status=content.querySelector('[role="status"]');
+  if(status){
+   status.classList.add('skill-art-feedback');
+   frame.append(status);
+  }
+ }
  function overview(p,id,heading,list,origin){
   const {size,rows,rowHeight,badge,date,back}=overviews[id];
   const paper=p.content.parentElement;
@@ -103,12 +111,13 @@
    const expected=id==='management'?'确认学习':doctor?undefined:'开始练习';
    control(frame,button,action,size,expected);
   }
+  finishDetail(frame,content);
   header.hidden=true;
   paper.querySelector('.hobby-scene').hidden=true;
   back.focus({preventScroll:true});
  }
- function hobbyOverview(p,role,heading,list){
-  const size=[852,1846],rows=[491,678,860,1046,1228,1403,1590];
+ function hobbyOverview(p,role,heading,list,cooking,cookingLevel){
+  const size=[852,2036],rows=[491,678,860,1046,1228,1403,1590];
   const levels=[543,731,916,1104,1278,1457,1644];
   const recommended={barista:[0,1],teacher:[3,4],doctor:[6]}[role];
   const paper=p.content.parentElement;
@@ -124,6 +133,10 @@
    field(frame,status.split(' · ')[0],[667,levels[index],134,61],size,'skill-art-badge');
    control(frame,button,[16,rows[index],820,170],size);
   });
+  field(frame,'厨艺',[309,1799,186,75],size,'hobby-art-cooking-title');
+  field(frame,'Lv.'+cookingLevel,[667,1831,134,61],size,'skill-art-badge');
+  cooking.classList.remove('cooking-shared-entry');
+  control(frame,cooking,[16,1778,820,172],size);
   paper.querySelector('.career-scene').hidden=true;
   heading.hidden=true;
   p.content.hidden=true;
@@ -152,6 +165,7 @@
    field(frame,hint.textContent,[240,1417,466,52],size,'hobby-art-milestone');
   }
   control(frame,content.querySelector('.hobby-primary'),fitness?[219,1481,508,133]:[219,1450,508,133],size,data.action);
+  finishDetail(frame,content);
   if(header)header.hidden=true;
   paper.querySelector('.hobby-scene').hidden=true;
   back.focus({preventScroll:true});

@@ -1,10 +1,11 @@
-.skill-confirmed-overview .career-paper,
-.skill-confirmed-detail .hobby-paper {
+.career-overlay.skill-confirmed-overview > .career-paper,
+.hobby-overlay.skill-confirmed-detail > .hobby-paper {
+ box-sizing:border-box;
  width:min(390px,100%);
  max-width:390px;
- padding:0;
- border:0;
- border-radius:17px;
+ padding:3px;
+ border:5px double #596f42;
+ border-radius:21px;
  background:#fff0d5;
  box-shadow:0 8px 24px #462a2850;
 }
@@ -12,7 +13,7 @@
 .skill-confirmed-detail .hobby-paper::before,.skill-confirmed-detail .hobby-paper::after,
 .skill-confirmed-detail [hidden],.skill-confirmed-overview [hidden] {display:none!important}
 .skill-art-stage {position:relative;flex:none;container-type:inline-size}
-.skill-art-stage > img {display:block;width:100%;height:auto}
+.skill-art-stage > img {display:block;width:100%;height:auto;border-radius:12px}
 .skill-art-position {
  position:absolute;
  display:flex;
@@ -61,7 +62,6 @@
 }
 .skill-art-stage button.skill-art-control.hobby-primary:disabled {background:#e7d9bb;color:#665b47;cursor:default}
 .skill-art-stage button.skill-art-control::before,.skill-art-stage button.skill-art-control::after {display:none}
-.skill-confirmed-detail .hobby-content {padding:4px 9px 8px;gap:3px}
 .skill-confirmed-detail :is(.approved-skill-progress,.approved-skill-stats) {
  position:absolute;
  width:1px;
@@ -69,7 +69,7 @@
  clip-path:inset(50%);
  overflow:hidden;
 }
-.skill-confirmed-detail .approved-skill-note {border:0;background:none}
+.skill-confirmed-detail .hobby-content {position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%)}
 .skill-art-school-lock {
  border-radius:999px;
  background:#f7c7aa;
@@ -79,16 +79,26 @@
 .hobby-confirmed-detail.hobby-overlay {display:flex;align-items:flex-start;padding:10px}
 .hobby-confirmed-detail .hobby-paper {min-height:0;margin:auto;overflow:hidden}
 .hobby-confirmed-detail .hobby-content {
- display:grid;position:relative;inset:auto;gap:3px;padding:4px 9px 8px;margin:0;max-height:none;overflow:visible;
+ inset:auto;margin:0;max-height:none;
 }
 .hobby-confirmed-detail .hobby-content :is(.hobby-level,.hobby-stats,.fitness-field) {
  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
 }
-.hobby-confirmed-detail .hobby-resources,.hobby-confirmed-detail .hobby-message,.hobby-confirmed-detail .fitness-status {
- position:static;margin:0;text-align:center;font-size:12px;color:#56371e;
+.skill-art-stage .skill-art-feedback {
+ position:absolute;z-index:1;top:9%;left:5%;right:5%;
+ max-width:none;margin:0;padding:6px 9px;
+ border:1px solid #b2824c;border-radius:10px;
+ background:#fff3d9;color:#57371e;
+ font:650 12px/1.35 system-ui,sans-serif;text-align:center;
+ overflow-wrap:anywhere;pointer-events:none;
 }
-.hobby-confirmed-detail :is(.hobby-message,.fitness-status):empty {display:none}
+.skill-art-stage .skill-art-feedback:empty {display:none}
+.hobby-overlay :is(.approved-skill-note,.hobby-resources) {display:none}
 .hobby-confirmed-detail .skill-art-stage .skill-art-control.hobby-primary {min-height:0}
 .hobby-art-value {font:750 5cqw/1 system-ui,sans-serif}
 .hobby-art-milestone {font:700 3.4cqw/1.08 system-ui,sans-serif}
 .hobby-confirmed-overview .skill-art-badge {font:750 italic 4.7cqw/1 system-ui,sans-serif}
+.hobby-art-cooking-title {
+ justify-content:flex-start;
+ font:750 7.9cqw/1 WealthHand,serif;
+}
