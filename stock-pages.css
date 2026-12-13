@@ -414,11 +414,17 @@
   color: transparent !important;
   min-height: 0 !important;
 }
-#game > .event.finance-original:has(.stock-nova-approved) #actions > button:nth-child(1) { inset: 79% 6% auto; width: 88%; height: 7.5%; }
-#game > .event.finance-original:has(.stock-nova-approved) #actions > button:nth-child(1):disabled { backdrop-filter: grayscale(.85); border-radius: 999px !important; }
-#game > .event.finance-original:has(.stock-nova-approved) #actions > button:nth-child(2) { inset: 89% auto auto 4%; width: 45%; height: 7%; }
-#game > .event.finance-original:has(.stock-nova-approved) #actions > button:nth-child(3) { inset: 89% 4% auto auto; width: 45%; height: 7%; }
-#game > .event.finance-original:has(.stock-nova-approved) #actions > button:nth-child(4) { inset: 6.5% 9% auto auto; width: 17%; height: 4%; }
+#game > .event.finance-original:has(.stock-nova-approved) #actions > button {
+  inset: 78.88% auto auto 5.78%;
+  width: 43.26%;
+  height: 7.59%;
+}
+#game > .event.finance-original:has(.stock-nova-approved) #actions > button:nth-child(even) { left: 50.96%; }
+#game > .event.finance-original:has(.stock-nova-approved) #actions > button:nth-child(n + 3) { top: 88.25%; }
+#game > .event.finance-original:has(.stock-nova-approved) #actions > button:first-child:disabled {
+  backdrop-filter: grayscale(.85);
+  border-radius: 999px !important;
+}
 #game > .event.finance-original:has(.stock-nova-approved) #eventDesc:not(:empty) {
   position: absolute;
   inset: 76% 12% auto;

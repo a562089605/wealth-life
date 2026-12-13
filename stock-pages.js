@@ -166,7 +166,7 @@
   const assetRoot='assets/finance/stock-buy-20261209/';
   const art=document.createElement('img');
   art.className='finance-original-art';
-  art.src=assetRoot+'nova-reference.png';
+  art.src=assetRoot+'nova-reference.png?v=20261213-market-buttons1';
   art.alt='';
   art.width=1038;
   art.height=1515;
@@ -290,6 +290,10 @@
   if(!data||all)return;
   const nova=artwork&&item.id==='nova';
   const approved=nova?illustrateApprovedNova(data):null;
+  if(approved){
+   const actions=$('actions');
+   actions.firstElementChild.after(actions.lastElementChild);
+  }
   if(artwork&&!nova)illustrateBuy(data,item);
   const form=document.createElement('div');
   form.className='stock-form';
