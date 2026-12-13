@@ -224,12 +224,13 @@
   if(data&&illustratedStocks.has(item.id))illustratePositionDetail(data,item);
  }
 
- function illustratePositionDetail(data,item){
+ function illustratePositionDetail(data,item,adding=false){
   data.closest('.event').classList.add('finance-original','finance-approved-tall');
   const frame=document.createElement('div');
-  frame.className='stock-position-detail-art';
-  frame.innerHTML=`<img class="finance-original-art" width="1024" height="1536" alt="" src="${stockCardAssets}position-approved.webp">
-   <svg class="stock-approved-buy-paper" viewBox="0 0 1024 1536" aria-hidden="true">${stockCardHeader(item,true)}</svg>`;
+  frame.className=adding?'stock-add-art':'stock-position-detail-art';
+  const asset=adding?'add-approved.webp':'position-approved.webp';
+  frame.innerHTML=`<img class="finance-original-art" width="1024" height="1536" alt="" src="${stockCardAssets}${asset}">
+   <svg class="stock-approved-buy-paper" viewBox="0 0 1024 1536" aria-hidden="true">${stockCardHeader(item,adding?'add':'position')}</svg>`;
   frame.insertAdjacentHTML('beforeend',receiptChart(item));
   const values=document.createElement('div');
   values.className='stock-position-detail-values';
@@ -237,6 +238,7 @@
   frame.append(values);
   data.replaceChildren(frame);
   data.style.display='block';
+  return frame;
  }
 
  function saleParts(lots,shares){
@@ -252,11 +254,11 @@
   return parts;
  }
 
- function stockCardHeader(item,positionDetail=false){
+ function stockCardHeader(item,layout){
   if(item.id==='nova')return '';
   const source=stockCardAssets+item.id+'.png';
-  const title=positionDetail?'x="197" y="98" width="614" height="79"':'x="136" y="93" width="614" height="82"';
-  const banner=positionDetail?'x="57" y="180" width="910" height="235"':'x="40" y="183" width="958" height="261"';
+  const title=layout?'x="197" y="98" width="614" height="79"':'x="136" y="93" width="614" height="82"';
+  const banner=layout==='add'?'x="70" y="194" width="885" height="226"':layout==='position'?'x="57" y="180" width="910" height="235"':'x="40" y="183" width="958" height="261"';
   return `<svg ${title} viewBox="165 98 700 89" preserveAspectRatio="none">
       <image href="${source}" width="1024" height="1536"/>
     </svg>
@@ -384,7 +386,8 @@
   form.innerHTML='<label for="stockTradeAmount">'+(selling?'本次卖出'+shareLabel:'本次投入金额')+'</label>'+
    '<input id="stockTradeAmount" type="number" inputmode="decimal" min="'+(selling?'0.000001':'0.01')+
    '" step="'+(selling?'0.000001':'0.01')+'"><p role="status"></p>';
-  (approved?.frame||data).append(form);
+  const addCard=adding&&illustratedStocks.has(item.id)?illustratePositionDetail(data,item,true):null;
+  (approved?.frame||addCard||data).append(form);
   input=form.querySelector('input');
   estimate=form.querySelector('p');
   input.value=selling?(p.shares>1?1:Math.floor(p.shares*500000)/1000000).toFixed(6):Math.max(0,Math.min(adding?100:200,state.cash)).toFixed(2);
@@ -420,7 +423,7 @@
     return;
    }
    const {amount,shares,cost}=result;
-   if(artwork){
+   if(artwork||addCard){
     estimate.replaceChildren(
      '预计买入 '+sharesText(shares)+' · 买入后持有 '+sharesText(p.shares+shares),
      document.createElement('br'),

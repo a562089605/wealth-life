@@ -584,3 +584,87 @@
   inset: 89.35% auto auto 26%;
   width: 48%;
 }
+
+.stock-add-art {
+  position: relative;
+  color: #173e26;
+}
+#game > .event.finance-original:has(.stock-add-art) #eventMonth {
+  inset: 2.65% auto auto 54%;
+  width: 30%;
+  height: 3.5%;
+  background: transparent;
+  color: #173e26;
+  font-size: 4.4cqw;
+}
+#game > .event.finance-original:has(.stock-add-art) #eventClose {
+  inset: 2.3% 3.3% auto auto;
+  width: 8.4%;
+  height: 5.2%;
+}
+#game > .event.finance-original:has(.stock-add-art) #eventDesc {
+  position: absolute;
+  display: block;
+  inset: 32.9% 8% auto;
+  z-index: 1;
+  margin: 0;
+  text-align: center;
+  background: transparent;
+  color: #173e26;
+  font: 3.65cqw/1.15 WealthHand, serif;
+}
+.stock-add-art .stock-receipt-chart { inset: 37% 10.4% auto; }
+.stock-add-art .stock-receipt-chart svg { height: 15cqw; }
+.stock-add-art .stock-receipt-grid { display: none; }
+.stock-add-art .stock-position-detail-values {
+  inset: 48.6% 8.4% auto 48%;
+  height: 13.75%;
+  grid-template-rows: repeat(3,minmax(0,1fr));
+}
+.stock-add-art .stock-form { display: contents; }
+.stock-add-art .stock-form label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.stock-add-art #stockTradeAmount {
+  position: absolute;
+  inset: 69.15% auto auto 18.6%;
+  width: 62.8%;
+  height: 5.1%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: #173e26;
+  font: 600 4.9cqw/1 system-ui, sans-serif;
+  appearance: textfield;
+}
+.stock-add-art #stockTradeAmount::-webkit-inner-spin-button { appearance: none; }
+.stock-add-art #stockTradeAmount:focus-visible { outline: 2px solid #56672e; }
+.stock-add-art .stock-form p {
+  position: absolute;
+  inset: 75.7% 7% auto;
+  display: grid;
+  align-content: center;
+  text-align: center;
+  height: 8.6%;
+  margin: 0;
+  color: #173e26;
+  font: 4.4cqw/1.48 WealthHand, serif;
+}
+#game > .card.event.finance-original:has(.stock-add-art) #actions > button {
+  inset: 87.35% auto auto 4.9%;
+  width: 44.2%;
+  height: 8.4%;
+  min-height: 0 !important;
+  color: transparent !important;
+}
+#game > .card.event.finance-original:has(.stock-add-art) #actions > button:nth-child(2) { left: 50.8%; }
+#game > .card.event.finance-original:has(.stock-add-art) #actions > button:disabled {
+  backdrop-filter: grayscale(.8);
+  border-radius: 999px !important;
+}
