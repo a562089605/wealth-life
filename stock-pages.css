@@ -731,3 +731,9 @@
   text-align: center;
   font: 3.6cqw/1.2 WealthHand, serif;
 }
+
+.fund-sell-all-art .stock-buy-receipt-values {
+  inset: 44.6% 8.83% auto 51%;
+  height: 36.94%;
+}
+.fund-sell-all-art .stock-buy-receipt-values .value { font-size: 4.74cqw; }

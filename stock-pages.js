@@ -219,18 +219,21 @@
  function illustratePositionDetail(data,item,mode='position'){
   const adding=mode==='add';
   const reducing=mode==='reduce';
+  const sellAll=mode==='sell-all';
   data.closest('.event').classList.add('finance-original','finance-approved-tall');
   const frame=document.createElement('div');
-  frame.className=reducing?'fund-reduce-art':adding?'stock-add-art':'stock-position-detail-art';
+  frame.className=sellAll?'stock-buy-receipt-art stock-add-receipt-art fund-sell-all-art':reducing?'fund-reduce-art':adding?'stock-add-art':'stock-position-detail-art';
   if(adding&&item.kind==='基金'&&item.desc.length>29)frame.classList.add('fund-add-long-description');
   const directory=item.kind==='基金'?'assets/finance/fund-approved/':stockCardAssets;
   const asset=directory+(item.kind==='基金'?mode+'-revised.webp':
    (adding?'add-approved.webp':'position-approved.webp'));
-  frame.innerHTML=`<img class="finance-original-art" width="1024" height="1536" alt="" src="${asset}">
-   <svg class="stock-approved-buy-paper" viewBox="0 0 1024 1536" aria-hidden="true">${stockCardHeader(item,adding?'add':'position')}</svg>`;
-  if(!reducing)frame.insertAdjacentHTML('beforeend',receiptChart(item));
+  const [width,height]=sellAll?[1076,1462]:[1024,1536];
+  const headerLayout=sellAll?'addReceipt':adding?'add':'position';
+  frame.innerHTML=`<img class="finance-original-art" width="${width}" height="${height}" alt="" src="${asset}">
+   <svg class="stock-approved-buy-paper" viewBox="0 0 ${width} ${height}" aria-hidden="true">${stockCardHeader(item,headerLayout)}</svg>`;
+  if(!reducing&&!sellAll)frame.insertAdjacentHTML('beforeend',receiptChart(item));
   const values=document.createElement('div');
-  values.className='stock-position-detail-values';
+  values.className=sellAll?'stock-buy-receipt-values':'stock-position-detail-values';
   values.append(...data.querySelectorAll(':scope > .stat'));
   frame.append(values);
   data.replaceChildren(frame);
@@ -389,7 +392,11 @@
    showReceipt(item,market,holdings,mode,transaction,price);
   },true,!all],[mode==='buy'?'返回股票品种':'返回持仓',back,false],
    ...(mode==='buy'?[['取消',finish,false],['定投设置',()=>openInvestSettings(item.id,reopen),false]]:[])],back,item,true,item.kind,mode==='sell'?'reduce':mode);
-  if(!data||all)return;
+  if(!data)return;
+  if(all){
+   if(item.kind==='基金')illustratePositionDetail(data,item,'sell-all');
+   return;
+  }
   const approved=artwork?illustrateApprovedBuy(data,item):null;
   if(approved){
    const actions=$('actions');
