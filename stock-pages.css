@@ -348,30 +348,32 @@
   width: 7.7%;
   height: 4.7%;
 }
-.stock-buy-receipt-art .stock-chart {
+.stock-receipt-chart {
   position: absolute;
-  inset: 37.95% auto auto 27.45%;
-  width: 45.1%;
-  height: 10%;
-  padding: 0;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
+  inset: 37.3% 12% auto;
   text-align: center;
 }
-.stock-buy-receipt-art .stock-chart .wl-chart {
+.stock-receipt-chart svg {
   display: block;
-  height: 76%;
+  width: 100%;
+  height: 12.4cqw;
 }
-.stock-buy-receipt-art .stock-chart polyline {
-  stroke: #274d2d;
-  stroke-width: 3;
+.stock-receipt-chart .stock-receipt-grid {
+  stroke: #a2874e;
+  stroke-width: 1.6;
+  opacity: .4;
 }
-.stock-buy-receipt-art .stock-chart small {
-  display: block;
-  color: inherit;
-  font: 3.28cqw/1 WealthHand, serif;
-  white-space: nowrap;
+.stock-receipt-chart polyline {
+  fill: none;
+  stroke: #264b2c;
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.stock-receipt-chart circle { fill: #264b2c; }
+.stock-receipt-chart text {
+  fill: #35543b;
+  font: 27px system-ui, sans-serif;
 }
 .stock-buy-receipt-values {
   position: absolute;

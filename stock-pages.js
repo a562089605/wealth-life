@@ -21,7 +21,7 @@
   return {lots,shares,cost,value,profit:roundCash(value-cost)};
  }
 
- function stockChart(item){
+ function stockHistory(item){
   const history=quoteFor(item.id).history.slice(-12);
   // Extend short histories with illustrative pre-game prices, never used for trading.
   const first=history[0];
@@ -29,8 +29,13 @@
   const opening=(openingSamples[item.id]||openingSamples.nova).slice(11-missing).map((price,i)=>({
    month:first.month-missing+i,price:roundCash(first.price*price/100)
   }));
-  return '<div class="stock-chart">'+quoteChart({history:[...opening,...history]})+
-   '<small>近 12 个月'+(missing?' · 含开局前记录':'')+'</small></div>';
+  return {prices:[...opening,...history],includesOpening:missing>0};
+ }
+
+ function stockChart(item){
+  const {prices,includesOpening}=stockHistory(item);
+  return '<div class="stock-chart">'+quoteChart({history:prices})+
+   '<small>近 12 个月'+(includesOpening?' · 含开局前记录':'')+'</small></div>';
  }
 
  function page(title,description,rows,actions,back,item,chart=false,kind=item?.kind??'股票',stage=item?'position':'holdings'){
@@ -340,16 +345,34 @@
   }
  }
 
+ function receiptChart(item){
+  const {prices}=stockHistory(item);
+  const quotes=prices.map(entry=>entry.price);
+  const low=Math.min(...quotes),high=Math.max(...quotes);
+  const padding=Math.max((high-low)*.15,Math.abs(high)*.015,.01);
+  const bottom=Math.max(0,low-padding),top=high+padding;
+  const y=price=>119-96*(price-bottom)/(top-bottom);
+  const x=index=>12+435*index/(quotes.length-1);
+  const points=quotes.map((price,index)=>x(index).toFixed(1)+','+y(price).toFixed(1));
+  const ticks=[top,(top+bottom)/2,bottom];
+  return `<div class="stock-receipt-chart">
+   <svg viewBox="0 0 620 140" role="img" aria-label="游戏月度行情，最新价 ${priceText(quotes.at(-1))}">
+     ${ticks.map(price=>`<path class="stock-receipt-grid" d="M12 ${y(price)}H447"/>
+       <text x="616" y="${y(price)}" dominant-baseline="central" text-anchor="end">${priceText(price)}</text>`).join('')}
+     <polyline points="${points.join(' ')}"/>
+     <circle cx="447" cy="${y(quotes.at(-1))}" r="6"/>
+   </svg>
+  </div>`;
+ }
+
  function illustrateBuyReceipt(data,item){
   data.closest('.event').classList.add('finance-original','finance-approved-tall');
   const frame=document.createElement('div');
   frame.className='stock-buy-receipt-art';
-  frame.innerHTML=`<img class="finance-original-art" width="1038" height="1515" alt="" src="${stockCardAssets}receipt-approved.webp">
+  frame.innerHTML=`<img class="finance-original-art" width="1038" height="1515" alt="" src="${stockCardAssets}receipt-approved.webp?v=20261213-receipt-chart1">
     <svg class="stock-approved-buy-paper" viewBox="0 0 1038 1515" aria-hidden="true">${stockCardHeader(item)}</svg>`;
 
-  const chart=data.querySelector('.stock-chart');
-  chart.querySelector('svg').setAttribute('preserveAspectRatio','none');
-  frame.append(chart);
+  frame.insertAdjacentHTML('beforeend',receiptChart(item));
   const values=document.createElement('div');
   values.className='stock-buy-receipt-values';
   const rows=data.querySelectorAll(':scope > .stat');
