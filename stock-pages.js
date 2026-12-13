@@ -216,17 +216,19 @@
   if(data&&(item.kind==='基金'||illustratedStocks.has(item.id)))illustratePositionDetail(data,item);
  }
 
- function illustratePositionDetail(data,item,adding=false){
+ function illustratePositionDetail(data,item,mode='position'){
+  const adding=mode==='add';
+  const reducing=mode==='reduce';
   data.closest('.event').classList.add('finance-original','finance-approved-tall');
   const frame=document.createElement('div');
-  frame.className=adding?'stock-add-art':'stock-position-detail-art';
+  frame.className=reducing?'fund-reduce-art':adding?'stock-add-art':'stock-position-detail-art';
   if(adding&&item.kind==='基金'&&item.desc.length>29)frame.classList.add('fund-add-long-description');
   const directory=item.kind==='基金'?'assets/finance/fund-approved/':stockCardAssets;
-  const asset=directory+(item.kind==='基金'?(adding?'add-revised.webp':'position-revised.webp'):
+  const asset=directory+(item.kind==='基金'?mode+'-revised.webp':
    (adding?'add-approved.webp':'position-approved.webp'));
   frame.innerHTML=`<img class="finance-original-art" width="1024" height="1536" alt="" src="${asset}">
    <svg class="stock-approved-buy-paper" viewBox="0 0 1024 1536" aria-hidden="true">${stockCardHeader(item,adding?'add':'position')}</svg>`;
-  frame.insertAdjacentHTML('beforeend',receiptChart(item));
+  if(!reducing)frame.insertAdjacentHTML('beforeend',receiptChart(item));
   const values=document.createElement('div');
   values.className='stock-position-detail-values';
   values.append(...data.querySelectorAll(':scope > .stat'));
@@ -398,8 +400,9 @@
   form.innerHTML='<label for="stockTradeAmount">'+(selling?'本次卖出'+shareLabel:'本次投入金额')+'</label>'+
    '<input id="stockTradeAmount" type="number" inputmode="decimal" min="'+(selling?'0.000001':'0.01')+
    '" step="'+(selling?'0.000001':'0.01')+'"><p role="status"></p>';
-  const addCard=adding&&(item.kind==='基金'||illustratedStocks.has(item.id))?illustratePositionDetail(data,item,true):null;
-  (approved?.frame||addCard||data).append(form);
+  const addCard=adding&&(item.kind==='基金'||illustratedStocks.has(item.id))?illustratePositionDetail(data,item,'add'):null;
+  const reduceCard=selling&&item.kind==='基金'?illustratePositionDetail(data,item,'reduce'):null;
+  (approved?.frame||addCard||reduceCard||data).append(form);
   input=form.querySelector('input');
   estimate=form.querySelector('p');
   input.value=selling?(p.shares>1?1:Math.floor(p.shares*500000)/1000000).toFixed(6):Math.max(0,Math.min(adding?100:200,state.cash)).toFixed(2);
@@ -435,6 +438,21 @@
     return;
    }
    const {amount,shares,cost}=result;
+   if(reduceCard){
+    estimate.replaceChildren(...[
+     ['预计到账',priceText(amount)],
+     ['减仓后持有',sharesText(p.shares-shares)],
+     ['预计实现盈亏',priceText(roundCash(amount-cost))]
+    ].map(([label,value])=>{
+     const row=document.createElement('span');
+     const caption=document.createElement('span');
+     caption.className='fund-reduce-estimate-label';
+     caption.textContent=label+' ';
+     row.append(caption,value);
+     return row;
+    }));
+    return;
+   }
    if(artwork||addCard){
     estimate.replaceChildren(
      '预计买入 '+sharesText(shares)+' · 买入后持有 '+sharesText(p.shares+shares),

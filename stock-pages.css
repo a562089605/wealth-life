@@ -585,11 +585,11 @@
   width: 48%;
 }
 
-.stock-add-art {
+:is(.stock-add-art, .fund-reduce-art) {
   position: relative;
   color: #173e26;
 }
-#game > .event.finance-original:has(.stock-add-art) #eventMonth {
+#game > .event.finance-original:has(:is(.stock-add-art, .fund-reduce-art)) #eventMonth {
   inset: 2.65% auto auto 54%;
   width: 30%;
   height: 3.5%;
@@ -597,7 +597,7 @@
   color: #173e26;
   font-size: 4.4cqw;
 }
-#game > .event.finance-original:has(.stock-add-art) #eventClose {
+#game > .event.finance-original:has(:is(.stock-add-art, .fund-reduce-art)) #eventClose {
   inset: 2.3% 3.3% auto auto;
   width: 8.4%;
   height: 5.2%;
@@ -625,15 +625,15 @@
   height: 13.75%;
   grid-template-rows: repeat(3,minmax(0,1fr));
 }
-.stock-add-art .stock-form { display: contents; }
-.stock-add-art .stock-form label {
+:is(.stock-add-art, .fund-reduce-art) .stock-form { display: contents; }
+:is(.stock-add-art, .fund-reduce-art) .stock-form label {
   position: absolute;
   width: 1px;
   height: 1px;
   clip-path: inset(50%);
   overflow: hidden;
 }
-.stock-add-art #stockTradeAmount {
+:is(.stock-add-art, .fund-reduce-art) #stockTradeAmount {
   position: absolute;
   inset: 69.15% auto auto 18.6%;
   width: 62.8%;
@@ -647,8 +647,8 @@
   font: 600 4.9cqw/1 system-ui, sans-serif;
   appearance: textfield;
 }
-.stock-add-art #stockTradeAmount::-webkit-inner-spin-button { appearance: none; }
-.stock-add-art #stockTradeAmount:focus-visible { outline: 2px solid #56672e; }
+:is(.stock-add-art, .fund-reduce-art) #stockTradeAmount::-webkit-inner-spin-button { appearance: none; }
+:is(.stock-add-art, .fund-reduce-art) #stockTradeAmount:focus-visible { outline: 2px solid #56672e; }
 .stock-add-art .stock-form p {
   position: absolute;
   inset: 75.7% 7% auto;
@@ -660,15 +660,15 @@
   color: #173e26;
   font: 4.4cqw/1.48 WealthHand, serif;
 }
-#game > .card.event.finance-original:has(.stock-add-art) #actions > button {
+#game > .card.event.finance-original:has(:is(.stock-add-art, .fund-reduce-art)) #actions > button {
   inset: 87.35% auto auto 4.9%;
   width: 44.2%;
   height: 8.4%;
   min-height: 0 !important;
   color: transparent !important;
 }
-#game > .card.event.finance-original:has(.stock-add-art) #actions > button:nth-child(2) { left: 50.8%; }
-#game > .card.event.finance-original:has(.stock-add-art) #actions > button:disabled {
+#game > .card.event.finance-original:has(:is(.stock-add-art, .fund-reduce-art)) #actions > button:nth-child(2) { left: 50.8%; }
+#game > .card.event.finance-original:has(:is(.stock-add-art, .fund-reduce-art)) #actions > button:disabled {
   backdrop-filter: grayscale(.8);
   border-radius: 999px !important;
 }
@@ -698,3 +698,36 @@
   height: 8.5%;
 }
 #game > .card.event.finance-original:has(.stock-add-receipt-art) #actions > button:nth-child(2) { left: 51.15%; }
+
+.fund-reduce-art .stock-position-detail-values {
+  inset: 39.5% 8.4% auto 48%;
+  height: 9.55%;
+  grid-template-rows: repeat(2,minmax(0,1fr));
+}
+.fund-reduce-art #stockTradeAmount { top: 56.9%; }
+.fund-reduce-art .stock-form p {
+  position: absolute;
+  inset: 64.7% 8.4% auto 49%;
+  height: 15.8%;
+  margin: 0;
+  display: grid;
+  grid-template-rows: repeat(3,minmax(0,1fr));
+  color: #173e26;
+  font: 750 4.5cqw/1 system-ui, sans-serif;
+  text-align: right;
+}
+.fund-reduce-art .stock-form p > span { align-self: center; }
+.fund-reduce-estimate-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.fund-reduce-art .stock-form p:not(:has(.fund-reduce-estimate-label)) {
+  inset: 81.5% 7% auto;
+  height: auto;
+  display: block;
+  text-align: center;
+  font: 3.6cqw/1.2 WealthHand, serif;
+}
