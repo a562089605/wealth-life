@@ -111,11 +111,13 @@ function settleMonthlyDebts(settlement){
 function jobChangeBlock(s){
  const pending=s.pendingJobChange;
  if(pending)return '已接受「'+pending.offer.name+'」的录取，下个月入职。';
+ if(window.SchoolCareer?.pendingTransfer(s))return '已接受同级换校安排，交接完成前不能接受其他录取。';
  if(s.pendingResignation||s.coffee?.progression?.pending||s.schoolCareer?.pending||
     window.CafeEquity?.position(s).some(a=>a.trade||a.handover))return '请先完成已安排的职业或股份交接。';
  return '';
 }
 function startAcceptedJob(s,offer){
+ window.SchoolCareer?.forfeitAnnualAwards(s);
  s.job=offer.name==='医生'?JOBS.doctor[0]:offer.name;
  s.annualSalary=offer.annualSalary;
  s.salary=roundCash(offer.annualSalary/12);

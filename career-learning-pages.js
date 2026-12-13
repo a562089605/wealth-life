@@ -698,11 +698,13 @@
   if(!S.working(state)||(id==='administration'&&job==='小学教师'))return back();
   const xp=S.xp(state,id),level=S.level(state,id),maxed=level===S.thresholds.length;
   const blocked=S.practiceBlock(state,id);
-  const allowance=S.skillAllowanceForXP(xp),next=S.allowanceMilestones.find(m=>m.monthly>allowance);
+  const allowance=S.skillAllowanceForXP(xp),next=S.allowanceMilestones.find(m=>m.xp>xp);
   const hints=['现金 '+money(state.cash)+' · 自由时间 '+currentCareerTime().free+'小时 · 能量 '+Math.round(state.energy)];
   if(!blocked)hints.push('本月可练习 1 次');
-  if(allowance)hints.push('本项技能津贴每月 +'+money(allowance));
-  if(next)hints.push('再获 '+(next.xp-xp)+' XP，月津贴增至 '+money(next.monthly));
+  if(next){
+   const monthly=S.skillAllowanceForXP(next.xp);
+   hints.push('再获 '+(next.xp-xp)+' XP，月津贴 '+money(allowance)+' → '+money(monthly));
+  }else if(allowance)hints.push('本项技能津贴每月 +'+money(allowance));
   if(id==='administration'&&job==='资深小学教师')hints.push('升副校长需要学校管理 Lv.3');
   if(notice&&blocked)notice+=' '+blocked;
   close();
@@ -750,7 +752,7 @@
   const task=S.reviewTasks(state)[S.improvement(state)?.index]?.[0];
   p.row(box,label,task?'已完成 · '+task:'本学年待完成');
   const goal=S.excellence(state);
-  p.row(box,'本学年考核','5 月结算');
+  p.row(box,'考核学年','6 月至次年 5 月 · 5 月结算');
   for(const target of goal.targets)p.row(box,'奖金条件 · '+target.name+' Lv.'+target.level,
    target.xp>=target.target?'已达标 ✓':target.xp+' / '+target.target+' XP');
   p.row(box,'年度绩效奖','年度考核合格且技能达标后发放，税前 '+money(goal.bonus));
@@ -781,17 +783,21 @@
   const S=SchoolCareer,management=S.reviewType(state)==='management',job=state.job,month=state.month;
   const label=management?'管理跟进':'教学改进';
   const p=panel(label,'school',career),done=S.improvement(state);
-  const tasks=S.reviewTasks(state);
+  const tasks=S.reviewTasks(state),blocked=S.improvementBlock(state);
+  const workTime='计入上班时间，不额外扣自由时间';
   function choose(i){
+   if(S.improvementBlock(state))return schoolImprovement();
    const [title,description]=tasks[i];
    const q=panel(title,'school',schoolImprovement);
    const confirm=()=>{
     if(state.job!==job||state.month!==month)return career();
     if(S.improve(state,i))schoolImprovement('已完成。');
-    else q.message.textContent='当前可用自由时间不足或无法执行。';
+    else q.message.textContent=S.improvementBlock(state)||'本次未保存，请重试。';
    };
    if(!management){
-    const card=schoolPaintedCard(q,'approved-improvement-'+i,title+'。'+description+' 消耗 4 小时自由时间，本学年教学改进 0/1 → 1/1。');
+    const card=schoolPaintedCard(q,'approved-improvement-'+i,title+'。'+description+' '+workTime+'。本学年教学改进 0/1 → 1/1。');
+    const timeRegions=[[11.4,68.5,77.2,5.6],[11.4,68.5,77.2,5.6],[16.4,68.5,66.8,5.7]];
+    paintedValue(card,timeRegions[i],workTime).classList.add('school-task-work-time');
     const buttons=[
      [[15,84,34,10],[50,84,37,10]],
      [[15,84,34,10],[50,84,37,10]],
@@ -801,7 +807,7 @@
     improvementHit(q,card,'确认执行',confirm,buttons[1]);
    }else{
     q.content.append(node('p',description),q.message);
-    q.row(q.content,'自由时间','消耗 4 小时');
+    q.row(q.content,'工时安排',workTime);
     q.row(q.content,'本学年'+label,'0/1 → 1/1');
     q.button('确认执行',confirm,{primary:true});
     q.button('返回选择',schoolImprovement);
@@ -809,9 +815,10 @@
    }
    if(!management)q.content.append(q.message);
   }
-  if(management&&!done){
+  if(management&&!done&&!blocked){
    const card=schoolPaintedCard(p,'approved-management-menu',
-    '年度管理考核。日常管理随上班自动记录。管理跟进本学年 0/1，任选一项消耗 4 小时自由时间。');
+    '年度管理考核。日常管理随上班自动记录。管理跟进本学年 0/1，任选一项。'+workTime+'。');
+   paintedValue(card,[5,51.4,90,3.1],workTime).classList.add('school-task-work-time');
    const reviews=S.requirements(state).find(([name])=>name==='年度管理考核');
    paintedValue(card,[82,78,10,3.4],reviews?.[1].match(/^(\d+) /)?.[1]+'/2');
    paintedValue(card,[74,86.4,11,3.4],Number(S.projectProgress(state)===3)+'/1');
@@ -822,8 +829,9 @@
    improvementHit(p,card,'返回房屋',room,[28,92.7,44,6.5]);
    return;
   }
-  if(!management&&!done){
-   const card=schoolPaintedCard(p,'approved-improvement-menu','年度教学考核。日常教学随上班自动记录。教学改进本学年 0/1，任选一项消耗 4 小时自由时间，学年末自动评定。');
+  if(!management&&!done&&!blocked){
+   const card=schoolPaintedCard(p,'approved-improvement-menu','年度教学考核。日常教学随上班自动记录。教学改进本学年 0/1，任选一项。'+workTime+'。学年末自动评定。');
+   paintedValue(card,[5,53.6,90,3.6],workTime).classList.add('school-task-work-time');
    const period=node('span','第 '+(S.schoolYear(state)+1)+' 学年','school-improvement-year');
    const position=node('span',job,'school-improvement-job');
    if(S.schoolYear(state)>0)card.append(period);
@@ -836,7 +844,7 @@
   if(typeof notice==='string'&&notice)p.content.append(node('p',notice));
   p.content.append(node('p','本学年 '+Number(!!done)+'/1 · 学年末自动评定'));
   if(done)p.content.append(node('p','已完成 · '+tasks[done.index][0]));
-  else for(const [i,[title]] of tasks.entries())p.button(title,()=>choose(i));
+  else if(blocked)p.content.append(node('p',blocked));
   p.button('返回职业页',career);
   compactCareer(p,true);
  }
@@ -850,8 +858,9 @@
   for(const target of result.targets??[])p.row(box,'奖金条件 · '+target.name,
    target.xp>=target.target?'已达标 ✓':target.xp+' / '+target.target+' XP');
   if(result.bonus){
-   const paid=state.schoolCareer?.annualAwards?.['school-'+(result.year-1)]?.paidMonth!=null;
-   p.row(box,'年度绩效奖','税前 '+money(result.bonus)+(paid?' · 已发放':' · 随下次发薪结算'));
+   const award=state.schoolCareer?.annualAwards?.['school-'+(result.year-1)];
+   const status=award?.paidMonth!=null?'已发放':award?.forfeitedMonth!=null?'离职后不再发放':'随下次发薪结算';
+   p.row(box,'年度绩效奖','税前 '+money(result.bonus)+' · '+status);
   }
   const total=result.total;
   if(total!=null)p.row(box,'晋升进度',total+'/'+result.target);
@@ -915,9 +924,10 @@
  function schoolPromotion(notice=''){
   const S=SchoolCareer,current=state.job,month=state.month,stage=S.role(current),index=S.stages.indexOf(stage),next=S.stages[index+1];
   if(!next||!S.working(state))return career();
-  const p=panel('晋升'+next.name,'school',career),checks=p.box('晋升条件'),r=S.entry(state);
+  const p=panel('晋升'+next.name,'school',career),checks=p.box('晋升条件'),r=S.entry(state),recovery=isRecoveryMonth(state);
   for(const [label,value,met] of S.requirements(state))p.row(checks,label,value+' · '+(met?'已满足':'待完成'),met);
   if(typeof notice==='string'&&notice)p.content.append(node('p',notice));
+  if(recovery)p.content.append(node('p','康复期间暂停公开课、协作、评估和面试，复工后可继续。'));
   function scenario(id,submit){
    const card=S.scenarios[id];
    p.button(card.title,()=>{
@@ -951,29 +961,36 @@
     else p.content.append(node('p',classes.taskAttempt===month?'本月已参加公开课。':'教学月可报名公开课。'));
    }
   }
-  if(index===1)for(const id of ['sports','parents']){
-   if(!S.collaborationPassed(state,id)&&r.collaborationAttempt?.[id]!==month)scenario(id,passed=>S.collaborate(state,id,passed));
+  if(index===1){
+   if(S.isSummerBreak(state)&&['sports','parents'].some(id=>!S.collaborationPassed(state,id))){
+    p.content.append(node('p','暑假期间暂停年级协作任务，8 月可继续。'));
+   }else if(!S.isSummerBreak(state)&&!recovery){
+    for(const id of ['sports','parents']){
+     if(!S.collaborationPassed(state,id)&&r.collaborationAttempt?.[id]!==month)scenario(id,passed=>S.collaborate(state,id,passed));
+    }
+   }
   }
   if(index===2){
    if(!S.hasMasters(state))p.button('查看学历学习',education);
-   else if(!r.task&&r.taskAttempt!==month)scenario('cafeteria',passed=>S.assess(state,passed));
+   else if(!recovery&&!r.task&&r.taskAttempt!==month)scenario('cafeteria',passed=>S.assess(state,passed));
   }
   if(index===3)p.button('全校改进项目',schoolProject);
   const interview=S.interview(current);
   if(interview){
    const status=S.interviewStatus(state);
    if(S.canInterview(state))scenario(interview.card,passed=>S.completeInterview(state,passed));
-   else if(!status.passed&&status.attempted)p.content.append(node('p','本学年'+interview.task+'未通过，下学年可再参加。'));
+   else if(!status.passed&&status.attempted)p.content.append(node('p','本轮'+interview.task+'未通过，'+S.nextSelectionDate(state)+'起可再参加。'));
   }
-  if(state.schoolCareer?.pending)p.content.append(node('p','晋升已安排，下月上任。'));
+  if(state.pendingJobChange)p.content.append(node('p','已接受其他岗位录取，完成交接前不能申请校内晋升。'));
+  else if(S.pendingTransfer(state))p.content.append(node('p','已接受同级换校安排，交接完成前不能申请校内晋升。'));
+  else if(state.schoolCareer?.pending)p.content.append(node('p','晋升已安排，下月上任。'));
+  else if(r.applicationYear===S.year(state))p.content.append(node('p','本轮已申请晋升，'+S.nextSelectionDate(state)+'起可再申请。'));
   else if(schoolPromotionReady())p.button('查看晋升通知',()=>schoolPromotionOffer(schoolPromotion),{primary:true});
   p.button('返回我的职业',career);
   compactCareer(p,true);
  }
  function schoolPromotionReady(){
-  const S=SchoolCareer,stage=S.role(state.job);
-  return S.working(state)&&!!stage?.months&&!state.pendingResignation&&!state.schoolCareer?.pending&&
-   S.entry(state).applicationYear!==S.year(state)&&S.requirements(state).every(row=>row[2]);
+  return SchoolCareer.canApply(state);
  }
  function showReadySchoolPromotion(back){
   if(!schoolPromotionReady()||state.schoolCareer?.seenOffers?.[state.job])return false;
@@ -999,6 +1016,7 @@
   q.content.append(q.message);
   q.button('接受晋升',()=>{
    if(state.job!==current||state.month!==month)return;
+   if(!S.canApply(state))return schoolPromotion();
    if(!S.apply(state,true)){q.message.textContent='本次未保存，请重试。';return;}
    close();back();
   },{primary:true});
@@ -1069,7 +1087,9 @@
  function resignation(){const job=state.job,scheduled=state.pendingResignation,p=panel('辞职确认','resignation',career);p.content.append(node('p',job||'未就业'),node('h2','确定离开当前工作吗？'),node('p','本月仍正常结算应得工资，辞职从下个月开始生效。'),p.message);
   const keepsShares=window.CafeEquity?.position(state).some(a=>a.managing&&a.shares>0&&a.trade?.target!==0||a.trade?.buy&&a.trade.from===0);
   if(keepsShares)p.content.insertBefore(node('p','离职后保留门店股份和按股比分红的资格。已确认的首次入股照常交割，离职后由店长管理。'),p.message);
-  p.button(scheduled?'已安排，下个月离职':'确认辞职',b=>{if(state.job!==job||!job||state.pendingJobChange||state.pendingResignation)return;b.disabled=true;const r=R.atomic(state,()=>{state.pendingResignation={from:job,requestedCycle:state.month,effectiveCycle:state.month+1};if(state.coffee?.progression)state.coffee.progression.pending=null;return {};},save);if(!r.ok){p.message.textContent=r.reason;b.disabled=false;return;}render();career();},{disabled:!!scheduled||!!state.pendingJobChange||!job});p.button(scheduled?'返回我的职业':'继续当前工作',career,{primary:true});compactCareer(p);
+  const transfer=SchoolCareer.pendingTransfer(state);
+  if(transfer)p.content.append(node('p','已接受同级换校安排，交接完成后可申请辞职。'));
+  p.button(scheduled?'已安排，下个月离职':'确认辞职',b=>{if(state.job!==job||!job||state.pendingJobChange||state.pendingResignation||SchoolCareer.pendingTransfer(state))return;b.disabled=true;const r=R.atomic(state,()=>{state.pendingResignation={from:job,requestedCycle:state.month,effectiveCycle:state.month+1};if(state.coffee?.progression)state.coffee.progression.pending=null;return {};},save);if(!r.ok){p.message.textContent=r.reason;b.disabled=false;return;}render();career();},{disabled:!!scheduled||!!state.pendingJobChange||transfer||!job});p.button(scheduled?'返回我的职业':'继续当前工作',career,{primary:true});compactCareer(p);
  }
  function layoutCareerIncome(p,status,total,automatic){
   const paper=p.section.querySelector('.career-paper'),scene=paper.querySelector('.career-scene');

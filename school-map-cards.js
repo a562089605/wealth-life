@@ -10,9 +10,13 @@
   ['happiness', '幸福度', ''], ...skills.map(([key, label]) => [key, label, ' XP'])
  ];
 
- function draw(move, deck) {
-  if (move.schoolCard) return deck.find(card => card.id === move.schoolCard)
+ function savedCard(move) {
+  if (!move.schoolCard) return null;
+  return Object.values(schoolMapCards).flat().find(card => card.id === move.schoolCard)
    ?? retiredSchoolMapCards.find(card => card.id === move.schoolCard);
+ }
+
+ function draw(move, deck) {
   const seen = state.schoolCareer?.mapCardsSeen || [];
   const unseen = deck.filter(card => !seen.includes(card.id));
   const pool = unseen.length ? unseen : deck;
@@ -257,7 +261,7 @@
 
  function showHoliday(move){
   const owner=state,month=state.month,chosenSlot=slot;
-  showEvent('小学教师','本月无职业事件发生','寒暑假期间，请尽情享受你的假期吧。',[],[['继续走格',()=>{
+  showEvent('小学教师','本月无职业事件发生','暑假期间，请尽情享受你的假期吧。',[],[['继续走格',()=>{
    if(state!==owner||state.month!==month||slot!==chosenSlot||state.town?.movement!==move||move.resolved)return;
    if(!PetMapEvents.atomic(state,()=>complete(move,{id:'school-holiday'},'继续走格'),save))
     return retry('假期提示尚未保存，请重试。');
@@ -274,17 +278,18 @@
  function open(move) {
   const deck = schoolMapCards[state.job];
   if (!deck || !SchoolCareer.working(state) || !move || move.resolved) return false;
-  if(state.job==='小学教师'&&!move.schoolCard&&[6,7,12].includes(coffeeCalendar(state.month).month)){
-   showHoliday(move);return true;
-  }
-  const card = draw(move, deck);
-  if (card && move.schoolAnnouncement) renderAnnouncement(move, card);
-  else if (card && move.schoolFollowup) renderFollowup(move, card);
-  else if (card) renderCard(move, card);
-  else {
-   showEvent('职业事件', '暂未保存', '职业卡尚未保存，请重试。', [],
-    [['重试', () => open(state.town.movement), true]]);
-   $('eventClose').hidden = true;
+  const saved = savedCard(move);
+  // Follow-ups already contain their own artwork, choices and applied results.
+  // Keep them tied to the original card ID even if that card is no longer in the deck.
+  const original = saved ?? {id:move.schoolCard || 'legacy-school-card'};
+  if (move.schoolAnnouncement) renderAnnouncement(move, original);
+  else if (move.schoolFollowup) renderFollowup(move, original);
+  else if (!saved&&SchoolCareer.isSummerBreak(state)){
+   showHoliday(move);
+  } else {
+   const card = saved ?? draw(move, deck);
+   if (card) renderCard(move, card);
+   else retry('职业卡尚未保存，请重试。');
   }
   return true;
  }

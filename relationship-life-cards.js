@@ -70,7 +70,7 @@
   return root.SchoolCareer?.working(s)&&['master','doctorate'].includes(study?.target);
  }
  function canTakeSchoolOffer(s){
-  return root.SchoolCareer?.working(s)&&!s.schoolCareer?.transfer&&!s.pendingResignation;
+  return root.SchoolCareer?.canScheduleTransfer(s)===true;
  }
  function eligible(s,p,c,opts={}){
   if(!p||!c||role(p)!==c.role||!Number.isFinite(p.relation)||p.relation<c.minIntimacy||used(s,p.id,c.id))return false;

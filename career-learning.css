@@ -2311,3 +2311,12 @@ body:has(#roomView:not([hidden])) .cafe-equity-purchase.career-overlay.career-fi
   border: 0;
 }
 #eventData .teacher-holiday-button:focus-visible { outline: 3px solid #315139; }
+
+.school-painted-value.school-task-work-time {
+ border-radius:0;
+ background:#f8edcb;
+ font-size:3.45cqw;
+}
+.career-content .school-improvement-art .school-improvement-hit:hover {
+ background:transparent;
+}

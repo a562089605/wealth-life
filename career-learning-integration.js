@@ -104,8 +104,11 @@ window.SchoolCareer=(()=>{
  const openClassXP=5;
  const openClassRecord=s=>entry(s,stages[0].name);
  const openClassPasses=r=>r.openClassPasses??(r.task?1:0);
+ // Classroom staff and grade leads have no scheduled work in June and July.
+ const isSummerBreak=s=>stages.slice(0,3).includes(role(s.job))&&
+  [6,7].includes(coffeeCalendar(s.month).month);
  const canTeach=s=>working(s)&&stages.slice(0,2).includes(role(s.job))&&
-  ![6,7,12].includes(coffeeCalendar(s.month).month)&&!isRecoveryMonth(s);
+  !isSummerBreak(s)&&!isRecoveryMonth(s);
  function drawOpenClass(s){
   const r=openClassRecord(s);
   if(!canTeach(s)||openClassPasses(r)>=requiredOpenClassPasses||r.taskAttempt===s.month)return null;
@@ -199,9 +202,24 @@ window.SchoolCareer=(()=>{
  ];
  const role=job=>stages.find(stage=>stage.name===job);
  const working=s=>!!role(s.job)&&!s.retired&&!s.unemployedMonths;
+ const pendingTransfer=s=>s.schoolCareer?.transfer?.month>s.month;
+ const otherCareerHandover=s=>!!(s.pendingResignation||s.pendingJobChange||s.schoolCareer?.pending);
+ const canScheduleTransfer=s=>working(s)&&!s.schoolCareer?.transfer&&!otherCareerHandover(s);
+ function resolveTransferConflict(s){
+  if(!pendingTransfer(s)||!otherCareerHandover(s))return;
+  delete s.schoolCareer.transfer;
+  (s.timeline??=[]).push('已有其他岗位交接安排，本次同级换校已取消。');
+ }
  const entry=(s,job=s.job)=>s.schoolCareer?.records?.[job]??{months:0,reviews:{}};
- const record=(s,job=s.job)=>(((s.schoolCareer??={}).records??={})[job]??={months:0,reviews:{}});
+ function record(s,job=s.job){
+  const row=(((s.schoolCareer??={}).records??={})[job]??={});
+  row.months??=0;
+  row.reviews??={};
+  return row;
+ }
+ // Selection renews in August. Annual reviews use the June–May school year.
  const year=s=>Math.floor((s.month+5)/12);
+ const nextSelectionDate=s=>'第 '+(year(s)+1)+' 年 8 月';
  const hasMasters=s=>s.schoolCareer?.leadershipDegree===true||
   (EDU_RANK[s.education]??0)>=EDU_RANK.master;
  const interview=job=>interviews[stages.indexOf(role(job))];
@@ -211,7 +229,7 @@ window.SchoolCareer=(()=>{
    attempted:r[cfg.key+'Year']===year(s)}:{passed:false,attempted:false};
  }
  function canInterview(s){
-  if(!working(s)||!interview(s.job)||s.pendingResignation||s.schoolCareer?.pending)return false;
+  if(!working(s)||isRecoveryMonth(s)||!interview(s.job)||otherCareerHandover(s)||pendingTransfer(s))return false;
   const status=interviewStatus(s);
   return !status.passed&&!status.attempted&&entry(s).applicationYear!==year(s)&&
    requirements(s).slice(0,-1).every(row=>row[2]);
@@ -229,7 +247,8 @@ window.SchoolCareer=(()=>{
  function requirements(s){
   const stage=role(s.job),r=entry(s);
   if(!stage?.months)return [];
-  const checks=[['当前岗位资历',r.months+' / '+stage.months+' 个月',r.months>=stage.months]];
+  const months=r.months??0;
+  const checks=[['当前岗位资历',months+' / '+stage.months+' 个月',months>=stage.months]];
   for(const [id,requiredLevel] of promotionSkills[stages.indexOf(stage)]){
    const current=xp(s,id),target=thresholds[requiredLevel-1];
    checks.push([skills[id].name+' Lv.'+requiredLevel,current+' / '+target+' XP',current>=target]);
@@ -237,7 +256,7 @@ window.SchoolCareer=(()=>{
   if(stage===stages[0]||stage===stages[1]){
    const senior=stage===stages[1],target=senior?3:2;
    const reviews=[openClassRecord(s),...(senior?[r]:[])]
-    .flatMap(row=>Object.values(row.reviews)).filter(value=>value===true).length;
+    .flatMap(row=>Object.values(row.reviews??{})).filter(value=>value===true).length;
    const classes=openClassPasses(openClassRecord(s));
    checks.push(['年度教学考核',reviews+' / '+target+' 次及格',reviews>=target]);
    checks.push(['公开课',classes+' / '+requiredOpenClassPasses+' 次通过',classes>=requiredOpenClassPasses]);
@@ -245,7 +264,7 @@ window.SchoolCareer=(()=>{
    return checks;
   }
   if(stage===stages[3]){
-   const passed=Object.values(r.reviews).filter(value=>value===true).length;
+   const passed=Object.values(r.reviews??{}).filter(value=>value===true).length;
    checks.push(['年度管理考核',passed+' / 2 次合格',passed>=2]);
   }
   if(stage===stages[2])checks.push(['学历','硕士或以上',hasMasters(s)]);
@@ -294,24 +313,40 @@ window.SchoolCareer=(()=>{
   }));
   return {bonus:rule.bonus,targets,met:targets.every(t=>t.xp>=t.target)};
  }
- const awardDue=s=>Object.values(s.schoolCareer?.annualAwards??{})
-  .filter(award=>award.paidMonth==null&&award.earnedMonth<s.month)
-  .reduce((total,award)=>total+award.amount,0);
- function settleAnnualAwards(s){
-  for(const award of Object.values(s.schoolCareer?.annualAwards??{})){
-   if(award.paidMonth==null&&award.earnedMonth<s.month)award.paidMonth=s.month;
+ const unpaidAwards=s=>Object.values(s.schoolCareer?.annualAwards??{})
+  .filter(award=>award.paidMonth==null&&award.forfeitedMonth==null);
+ function forfeitAnnualAwards(s){
+  for(const award of unpaidAwards(s))award.forfeitedMonth=s.month;
+ }
+ function reconcileAnnualAwards(s){
+  if(!role(s.job)||s.retired){
+   forfeitAnnualAwards(s);
+   return;
+  }
+  const departure=s.resignation;
+  if(!role(departure?.job))return;
+  for(const award of unpaidAwards(s)){
+   if(award.earnedMonth<departure.effectiveCycle)award.forfeitedMonth=departure.effectiveCycle;
   }
  }
+ const dueAwards=s=>working(s)?unpaidAwards(s).filter(award=>award.earnedMonth<s.month):[];
+ const awardDue=s=>dueAwards(s).reduce((total,award)=>total+award.amount,0);
+ function settleAnnualAwards(s){
+  for(const award of dueAwards(s))award.paidMonth=s.month;
+ }
+ function improvementBlock(s){
+  if(!working(s)||!reviewTasks(s).length)return '当前岗位无法执行这项任务。';
+  if(isRecoveryMonth(s))return '康复期间暂停，复工后可继续。';
+  if(isSummerBreak(s))return '暑假期间暂停，8 月可继续。';
+  if(improvement(s))return '本学年已完成。';
+  return '';
+ }
  function improve(s,index){
-  const task=reviewTasks(s)[index];
-  if(!working(s)||!task||improvement(s)||isRecoveryMonth(s)||
-     currentCareerTime().free-necessaryPetCareHours()<4)return false;
+  if(!reviewTasks(s)[index]||improvementBlock(s))return false;
   return CareerLearningRules.atomic(s,()=>{
    record(s);
-   const data=s.schoolCareer, entries=(data.improvements??={})[reviewType(s)]??={};
+   const entries=(s.schoolCareer.improvements??={})[reviewType(s)]??={};
    entries[schoolYear(s)]={index,month:s.month};
-   const spending=data.improvementTime??={};
-   spending[s.month]=4+(spending[s.month]||0);
    return {};
   },save).ok;
  }
@@ -319,7 +354,7 @@ window.SchoolCareer=(()=>{
   (id==='sports'&&entry(s).task===true);
  const collaborationCount=s=>['sports','parents'].filter(id=>collaborationPassed(s,id)).length;
  function collaborate(s,id,passed){
-  if(!working(s)||role(s.job)!==stages[1]||!['sports','parents'].includes(id)||
+  if(!working(s)||role(s.job)!==stages[1]||isSummerBreak(s)||isRecoveryMonth(s)||!['sports','parents'].includes(id)||
      collaborationPassed(s,id)||entry(s).collaborationAttempt?.[id]===s.month)return false;
   return CareerLearningRules.atomic(s,()=>{
    const row=record(s);
@@ -329,7 +364,7 @@ window.SchoolCareer=(()=>{
   },save).ok;
  }
  function assess(s,passed){
-  if(!working(s)||role(s.job)!==stages[2]||!hasMasters(s)||entry(s).task||
+  if(!working(s)||role(s.job)!==stages[2]||!hasMasters(s)||isRecoveryMonth(s)||entry(s).task||
      entry(s).taskAttempt===s.month)return false;
   return CareerLearningRules.atomic(s,()=>{
    const row=record(s);row.taskAttempt=s.month;row.task=passed;
@@ -348,10 +383,13 @@ window.SchoolCareer=(()=>{
    return {};
   },save).ok;
  }
+ function canApply(s){
+  return working(s)&&!!role(s.job)?.months&&!otherCareerHandover(s)&&
+   !pendingTransfer(s)&&entry(s).applicationYear!==year(s)&&requirements(s).every(row=>row[2]);
+ }
  function apply(s,passed){
-  const stage=role(s.job),index=stages.indexOf(stage),r=entry(s);
-  if(!working(s)||!stage.months||s.pendingResignation||s.schoolCareer?.pending||
-     r.applicationYear===year(s)||requirements(s).some(row=>!row[2]))return false;
+  if(!canApply(s))return false;
+  const index=stages.indexOf(role(s.job));
   return CareerLearningRules.atomic(s,()=>{
    record(s).applicationYear=year(s);
    if(passed)s.schoolCareer.pending={from:s.job,to:stages[index+1].name,month:s.month+1};
@@ -364,7 +402,7 @@ window.SchoolCareer=(()=>{
   row.months++;
   if(!role(s.job).reviews)return;
   const calendar=coffeeCalendar(s.month),key=schoolYear(s);
-  if(![6,7,12].includes(calendar.month))(row.dailyTeaching??={})[key]=true;
+  if(!isSummerBreak(s))(row.dailyTeaching??={})[key]=true;
   if(calendar.month!==5)return;
   const id='school-'+key;
   if(stages.some(stage=>Object.hasOwn(entry(s,stage.name).reviews??{},id)))return;
@@ -387,7 +425,13 @@ window.SchoolCareer=(()=>{
   if(!pending||pending.month>s.month)return;
   delete s.schoolCareer.pending;
   if(!working(s)||s.job!==pending.from||s.pendingResignation)return;
+  // Older saves could accept external employment before accepting the school promotion.
+  if(s.pendingJobChange?.from===s.job&&s.pendingJobChange.offer){
+   (s.timeline??=[]).push('已接受其他岗位录取，取消本次校内晋升安排。');
+   return;
+  }
   const next=role(pending.to);
+  if(!next)return;
   s.job=next.name;
   s.workHoursPerWeek=40;
   s.annualSalary=next.base+(next.allowance||0);
@@ -396,9 +440,9 @@ window.SchoolCareer=(()=>{
   s.timeline.push('晋升'+s.job+'，本月起按新岗位结算');
   settlement.schoolPromotion={job:s.job,annualSalary:s.annualSalary};
  }
- return {stages,role,working,entry,year,hasMasters,canInterview,completeInterview,interviewStatus,requirements,apply,closeMonth,deliver,
+ return {stages,role,working,pendingTransfer,canScheduleTransfer,resolveTransferConflict,entry,year,nextSelectionDate,isSummerBreak,hasMasters,canInterview,completeInterview,interviewStatus,requirements,canApply,apply,closeMonth,deliver,
   skills,thresholds,xp,level,practiceXP,allowanceMilestones,skillAllowanceForXP,skillAllowance,doctorateAllowance,transferRaise,practiceBlock,practice,openClasses,canTeach,drawOpenClass,resolveOpenClass,openClassPasses,openClassRecord,requiredOpenClassPasses,
-  interview,scenarios,collaborationPassed,collaborate,assess,reviewTasks,reviewType,schoolYear,improvement,improve,excellence,awardDue,settleAnnualAwards,projectSteps,projectProgress,advanceProject};
+  interview,scenarios,collaborationPassed,collaborate,assess,reviewTasks,reviewType,schoolYear,improvement,improvementBlock,improve,excellence,awardDue,settleAnnualAwards,forfeitAnnualAwards,reconcileAnnualAwards,projectSteps,projectProgress,advanceProject};
 })();
 
 {
