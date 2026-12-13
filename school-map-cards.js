@@ -38,22 +38,54 @@
   return state[stat] - before;
  }
 
- function accept(move, card, option, stage) {
-  const free = currentCareerTime().free;
-  const effects = option.effects;
-  const hours = effects.hours || 0;
-  const forced = (stage?.options ?? card.options).length === 1;
-  if (state.town?.movement !== move || move.resolved || move.schoolAnnouncement || move.schoolFollowup !== stage || stage?.result || hours > free && !forced) return;
+ function optionBudget(option, forced) {
+  const free=currentCareerTime().free;
+  const reserve=forced?0:necessaryPetCareHours();
+  const available=Math.max(0,free-reserve);
+  const hours=option.effects.hours||0;
+  const energy=Math.max(0,-(option.effects.energy||0));
+  return {available,hours,timeDebt:Math.max(0,hours-available),
+   energyDebt:forced?0:Math.max(0,energy-state.energy)};
+ }
+
+ function borrowText(budget) {
+  const resources=[];
+  if(budget.timeDebt)resources.push(budget.timeDebt+' 小时');
+  if(budget.energyDebt)resources.push(budget.energyDebt+' 点能量');
+  return resources.length?'预用下月 '+resources.join('、'):'';
+ }
+
+ function confirmBorrowing(move,card,option,stage,budget) {
+  const owner=state,chosenSlot=slot,month=state.month;
+  showEvent('职业事件','确认预用下月额度',option.label,[],[
+   ['确认'+borrowText(budget),()=>{
+    if(state!==owner||slot!==chosenSlot||state.month!==month||state.town?.movement!==move||move.resolved)return;
+    clearModals();accept(move,card,option,stage,budget);
+   },true],
+   ['返回选项',()=>open(move),false]
+  ]);
+  window.modalReturn=()=>open(move);
+ }
+
+ function accept(move, card, option, stage, confirmed) {
+  const effects=option.effects,forced=(stage?.options??card.options).length===1;
+  if(state.town?.movement!==move||move.resolved||move.schoolAnnouncement||move.schoolFollowup!==stage||stage?.result)return;
+  const budget=optionBudget(option,forced),{available,hours,timeDebt,energyDebt}=budget;
+  if(!forced&&borrowText(budget)&&(!confirmed||borrowText(confirmed)!==borrowText(budget)))
+   return confirmBorrowing(move,card,option,stage,budget);
   const ok = PetMapEvents.atomic(state, () => {
    const school = state.schoolCareer ??= {};
    if (hours) {
-    const used = Math.min(free, hours);
-    if (forced && hours > free) {
-     const id = 'school-map-' + move.id;
-     const time = recordForcedEventTime(state, {id, month:state.month, hours, available:free});
-     state.forcedTimeReturn = {month:state.month, id, debt:time.debt, reasons:['职业事件耗尽自由时间']};
+    if(timeDebt){
+     const id='school-map-'+move.id+(stage?'-followup':'');
+     const time=recordForcedEventTime(state,{id,month:state.month,hours,available});
+     if(forced)state.forcedTimeReturn={month:state.month,id,debt:time.debt,reasons:['职业事件耗尽自由时间']};
     }
-    addMapTime(school, used);
+    addMapTime(school,Math.min(available,hours));
+   }
+   if(energyDebt){
+    const dueMonth=state.month+1,debt=school.energyDebt??={};
+    debt[dueMonth]=(debt[dueMonth]||0)+energyDebt;
    }
    for (const stat of playerStats) changeStat(stat, effects[stat]);
    const earned = {};
@@ -180,7 +212,6 @@
   }
   box.style.display = 'block';
   const owner = state, chosenSlot = slot, month = state.month;
-  const free = currentCareerTime().free;
   for (const option of page.options) {
    const button = document.createElement('button');
    button.type = 'button';
@@ -208,9 +239,11 @@
     rows.append(row);
    }
    button.append(rows);
-   const unavailable = page.options.length > 1 && (option.effects.hours || 0) > free;
-   button.disabled = unavailable;
-   if (unavailable) button.append('自由时间不足');
+   const budget=optionBudget(option,page.options.length===1);
+   const borrowing=borrowText(budget);
+   if(borrowing){
+    const hint=document.createElement('small');hint.textContent=borrowing;button.append(hint);
+   }
    button.onclick = () => {
     if (state !== owner || slot !== chosenSlot || state.month !== month || !button.isConnected || button.disabled) return;
     button.disabled = true;
@@ -222,9 +255,28 @@
   $('eventClose').hidden = true;
  }
 
+ function showHoliday(move){
+  const owner=state,month=state.month,chosenSlot=slot;
+  showEvent('小学教师','本月无职业事件发生','寒暑假期间，请尽情享受你的假期吧。',[],[['继续走格',()=>{
+   if(state!==owner||state.month!==month||slot!==chosenSlot||state.town?.movement!==move||move.resolved)return;
+   if(!PetMapEvents.atomic(state,()=>complete(move,{id:'school-holiday'},'继续走格'),save))
+    return retry('假期提示尚未保存，请重试。');
+   finish();
+  },true]]);
+  const data=$('eventData'),art=cardArt(artRoot+'teacher-holiday-approved.webp');
+  art.classList.add('teacher-holiday-card');
+  const button=$('actions').querySelector('button');
+  if(button){button.classList.add('teacher-holiday-button');art.append(button);}
+  data.append(art);data.style.display='block';
+  $('eventClose').hidden=true;
+ }
+
  function open(move) {
   const deck = schoolMapCards[state.job];
   if (!deck || !SchoolCareer.working(state) || !move || move.resolved) return false;
+  if(state.job==='小学教师'&&!move.schoolCard&&[6,7,12].includes(coffeeCalendar(state.month).month)){
+   showHoliday(move);return true;
+  }
   const card = draw(move, deck);
   if (card && move.schoolAnnouncement) renderAnnouncement(move, card);
   else if (card && move.schoolFollowup) renderFollowup(move, card);

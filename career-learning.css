@@ -2291,3 +2291,23 @@ body:has(#roomView:not([hidden])) .cafe-equity-purchase.career-overlay.career-fi
 .chef-detail-transition {left:30%;top:60.5%;width:57%;height:4%;font:6.2cqw WealthHand,sans-serif;}
 .chef-detail-target {left:52.5%;top:66.3%;width:21%;height:3.7%;background:#fac5aa;font-size:4.2cqw;}
 .chef-detail-status {left:74.3%;top:66.3%;width:22%;height:3.7%;background:#9b4126;color:#fff7e5;font-size:4.2cqw;}
+
+#eventData .teacher-holiday-card {
+  position: relative;
+  grid-column: 1 / -1;
+  width: min(100%, 420px);
+  margin: 0 auto;
+}
+#eventData .teacher-holiday-card > img { display: block; width: 100%; height: auto; }
+#eventData .teacher-holiday-card > .teacher-holiday-button {
+  position: absolute;
+  inset: 83.6% 20% 5.5%;
+  padding: 0;
+  min-height: 0;
+  border-radius: 28px;
+  color: transparent;
+  background: transparent;
+  box-shadow: none;
+  border: 0;
+}
+#eventData .teacher-holiday-button:focus-visible { outline: 3px solid #315139; }

@@ -627,8 +627,9 @@
   const allowance=S.skillAllowance(state),monthlySalary=working?roundCash(state.salary+allowance+S.doctorateAllowance(state)+S.transferRaise(state)):0;
   function schoolPayDetails(){
    const doctorate=S.doctorateAllowance(state),transfer=S.transferRaise(state),stipend=S.role(state.job).allowance;
-   if(!working||!(doctorate||transfer||stipend))return;
+   if(!working||!(doctorate||transfer||stipend||allowance))return;
    const pay=p.box('工资明细');
+   if(allowance)p.row(pay,'技能津贴','+'+money(allowance)+' / 月');
    if(stipend)p.row(pay,'年级组长岗位津贴','+'+money(stipend/12)+' / 月');
    if(doctorate)p.row(pay,'博士学历津贴','+'+money(doctorate)+' / 月');
    if(transfer)p.row(pay,'换校基础工资增幅','+'+money(transfer)+' / 月');
@@ -636,7 +637,7 @@
   if(state.job==='小学校长'){
    const box=p.box('工作'),time=currentCareerTime();
    p.row(box,'岗位',state.job);
-   p.row(box,'工资',money(monthlySalary*12)+'/年');
+   p.row(box,'基础年薪',working?money(S.role(state.job).base)+'/年':'—');
    p.row(box,'本月工作时间',time.monthlyWork+' 小时');
    p.row(box,'本月自由时间',time.free+' 小时');
    schoolPayDetails();
