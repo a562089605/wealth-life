@@ -397,7 +397,10 @@ const townFinishBefore=finish;finish=function(){townFinishBefore();if(!townEnabl
 const townMonthlyEventBefore=monthlyEvent;monthlyEvent=function(){if(townEnabled()){finish();return}townMonthlyEventBefore()};
 const townSettlementBefore=settleMonth;settleMonth=function(){if(townEnabled()){const move=state.town?.movement;if(!move||move.resolved||!move.payExpected||state.month>=move.payExpected)return}townSettlementBefore()};
 const townOpenBefore=openGame;openGame=function(){townVisible=!!state.townMode;townOpenBefore();if(townEnabled()&&townPending()){if(state.roomLocation==='home'&&window.leaveTownRoom){townVisible=false;return window.leaveTownRoom();}if(townHousingBlocked())return;clearModals();resumeTownMove()}};
-const townShowBefore=showEvent;showEvent=function(type,title,desc,data=[],actions=[]){if(type==='读档成功'&&townEnabled()&&townPending())return;if(type==='START'){type='小镇起点';desc=state.job?'初始现金 $10,000.00，'+(isCoffeeRole(state.job)?'已入职咖啡师。':'开局已入职。')+'先确认住房，再安排本月生活、工作与学习；工资月末到账，不提前发放。':'初始现金 $10,000.00。先确认住房，再安排本月工作与学习。';actions=[['进入起步小镇',townStart,true],['开始本月安排',()=>{state.townMode=false;townVisible=false;clearModals();startV24Turn(false)},false]]}townShowBefore(type,title,desc,data,actions)};
+const townShowBefore=showEvent;showEvent=function(type,title,desc,data=[],actions=[]){if(type==='读档成功'&&townEnabled()&&townPending())return;if(type==='START'){type='小镇起点';desc=state.job?'初始现金 $10,000.00，'+(isCoffeeRole(state.job)?'已入职咖啡师。':'开局已入职。')+'先确认住房，再安排本月生活、工作与学习；工资月末到账，不提前发放。':'初始现金 $10,000.00。先确认住房，再安排本月工作与学习。';actions=[['进入起步小镇',townStart,true],['开始本月安排',()=>{state.townMode=false;townVisible=false;clearModals();startV24Turn(false)},false]]}townShowBefore(type,title,desc,data,actions);
+ $('eventType').closest('.card').toggleAttribute('data-town-opportunity',
+  townEnabled()&&townVisible&&['小机会','大机会','投资机会','地图专用','快车道'].includes(type));
+};
 for(const id of ['qOverview','qCareer','qLife','qAssets']){const previous=$(id).onclick;$(id).onclick=()=>{townVisible=false;document.body.classList.remove('town-map');previous?.()}}
 $('qNext').onclick=$('hubNext').onclick=()=>townEnabled()?showTown():continueLife();
 $('wlResume').onclick=()=>{$('wlCloseMenu').click();if(townEnabled())showTown();else continueLife()};

@@ -203,3 +203,83 @@
  font-size: .88rem;
  line-height: 1.5;
 }
+
+#game > .card.event.event-active:has(.reviewed-coffee-card) {
+ padding: 0 !important;
+ background: transparent !important;
+ border: 0 !important;
+ box-shadow: none !important;
+}
+.event:has(.reviewed-coffee-card) #eventMonth {
+ position: absolute;
+ clip-path: inset(50%);
+}
+.event:has(.reviewed-coffee-card) #eventData {
+ margin: 0;
+}
+.reviewed-coffee-card:not(.reviewed-image-unavailable) {
+ clip-path: inset(.55% .75% .76% round 6% / 4%);
+}
+.reviewed-coffee-card .reviewed-coffee-chance {
+ justify-content: flex-start;
+ isolation: isolate;
+ font-family: "Noto Serif CJK SC", "Songti SC", SimSun, serif;
+ font-size: clamp(.57rem, 3.62cqw, 1.09rem);
+ letter-spacing: -.025em;
+ font-weight: 600;
+ color: #353b16;
+ white-space: nowrap;
+}
+
+.reviewed-coffee-card:not(.reviewed-image-unavailable) .reviewed-coffee-chance::before {
+ position: absolute;
+ z-index: -1;
+ content: '';
+ inset: 9% auto 14% -1cqw;
+ width: 12cqw;
+ background: url('assets/small-opportunities/reviewed/weekend-coffee-main.webp') -77cqw -82.7cqw / 100cqw 150cqw no-repeat;
+ mask-image: linear-gradient(to right, transparent, black 8% 91%, transparent);
+}
+.reviewed-coffee-card:not(.reviewed-image-unavailable) .reviewed-coffee-chance-label::before {
+ width: 39cqw;
+ background-position: -144cqw -82.7cqw;
+ background-size: 200cqw 150cqw;
+}
+
+/* Use the town board itself behind opportunity cards. */
+body.town-map #game:has(> .event-active[data-town-opportunity]) #eventBackdrop {
+ background: transparent !important;
+ backdrop-filter: none !important;
+}
+body.town-map #game > .card.event.event-active[data-town-opportunity] {
+ left: max(1rem, calc((100vw - 460px) / 2)) !important;
+ right: max(1rem, calc((100vw - 460px) / 2)) !important;
+}
+body.town-map #game:has(> .event-active[data-town-opportunity]) > #townView {
+ position: fixed;
+ inset: 0;
+ z-index: 20;
+ overflow: hidden;
+ margin: 0;
+ pointer-events: none;
+}
+body.town-map #game:has(> .event-active[data-town-opportunity]) #townView > :not(.town-map-scene) {
+ visibility: hidden;
+}
+body.town-map #game:has(> .event-active[data-town-opportunity]) #townView > .town-map-scene {
+ position: absolute;
+ top: 50%;
+ left: 50%;
+ width: max(100vw, 105dvh);
+ max-width: none;
+ margin: 0;
+ border: 0;
+ border-radius: 0;
+ transform: translate(-50%, -50%);
+}
+body.town-map #game:has(> .event-active[data-town-opportunity]) > :not(#townView, #eventBackdrop, .event-active) {
+ visibility: hidden;
+}
+body.town-map:has(#game > .event-active[data-town-opportunity]) #wlHeader {
+ visibility: hidden;
+}

@@ -148,7 +148,7 @@ function openSmallOpportunity(move,offer,project,message=''){
   const result=CareerLearningRules.atomic(state,()=>{
    if(rules.cost&&!spendConfirmed('opportunity',rules.cost,{offer:id}))return false;
    smallOpportunityEffects(state,{...rules,...(success?rules.success:rules.failure)});
-   const xp=rules.coffee?smallCoffeeXp(success):null;
+   if(rules.coffee)smallCoffeeXp(success);
    if(success&&(rules.monthly||rules.salesFee)){
     (state.smallOpportunityContracts??=[]).push({id,start:state.month+(rules.immediate?0:1),misses:0});
    }
@@ -159,14 +159,12 @@ function openSmallOpportunity(move,offer,project,message=''){
    }
    Object.assign(offer,{resolved:SMALL_OPPORTUNITY_CARDS[id].main.title,success,cost:rules.cost,
     income:rules.deferred?0:income,newMonthlyIncome:success?(rules.monthly||0):0,chance});
-   return {xp};
+   return {};
   },save);
   if(!result.ok){openTownOpportunity(result.reason);return;}
   if(rules.deferred){finish();return;}
   const base=SMALL_OPPORTUNITY_CARDS[id][success?'success':'failure'];
-  const card={...base,rows:[...(base.rows??[])]};
-  if(result.xp)card.rows.push(['手冲咖啡经验','+'+result.xp.gain+' XP','energy'],['服务经验','+'+result.xp.service+' XP','happiness']);
-  smallOpportunityDisplay(deckTitle,reviewedOpportunityCard(id,success?'success':'failure',card),[['继续',finish,true]]);
+  smallOpportunityDisplay(deckTitle,reviewedOpportunityCard(id,success?'success':'failure',base),[['继续',finish,true]]);
  };
  const actions=[[REVIEWED_OPPORTUNITIES[id]?.action??SMALL_OPPORTUNITY_CARDS[id].main.action??(id==='pet-photos'?'去帮忙布置':id==='bakery-bulk'?'接下这条配送线':id==='resale'?'确认出资':id==='sound'?'确认出资':'确认参与'),settle,true,shortfall>0||!!block||unavailable]];
  if(shortfall>0)actions.push(['申请贷款',()=>{
@@ -178,9 +176,7 @@ function openSmallOpportunity(move,offer,project,message=''){
   if(result.ok)finish();else openTownOpportunity(result.reason);
  },false]);
  const base=SMALL_OPPORTUNITY_CARDS[id].main;
- const card=rules.deferred?{...base,body:base.body+' 本月月底结算。'}:rules.coffee?{...base,rows:[...(base.rows??[]),
-  ['客流好 · 手冲与服务','+5／+4 XP','happiness'],
-  ['客流冷清 · 手冲与服务','+3／+2 XP','happiness']]}:base;
+ const card=rules.deferred?{...base,body:base.body+' 本月月底结算。'}:base;
  const preview=reviewedOpportunityCard(id,'main',card);
  if(preview.reviewed&&!rules.certain){
   preview.chance={actual:smallOpportunityChance(project,rules),base:rules.chance??project.chance,fixed:rules.fixedChance!=null};
@@ -310,6 +306,8 @@ function reviewedOpportunityCard(id,stage,card){
  if(!layout?.stages.split(' ').includes(stage))return card;
  return {...card,reviewed:{
   art:'reviewed/'+id+'-'+stage+'.webp',
+  coffee:id==='weekend-coffee',
+  chanceCell:id==='weekend-coffee'&&stage==='main'?[58.7,63.05,34.1,3.9]:null,
   buttons:stage==='main'?(layout.pair??[layout.single]):[[8,87,84,11]]
  }};
 }
@@ -345,6 +343,7 @@ function showReviewedOpportunity(card,message){
  const buttons=[...$('actions').querySelectorAll('button')];
  const description=[card.title,...(card.values??[]).map(([value])=>value)].filter(Boolean).join('。');
  const frame=reviewedFrame(card.reviewed.art,description);
+ if(card.reviewed.coffee)frame.classList.add('reviewed-coffee-card');
  const positions=card.reviewed.buttons;
  placeReviewedAction(frame,buttons[0],positions[0]);
  if(positions.length>1)placeReviewedAction(frame,buttons.at(-1),positions[1]);
@@ -360,7 +359,13 @@ function showReviewedOpportunity(card,message){
   chanceLine.className='reviewed-opportunity-chance';
   chanceLine.textContent=fixed?'本次成功率 '+format(actual)+'（固定）':
    '本次成功率 '+format(actual)+' · 基础 '+format(base);
-  data.prepend(chanceLine);
+  if(card.reviewed.chanceCell){
+   const label=reviewedValue(frame,'客流好概率',[10.55,63.05,36,3.9]);
+   label.classList.add('reviewed-coffee-chance','reviewed-coffee-chance-label');
+   const field=reviewedValue(frame,format(actual),card.reviewed.chanceCell);
+   field.setAttribute('aria-label','本次客流好概率 '+format(actual));
+   field.classList.add('reviewed-coffee-chance');
+  }else data.prepend(chanceLine);
  }
  for(const [label,value] of card.rows?.filter(([,value])=>String(value).endsWith(' XP'))??[]){
   const line=document.createElement('p');
