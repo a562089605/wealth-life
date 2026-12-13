@@ -5,7 +5,7 @@
  const blocked=()=>!state||state.requiredIncident||state.gameOver?.final||unfinishedTreatment()||healthTreatmentKind(state.health)||isRecoveryMonth(state);
  const opts=()=>({free:currentCareerTime().free,reserve:typeof necessaryPetCareHours==='function'?necessaryPetCareHours():0,recovery:isRecoveryMonth(state),save});
  function close(){active?.remove();active=null;document.body.classList.remove('shared-interest-open');}
- const text={funds:'现金不足，请先筹措费用。',time:'自由时间不足，或需预留宠物照护时间。',energy:'能量不足，请先休息。',recovery:'请先处理当前健康或必要事项。',stale:'页面已过期，请重新打开。',save:'本次未保存，所有变化已撤回，请重试。'};
+ const text={'trial-used':'你已经上过这家健身房的免费体验课。',funds:'现金不足，请先筹措费用。',time:'自由时间不足，或需预留宠物照护时间。',energy:'能量不足，请先休息。',recovery:'请先处理当前健康或必要事项。',stale:'页面已过期，请重新打开。',save:'本次未保存，所有变化已撤回，请重试。'};
  const effectIcons={cash:'cost',hours:'time',energy:'energy',xp:'xp',happiness:'happiness',stress:'stress',intimacy:'happiness'};
  function stats(e,hobby,reviewed=false){const d=el('dl',null,'interest-stats');
   for(const [k,label]of [['cash','金钱'],['hours','自由时间'],['energy','能量'],['xp',hobby==='tasting'?'品鉴经验':HobbyLearning.activities[hobby].name+'经验'],['happiness','幸福度'],['stress','压力'],['intimacy','亲密度']]){
@@ -44,7 +44,7 @@
   const classCard=kind==='fitness-class';
   const train=classCard||kind==='fitness-visit-train'||kind==='fitness-visit-alternate';
   const frame=el('div',null,'interest-invite-art'),image=el('img');
-  image.src=invite?inviteArt+'approved.png':'assets/hobbies/events/'+kind+'-approved.webp';
+  image.src=invite?inviteArt+'approved.png':'assets/hobbies/events/'+(trial?'fitness-news-trial':kind)+'-approved.webp';
   image.alt='';
   frame.append(image);
   image.decode().then(()=>{
@@ -139,7 +139,7 @@
   section.classList.add('interest-illustrated-event');
   paper.prepend(category,heading);
   paper.append(body);
-  const previousScene=def.previousScene&&r.options[0]?.label!==def.options[0].label;
+  const previousScene=def.previousScene&&r.options[0]?.effects.hours!==1;
   const story=(previousScene?def.previousScene:art.scene).replaceAll('{person}',()=>r.personName||'书友');
   const reading=r.hobby==='personalReading';
   const readingRedraw=reading&&art.readingRedraw;
@@ -166,7 +166,7 @@
    const effects=garden?C.gardenDisplayEffects(state,r,baseEffects):baseEffects;
    if(effects.xp)effects.xp=Math.min(effects.xp,Math.max(0,800-HobbyLearning.xp(state,r.hobby)));
    if(garden)gardenEffects.push(effects);
-   const label=garden?def.options[index].label:q.label;
+   const label=garden||def.id==='fitness-news'&&!previousScene?def.options[index].label:q.label;
    const box=el('div',null,'interest-option '+(index===1?'interest-option-b':'')),b=el('button',label,'interest-action');b.type='button';
    if(choices.length>1)b.dataset.choiceLetter=index===0?'A':'B';
    if(readingRedraw){

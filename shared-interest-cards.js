@@ -37,6 +37,7 @@
   const outcome=alternate||r.lockedOutcome;
   const q=r.status==='followup'?outcome?.options?.[index]||(!outcome?.options&&index===0&&outcome?{label:outcome.label||'继续',effects:outcome.effects}:null):r.options?.[index];
   if(!q)return fail('stale');
+  if(r.kind==='fitness-news'&&r.status==='pending'&&index===0&&q.effects.hours===1&&S.fitnessTrialCompleted(s))return fail('trial-used');
   if(opts.recovery||s.requiredIncident||s.gameOver?.final||!Number.isFinite(s.health)||s.health<30)return fail('recovery');
   const effects={hours:0,cash:0,energy:0,xp:0,happiness:0,stress:0,intimacy:0,...optionEffects(s,q)};
   if(!Object.values(effects).every(Number.isFinite)||effects.hours<0||effects.xp<0)return fail('quote');

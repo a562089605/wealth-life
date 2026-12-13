@@ -789,7 +789,7 @@
     "hobby": "fitness",
     "options": [
       {
-        "label": "预约一堂体验课",
+        "label": "去上一堂体验课",
         "effects": {
           "hours": 1,
           "energy": -2,
