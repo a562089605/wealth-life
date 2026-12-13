@@ -31,7 +31,7 @@ const REVIEWED_OPPORTUNITIES={
  'dog-walk':{stages:'main success pause closed',action:'开办服务',single:[18,87,64,10]},
  'apartment-coffee':{stages:'main success pause closed',action:'开设咖啡点',single:[12,87,76,10]},
  'parcel-pickup':{stages:'main success',action:'购置设备',single:[23,86,55,11]},
- 'dryer-partnership':{stages:'main success',action:'确认合伙',single:[15,88,70,10]},
+ 'dryer-partnership':{stages:'main success',action:'确认合伙',mainArt:'dryer-partnership-paired.webp',pair:[[3.6,80.2,45.8,11.5],[51,80.2,45.7,11.5]]},
  'ice-cream-freezer':{stages:'main success',action:'买入并出租',single:[18,87,64,10]},
  'market-tents':{stages:'main success',action:'订购并出租',single:[5,88,90,10]},
  craft:{stages:'main success failure',action:'购机并试机',single:[20,85,60,12]},

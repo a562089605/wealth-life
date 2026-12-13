@@ -305,8 +305,8 @@ function reviewedOpportunityCard(id,stage,card){
  const layout=REVIEWED_OPPORTUNITIES[id];
  if(!layout?.stages.split(' ').includes(stage))return card;
  return {...card,reviewed:{
-  art:'reviewed/'+id+'-'+stage+'.webp',
-  coffee:id==='weekend-coffee',
+  art:'reviewed/'+(stage==='main'&&layout.mainArt?layout.mainArt:id+'-'+stage+'.webp'),
+  floating:id==='weekend-coffee'||(id==='dryer-partnership'&&stage==='main'),
   chanceCell:id==='weekend-coffee'&&stage==='main'?[58.7,63.05,34.1,3.9]:null,
   buttons:stage==='main'?(layout.pair??[layout.single]):[[8,87,84,11]]
  }};
@@ -343,7 +343,7 @@ function showReviewedOpportunity(card,message){
  const buttons=[...$('actions').querySelectorAll('button')];
  const description=[card.title,...(card.values??[]).map(([value])=>value)].filter(Boolean).join('。');
  const frame=reviewedFrame(card.reviewed.art,description);
- if(card.reviewed.coffee)frame.classList.add('reviewed-coffee-card');
+ if(card.reviewed.floating)frame.classList.add('reviewed-floating-card');
  const positions=card.reviewed.buttons;
  placeReviewedAction(frame,buttons[0],positions[0]);
  if(positions.length>1)placeReviewedAction(frame,buttons.at(-1),positions[1]);
