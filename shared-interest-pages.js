@@ -22,7 +22,8 @@
    d.append(row);
   }return d;
  }
- function fitnessSummary(e){
+ const inviteArt='assets/hobbies/events/fitness-invite/';
+ function fitnessSummary(e,invite){
   const row=el('span',null,'interest-fitness-effects');
   for(const [key,label,icon] of [
    ['hours','自由时间','🕒'],['cash','费用','🪙'],['energy','能量','⚡'],['stress','压力','🍃'],
@@ -31,6 +32,11 @@
    const v=e[key];if(!v)continue;
    const value=key==='cash'?money(Math.abs(v)):Math.abs(v)+(key==='hours'?' 小时':key==='xp'?' XP':'');
    const stat=el('span',null,'interest-fitness-stat'),mark=el('span',icon,'interest-fitness-icon is-'+key);
+   if(invite){
+    const art=el('img');art.src=inviteArt+key+'.webp';art.alt='';
+    mark.replaceChildren(art);
+    stat.classList.add('is-'+key);
+   }
    mark.setAttribute('aria-hidden','true');
    stat.append(mark,el('span',label+' '+(v>0&&key!=='hours'?'+':'−')+value));
    row.append(stat);
@@ -84,9 +90,10 @@
   const title=art.title,section=el('section',null,'interest-overlay');active=section;section.setAttribute('role','dialog');section.setAttribute('aria-modal','true');section.setAttribute('aria-label',title);document.body.append(section);document.body.classList.add('shared-interest-open');
   const paper=el('div',null,'interest-paper'),scene=el('div',null,'interest-scene'),img=el('img');
   const artId=follow?def.id+'-'+art.id:def.id;
-  const fitness=r.hobby==='fitness';
+  const fitness=r.hobby==='fitness',invite=def.id==='fitness-invite';
   const reviewed=def.reviewed;
   img.src=reviewed||fitness||r.hobby==='personalReading'?art.art:artId==='drawing-invite'?'assets/confirmed-20261128/drawing-invite.webp':def.id==='baking-burnt'?'assets/hobbies/events/baking-earring-crayon.webp':'assets/hobbies/events/crayon/'+artId+'.webp';
+  if(invite)img.src=inviteArt+'top.webp';
   img.alt='';scene.append(img);paper.append(scene);section.append(paper);
   const body=el('div',null,'interest-content'),heading=el('h1',title);
   const category=el('p','共同兴趣事件卡 · '+HobbyLearning.activities[r.hobby].name,'interest-person');
@@ -104,6 +111,7 @@
    category.replaceChildren(el('span','📖 兴趣生活卡'),el('span','个人阅读'));
   }
   if(fitness){section.classList.add('interest-fitness');paper.replaceChildren(scene,category,heading,body);}
+  if(invite)section.classList.add('interest-fitness-invite');
   body.append(el('p',story,'interest-story'));
   const valid=()=>active===section&&section.isConnected&&state===owner&&slot===chosen&&state.month===r.month&&current()?.id===id&&current()?.status===phase;
   const message=el('p',null,'interest-message');message.setAttribute('role','status');
@@ -133,7 +141,7 @@
     if(q.note)box.append(el('p',q.note,'interest-reviewed-note'));
     box.append(b);
    }else if(fitness){
-    const summary=fitnessSummary(effects);
+    const summary=fitnessSummary(effects,invite);
     b.replaceChildren(el('span',q.label,'interest-fitness-label'));
     if(summary.childElementCount)b.append(summary);
     box.append(b);
