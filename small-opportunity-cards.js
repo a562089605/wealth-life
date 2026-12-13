@@ -48,7 +48,7 @@ const REVIEWED_OPPORTUNITIES={
  design:{stages:'main success failure',action:'提交海报样稿',resultButton:[27,87.5,46,10],mainArt:'design-paired.webp',chanceCell:[54.2,72.3,39,4.5],pair:[[7.5,88.3,45,7.8],[53.6,88.3,39.2,7.8]]},
  sound:{stages:'main success failure',action:'确认出资',resultButton:[27,87.4,46,10.2],mainArt:'sound-paired.webp',chanceCell:[52.3,72.1,42,4.9],pair:[[7.1,88.6,43.8,8],[52,88.6,41.1,8]]},
  'weekend-coffee':{stages:'main success failure',action:'出摊卖咖啡',pair:[[7,86,50,12],[58,86,35,12]]},
- garden:{stages:'main success failure',action:'接下换季工作',pair:[[6,87,51,11],[59,87,35,11]]}
+ garden:{stages:'main success failure',action:'接下换季工作',mainArt:'garden-paired.webp',chanceCell:[44.7,67.1,47,6],pair:[[7.4,88.8,43.5,7.7],[52.1,88.8,40.6,7.7]]}
 };
 Object.assign(SMALL_OPPORTUNITY_CARDS,{
  'dog-walk':{main:{title:'社区遛狗服务'},success:{title:'遛狗服务已开办'}},
