@@ -213,15 +213,16 @@
    ['全部卖出',()=>trade(item,market,holdings,'all'),false],
    ['定投设置',()=>openInvestSettings(item.id,()=>showPosition(item,market,holdings)),false],
    ['返回持仓',holdings,false]],holdings,item,true);
-  if(data&&illustratedStocks.has(item.id))illustratePositionDetail(data,item);
+  if(data&&(item.kind==='基金'||illustratedStocks.has(item.id)))illustratePositionDetail(data,item);
  }
 
  function illustratePositionDetail(data,item,adding=false){
   data.closest('.event').classList.add('finance-original','finance-approved-tall');
   const frame=document.createElement('div');
   frame.className=adding?'stock-add-art':'stock-position-detail-art';
-  const asset=adding?'add-approved.webp':'position-approved.webp';
-  frame.innerHTML=`<img class="finance-original-art" width="1024" height="1536" alt="" src="${stockCardAssets}${asset}">
+  const asset=item.kind==='基金'?'assets/finance/fund-approved/position-revised.webp':
+   stockCardAssets+(adding?'add-approved.webp':'position-approved.webp');
+  frame.innerHTML=`<img class="finance-original-art" width="1024" height="1536" alt="" src="${asset}">
    <svg class="stock-approved-buy-paper" viewBox="0 0 1024 1536" aria-hidden="true">${stockCardHeader(item,adding?'add':'position')}</svg>`;
   frame.insertAdjacentHTML('beforeend',receiptChart(item));
   const values=document.createElement('div');
@@ -247,6 +248,16 @@
  }
 
  function stockCardHeader(item,layout){
+  if(item.kind==='基金'){
+   if(item.id==='blend')return '';
+   const source='assets/finance/fund-redraw-20261209/'+item.id+'.png';
+   return `<svg x="197" y="98" width="614" height="79" viewBox="183 78 650 85" preserveAspectRatio="none">
+     <image href="${source}" width="1024" height="1536"/>
+    </svg>
+    <svg x="57" y="180" width="910" height="235" viewBox="55 214 922 252" preserveAspectRatio="none">
+     <image href="${source}" width="1024" height="1536"/>
+    </svg>`;
+  }
   if(item.id==='nova')return '';
   const source=stockCardAssets+item.id+'.png';
   const geometry={
