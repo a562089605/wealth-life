@@ -75,6 +75,7 @@ function syncFinance(){
  const premiums=Object.values(s.insurance).reduce((n,i)=>n+(i.active?i.monthly:0),0);
  s.expenses=roundCash(livingBaseAmount(s)+(s.housingCost||0)+petMonthly()+premiums+(s.carRunningCost||0)+loanMonthly);s._computedExpenses=s.expenses;
  if(typeof syncGoldMarket==='function')syncGoldMarket(s);
+ if(typeof fastProjectMonthlyIncome==='function')s.assets.forEach(asset=>{if(asset.fastIncomeFrom!=null)asset.cf=fastProjectMonthlyIncome(asset,s.month);});
  s.passive=roundCash(s.assets.reduce((n,a)=>n+(a.cf||0),0)+(typeof expectedInvestmentIncome==='function'?expectedInvestmentIncome():0));s.cash=roundCash(s.cash);
 }
 function holdingValue(asset){
@@ -146,6 +147,10 @@ $('rentalBtn').onclick=()=>window.v242RealEstate();
 sellAsset=function(i,back=finish){
  const a=state.assets[i];
  if(!a)return;
+ if(a.fastReturnsPrincipal||a.fastIncomeFrom>state.month){
+  showEvent('资产管理处','暂不可出售',a.fastReturnsPrincipal?'本金到期自动返还。':'项目启用后可出售。',[],[['返回',back,true]]);
+  return;
+ }
  if(a.kind==='cd'){
   showEvent('CD','本金已锁定','到期时自动回到现金。',[],[['返回',finish,true]]);
   return;
@@ -198,6 +203,7 @@ function settleMonthUnsafe(){
   }
  }
 
+ if(typeof settleFastProjectMaturities==='function')settleFastProjectMaturities(s,settlement);
  if(typeof settleTownMarketMaturities==='function')settleTownMarketMaturities(s,settlement);
  if(typeof settleTownProjects==='function')settleTownProjects(s,settlement);
  if(typeof settleSmallOpportunities==='function')settleSmallOpportunities(s,settlement);

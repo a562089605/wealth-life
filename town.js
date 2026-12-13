@@ -23,14 +23,18 @@ function originalMonthlyPlay(){if(townPending())return;state.townMode=false;town
 // 24 equally spaced paving positions on the illustrated winding street; indices keep old saves valid.
 const TOWN_ROAD_POINTS=[{"x":31.667,"y":52.616},{"x":31.944,"y":46.657},{"x":27.917,"y":40.988},{"x":26.806,"y":34.884},{"x":32.639,"y":30.959},{"x":40.0,"y":29.36},{"x":47.639,"y":28.052},{"x":55.278,"y":29.215},{"x":62.917,"y":31.25},{"x":70.0,"y":33.43},{"x":76.944,"y":36.628},{"x":77.222,"y":42.006},{"x":74.722,"y":47.529},{"x":78.056,"y":53.052},{"x":77.222,"y":58.43},{"x":74.444,"y":63.808},{"x":69.444,"y":67.878},{"x":64.306,"y":70.494},{"x":58.333,"y":71.512},{"x":51.389,"y":72.384},{"x":44.167,"y":71.076},{"x":38.056,"y":69.041},{"x":33.056,"y":64.39},{"x":29.167,"y":59.157}];
 // Centers of the painted stones, clockwise from the southwest tile.
-const FAST_BOARD_STONES=[
- [275,775,'fastProjects'],[199,736,'fastDream'],[160,677,'fastAssets'],[170,613,'fastProjects'],
- [205,555,'payday'],[275,520,'quiet'],[354,493,'fastProjects'],[438,479,'payday'],
- [525,471,'quiet'],[612,473,'fastDream'],[697,480,'fastAssets'],[780,497,'fastProjects'],
- [860,524,'quiet'],[914,570,'payday'],[937,630,'quiet'],[919,682,'fastAssets'],
- [857,726,'fastDream'],[777,760,'fastProjects'],[702,787,'payday'],[620,801,'quiet'],
- [534,809,'fastAssets'],[443,809,'quiet'],[359,803,'payday']
+const FAST_BOARD_TYPES=[
+ 'fastProjects','fastAssets','fastProjects','payday','fastProjects','fastDream',
+ 'payday','fastProjects','fastAssets','payday','fastProjects','fastDream',
+ 'fastProjects','payday','fastProjects','fastAssets','fastProjects','fastDream',
+ 'payday','fastProjects','payday','fastAssets','fastProjects','fastDream'
 ];
+const FAST_BOARD_STONES=FAST_BOARD_TYPES.map((type,i)=>{
+ const edge=Math.floor(i/6),step=i%6;
+ const [col,row]=[[step,0],[6,step],[6-step,6],[0,6-step]][edge];
+ return [84+col*159,136+row*164,type];
+});
+const FAST_BOARD_LABELS={fastProjects:'项目',fastAssets:'资产',payday:'发薪',fastDream:'梦想'};
 const onFastBoard=()=>state?.town?.board==='fast'&&state.gameProgress?.phase==='fast';
 function townPoint(i){
  if(!onFastBoard())return TOWN_ROAD_POINTS[((i%24)+24)%24];
@@ -81,11 +85,12 @@ function renderTown(){
  const fastPawn=customFastPawn?'<img src="'+TOWN_ART+pawnArt+'" alt="">':'●';
  if(onFastBoard()){
   box.innerHTML=`<div class="town-map-scene town-stepping-board fast-track-board">
-   <img src="assets/finance/fast-track-board-no-pawn.webp" alt="快车道环形地图，设有投资、资产管理、梦想和结算格">
+   <div class="fast-board-heading"><strong>快车道</strong><small>第 ${t.position+1} 格</small></div>
+   ${FAST_BOARD_STONES.map((stone,i)=>{const pos=townPoint(i);return `<span class="fast-board-tile ${stone[2]}" style="left:${pos.x}%;top:${pos.y}%" aria-label="第 ${i+1} 格 ${FAST_BOARD_LABELS[stone[2]]}">${FAST_BOARD_LABELS[stone[2]]}</span>`;}).join('')}
    <span class="town-pawn fast-track-pawn${customFastPawn?' fast-track-hospital-pawn':''}" data-town-pawn style="left:${pos.x}%;top:${pos.y}%" aria-label="当前位置第${t.position+1}格">${fastPawn}</span>
    <img class="town-flight-die" data-town-flight alt="" hidden>
-   <button type="button" class="fast-board-roll" data-town="roll" aria-label="掷骰子" ${locked?'disabled':''}></button>
-   <button type="button" class="fast-board-return" data-town="fast-return" aria-label="返回小镇" ${locked?'disabled':''}></button>
+   <button type="button" class="fast-board-roll" data-town="roll" aria-label="掷骰子" ${locked?'disabled':''}>掷骰子</button>
+   <button type="button" class="fast-board-return" data-town="fast-return" aria-label="返回小镇" ${locked?'disabled':''}>返回小镇</button>
    <img class="fast-board-face" src="${TOWN_ART}crystal-die-${die}.webp" alt="骰子 ${die} 点">
   </div>${townPending()&&!townAnimating?'<button type="button" data-town="resume">继续处理当前事件</button>':''}`;
   return;
@@ -109,7 +114,7 @@ function rollTown(){
  const length=fast?FAST_BOARD_STONES.length:TOWN_TYPES.length;
  const path=Array.from({length:die},(_,i)=>(from+i+1)%length);
  const prior=t.movement,to=path.at(-1),type=fast?FAST_BOARD_STONES[to][2]:TOWN_TYPES[to];
- const move={id:++t.rolls,die,from,to,path,type,month:state.month,payExpected:type==='payday'?state.month+1:null,payDone:false,resolved:false};
+ const move={id:++t.rolls,die,from,to,path,type,dreamCrossed:fast&&path.some(i=>FAST_BOARD_TYPES[i]==='fastDream'),month:state.month,payExpected:type==='payday'?state.month+1:null,payDone:false,resolved:false};
  t.position=to;t.movement=move;
  if(save()===false){t.rolls--;t.position=from;t.movement=prior;return;}
  townAnimating=true;
@@ -185,7 +190,17 @@ function resumeTownMove(){
  if(townHousingBlocked())return;
  if(state.crisis&&state.crisis.ackMonth!==state.month)return showRecovery();
  if(move.payExpected&&state.month<move.payExpected)return previewTownPayday();
- if(move.payExpected){move.payDone=true;if(townCareerNotice(move))return;}
+ if(move.payExpected){move.payDone=true;if(townCareerNotice(move)||openFastMaturity(resumeTownMove))return;}
+ if(move.dreamCrossed&&!move.dreamHandled&&townMoveType(move)!=='fastDream'&&DreamGoals.selected(state)&&!journeyState().win&&state.cash>=DreamGoals.selected(state).target){
+  const continueMove=()=>{
+   move.dreamHandled=true;
+   if(save()===false){move.dreamHandled=false;return resumeTownMove();}
+   clearModals();resumeTownMove();
+  };
+  openDreamFund(continueMove);
+  window.modalReturn=continueMove;
+  return;
+ }
  if(townMoveType(move)==='payday'){resolveTownMove();return}
  openTownLanding();
 }
@@ -413,7 +428,14 @@ function openTownSecurities(){showEvent('证券市场','查看证券产品','',[
 
 const townPaydayStyles=document.createElement('style');
 townPaydayStyles.textContent=`
-#townView .town-stepping-board.fast-track-board{aspect-ratio:1122/1402}
+#townView .town-stepping-board.fast-track-board{aspect-ratio:1122/1402;background:#f9ebcd url('assets/finance/paper.webp');border:2px solid #a78438;border-radius:18px}
+#townView .fast-board-heading{position:absolute;inset:33% 20% auto;text-align:center;color:#394a2a}
+#townView .fast-board-heading strong{display:block;font-size:clamp(1.8rem,6vw,3rem)}
+#townView .fast-board-tile{position:absolute;transform:translate(-50%,-50%);width:12%;height:8%;display:grid;place-items:center;border-radius:28%;background:#eadaaa;border:1px solid #a78438;color:#3c472b;font-size:clamp(9px,2.8vw,16px);font-weight:700}
+#townView .fast-board-tile.fastDream{background:#f5cf64}
+#townView .fast-board-tile.payday{background:#dce4be}
+#townView .fast-board-tile.fastAssets{background:#ede5d5}
+#townView .fast-track-board>.fast-board-roll,#townView .fast-track-board>.fast-board-return{background:#f3d474;border:1px solid #a78438;color:#394a2a;font-weight:700}
 #townView .fast-track-board>.fast-board-face{position:absolute;left:12%;top:87%;width:15%;height:11%;object-fit:contain;background:#fff3d5 url("assets/finance/paper.webp");border-radius:15px;pointer-events:none}
 #townView .fast-track-board>button{position:absolute;top:88%;height:10%;border:0;border-radius:20px;background:transparent;min-height:44px;box-shadow:none}
 #townView .fast-board-roll{left:29%;width:33%}
