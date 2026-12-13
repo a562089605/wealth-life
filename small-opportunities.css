@@ -254,7 +254,8 @@ body.town-map #game:has(> .event-active[data-town-opportunity]) #eventBackdrop {
  background: transparent !important;
  backdrop-filter: none !important;
 }
-body.town-map #game > .card.event.event-active[data-town-opportunity] {
+/* Opportunity menus already center themselves with a translate transform. */
+body.town-map #game > .card.event.event-active[data-town-opportunity]:not(:has(.town-opportunity)) {
  left: max(1rem, calc((100vw - 460px) / 2)) !important;
  right: max(1rem, calc((100vw - 460px) / 2)) !important;
 }
