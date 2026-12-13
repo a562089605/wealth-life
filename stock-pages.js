@@ -121,20 +121,91 @@
  function showHoldings(market,kind='股票'){
   const reopen=()=>showHoldings(market,kind);
   const held=V26_INSTRUMENTS.filter(item=>item.kind===kind).map(item=>({item,...position(item)})).filter(p=>p.shares>0);
-  if(!page(kind==='基金'?'管理基金持仓':'管理投资持仓',held.length?kind+'持仓':'暂无'+kind+'持仓。',[
+  const data=page(kind==='基金'?'管理基金持仓':'管理投资持仓',held.length?kind+'持仓':'暂无'+kind+'持仓。',[
    ['持仓总市值',priceText(held.reduce((sum,p)=>sum+p.value,0))],
    ['浮动盈亏',priceText(held.reduce((sum,p)=>sum+p.profit,0))]
   ],[...held.map(p=>[
    p.item.name+' · 持有 '+formatShares(p.item,p.shares),()=>showPosition(p.item,market,reopen),false
-  ]),['返回'+kind+'品种',market,true]],market,undefined,false,kind))return;
+  ]),['返回'+kind+'品种',market,true]],market,undefined,false,kind);
+  if(!data)return;
+  if(kind==='股票'){
+   illustrateStockHoldings(data,held);
+   return;
+  }
   const buttons=[...$('actions').children];
   held.forEach((p,index)=>{
    const note=document.createElement('small');
    note.textContent='当前价格 '+priceText(quoteFor(p.item.id).price)+' · 市值 '+priceText(p.value)+
     ' · 成本 '+priceText(p.cost)+' · 浮动盈亏 '+priceText(p.profit);
    buttons[index].append(note);
-   if(kind==='股票')buttons[index].insertAdjacentHTML('beforeend',stockChart(p.item));
   });
+ }
+
+ function holdingsArt(part,width,height){
+  const image=document.createElement('img');
+  image.className='finance-original-art';
+  image.src=stockCardAssets+'holdings-'+part+'.webp';
+  image.alt='';
+  image.width=width;
+  image.height=height;
+  return image;
+ }
+
+ function illustrateStockHoldings(data,held){
+  data.closest('.event').classList.add('finance-original');
+  const positionButtons=[...$('actions').children];
+  const marketButton=positionButtons.pop();
+  const heading=document.createElement('div');
+  heading.className='stock-holdings-header';
+  const totals=document.createElement('div');
+  totals.className='stock-holdings-totals';
+  totals.append(...data.querySelectorAll(':scope > .stat'));
+  heading.append(holdingsArt('header',1024,685),totals);
+  data.replaceChildren(heading);
+
+  held.forEach((holding,index)=>{
+   const {item,shares,value,cost,profit}=holding;
+   const section=document.createElement('section');
+   section.className='stock-holdings-position';
+   const button=positionButtons[index];
+   button.className='stock-holdings-position-link';
+   const name=document.createElement('span');
+   name.className='stock-holdings-position-name';
+   name.textContent=item.name;
+   const count=document.createElement('span');
+   count.textContent='持有 '+formatShares(item,shares)+' ›';
+   button.replaceChildren(name,count);
+   const details=document.createElement('dl');
+   details.className='stock-holdings-position-values';
+   for(const [label,amount] of [
+    ['当前价格',quoteFor(item.id).price],['持仓市值',value],
+    ['持仓成本',cost],['浮动盈亏',profit]
+   ]){
+    const row=document.createElement('div');
+    const term=document.createElement('dt');
+    term.textContent=label;
+    const value=document.createElement('dd');
+    value.textContent=priceText(amount);
+    row.append(term,value);
+    details.append(row);
+   }
+   section.append(holdingsArt('position',1024,642),button,details);
+   section.insertAdjacentHTML('beforeend',receiptChart(item));
+   data.append(section);
+  });
+  if(!held.length){
+   const empty=document.createElement('p');
+   empty.className='stock-holdings-empty';
+   empty.textContent='暂无股票持仓。';
+   data.append(empty);
+  }
+
+  const footer=document.createElement('div');
+  footer.className='stock-holdings-footer';
+  marketButton.className='stock-holdings-market-link';
+  footer.append(holdingsArt('footer',1024,209),marketButton);
+  data.append(footer);
+  data.style.display='block';
  }
 
  function showPosition(item,market,holdings){

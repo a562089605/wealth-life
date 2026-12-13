@@ -411,3 +411,115 @@
   color: transparent !important;
 }
 #game > .card.event.finance-original:has(.stock-buy-receipt-art) #actions > button:nth-child(2) { left: 50.96%; }
+
+#game > .card.event.event-active:has(.stock-holdings-header) {
+  width: min(520px, calc(100vw - 12px), calc((100dvh - 24px) * 2 / 3));
+  max-height: calc(100dvh - 24px) !important;
+  overflow-y: auto !important;
+  scrollbar-width: none;
+}
+.stock-holdings-header,
+.stock-holdings-position,
+.stock-holdings-footer { position: relative; }
+#game > .event.finance-original:has(.stock-holdings-header) #eventMonth {
+  inset: 2.3cqw auto auto 53%;
+  height: 6.2cqw;
+  width: 29%;
+  background: none;
+  color: #173e26;
+  font-size: 4.4cqw;
+}
+#game > .event.finance-original:has(.stock-holdings-header) #eventClose {
+  inset: 2.4cqw 2.8% auto auto;
+  width: 8%;
+  height: 8cqw;
+  z-index: 2;
+}
+#game > .event.finance-original:has(.stock-holdings-header) #actions { display: none; }
+.stock-holdings-totals,
+.stock-holdings-position-values {
+  position: absolute;
+  display: grid;
+  right: 8.4%;
+  left: 53%;
+  text-align: right;
+  color: #173e26;
+}
+.stock-holdings-totals {
+  top: 75.1%;
+  height: 22.3%;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+.stock-holdings-position-values {
+  top: 16.9%;
+  height: 42.45%;
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  margin: 0;
+}
+.stock-holdings-totals .stat,
+.stock-holdings-position-values > div {
+  display: grid;
+  align-content: center;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  border: 0;
+}
+.stock-holdings-totals .value,
+.stock-holdings-position-values dd {
+  margin: 0;
+  color: inherit;
+  font: 750 4.6cqw/1 system-ui, sans-serif;
+  overflow-wrap: anywhere;
+}
+.stock-holdings-totals .value { font-size: 5.4cqw; }
+.stock-holdings-totals .label,
+.stock-holdings-position-values dt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+#game > .card.event.finance-original .stock-holdings-position-link,
+#game > .card.event.finance-original .stock-holdings-market-link {
+  position: absolute;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+  background: transparent !important;
+}
+#game > .card.event.finance-original .stock-holdings-position-link {
+  inset: 0 7% auto;
+  height: 16.8%;
+  width: 86%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqw;
+  color: #173e26;
+  font: 4.8cqw/1 WealthHand, serif;
+}
+.stock-holdings-position-name { font: 700 5.8cqw/1 Georgia, 'Liberation Serif', WealthHand, serif; }
+#game > .card.event.finance-original .stock-holdings-market-link {
+  inset: 8% 18% auto;
+  width: 64%;
+  height: 62%;
+  color: transparent;
+}
+.stock-holdings-position .stock-receipt-chart { inset: 63% 10% auto; }
+.stock-holdings-position .stock-receipt-chart svg { height: 21cqw; }
+.stock-holdings-position .stock-receipt-grid { display: none; }
+.stock-holdings-empty {
+  margin: 0;
+  padding: 5cqw;
+  background: #ffe8b8;
+  color: #173e26;
+  text-align: center;
+  font: 5cqw/1.35 WealthHand, serif;
+}
+#game > .card.event.finance-original :is(.stock-holdings-position-link, .stock-holdings-market-link):focus-visible {
+  outline: 2px solid #56672e;
+  outline-offset: -2px;
+}
