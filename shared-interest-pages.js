@@ -33,6 +33,29 @@
   }
   return row;
  }
+ function showApprovedGardenCard(section,paper,body,def,xp,valid){
+  const frame=el('div',null,'interest-garden-card'),image=el('img');
+  image.src='assets/hobbies/events/gardening-approved/'+def.id+'.webp';
+  image.alt='';
+  frame.append(image);
+  image.decode().then(()=>{
+   if(!valid())return;
+   if(def.id==='garden-pots')frame.classList.add('interest-garden-pots');
+   const printedXP=def.options[0].effects.xp;
+   if(xp!==printedXP){
+    const amount=el('span',xp?('+'+xp+' XP'):'','interest-garden-xp');
+    if(!xp)amount.classList.add('interest-garden-xp-empty');
+    amount.setAttribute('aria-hidden','true');frame.append(amount);
+   }
+   const focused=document.activeElement;
+   for(const button of body.querySelectorAll('.interest-option .interest-action')){
+    button.classList.add('interest-garden-action');
+    frame.append(button);
+   }
+   paper.prepend(frame);section.classList.add('interest-garden-approved');
+   if(frame.contains(focused))focused.focus({preventScroll:true});
+  }).catch(()=>{}); // The original accessible card stays usable if the art cannot load.
+ }
  function open(){if(!waiting()||blocked())return false;if(window.townHousingBlocked?.())return true;close();clearModals();window.RelationshipPages?.close();window.HobbyPages?.close();window.hideRoom?.();
   const r=current(),def=C.cards[r.kind];if(!def)return false;
   const owner=state,chosen=slot,id=r.id,phase=r.status,follow=phase==='followup',art=follow?r.lockedOutcome:def;
@@ -57,11 +80,15 @@
   body.append(el('p',story,'interest-story'));
   const valid=()=>active===section&&section.isConnected&&state===owner&&slot===chosen&&state.month===r.month&&current()?.id===id&&current()?.status===phase;
   const message=el('p',null,'interest-message');message.setAttribute('role','status');
+  const garden=def.hobby==='gardening'&&!follow&&def.reviewed;
+  let gardenXP=0;
   const choices=follow?(art.options||[{label:art.label,effects:art.effects}]):r.options;
   choices.forEach((q,index)=>{
    const quote=C.quote(state,r,index,opts()),effects=quote.ok?quote.effects:{...C.optionEffects(state,q)};
    if(effects.xp)effects.xp=Math.min(effects.xp,Math.max(0,800-HobbyLearning.xp(state,r.hobby)));
-   const box=el('div',null,'interest-option '+(index===1?'interest-option-b':'')),b=el('button',q.label,'interest-action');b.type='button';
+   if(garden&&index===0)gardenXP=effects.xp||0;
+   const label=garden?def.options[index].label:q.label;
+   const box=el('div',null,'interest-option '+(index===1?'interest-option-b':'')),b=el('button',label,'interest-action');b.type='button';
    if(choices.length>1)b.dataset.choiceLetter=index===0?'A':'B';
    if(reviewed){
     if(def.installments)box.append(el('p','次月起每月 +'+money(def.installments.amount)+'，持续 '+def.installments.months+' 个月','interest-installments'));
@@ -92,6 +119,7 @@
     close();if(result.followup){open();return;}render();finish();
    };
   });body.append(message);
+  if(garden)showApprovedGardenCard(section,paper,body,def,gardenXP,valid);
   section.onkeydown=e=>{if(e.key==='Tab'){const all=[...section.querySelectorAll('button')].filter(b=>!b.disabled),first=all[0],last=all.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};section.querySelector('button')?.focus({preventScroll:true});return true;
  }
  const priorSave=save;save=function(){if(!state)return priorSave();const before=JSON.parse(JSON.stringify(state));try{const k=key(slot),raw=localStorage.getItem(k),backup=k+'_before_shared_interest_20261114';if(raw&&localStorage.getItem(backup)===null)localStorage.setItem(backup,raw);if(priorSave()===false)throw Error('save');return true;}catch(e){for(const k of Object.keys(state))delete state[k];Object.assign(state,before);return false;}};
