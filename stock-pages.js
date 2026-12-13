@@ -487,26 +487,30 @@
   </div>`;
  }
 
- function illustrateStockReceipt(data,item,adding){
+ function illustrateStockReceipt(data,item,mode){
+  const adjusted=mode!=='buy';
   data.closest('.event').classList.add('finance-original','finance-approved-tall');
   const frame=document.createElement('div');
-  frame.className=adding?'stock-buy-receipt-art stock-add-receipt-art':'stock-buy-receipt-art';
+  frame.className=adjusted?'stock-buy-receipt-art stock-add-receipt-art':'stock-buy-receipt-art';
   const fund=item.kind==='基金';
   const directory=fund?'assets/finance/fund-approved/':stockCardAssets;
-  const [asset,width,height]=adding?[fund?'add-receipt-revised.webp':'add-receipt-approved.webp',1076,1462]:
+  const [asset,width,height]=adjusted?[fund?(mode==='sell'?'reduce':'add')+'-receipt-revised.webp':'add-receipt-approved.webp',1076,1462]:
    ['receipt-approved.webp?v=20261213-receipt-chart1',1038,1515];
   frame.innerHTML=`<img class="finance-original-art" width="${width}" height="${height}" alt="" src="${directory}${asset}">
-    <svg class="stock-approved-buy-paper" viewBox="0 0 ${width} ${height}" aria-hidden="true">${stockCardHeader(item,adding?'addReceipt':undefined)}</svg>`;
+    <svg class="stock-approved-buy-paper" viewBox="0 0 ${width} ${height}" aria-hidden="true">${stockCardHeader(item,adjusted?'addReceipt':undefined)}</svg>`;
 
   frame.insertAdjacentHTML('beforeend',receiptChart(item));
   const values=document.createElement('div');
   values.className='stock-buy-receipt-values';
   const rows=data.querySelectorAll(':scope > .stat');
   for(const row of rows)values.append(row);
-  const shares=values.children[1].querySelector('.value');
-  const unitLabel=document.createElement('span');
-  unitLabel.textContent=unit(item);
-  shares.replaceChildren(shares.textContent.slice(0,-1),unitLabel);
+  const shareRows=mode==='sell'?[1,4]:[1];
+  for(const index of shareRows){
+   const shares=values.children[index].querySelector('.value');
+   const unitLabel=document.createElement('span');
+   unitLabel.textContent=unit(item);
+   shares.replaceChildren(shares.textContent.slice(0,-1),unitLabel);
+  }
   frame.append(values);
   data.replaceChildren(frame);
   data.style.display='block';
@@ -527,8 +531,9 @@
    [selling?'剩余持有':'持仓市值',selling?sharesText(p.shares):priceText(p.value)],[selling?'实现盈亏':'浮动盈亏',priceText(selling?roundCash(amount-cost):p.profit)]
   ],[[fundPurchase?'查看持仓':item.kind==='基金'?'管理基金持仓':'管理投资持仓',next,true],['返回'+item.kind+'品种',market,false]],holdings,item,true);
   if(!result)return;
-  const adding=mode==='add';
-  if(!selling&&(illustratedStocks.has(item.id)||(adding&&item.kind==='基金')))illustrateStockReceipt(result,item,adding);
+  const useStockArt=!selling&&illustratedStocks.has(item.id);
+  const useFundArt=item.kind==='基金'&&(mode==='add'||mode==='sell');
+  if(useStockArt||useFundArt)illustrateStockReceipt(result,item,mode);
   else result.querySelector('.stock-header')?.classList.add('stock-receipt');
  }
 
