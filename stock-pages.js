@@ -212,7 +212,7 @@
   const sharesText=shares=>formatShares(item,shares);
   const p=position(item);
   if(!p.shares)return holdings();
-  page(item.name+' · '+item.kind+'持仓','',[
+  const data=page(item.name+' · '+item.kind+'持仓','',[
    ['当前价格',priceText(quoteFor(item.id).price)],['当前持有',sharesText(p.shares)],
    ['持仓市值',priceText(p.value)],['持仓成本',priceText(p.cost)],
    ['浮动盈亏',priceText(p.profit)],['平均买入价',priceText(p.cost/p.shares)]
@@ -221,6 +221,22 @@
    ['全部卖出',()=>trade(item,market,holdings,'all'),false],
    ['定投设置',()=>openInvestSettings(item.id,()=>showPosition(item,market,holdings)),false],
    ['返回持仓',holdings,false]],holdings,item,true);
+  if(data&&illustratedStocks.has(item.id))illustratePositionDetail(data,item);
+ }
+
+ function illustratePositionDetail(data,item){
+  data.closest('.event').classList.add('finance-original','finance-approved-tall');
+  const frame=document.createElement('div');
+  frame.className='stock-position-detail-art';
+  frame.innerHTML=`<img class="finance-original-art" width="1024" height="1536" alt="" src="${stockCardAssets}position-approved.webp">
+   <svg class="stock-approved-buy-paper" viewBox="0 0 1024 1536" aria-hidden="true">${stockCardHeader(item,true)}</svg>`;
+  frame.insertAdjacentHTML('beforeend',receiptChart(item));
+  const values=document.createElement('div');
+  values.className='stock-position-detail-values';
+  values.append(...data.querySelectorAll(':scope > .stat'));
+  frame.append(values);
+  data.replaceChildren(frame);
+  data.style.display='block';
  }
 
  function saleParts(lots,shares){
@@ -236,13 +252,15 @@
   return parts;
  }
 
- function stockCardHeader(item){
+ function stockCardHeader(item,positionDetail=false){
   if(item.id==='nova')return '';
   const source=stockCardAssets+item.id+'.png';
-  return `<svg x="136" y="93" width="614" height="82" viewBox="165 98 700 89" preserveAspectRatio="none">
+  const title=positionDetail?'x="197" y="98" width="614" height="79"':'x="136" y="93" width="614" height="82"';
+  const banner=positionDetail?'x="57" y="180" width="910" height="235"':'x="40" y="183" width="958" height="261"';
+  return `<svg ${title} viewBox="165 98 700 89" preserveAspectRatio="none">
       <image href="${source}" width="1024" height="1536"/>
     </svg>
-    <svg x="40" y="183" width="958" height="261" viewBox="50 192 923 266" preserveAspectRatio="none">
+    <svg ${banner} viewBox="50 192 923 266" preserveAspectRatio="none">
       <image href="${source}" width="1024" height="1536"/>
     </svg>`;
  }
