@@ -304,12 +304,13 @@ function smallOpportunityForecast(s,{passiveOnly=false}={}){
 function reviewedOpportunityCard(id,stage,card){
  const layout=REVIEWED_OPPORTUNITIES[id];
  if(!layout?.stages.split(' ').includes(stage))return card;
+ const resultButton=stage==='success'||stage==='failure'?layout.resultButton:null;
  return {...card,reviewed:{
   art:'reviewed/'+(stage==='main'&&layout.mainArt?layout.mainArt:id+'-'+stage+'.webp'),
-  floating:id==='weekend-coffee'||(stage==='main'&&(!!layout.mainArt||!!layout.floating))||!!layout.resultButton,
+  floating:id==='weekend-coffee'||(stage==='main'&&(!!layout.mainArt||!!layout.floating))||!!resultButton,
   chanceCell:stage==='main'?(id==='weekend-coffee'?[58.7,63.05,34.1,3.9]:layout.chanceCell):null,
   coffeeChance:id==='weekend-coffee',
-  buttons:stage==='main'?(layout.pair??[layout.single]):[layout.resultButton??[8,87,84,11]]
+  buttons:stage==='main'?(layout.pair??[layout.single]):[resultButton??[8,87,84,11]]
  }};
 }
 function reviewedFrame(art,description){
