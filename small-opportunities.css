@@ -286,3 +286,7 @@ body.town-map #game:has(> .event-active[data-town-opportunity]) > :not(#townView
 body.town-map:has(#game > .event-active[data-town-opportunity]) #wlHeader {
  visibility: hidden;
 }
+
+.reviewed-floating-card:has(> img[src$="/swap-market-main.webp"]):not(.reviewed-image-unavailable) {
+ clip-path: inset(.75% 1.15% .8% round 6% / 4%);
+}

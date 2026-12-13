@@ -306,7 +306,7 @@ function reviewedOpportunityCard(id,stage,card){
  if(!layout?.stages.split(' ').includes(stage))return card;
  return {...card,reviewed:{
   art:'reviewed/'+(stage==='main'&&layout.mainArt?layout.mainArt:id+'-'+stage+'.webp'),
-  floating:id==='weekend-coffee'||(stage==='main'&&!!layout.mainArt),
+  floating:id==='weekend-coffee'||(stage==='main'&&(!!layout.mainArt||!!layout.floating)),
   chanceCell:id==='weekend-coffee'&&stage==='main'?[58.7,63.05,34.1,3.9]:null,
   buttons:stage==='main'?(layout.pair??[layout.single]):[[8,87,84,11]]
  }};

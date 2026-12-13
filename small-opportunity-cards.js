@@ -37,7 +37,7 @@ const REVIEWED_OPPORTUNITIES={
  craft:{stages:'main success failure',action:'购机并试机',single:[20,85,60,12]},
  resale:{stages:'main success',action:'确认出资',single:[20,86,60,12]},
  'bakery-bulk':{stages:'main success pause closed',action:'接下这条配送线',pair:[[5,91,52,7],[59,91,36,7]]},
- 'swap-market':{stages:'main success settlement pause closed',action:'开办集市',pair:[[8,88,44,10],[54,88,38,10]]},
+ 'swap-market':{floating:true,stages:'main success settlement pause closed',action:'开办集市',pair:[[8,88,44,10],[54,88,38,10]]},
  photo:{stages:'main success failure pause closed',action:'确认参与',pair:[[8,88,42,10],[51,88,43,10]]},
  editing:{stages:'main success failure pause closed',action:'买软件并试剪',pair:[[18,82,64,10],[30,92,40,6]]},
  'pet-photos':{stages:'main success',action:'去帮忙布置',pair:[[5,87,44,10],[50,87,45,10]]},
