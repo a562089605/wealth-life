@@ -682,27 +682,110 @@
    const lots=state.assets.filter(asset=>asset.instrument==='gold');
    const value=lots.reduce((sum,asset)=>sum+asset.value,0);
    const reopen=()=>gold(back);
-   showEvent('投资','黄金','',[],[
+   showEvent('黄金投资','黄金','',[],[
     ['买入黄金',()=>goldBuy(reopen),true,state.cash<=0],
     ['定投设置',()=>openInvestSettings('gold',reopen),false],
-    ...lots.map((lot,index)=>['卖出第 '+(index+1)+' 笔 · '+priceText(lot.value),()=>sellAsset(state.assets.indexOf(lot),reopen),false]),
+    ...lots.map((lot,index)=>['卖出第 '+(index+1)+' 笔 · '+priceText(lot.value),()=>goldSell(lot,reopen),false]),
     [back===savings?'返回储蓄与投资':'返回证券市场',back,false]
    ]);
    if($('eventTitle').textContent!=='黄金')return;
+   if(lots.length){
+    const actions=$('actions');
+    const saleButtons=Array.from(actions.children).slice(2,-1);
+    const saleOptions=document.createElement('div');
+    saleOptions.className='gold-overview-sale-options';
+    saleOptions.append(...saleButtons);
+    actions.insertBefore(saleOptions,actions.lastElementChild);
+   }
    window.modalReturn=back;
    eventCard.classList.add('finance-parchment','retirement-transaction');
    const data=$('eventData');
-   data.innerHTML=`<img class="retirement-art gold-overview-art" src="assets/confirmed-20261128/gold-banner.webp" width="900" height="277" alt="">
-    <div class="retirement-transfer-panel">
-     <div class="retirement-transfer-total"><span>当前价格</span><strong>${priceText(quote.price)} / 份</strong></div>
-     <dl><div><dt>持仓市值</dt><dd>${priceText(value)}</dd></div>
-      <div><dt>可用现金</dt><dd>${priceText(state.cash)}</dd></div></dl>
-    </div> ${goldChart(quote)}`;
+   data.innerHTML=`<img class="retirement-art gold-overview-art" src="${art}gold-buy.webp" width="900" height="300" alt="">
+    <div class="retirement-transfer-total"><span>当前金价</span><strong>${priceText(quote.price)} / 份</strong></div>
+    ${goldChart(quote)}
+    <dl class="gold-buy-holdings">
+     <div><dt>持仓市值</dt><dd>${priceText(value)}</dd></div>
+     <div><dt>可用现金</dt><dd>${priceText(state.cash)}</dd></div>
+    </dl>`;
    data.style.display='block';
+   data.querySelector('.wl-chart').setAttribute('preserveAspectRatio','none');
   }
 
-  function goldBuy(back){
-   showEvent('投资','买入黄金','',[],[
+  function goldSell(lot,back){
+   if(!lot)return back();
+   const owner=state;
+   const available=lot.shares;
+   const marketValue=lot.value??lot.cost;
+   if(!Number.isFinite(available)||available<=0)return sellAsset(state.assets.indexOf(lot),back);
+
+   showEvent('出售预览','卖出黄金','确认后按当前游戏市值出售。',[],[
+    ['确认出售',()=>{
+     if(!input.isConnected||state!==owner||!state.assets.includes(lot))return;
+     if(lot.shares!==available||(lot.value??lot.cost)!==marketValue)return goldSell(lot,back);
+     const sale=readSale();
+     if(!sale)return;
+     const previous=structuredClone(state);
+     const cost=roundCash((lot.cost||0)*sale.ratio);
+     if(sale.shares===available)state.assets.splice(state.assets.indexOf(lot),1);
+     else{
+      lot.shares=available-sale.shares;
+      lot.cost=roundCash((lot.cost||0)-cost);
+      lot.value=roundCash(marketValue-sale.proceeds);
+     }
+     state.cash=roundCash(state.cash+sale.proceeds);
+     (state.financeLedger??=[]).push({kind:'assetSale',month:state.month,amount:sale.proceeds,
+      assetId:lot.id,instrument:'gold',shares:sale.shares,cost});
+     try{
+      if(save()===false)throw Error('save failed');
+     }catch{
+      state=previous;
+      showEvent('出售预览','出售未保存','现金和持仓已恢复，请重试。',[],[
+       ['重新查看出售',()=>goldSell(state.assets.find(asset=>asset.id===lot.id),back),true],
+       ['返回',back,false]
+      ]);
+      window.modalReturn=back;
+      return;
+     }
+     showEvent('SALE','资产已出售','出售款已计入现金。',[
+      ['实际到账',priceText(sale.proceeds)]
+     ],[['继续',back,true]]);
+     if($('eventTitle').textContent==='资产已出售'){
+      $('eventType').textContent='出售回执';
+      $('eventData').querySelector('.confirmed-finance-illustration')?.classList.add('gold-sale-receipt-art');
+     }
+     window.modalReturn=back;
+     render();
+    },true],
+    ['取消',back,false]
+   ]);
+   if($('eventTitle').textContent!=='卖出黄金')return;
+   window.modalReturn=back;
+   $('eventData').insertAdjacentHTML('beforeend',`<div class="gold-sale-fields">
+    <div><span>本笔可卖</span><strong>${available.toLocaleString('en-US',{maximumFractionDigits:12})} 份</strong></div>
+    <div><label for="goldSaleShares">卖出份额</label><input id="goldSaleShares" type="number" inputmode="decimal" min="0" step="any" required></div>
+    <div><label for="goldSaleProceeds">预计到账</label><output id="goldSaleProceeds" for="goldSaleShares" aria-live="polite"></output></div>
+   </div>`);
+   const input=$('goldSaleShares');
+   input.max=available;
+   input.value=Math.min(1,available);
+   function readSale(){
+    const shares=input.valueAsNumber;
+    if(!input.validity.valid||shares<=0)return null;
+    const ratio=shares/available;
+    const proceeds=roundCash(marketValue*ratio);
+    return Number.isFinite(proceeds)&&proceeds>0?{shares,ratio,proceeds}:null;
+   }
+   const update=()=>{
+    const sale=readSale();
+    $('goldSaleProceeds').textContent=sale?priceText(sale.proceeds):'—';
+    $('actions').firstElementChild.disabled=!sale;
+   };
+   input.addEventListener('input',update);
+   update();
+  }
+
+  function goldBuy(back,draftAmount){
+   showEvent('黄金投资','买入黄金','',[],[
     ['确认买入',()=>{
      if(!input.isConnected||!input.checkValidity())return;
      const previous=structuredClone(state);
@@ -715,28 +798,43 @@
      }
      back();
     },true],
+    ['定投设置',()=>{
+     const amount=input.value;
+     openInvestSettings('gold',()=>goldBuy(back,amount));
+    },false],
     ['返回黄金',back,false]
    ]);
    if($('eventTitle').textContent!=='买入黄金')return;
    window.modalReturn=back;
    const data=$('eventData');
    const quote=quoteFor('gold');
+   const lots=state.assets.filter(asset=>asset.instrument==='gold');
+   const shares=lots.reduce((sum,asset)=>sum+(asset.shares||0),0);
+   const value=lots.reduce((sum,asset)=>sum+asset.value,0);
+   const cost=lots.reduce((sum,asset)=>sum+(asset.cost||0),0);
    eventCard.classList.add('finance-parchment','retirement-transaction');
    data.innerHTML=`<img class="retirement-art" src="${art}gold-buy.webp" width="900" height="300" alt="">
-    <div class="retirement-transfer-panel">
-     <div class="retirement-transfer-total"><span>当前金价</span><strong>${priceText(quote.price)} / 份</strong></div>
-     <p class="retirement-note">可用现金 ${priceText(state.cash)}。</p>
-     <label for="goldAmount">买入金额（美元）</label>
+    <div class="retirement-transfer-total"><span>当前金价</span><strong>${priceText(quote.price)} / 份</strong></div>
+    ${goldChart(quote)}
+    <dl class="gold-buy-holdings">
+     <div><dt>当前持有</dt><dd>${shares.toLocaleString('en-US',{maximumFractionDigits:6})} 份</dd></div>
+     <div><dt>可用现金</dt><dd>${priceText(state.cash)}</dd></div>
+     <div><dt>持仓市值</dt><dd>${priceText(value)}</dd></div>
+     <div><dt>持仓成本</dt><dd>${priceText(cost)}</dd></div>
+     <div><dt>浮动盈亏</dt><dd>${priceText(value-cost)}</dd></div>
+    </dl>
+    <div class="gold-buy-order">
+     <label for="goldAmount">本次投入金额（美元）</label>
      <div class="retirement-transfer-entry">
       <input id="goldAmount" type="number" inputmode="decimal" min="0.01" step="0.01" required>
      </div>
      <p id="goldPreview" class="retirement-note" aria-live="polite"></p>
-    </div>
-    ${goldChart(quote)}`;
+    </div>`;
    data.style.display='block';
+   data.querySelector('.wl-chart').setAttribute('preserveAspectRatio','none');
    const input=$('goldAmount');
    input.max=state.cash;
-   input.value=Math.min(200,state.cash);
+   input.value=draftAmount??Math.min(200,state.cash);
    const update=()=>{
     const amount=input.valueAsNumber;
     const valid=input.checkValidity();

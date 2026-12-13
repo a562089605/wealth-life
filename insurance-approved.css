@@ -393,3 +393,73 @@
  padding:0;
  gap:6px;
 }
+
+/* Keep the medical overview artwork at its intrinsic ratio across policy states. */
+#game > .card.event.event-active.insurance-approved-card[data-insurance-picker][data-insurance-art="medical"]:not([data-medical-preview]) {
+ top:max(8px,env(safe-area-inset-top,0px)) !important;
+ max-height:calc(100dvh - max(8px,env(safe-area-inset-top,0px)) - max(8px,env(safe-area-inset-bottom,0px))) !important;
+ border-radius:20px !important;
+ background:linear-gradient(#fff2d2f5,#fff4d9 60%,#fff4d9ec) !important;
+}
+#game > .event.insurance-approved-card[data-insurance-picker][data-insurance-art="medical"]:not([data-medical-preview]) > .insurance-approved-frame {
+ height:auto;
+ aspect-ratio:3/4;
+ clip-path:inset(1.8% 2% 51% 2% round 16px 16px 0 0);
+ mask-image:linear-gradient(transparent,#000 3% 43%,transparent 49%);
+}
+#game > .event.insurance-approved-card[data-insurance-picker][data-insurance-art="medical"]:not([data-medical-preview]) > .insurance-approved-month {
+ inset:14.2cqw 32.5% auto;
+ min-height:6.5cqw;
+ background:none;
+ isolation:isolate;
+}
+#game > .event.insurance-approved-card[data-insurance-picker][data-insurance-art="medical"]:not([data-medical-preview]) > .insurance-approved-month::before {
+ content:"";
+ position:absolute;
+ inset:0;
+ z-index:-1;
+ background:linear-gradient(100deg,#fceab8,#fce5ab);
+ mask-image:linear-gradient(to right,transparent,#000 5% 95%,transparent),
+  linear-gradient(transparent,#000 12% 88%,transparent);
+ mask-composite:intersect;
+}
+#game > .event.insurance-approved-card[data-insurance-picker][data-insurance-art="medical"]:not([data-medical-preview]) > .insurance-approved-body {
+ margin:65cqw 6% 0;
+}
+#game > .event.insurance-approved-card[data-insurance-picker][data-insurance-art="medical"]:not([data-medical-preview]) #eventData {
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(min(120px,100%),1fr));
+ gap:6px;
+ padding:5px 0 7px;
+ border:0;
+ background:transparent;
+}
+#game > .event.insurance-approved-card[data-insurance-picker][data-insurance-art="medical"]:not([data-medical-preview]) #eventData img { display:none; }
+#game > .event.insurance-approved-card[data-insurance-picker][data-insurance-art="medical"]:not([data-medical-preview]) #eventData .stat {
+ grid-column:auto;
+ flex-direction:column;
+ align-items:center;
+ justify-content:center;
+ text-align:center;
+}
+#game > .event.insurance-approved-card[data-insurance-picker][data-insurance-art="medical"]:not([data-medical-preview]) > .insurance-approved-back,
+#game > .event.insurance-approved-card[data-insurance-picker][data-insurance-art="medical"]:not([data-medical-preview]) #actions button:nth-child(n+3) {
+ position:relative;
+ inset:auto;
+ display:grid;
+ place-items:center;
+ box-sizing:border-box;
+ width:54%;
+ height:44px !important;
+ min-height:44px !important;
+ margin:10px auto 12px;
+ padding:0;
+ border:0;
+ background:#697443 !important;
+ color:#fff7df !important;
+ font:700 5.5cqw/1 WealthHand,serif;
+ border-radius:24px;
+}
+
+#game > .event.insurance-approved-card[data-insurance-picker][data-insurance-art="medical"]:not([data-medical-preview]) #actions button:nth-child(n+3) { width:61.36%; margin:3px auto 0; }
+#game > .event.insurance-approved-card[data-insurance-picker][data-insurance-art="medical"]:not([data-medical-preview]) #actions button:nth-child(n+3) :is(strong,span) { font:inherit; color:inherit; }
