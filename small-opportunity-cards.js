@@ -27,7 +27,7 @@ const SMALL_OPPORTUNITY_CARDS={
 
 // Complete approved card faces. Stages without a reviewed face use the existing renderer.
 const REVIEWED_OPPORTUNITIES={
- 'breakfast-pickup':{stages:'success pause closed'},
+ 'breakfast-pickup':{stages:'main success pause closed',action:'开办自提点',mainArt:'breakfast-pickup-paired.webp',pair:[[3.7,84.7,45.7,10.7],[51,84.7,45.5,10.7]]},
  'dog-walk':{stages:'main success pause closed',action:'开办服务',single:[18,87,64,10]},
  'apartment-coffee':{stages:'main success pause closed',action:'开设咖啡点',mainArt:'apartment-coffee-paired.webp',pair:[[3.7,85,45.7,10.4],[51,85,45.5,10.4]]},
  'parcel-pickup':{stages:'main success',action:'购置设备',single:[23,86,55,11]},
