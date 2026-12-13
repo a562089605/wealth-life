@@ -34,7 +34,7 @@ const REVIEWED_OPPORTUNITIES={
  'dryer-partnership':{stages:'main success',action:'确认合伙',mainArt:'dryer-partnership-paired.webp',pair:[[3.6,80.2,45.8,11.5],[51,80.2,45.7,11.5]]},
  'ice-cream-freezer':{stages:'main success',action:'买入并出租',mainArt:'ice-cream-freezer-paired.webp',pair:[[3.7,85,45.7,10.4],[51,85,45.5,10.4]]},
  'market-tents':{stages:'main success',action:'订购并出租',single:[5,88,90,10]},
- craft:{stages:'main success failure',action:'购机并试机',mainArt:'craft-paired.webp',chanceCell:[57.3,70.5,36,5.3],pair:[[7.1,88.8,42.2,7.7],[50.7,88.8,41.8,7.7]]},
+ craft:{stages:'main success failure',action:'购机并试机',resultButton:[27,86.3,46,10],mainArt:'craft-paired.webp',chanceCell:[57.3,70.5,36,5.3],pair:[[7.1,88.8,42.2,7.7],[50.7,88.8,41.8,7.7]]},
  resale:{stages:'main success',action:'确认出资',single:[20,86,60,12]},
  'bakery-bulk':{stages:'main success pause closed',action:'接下这条配送线',pair:[[5,91,52,7],[59,91,36,7]]},
  'swap-market':{floating:true,stages:'main success settlement pause closed',action:'开办集市',pair:[[8,88,44,10],[54,88,38,10]]},
