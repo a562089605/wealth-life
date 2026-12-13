@@ -511,9 +511,34 @@ body:has(#roomView:not([hidden])) .hobby-overlay.approved-skill-card {
 .cooking-sr {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);}
 .cooking-confirm .hobby-scene {display:none;}
 .cooking-confirm .hobby-content>button {margin:5px;}
-.cooking-result .hobby-scene {height:auto;aspect-ratio:auto;background:#fff2d7;}
-.cooking-result .hobby-scene img {display:block;width:100%;height:auto;position:static;transform:none;object-fit:contain;}
-.cooking-result .hobby-content {display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;color:#432718;}
+.hobby-overlay.cooking-result {
+ display:flex;
+ padding:max(8px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));
+ background:var(--cooking-room-art,none) center / cover no-repeat transparent;
+}
+.cooking-result .hobby-paper {
+ position:relative;
+ container-type:inline-size;
+ width:min(100%,400px,calc((100dvh - 24px) * .8));
+ min-height:0;
+ padding:0;
+ background:transparent;
+}
+.cooking-result .hobby-scene {aspect-ratio:1122 / 1402;background:transparent;}
+.cooking-result .hobby-scene img {display:block;width:100%;height:auto;position:static;transform:none;}
+.cooking-result .hobby-content {position:absolute;inset:0;padding:0;pointer-events:none;}
+.cooking-result .hobby-content .cooking-result-next {
+ position:absolute;left:26%;top:86.5%;width:48%;height:11%;
+ min-height:0;margin:0;padding:0;border:0;border-radius:999px;
+ background:transparent;pointer-events:auto;
+}
+.cooking-result-next:focus-visible {outline:2px solid #59622f;outline-offset:-2px;}
+.cooking-result-xp,.cooking-result-skill-xp {
+ position:absolute;top:76.5%;height:7%;display:grid;place-items:center;
+ border-radius:999px;color:#432718;font:700 4.3cqw WealthHand,sans-serif;
+}
+.cooking-result-xp {left:7%;width:39%;background:#e8dc9c;}
+.cooking-result-skill-xp {left:48%;width:46%;background:#ffdc92;}
 .cooking-shared-entry {
  display:block;margin:12px auto 16px;padding:10px 20px;border:1px solid #c99d66;
  border-radius:12px;background:#fbebce;color:#482e21;font:700 16px system-ui,sans-serif;

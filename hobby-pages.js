@@ -210,14 +210,25 @@
   },true,!quote.ok);
  }
  function cookingResult(receipt,back){
-  const ctx=panel('首次做成 · '+receipt.dish,cookingArt+receipt.recipe+'.webp',back);
+  const title='首次做成 · '+receipt.dish;
+  const ctx=panel(title,cookingArt+receipt.recipe+'.webp',back);
   const section=ctx.content.closest('.hobby-overlay');
   section.classList.add('cooking-result');
+  window.showRoomBehindPanel?.();
+  const roomArt=document.querySelector('#roomView:not([hidden]) .room-canvas > img');
+  if(roomArt)section.style.setProperty('--cooking-room-art','url("'+roomArt.src+'")');
   const art=section.querySelector('.hobby-scene img');
-  art.alt='首次做成 '+receipt.dish+'。恭喜解锁新菜谱！已加入我的菜谱。';
-  ctx.content.replaceChildren(node('p','厨艺 +'+receipt.xp+' XP'),
-   node('p',H.cookingSkillName(receipt.skill)+' +'+receipt.skillGain+' XP'));
-  ctx.button('继续',back,true).focus({preventScroll:true});
+  art.width=1122;
+  art.height=1402;
+  art.alt='';
+  const skill=H.cookingSkillName(receipt.skill);
+  ctx.content.replaceChildren(node('p','恭喜解锁新菜谱！厨艺 +'+receipt.xp+' XP，'+skill+' +'+receipt.skillGain+' XP。','cooking-sr'));
+  if(receipt.xp!==20)ctx.content.append(node('span','厨艺 +'+receipt.xp+' XP','cooking-result-xp'));
+  if(receipt.skillGain!==10)ctx.content.append(node('span',skill+' +'+receipt.skillGain+' XP','cooking-result-skill-xp'));
+  const next=ctx.button('',back);
+  next.setAttribute('aria-label','继续');
+  next.className='cooking-result-next';
+  next.focus({preventScroll:true});
  }
  function cookbook(back){
   const ctx=panel('我的菜谱',cookingArt+'detail.webp',back);
