@@ -46,10 +46,17 @@
   image.decode().then(()=>{
    if(!valid())return;
    const display=[
-    ['energy','−'+Math.abs(effects.energy)],
-    ['health','+'+effects.health]
+    ['category','兴趣生活卡'],['hobby','健身'],['title','一起去健身房'],
+    ['sender','联系人发来消息：'],['dialogue','“今天要不要一起去健身房？”'],
+    ['accept','好呀，一起去'],['decline','这次先不去了'],
+    ['cash','金钱 −'+money(Math.abs(effects.cash)).replace(/\.00$/,'')],
+    ['hours','自由时间 −'+effects.hours+'小时'],
+    ['energy','能量 −'+Math.abs(effects.energy)],
+    ['health','健康 +'+effects.health],
+    ['xp',effects.xp?'健身经验 +'+effects.xp+' XP':'健身经验 已满级'],
+    ['stress','压力 −'+Math.abs(effects.stress)],
+    ['intimacy','亲密度 +'+effects.intimacy]
    ];
-   if(effects.xp!==10)display.push(['xp',effects.xp?'+'+effects.xp+' XP':'已满级']);
    for(const [kind,value] of display){
     const amount=el('span',value,'interest-invite-value is-'+kind);
     amount.setAttribute('aria-hidden','true');
