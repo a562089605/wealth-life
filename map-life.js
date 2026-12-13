@@ -55,7 +55,9 @@
     books: {file:'books-crayon-card.webp', bounds:[[59,895,900,177],[59,1088,900,181],[59,1287,900,181]]},
     photo: {file:'photo-card.webp', bounds:[[26,975,970,161],[26,1153,970,158],[26,1332,970,148]]},
     selected: {file:'selected-card.webp', bounds:[[56,1198,910,221]]},
-    email: {file:'email-card.webp', bounds:[[60,1113,900,195],[60,1331,900,151]]}
+    email: {file:'email-card.webp', bounds:[[60,1113,900,195],[60,1331,900,151]]},
+    reader: {file:'reader-contact-card.webp', size:[1093,1439], bounds:[[25,966,1040,431]]},
+    volunteer: {file:'volunteer-contact-card.webp', size:[1039,1514], bounds:[[23,966,990,509]]}
   };
   const pick = items => items[Math.floor(Math.random() * items.length)];
   const people = () => (state.people || []).filter(person => person && person.id != null);
@@ -196,26 +198,30 @@
     if (notice) showNotice(notice);
   }
 
-  function loadFullCard(stage, entry, options) {
-    const {file, bounds} = fullCards[stage];
+  function paintFullCard({file, bounds, size:[imageWidth,imageHeight]=[1024,1536]}, list, options, alt, {date=false, story=''}={}){
     const data = $('eventData');
-    const list = data.querySelector('.map-life-story-options');
-    const buttons = list ? [...list.children].slice(0, bounds.length) : [];
+    const buttons = list ? [...list.children].slice(0,bounds.length) : [];
     if (buttons.length !== bounds.length) return;
     const picture = document.createElement('img');
-    picture.alt = entry.title + '。' + entry.body;
-    picture.width = 1024;
-    picture.height = 1536;
+    picture.alt = alt;
+    picture.width = imageWidth;
+    picture.height = imageHeight;
     picture.onload = () => {
       if (!list.isConnected || buttons.some(button => button.parentElement !== list)) return;
       const frame = document.createElement('div');
       frame.className = 'map-life-full-card';
       frame.append(picture);
-      if (stage === 'books' && state.month !== 0) {
-        const date = document.createElement('span');
-        date.className = 'map-life-books-date';
-        date.textContent = $('eventMonth').textContent;
-        frame.append(date);
+      if (date) {
+        const label = document.createElement('span');
+        label.className = 'map-life-books-date';
+        label.textContent = $('eventMonth').textContent;
+        frame.append(label);
+      }
+      if (story) {
+        const label = document.createElement('p');
+        label.className = 'map-life-work-contact-story';
+        label.textContent = story;
+        frame.append(label);
       }
       bounds.forEach(([left, top, width, height], index) => {
         const button = buttons[index];
@@ -225,8 +231,8 @@
         if (effects.length) button.setAttribute('aria-description', effects.map(effect => effect.text).join(' · '));
         button.replaceChildren();
         Object.assign(button.style, {
-          left:left / 1024 * 100 + '%', top:top / 1536 * 100 + '%',
-          width:width / 1024 * 100 + '%', height:height / 1536 * 100 + '%'
+          left:left / imageWidth * 100 + '%', top:top / imageHeight * 100 + '%',
+          width:width / imageWidth * 100 + '%', height:height / imageHeight * 100 + '%'
         });
         frame.append(button);
       });
@@ -235,6 +241,23 @@
     };
     picture.src = 'assets/map-life/' + file;
   }
+
+  function loadFullCard(stage, entry, options) {
+    paintFullCard(fullCards[stage], $('eventData').querySelector('.map-life-story-options'),
+      options, entry.title + '。' + entry.body, {date:stage === 'books' && state.month !== 0});
+  }
+
+  window.showWorkContactArt = function(role,text){
+    const list=$('actions');
+    const options=[...list.children].map((button,index)=>({
+      q:{label:button.textContent.trim()},effects:index===0?[{text:'花费 $0.00 · 初始亲密度 35'}]:[]
+    }));
+    if(options.length!==2)return;
+    paintFullCard({
+      file:role==='同事'?'new-coworker-card.webp':'new-supervisor-card.webp',
+      size:[1039,1514],bounds:[[24,950,990,362],[24,1330,990,150]]
+    },list,options,'认识新的'+role,{story:text});
+  };
 
   const dailyArt = 'assets/map-life-daily-20261208/';
   const dailyIcons = {

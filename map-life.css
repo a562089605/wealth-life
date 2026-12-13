@@ -224,3 +224,16 @@
 }
 #game > .event .map-life-daily .map-life-confirmed-effects span {gap:2px;white-space:nowrap}
 #game > .event .map-life-daily .map-life-confirmed-effects img {width:12px;height:12px}
+
+.map-life-work-contact-story {
+ position:absolute;
+ inset:52.6% 6% auto;
+ min-height:8%;
+ display:grid;
+ place-content:center;
+ margin:0;
+ color:#24472b;
+ font:700 4.3cqw/1.22 WealthHand,system-ui,sans-serif;
+ text-align:center;
+ overflow-wrap:anywhere;
+}
