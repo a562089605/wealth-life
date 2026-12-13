@@ -158,6 +158,26 @@
   return parts;
  }
 
+ function illustrateApprovedNova(data){
+  data.closest('.event').classList.add('finance-original','finance-approved-tall');
+  const frame=document.createElement('div');
+  frame.className='stock-nova-approved';
+  const art=document.createElement('img');
+  art.className='finance-original-art';
+  art.src='assets/finance/stock-buy-20261209/nova-approved.webp';
+  art.alt='';
+  art.width=1038;
+  art.height=1515;
+  frame.append(art,data.querySelector('.stock-chart'));
+  data.querySelectorAll(':scope > .stat').forEach((row,index)=>{
+   row.classList.add('stock-nova-value','stock-nova-value-'+index);
+   frame.append(row);
+  });
+  data.replaceChildren(frame);
+  data.style.display='block';
+  return frame;
+ }
+
  function illustrateBuy(data,item){
   const header=data.querySelector('.stock-header');
   header.classList.add('stock-buy-art');
@@ -232,13 +252,15 @@
   },true,!all],[mode==='buy'?'返回股票品种':'返回持仓',back,false],
    ...(mode==='buy'?[['取消',finish,false],['定投设置',()=>openInvestSettings(item.id,reopen),false]]:[])],back,item,true,item.kind,mode==='sell'?'reduce':mode);
   if(!data||all)return;
-  if(artwork)illustrateBuy(data,item);
+  const nova=artwork&&item.id==='nova';
+  const formTarget=nova?illustrateApprovedNova(data):data;
+  if(artwork&&!nova)illustrateBuy(data,item);
   const form=document.createElement('div');
   form.className='stock-form';
   form.innerHTML='<label for="stockTradeAmount">'+(selling?'本次卖出'+shareLabel:'本次投入金额')+'</label>'+
    '<input id="stockTradeAmount" type="number" inputmode="decimal" min="'+(selling?'0.000001':'0.01')+
    '" step="'+(selling?'0.000001':'0.01')+'"><p role="status"></p>';
-  data.append(form);
+  formTarget.append(form);
   input=form.querySelector('input');
   estimate=form.querySelector('p');
   input.value=selling?(p.shares>1?1:Math.floor(p.shares*500000)/1000000).toFixed(6):Math.max(0,Math.min(adding?100:200,state.cash)).toFixed(2);
