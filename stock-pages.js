@@ -45,7 +45,7 @@
   window.modalReturn=back;
   const data=$('eventData');
   if(kind==='基金'){
-   window.FundPages.decorateManagement(item,stage);
+   if(item)window.FundPages.decorateManagement(item,stage);
    data.style.display='grid';
    return data;
   }
@@ -128,30 +128,22 @@
    p.item.name+' · 持有 '+formatShares(p.item,p.shares),()=>showPosition(p.item,market,reopen),false
   ]),['返回'+kind+'品种',market,true]],market,undefined,false,kind);
   if(!data)return;
-  if(kind==='股票'){
-   illustrateStockHoldings(data,held);
-   return;
-  }
-  const buttons=[...$('actions').children];
-  held.forEach((p,index)=>{
-   const note=document.createElement('small');
-   note.textContent='当前价格 '+priceText(quoteFor(p.item.id).price)+' · 市值 '+priceText(p.value)+
-    ' · 成本 '+priceText(p.cost)+' · 浮动盈亏 '+priceText(p.profit);
-   buttons[index].append(note);
-  });
+  illustrateHoldings(data,held,kind);
  }
 
- function holdingsArt(part,width,height){
+ function holdingsArt(part,width,height,fund=false){
   const image=document.createElement('img');
   image.className='finance-original-art';
-  image.src=stockCardAssets+'holdings-'+part+'.webp';
+  const directory=fund?'assets/finance/fund-approved/':stockCardAssets;
+  image.src=directory+'holdings-'+part+'.webp';
   image.alt='';
   image.width=width;
   image.height=height;
   return image;
  }
 
- function illustrateStockHoldings(data,held){
+ function illustrateHoldings(data,held,kind){
+  const fund=kind==='基金';
   data.closest('.event').classList.add('finance-original');
   const positionButtons=[...$('actions').children];
   const marketButton=positionButtons.pop();
@@ -160,7 +152,7 @@
   const totals=document.createElement('div');
   totals.className='stock-holdings-totals';
   totals.append(...data.querySelectorAll(':scope > .stat'));
-  heading.append(holdingsArt('header',1024,685),totals);
+  heading.append(holdingsArt('header',1024,685,fund),totals);
   data.replaceChildren(heading);
 
   held.forEach((holding,index)=>{
@@ -196,14 +188,14 @@
   if(!held.length){
    const empty=document.createElement('p');
    empty.className='stock-holdings-empty';
-   empty.textContent='暂无股票持仓。';
+   empty.textContent='暂无'+kind+'持仓。';
    data.append(empty);
   }
 
   const footer=document.createElement('div');
   footer.className='stock-holdings-footer';
   marketButton.className='stock-holdings-market-link';
-  footer.append(holdingsArt('footer',1024,209),marketButton);
+  footer.append(holdingsArt('footer',1024,209,fund),marketButton);
   data.append(footer);
   data.style.display='block';
  }
@@ -442,13 +434,13 @@
  }
 
  function receiptChart(item){
-  const {prices}=stockHistory(item);
+  const prices=item.kind==='基金'?quoteFor(item.id).history.slice(-12):stockHistory(item).prices;
   const quotes=prices.map(entry=>entry.price);
   const low=Math.min(...quotes),high=Math.max(...quotes);
   const padding=Math.max((high-low)*.15,Math.abs(high)*.015,.01);
   const bottom=Math.max(0,low-padding),top=high+padding;
   const y=price=>119-96*(price-bottom)/(top-bottom);
-  const x=index=>12+435*index/(quotes.length-1);
+  const x=index=>12+435*index/Math.max(1,quotes.length-1);
   const points=quotes.map((price,index)=>x(index).toFixed(1)+','+y(price).toFixed(1));
   const ticks=[top,(top+bottom)/2,bottom];
   return `<div class="stock-receipt-chart">
@@ -456,7 +448,7 @@
      ${ticks.map(price=>`<path class="stock-receipt-grid" d="M12 ${y(price)}H447"/>
        <text x="616" y="${y(price)}" dominant-baseline="central" text-anchor="end">${priceText(price)}</text>`).join('')}
      <polyline points="${points.join(' ')}"/>
-     <circle cx="447" cy="${y(quotes.at(-1))}" r="6"/>
+     <circle cx="${x(quotes.length-1)}" cy="${y(quotes.at(-1))}" r="6"/>
    </svg>
   </div>`;
  }
