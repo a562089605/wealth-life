@@ -291,6 +291,6 @@ body.town-map:has(#game > .event-active[data-town-opportunity]) #wlHeader {
  clip-path: inset(.75% 1.15% .8% round 6% / 4%);
 }
 
-.reviewed-floating-card:has(> img[src$="/pet-photos-paired.webp"]):not(.reviewed-image-unavailable) {
+.reviewed-floating-card:has(> img:is([src$="/pet-photos-paired.webp"], [src$="/freelance-paired.webp"])):not(.reviewed-image-unavailable) {
  clip-path: inset(0 round 1%);
 }
