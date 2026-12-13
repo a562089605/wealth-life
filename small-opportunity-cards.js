@@ -39,7 +39,7 @@ const REVIEWED_OPPORTUNITIES={
  'bakery-bulk':{stages:'main success pause closed',action:'接下这条配送线',pair:[[5,91,52,7],[59,91,36,7]]},
  'swap-market':{floating:true,stages:'main success settlement pause closed',action:'开办集市',pair:[[8,88,44,10],[54,88,38,10]]},
  photo:{stages:'main success failure pause closed',action:'确认参与',resultButton:[25,86,50,10.5],mainArt:'photo-paired.webp',chanceCell:[54.2,61.4,38,5],pair:[[9.5,89.8,40.1,7.2],[51.3,89.8,39.4,7.2]]},
- editing:{stages:'main success failure pause closed',action:'买软件并试剪',pair:[[18,82,64,10],[30,92,40,6]]},
+ editing:{stages:'main success failure pause closed',action:'买软件并试剪',mainArt:'editing-paired.webp',chanceCell:[55.7,58.4,39,5.2],pair:[[9.4,88.4,40.5,8.4],[51.7,88.4,39,8.4]]},
  'pet-photos':{stages:'main success',action:'去帮忙布置',mainArt:'pet-photos-paired.webp',pair:[[4.4,88.6,45.3,9.2],[50.7,88.6,44.8,9.2]]},
  freelance:{stages:'main success',action:'接下整理',mainArt:'freelance-paired.webp',pair:[[3.5,85,46,10.7],[51,85,45.5,10.7]]},
  tutor:{stages:'main success failure',action:'筹办辅导课',resultButton:[28,89,44,9],mainArt:'tutor-paired.webp',chanceCell:[50.8,63.4,40,5.9],pair:[[7,88.8,42.5,8],[50.7,88.8,42.1,8]]},
