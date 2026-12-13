@@ -182,67 +182,107 @@
  pointer-events:none;
 }
 
-.stock-approved-buy { position:relative; --quote:32.2%; --chart:39%; --holdings:49%; --input:72.3%; --preview:77.1%; }
-.stock-approved-nova { --quote:31.2%; --chart:38.4%; --holdings:49.2%; --input:72.3%; --preview:77.1%; }
-#game > .event.finance-original:has(.stock-approved-buy) #eventMonth {
- inset:2.4% 16% auto auto;
- width:26%;
- height:3.4%;
- border-radius:8px;
- background:#ffe8b3 url("./assets/finance/paper.webp") center;
- font-size:3.65cqw;
+/* Illustrated buy cards use the artwork only for the scene. */
+#game > .event.event-active:has(.stock-buy-art) {
+  background: #fff0cf url("./assets/finance/paper.webp") center / cover !important;
+  padding: 12px !important;
+  border: 2px solid #b68342 !important;
+  border-radius: 16px !important;
 }
-#game > .event.finance-original:has(.stock-approved-buy) #eventClose { inset:1.5% 4% auto auto; width:9%; height:6%; }
-#game > .event.finance-original:has(.stock-approved-buy) #eventDesc:not(:empty) {
- position:absolute;top:79.5%;left:10%;width:80%;z-index:2;
- display:block;background:#fff0ca;color:#643622;text-align:center;
+#game > .event.event-active:has(.stock-buy-art) :is(#eventType, #eventMonth, #eventClose) {
+  color: #22442c;
+  background: transparent !important;
+  box-shadow: none;
 }
-.stock-approved-buy .stock-chart {
- position:absolute;left:27%;top:var(--chart);width:46%;height:8%;
- box-sizing:border-box;padding:0;border:0;border-radius:0;text-align:center;
- background:#ffedc4 url("./assets/finance/paper.webp") center;
+.event:has(.stock-buy-art) #eventMonth { margin-right: 36px; }
+.event:has(.stock-buy-art) #eventTitle {
+  padding: 0 26% 0 0;
+  font-size: clamp(1.45rem, 6vw, 2rem);
 }
-.event:has(.stock-approved-buy) .stock-chart .wl-chart { height:73%; display:block; }
-.stock-approved-buy .stock-chart small { display:block;white-space:nowrap;font:3cqw/1 WealthHand,serif; }
-.stock-approved-value {
- position:absolute;right:7%;left:62%;
- height:3%;display:flex;justify-content:flex-end;align-items:center;
- background:#ffedc4 url("./assets/finance/paper.webp") center;
- color:#20462c;font:700 3.65cqw/1 system-ui,sans-serif;white-space:nowrap;
+.event:has(.stock-buy-art) #eventData {
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
 }
-.stock-approved-value-0,.stock-approved-value-3 { top:calc(var(--quote) - .35%);height:4.05%;background:#ecedb7; }
-.stock-approved-value-0 { left:27%;right:48%;justify-content:flex-start;font-size:4.5cqw; }
-.stock-approved-value-3 { left:75%;right:7%; }
-.stock-approved-value-1 { top:var(--holdings); }
-.stock-approved-value-2 { top:calc(var(--holdings) + 3.3%); }
-.stock-approved-value-4 { top:calc(var(--holdings) + 6.6%); }
-.stock-approved-value-5 { top:calc(var(--holdings) + 9.9%); }
-.stock-approved-value-6 { top:calc(var(--holdings) + 13.2%); }
-.stock-approved-buy .stock-form { display:contents; }
-.stock-approved-buy .stock-form label { position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden; }
-.stock-approved-buy .stock-form input {
- position:absolute;left:25%;width:50%;top:var(--input);height:4.7%;min-height:0;
- box-sizing:border-box;padding:0;background:#fff3c8;border:1px solid #ba8c49;border-radius:9px;
- color:#20462c;font:700 4.8cqw/1 system-ui,sans-serif;
+.stock-buy-illustration {
+  width: 100%;
+  aspect-ratio: 3.65;
+  background-size: 111% auto;
+  background-position: center 15.5%;
+  border-radius: 8px;
 }
-.stock-approved-buy .stock-form p {
- position:absolute;left:15%;width:70%;top:var(--preview);height:5.8%;margin:0;
- overflow:auto;scrollbar-width:thin;background:#ffedc4 url("./assets/finance/paper.webp") center;
- color:#20462c;font:3.25cqw/1.25 system-ui,sans-serif;
+.stock-buy-quotes {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1.12fr 1fr;
 }
-#game > .event.finance-original:has(.stock-approved-buy) #actions > button { color:transparent !important; }
-#game > .event.finance-original:has(.stock-approved-buy) #actions > button:nth-child(1) { inset:82.8% 6% auto; width:88%;height:7.5%; }
-#game > .event.finance-original:has(.stock-approved-buy) #actions > button:nth-child(1):disabled { backdrop-filter:grayscale(.85);border-radius:999px; }
-#game > .event.finance-original:has(.stock-approved-buy) #actions > button:nth-child(2) { inset:91.5% auto auto 5%;width:44%;height:6.5%; }
-#game > .event.finance-original:has(.stock-approved-buy) #actions > button:nth-child(3) { inset:91.5% 5% auto auto;width:44%;height:6.5%; }
-
-#game > .event.finance-original:has(.stock-approved-buy) #actions > button:nth-child(4) {
-  inset: 2.1% auto auto 25%;
-  width: 32%;
-  height: 4.1%;
-  background: #fff2cc !important;
+.event:has(.stock-buy-art) #eventData .stat {
+  display: flex;
+  gap: 4px;
+  align-items: baseline;
+  justify-content: space-between;
+  padding: 3px 7px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+.stock-buy-quotes .stat + .stat { border-left: 1px solid #bc8e46 !important; }
+.event:has(.stock-buy-art) #eventData .label {
+  color: inherit;
+  font: 1rem/1.2 WealthHand, serif;
+}
+.event:has(.stock-buy-art) #eventData .value {
+  color: inherit;
+  font-size: 0.95rem;
+  font-weight: 750;
+}
+.stock-buy-holdings, .stock-buy-art .stock-chart {
+  border: 1px solid #bc8e46;
+  border-radius: 9px;
+  background: transparent;
+}
+.event:has(.stock-buy-art) .stock-buy-holdings .stat + .stat {
+  border-top: 1px solid #bc8e4680 !important;
+}
+.stock-buy-art .stock-chart { text-align: center; }
+.event:has(.stock-buy-art) .stock-chart .wl-chart { height: 39px; }
+.event:has(.stock-buy-art) .stock-form {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.event:has(.stock-buy-art) .stock-form label {
+  font: 1.25rem/1.3 WealthHand, serif;
+}
+.event:has(.stock-buy-art) #stockTradeAmount {
+  min-height: 34px;
+  padding: 3px;
+  background: transparent;
+  border: 1px solid #bc8e46;
+  color: #22442c;
+  font-weight: 750;
+}
+.event:has(.stock-buy-art) #actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#game > .event.event-active:has(.stock-buy-art) #actions button {
   color: #22442c !important;
-  border: 1px solid #b68342;
-  border-radius: 999px;
-  font-size: 3.5cqw;
+  border: 1px solid #bc8e46;
+  background: transparent !important;
+  box-shadow: none;
+  font-family: WealthHand, serif;
+  padding: 4px;
+  min-height: 44px !important;
+}
+.event:has(.stock-buy-art) #actions button.primary {
+  grid-column: 1 / -1;
+  font-size: 1.35rem;
+}
+#game > .event.event-active:has(.stock-buy-art) #actions button:nth-child(4) {
+  position: absolute;
+  right: 12px;
+  /* The title and settings share the row below the date. */
+  top: 43px;
+  width: 25%;
+  border: 0;
+  z-index: 2;
+  font-size: 1rem;
 }

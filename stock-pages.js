@@ -158,27 +158,24 @@
   return parts;
  }
 
- function illustrateBuy(data,item,rows){
-  const card=data.closest('.event');
-  card.classList.add('finance-original','finance-approved-tall');
-  const frame=document.createElement('div');
-  frame.className='stock-approved-buy'+(item.id==='nova'?' stock-approved-nova':'');
-  const art=document.createElement('img');
-  art.className='finance-original-art';
-  art.src='assets/finance/stock-buy-20261209/'+item.id+'.png';
-  art.alt='';
-  art.width=1024;
-  art.height=1536;
-  const chart=data.querySelector('.stock-chart');
-  frame.append(art,chart);
-  const values=data.querySelectorAll(':scope > .stat .value');
-  values.forEach((value,index)=>{
-   value.className='stock-approved-value stock-approved-value-'+index;
-   value.setAttribute('aria-label',rows[index][0]+' '+value.textContent);
-   frame.append(value);
-  });
-  data.replaceChildren(frame);
-  data.style.display='block';
+ function illustrateBuy(data,item){
+  const header=data.querySelector('.stock-header');
+  header.classList.add('stock-buy-art');
+  const art=document.createElement('div');
+  art.className='stock-buy-illustration';
+  art.style.backgroundImage='url("assets/finance/stock-buy-20261209/'+item.id+'.png")';
+  header.querySelector('.stock-icon').replaceWith(art);
+
+  const rows=[...data.querySelectorAll(':scope > .stat')];
+  const quotes=document.createElement('div');
+  quotes.className='stock-buy-quotes';
+  quotes.append(rows[0],rows[3]);
+  art.after(quotes);
+
+  const holdings=document.createElement('div');
+  holdings.className='stock-buy-holdings';
+  holdings.append(rows[1],rows[2],...rows.slice(4));
+  data.append(holdings);
  }
 
  function trade(item,market,holdings,mode){
@@ -235,13 +232,13 @@
   },true,!all],[mode==='buy'?'返回股票品种':'返回持仓',back,false],
    ...(mode==='buy'?[['取消',finish,false],['定投设置',()=>openInvestSettings(item.id,reopen),false]]:[])],back,item,true,item.kind,mode==='sell'?'reduce':mode);
   if(!data||all)return;
-  if(artwork)illustrateBuy(data,item,rows);
+  if(artwork)illustrateBuy(data,item);
   const form=document.createElement('div');
   form.className='stock-form';
   form.innerHTML='<label for="stockTradeAmount">'+(selling?'本次卖出'+shareLabel:'本次投入金额')+'</label>'+
    '<input id="stockTradeAmount" type="number" inputmode="decimal" min="'+(selling?'0.000001':'0.01')+
    '" step="'+(selling?'0.000001':'0.01')+'"><p role="status"></p>';
-  (data.querySelector('.stock-approved-buy')||data).append(form);
+  data.append(form);
   input=form.querySelector('input');
   estimate=form.querySelector('p');
   input.value=selling?(p.shares>1?1:Math.floor(p.shares*500000)/1000000).toFixed(6):Math.max(0,Math.min(adding?100:200,state.cash)).toFixed(2);
