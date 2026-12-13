@@ -45,7 +45,7 @@ const REVIEWED_OPPORTUNITIES={
  tutor:{stages:'main success failure',action:'筹办辅导课',pair:[[6,88,44,10],[52,88,42,10]]},
  repair:{stages:'main success failure',action:'收购并转卖',mainArt:'repair-paired.webp',chanceCell:[51.7,66,40,4.5],pair:[[6.7,82.6,43.5,9.8],[50.6,82.6,42.7,9.8]]},
  'market-research':{stages:'main success failure',action:'去试玩',resultButton:[27,87,46,10],mainArt:'market-research-paired.webp',chanceCell:[52,72.2,41,4.85],pair:[[8,89.3,41.4,8.1],[50.6,89.3,41.7,8.1]]},
- design:{stages:'main success failure',action:'提交海报样稿',mainArt:'design-paired.webp',chanceCell:[54.2,72.3,39,4.5],pair:[[7.5,88.3,45,7.8],[53.6,88.3,39.2,7.8]]},
+ design:{stages:'main success failure',action:'提交海报样稿',resultButton:[27,87.5,46,10],mainArt:'design-paired.webp',chanceCell:[54.2,72.3,39,4.5],pair:[[7.5,88.3,45,7.8],[53.6,88.3,39.2,7.8]]},
  sound:{stages:'main success failure',action:'确认出资',pair:[[6,88,44,10],[53,88,41,10]]},
  'weekend-coffee':{stages:'main success failure',action:'出摊卖咖啡',pair:[[7,86,50,12],[58,86,35,12]]},
  garden:{stages:'main success failure',action:'接下换季工作',pair:[[6,87,51,11],[59,87,35,11]]}
