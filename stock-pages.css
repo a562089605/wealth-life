@@ -291,14 +291,12 @@
 .stock-nova-approved {
   position: relative;
   color: #173e26;
-  --stock-paper: linear-gradient(#ffcc7863, #ffcc7863),
-    #ffe6bc url("./assets/finance/paper.webp") center / 100% 100% no-repeat;
 }
 #game > .event.finance-original:has(.stock-nova-approved) #eventMonth {
   inset: 1.9% auto auto 53%;
   width: 30%;
   height: 3.1%;
-  background: #ffe6bc url("./assets/finance/paper.webp") center / 100% 100%;
+  background: transparent;
   color: #173e26;
   font-size: 4cqw;
 }
@@ -315,9 +313,8 @@
   padding: 0;
   border: 0;
   border-radius: 0;
-  background: var(--stock-paper);
+  background: transparent;
   text-align: center;
-  box-shadow: 0 0 7px 2px #ffe6bc;
 }
 .event:has(.stock-nova-approved) .stock-chart .wl-chart { height: 65%; display: block; }
 .stock-nova-approved .stock-chart small {
@@ -337,8 +334,7 @@
   padding: 0;
   border: 0;
   border-radius: 0;
-  background: var(--stock-paper);
-  box-shadow: 0 0 6px 1px #ffe6bc;
+  background: transparent;
 }
 .stock-nova-approved :is(.stock-nova-value .label, .stock-form label) {
   position: absolute;
@@ -349,7 +345,7 @@
 }
 .stock-nova-approved .stock-nova-value .value {
   color: #173e26;
-  font: 750 3.55cqw/1 system-ui,sans-serif;
+  font: 750 3.85cqw/1 system-ui,sans-serif;
   white-space: nowrap;
 }
 .stock-nova-approved .stock-nova-value-0 {
@@ -376,7 +372,7 @@
   border: 0;
   border-radius: 0;
   color: inherit;
-  background: var(--stock-paper);
+  background: transparent;
   font: 750 4.6cqw/1 system-ui,sans-serif;
   appearance: textfield;
 }
@@ -384,13 +380,12 @@
 .stock-nova-approved #stockTradeAmount:focus-visible { outline: 2px solid #56672e; }
 .stock-nova-approved .stock-form p {
   position: absolute;
-  inset: 71.85% 24% auto;
+  inset: 72% 15% auto;
   height: 5.45%;
   padding: 0;
   overflow: auto;
   margin: 0;
-  background: var(--stock-paper);
-  box-shadow: 0 0 7px 2px #ffe6bc;
+  background: transparent;
   font: 3.25cqw/1.15 system-ui,sans-serif;
   text-align: center;
 }
@@ -410,6 +405,6 @@
   display: block;
   margin: 0;
   color: #643622;
-  background: #ffedc9;
+  background: transparent;
   text-align: center;
 }

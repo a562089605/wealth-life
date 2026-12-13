@@ -164,7 +164,7 @@
   frame.className='stock-nova-approved';
   const art=document.createElement('img');
   art.className='finance-original-art';
-  art.src='assets/finance/stock-buy-20261209/nova-approved.webp';
+  art.src='assets/finance/stock-buy-20261209/nova-approved.webp?v=20261213-clean-paper1';
   art.alt='';
   art.width=1038;
   art.height=1515;
