@@ -40,7 +40,7 @@ const REVIEWED_OPPORTUNITIES={
  'swap-market':{floating:true,stages:'main success settlement pause closed',action:'开办集市',pair:[[8,88,44,10],[54,88,38,10]]},
  photo:{stages:'main success failure pause closed',action:'确认参与',pair:[[8,88,42,10],[51,88,43,10]]},
  editing:{stages:'main success failure pause closed',action:'买软件并试剪',pair:[[18,82,64,10],[30,92,40,6]]},
- 'pet-photos':{stages:'main success',action:'去帮忙布置',pair:[[5,87,44,10],[50,87,45,10]]},
+ 'pet-photos':{stages:'main success',action:'去帮忙布置',mainArt:'pet-photos-paired.webp',pair:[[4.4,88.6,45.3,9.2],[50.7,88.6,44.8,9.2]]},
  freelance:{stages:'main success',action:'接下整理',pair:[[6,85,46,12],[55,85,40,12]]},
  tutor:{stages:'main success failure',action:'筹办辅导课',pair:[[6,88,44,10],[52,88,42,10]]},
  repair:{stages:'main success failure',action:'收购并转卖',pair:[[7,87,47,10],[55,87,39,10]]},
