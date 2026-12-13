@@ -37,10 +37,10 @@
   const followup=r.status==='pending'&&index===cards[r.kind]?.followup?.choice;
   if(followup&&!r.lockedOutcome)return fail('stale');
   const next=followup?(r.lockedOutcome.effects||{}):{},requiredCash=effects.cash+(next.cash||0),requiredEnergy=effects.energy+(next.energy||0);
-  if(!Number.isFinite(s.cash)||s.cash+requiredCash<0)return fail('funds');
+  if(!Number.isFinite(s.cash)||(requiredCash<0&&s.cash+requiredCash<0))return fail('funds');
   if(!Number.isFinite(opts.free)||opts.free<0||!Number.isFinite(opts.reserve??0))return fail('time');
   const available=Math.max(0,opts.free-Math.max(0,opts.reserve||0));
-  if(q.workout&&effects.hours>available)return fail('time');
+  if(r.hobby==='fitness'&&effects.hours>available)return fail('time');
   if(!Number.isFinite(s.energy)||s.energy+requiredEnergy<0)return fail('energy');
   effects.xp=Math.min(effects.xp,Math.max(0,800-H.xp(s,r.hobby)));
   return {ok:true,label:q.label,effects,followup,available};
