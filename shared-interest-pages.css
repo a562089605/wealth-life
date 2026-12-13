@@ -325,18 +325,18 @@
   font:700 var(--invite-size,5cqw)/1.08 "Noto Sans SC","Noto Sans CJK SC","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
   white-space:nowrap;
 }
-.interest-invite-value.is-category {inset:31.65% 59.5% 64.6% 15.5%;--invite-paper:#bbf7dc;--invite-size:4.8cqw}
+.interest-invite-value.is-category {inset:31.65% 59.5% 64.6% 15.5%;--invite-paper:#bbf7dc;--invite-size:4.5cqw}
 .interest-invite-value.is-hobby {inset:31.65% 19.9% 64.45% 62%;--invite-paper:#f7b0ae;--invite-size:5.1cqw}
 .interest-invite-value.is-title {inset:37.2% 15.9% 55.4% 17.2%;--invite-paper:#fff17f;--invite-size:9.2cqw}
 .interest-invite-value.is-sender {inset:45.05% 28% 51.65% 27%;--invite-size:4.8cqw}
-.interest-invite-value.is-dialogue {inset:48.45% 17.6% 47.35% 17.6%;--invite-size:4.85cqw}
-.interest-invite-value.is-accept {inset:54.55% 27% 40.8% 35.7%;--invite-paper:#fff27d;--invite-size:6cqw}
+.interest-invite-value.is-dialogue {inset:48.45% 17.6% 47.35% 17.6%;--invite-size:4.42cqw}
+.interest-invite-value.is-accept {inset:54.55% 27% 40.8% 35.7%;--invite-paper:#fff27d;--invite-size:5.8cqw}
 .interest-invite-value.is-decline {inset:90.1% 19.4% 4.9% 38.2%;--invite-paper:#aff9e3;--invite-size:6.15cqw}
 .interest-invite-value.is-cash {inset:60.9% 53.7% 34.65% 18.8%}
-.interest-invite-value.is-hours {inset:60.9% 4.9% 34.65% 62%;--invite-size:4.6cqw}
+.interest-invite-value.is-hours {inset:60.9% 4.9% 34.65% 62%;--invite-size:4.15cqw}
 .interest-invite-value.is-energy {inset:67% 53.5% 28.1% 19%;--invite-paper:#fff3d9}
-.interest-invite-value.is-xp {inset:67% 4.7% 28.1% 61.8%;--invite-size:4.65cqw}
+.interest-invite-value.is-xp {inset:67% 4.7% 28.1% 61.8%;--invite-size:4.25cqw}
 .interest-invite-value.is-health {inset:73.5% 53.5% 21.9% 18.8%}
 .interest-invite-value.is-stress {inset:73.5% 15% 21.9% 63.4%;--invite-size:5.3cqw}
-.interest-invite-value.is-intimacy {inset:80.55% 27.2% 13.65% 46.2%;--invite-size:5.7cqw}
+.interest-invite-value.is-intimacy {inset:80.55% 27.2% 13.65% 46.2%;--invite-size:5.5cqw}
 .interest-invite-approved .interest-option:empty {display:none}
