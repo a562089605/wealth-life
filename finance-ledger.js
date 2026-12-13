@@ -5,7 +5,7 @@ const FinanceLedger = (() => {
   sharedIncome:'合租事件收入',familyIncome:'家庭事件收入',housingDepositRefund:'退回住房押金',
   emergencyWithdrawal:'应急金转回',dreamSavingsWithdrawal:'梦想专款转回现金',retirementWithdrawal:'退休账户提款',incomeProtectionClaim:'收入保障赔款',loanDisbursement:'贷款到账',
   opportunityIncome:'机会收入',tuitionReversal:'学费退款',dividend:'ETF分红',bondInterest:'债券票息',
-  bondMaturity:'债券到期还本',socialIncome:'关系活动收入',assetSale:'出售资产净到账',
+  fastProjectPrincipal:'园区设备融资到期返本',bondMaturity:'债券到期还本',socialIncome:'关系活动收入',assetSale:'出售资产净到账',
   ownerHomeSale:'出售自住房净到账',cafeDividend:'门店分红',cafeEquitySale:'门店股份出售',
   cafeEquityRefund:'门店股份退款',relationshipReward:'关系事件收入',lifeReward:'摄影展奖金',bonus:'奖金或项目收入',
   cdPrincipal:'定期存款到期还本',cdInterest:'定期存款到期利息',

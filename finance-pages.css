@@ -3131,3 +3131,60 @@
  border:2px solid #aa803f !important;border-radius:999px !important;
  font:700 20px/1.15 WealthHand,serif !important;
 }
+
+.fast-project-art {
+  position: relative;
+  container-type: inline-size;
+  width: min(100%, 420px);
+  margin: 0 auto;
+  color: #364426;
+}
+.fast-project-art > img { display: block; width: 100%; height: auto; border-radius: 12px; }
+.fast-project-cell {
+  position: absolute;
+  inset-inline: 56% 5%;
+  height: 3.65%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  font: 700 clamp(8px, 3.3cqw, 14px)/1.05 system-ui, sans-serif;
+  white-space: nowrap;
+}
+.fast-project-cell.replace { background: #faf0d8; }
+.fast-project-cell.full { inset-inline: 6% 5%; }
+.fast-project-controls {
+  position: absolute;
+  inset: 87.6% 5% 4%;
+  display: flex;
+  justify-content: center;
+  gap: 4%;
+}
+.fast-project-controls[data-project="parking"] { inset-block: 88% 4.3%; }
+.fast-project-controls[data-project="equipment-financing"] { inset-block: 87.3% 4%; }
+#eventData .fast-project-controls .fast-project-button {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  max-width: 48%;
+  padding: 0;
+  color: #344222;
+  background: #f2cc59;
+  border: 1px solid #a78438;
+  border-radius: 20px;
+  font-size: clamp(9px, 4cqw, 16px);
+  font-weight: 700;
+  box-shadow: none;
+  touch-action: manipulation;
+}
+.fast-project-controls .fast-project-button:only-child { max-width: 68%; }
+.fast-project-controls .fast-project-button:focus-visible { outline: 3px solid #354724; }
+#eventData .fast-project-controls .fast-project-button + .fast-project-button { background: #dbe2b6; }
+#eventData .fast-project-controls .fast-project-button:disabled {
+  background: #f2ead4;
+  color: #564d3e;
+  border-color: #9e9170;
+  font-size: clamp(9px, 3.7cqw, 15px);
+  opacity: 1;
+}
+.fast-project-details { margin: 8px auto 0; max-width: 420px; }
+.fast-project-details > summary { cursor: pointer; padding: 8px 0; }

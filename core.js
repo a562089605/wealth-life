@@ -159,7 +159,7 @@ sellAsset=function(i,back=finish){
  if(trackingSale&&state.gameProgress.projectSoldMonth===state.month){
   return showEvent('资产管理处','本月已出售一个快车道项目','下个月可继续出售。',[],[['返回',back,true]]);
  }
- const proceeds=roundCash(a.kind==='rental'?a.value-a.mortgage:a.value??a.cost);
+ const proceeds=roundCash((typeof fastProjectSaleQuote==='function'?fastProjectSaleQuote(a):null)??(a.kind==='rental'?a.value-a.mortgage:a.value??a.cost));
  if(!Number.isFinite(proceeds)||state.cash+proceeds<0)return;
  const previous=structuredClone(state);
  state.cash=roundCash(state.cash+proceeds);

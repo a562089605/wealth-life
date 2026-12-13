@@ -404,13 +404,15 @@ sellAsset=function(i,back=finish,extraRows=[]){
  if(asset.kind==='cd')return previewCDWithdrawal(asset,back);
  const fund=V26_INSTRUMENTS.find(item=>item.kind==='基金'&&item.id===asset.instrument);
  const rental=asset.kind==='rental';
- const amount=rental?asset.value-asset.mortgage:asset.value??asset.cost;
+ const amount=(typeof fastProjectSaleQuote==='function'?fastProjectSaleQuote(asset):null)??(rental?asset.value-asset.mortgage:asset.value??asset.cost);
+ const saleMonth=state.month;
+ const transfer=['fast-kitchen','fast-charging','fast-rehab'].includes(asset.fastProject);
  showEvent('出售预览',asset.instrument==='gold'?'卖出黄金':asset.name,
   rental?'确认后按当前游戏市值出售；投资房出售款先清偿对应房贷。':'确认后按当前游戏市值出售。',
   [...(rental?[['当前估值',priceText(asset.value)],['清偿房贷',priceText(asset.mortgage||0)]]:[]),
    [amount<0?'需补足现金':'预计到账',priceText(Math.abs(amount))],...extraRows],[
-   ['确认出售',()=>{
-    if(state.assets[i]!==asset)return;
+   [transfer?'确认转让':'确认出售',()=>{
+    if(state.assets[i]!==asset||state.month!==saleMonth)return;
     sellBase(i,back);
     if($('eventTitle').textContent==='资产已出售')window.FundPages?.decorate('sold',fund,asset);
    },true,state.cash+amount<0],

@@ -25,14 +25,75 @@ const FAST_PROJECTS = [
   {"id":"fast-rehab", "name":"合伙增建社区康复中心", "cost":360000, "revenue":42000, "operating":32000, "cf":4000, "chance":1, "salvage":1, "kind":"business", "delayMonths":2, "desc":"本月装修，下月验收，再下月营业。你分取 40% 的可分配利润。"},
   {"id":"fast-equipment-financing", "name":"园区设备融资", "cost":320000, "revenue":2400, "operating":0, "cf":2400, "chance":1, "salvage":1, "kind":"business", "delayMonths":0, "desc":"认购包装厂的设备贷款份额。本月底起每月收息，共 24 期，到期归还本金，到期前无法退出。", "incomeMonths":24, "returnsPrincipal":true}
 ];
-function showFastProjectArt(project, stage){
+// Sale cells are aligned to the rows on each approved illustration.
+const FAST_SALE_ROWS={
+  parking:[62.7,67.1,71.6,76.2,81], 'double-shops':[62.1,66.2,70.4,74.7,79.2],
+  storage:[61.9,66.1,70.3,74.7,79.2], 'clinic-rental':[61.4,66,70.4,75,79.6],
+  solar:[62.5,66.8,71.1,75.5,80.2], laundry:[63.6,67.8,72.1,76.5,81.1],
+  kitchen:[61.5,65.9,70.3,74.8,79.7], charging:[61.6,65.9,70.2,74.6,79.1],
+  'cold-chain':[65.4,69.4,73.4,77.4,81.5], cooling:[65.7,69.8,73.9,78,82.3],
+  rehab:[66.8,70.7,74.5,78.3,82.1]
+};
+const FAST_RECEIPT_ROWS={
+  cooling:[['首笔收益月份',71.7]], rehab:[['首笔收益月份',73.7]],
+  'equipment-financing':[['首笔收益月份',72.7],['到期月份',77.6],['剩余期数',82.5]]
+};
+function fastProjectSaleQuote(asset, owner=state){
+  if(asset.fastIncomeFrom==null||asset.fastReturnsPrincipal)return null;
+  // A deterministic monthly buyer quote survives save/reload and matches final proceeds.
+  let hash=2166136261;
+  for(const char of [owner.offerSeed??0,asset.id,owner.month].join(':')){
+    hash=Math.imul(hash^char.charCodeAt(0),16777619);
+  }
+  const ratio=.85+((hash>>>0)%21)/100;
+  return roundCash((asset.value??asset.cost)*ratio);
+}
+function showFastProjectArt(project, stage, values={}){
   if(project.delayMonths==null)return;
+  const id=project.id.slice(5), data=$('eventData'), actions=$('actions');
+  const frame=document.createElement('section');
+  frame.className='fast-project-art';
+  frame.setAttribute('aria-label',project.name);
   const art=document.createElement('img');
-  art.src='./assets/fast-track/'+project.id.slice(5)+'-'+stage+'.webp';
+  art.src='./assets/fast-track/'+id+'-'+stage+'.webp';
   art.alt=project.name;
-  art.style.cssText='display:block;width:100%;max-width:420px;margin:0 auto 12px;border-radius:12px';
-  $('eventData').prepend(art);
-  $('eventData').style.display='block';
+  frame.append(art);
+
+  function cell(label,top,replace=false,full=false){
+    const element=document.createElement('span');
+    element.className='fast-project-cell'+(replace?' replace':'')+(full?' full':'');
+    element.style.top=top+'%';
+    element.textContent=values[label]??'';
+    if(values[label]!=null)element.setAttribute('aria-label',label+' '+values[label]);
+    else element.setAttribute('aria-hidden','true');
+    frame.append(element);
+  }
+  if(stage==='sale'&&FAST_SALE_ROWS[id]){
+    const [quote,net,gain,income,gap]=FAST_SALE_ROWS[id];
+    cell('本次报价',quote);cell('预计到账',net);cell('预计盈亏',gain);
+    const isChange=['laundry','kitchen','charging','rehab'].includes(id);
+    cell(isChange?'转让或出售后的现金流变化':'每月减少的项目净收入',income,true);
+    cell('每月收入缺口',gap,values['每月收入缺口']==null,values['每月收入缺口']==null);
+  }
+  if(stage==='receipt')for(const [label,top] of FAST_RECEIPT_ROWS[id]||[])cell(label,top);
+
+  const buttons=[...actions.querySelectorAll('button')];
+  const controls=document.createElement('div');
+  controls.className='fast-project-controls';
+  controls.dataset.stage=stage;
+  controls.dataset.project=id;
+  for(const button of buttons){
+    button.classList.add('fast-project-button');
+    controls.append(button);
+  }
+  frame.append(controls);
+  const details=document.createElement('details');
+  details.className='fast-project-details';
+  const summary=document.createElement('summary');
+  summary.textContent='查看交易明细';
+  details.append(summary,...data.children);
+  data.append(frame,details);
+  data.style.display='block';
 }
 function fastProjectMonthLabel(month){
   return '第 '+(Math.floor(month/12)+1)+' 年 · 第 '+(month%12+1)+' 月';
@@ -325,21 +386,25 @@ function buyFastProject(id,back,mapOffers){
     a.cf=fastProjectMonthlyIncome(a,state.month);
   }
   if(a.kind==='rental')Object.assign(a,{purchasePrice:p.cost,mortgage:0,apr:.065,monthsLeft:0,payment:0,rent:p.rent,operating:p.operating});
-  state.assets.push(a);if(mapOffers)journeyState().projectBoughtMonth=state.month;offers.resolved=p.name;offers.success=success;syncFinance();if(!persistDreamChange(snapshot,()=>{if(back)openFastBoardProjects('本次投资未保存，请重试。');else openFastProjects();}))return;render();
-  const rows=[['投入',money(p.cost)],['资产当前价值',money(value)],['新增净收入',money(cf)+'/月']];
-  if(back){
-    const details=p.delayMonths==null?rows:[
-      ['已支付',money(p.cost)],
-      ['本月净收入',money(a.cf)],
-      ['首笔收益月份',fastProjectMonthLabel(a.fastIncomeFrom)],
-      ...(p.incomeMonths?[['剩余期数',p.incomeMonths+' 期'],['到期月份',fastProjectMonthLabel(a.fastIncomeUntil-1)]]:[])
-    ];
-    showEvent('快车道结果',p.returnsPrincipal?'认购回执':p.name,success?'项目已确认':'项目整合未成功',details,[['继续走格',back,true]]);
-    showFastProjectArt(p,'receipt');
-    return;
+  state.assets.push(a);
+  if(mapOffers){
+    journeyState().projectBoughtMonth=state.month;
+    offers.receipt={project:id,price:p.cost,income:a.cf,starts:a.fastIncomeFrom,ends:a.fastIncomeUntil,periods:p.incomeMonths,success};
   }
+  offers.resolved=p.name;offers.success=success;syncFinance();if(!persistDreamChange(snapshot,()=>{if(back)openFastBoardProjects('本次投资未保存，请重试。');else openFastProjects();}))return;render();
+  const rows=[['投入',money(p.cost)],['资产当前价值',money(value)],['新增净收入',money(cf)+'/月']];
+  if(back){showFastPurchaseReceipt(p,mapOffers?.receipt,back,rows);return;}
   if(success)showOpportunityCompletion(p,rows);
   else showEvent('快车道结果','项目整合未成功','现金已投入，资产按可出售残值入账；没有新增经营收入。',rows,[['继续',()=>completeMonthlyStep(8),true]]);
+}
+function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
+  const details=!receipt||project.delayMonths==null?legacyRows:[
+    ['已支付',money(receipt.price)],['本月净收入',money(receipt.income)],
+    ['首笔收益月份',fastProjectMonthLabel(receipt.starts)],
+    ...(receipt.periods?[['剩余期数',receipt.periods+' 期'],['到期月份',fastProjectMonthLabel(receipt.ends-1)]]:[])
+  ];
+  showEvent('快车道结果',project.returnsPrincipal?'认购回执':project.name,receipt?.success===false?'项目整合未成功':'项目已确认',details,[['继续走格',back,true]]);
+  showFastProjectArt(project,'receipt',Object.fromEntries(details));
 }
 takeOpportunity=buyFastProject;
 function openFastProjects(){
@@ -357,6 +422,18 @@ function fastIncomeCoverage(income=journeyPassiveIncome(),afterSale=false){
 function openFastBoardProjects(notice=''){
   const owner=state,month=state.month,activeSlot=slot,move=state.town?.movement,j=journeyState();
   if(!move||move.resolved||townMoveType(move)!=='fastProjects')return openFastProjects();
+  if(move.fastOffer?.resolved&&!move.fastOffer.receipt){
+    const project=FAST_PROJECTS.find(p=>p.id===move.fastOffer.ids[0]);
+    const asset=state.assets.findLast(a=>a.fastProject===project?.id&&a.acquiredMonth===move.month);
+    if(project&&asset)return showFastPurchaseReceipt(project,{
+      price:asset.cost,income:asset.cf,starts:asset.fastIncomeFrom,ends:asset.fastIncomeUntil,
+      periods:project.incomeMonths,success:move.fastOffer.success
+    });
+  }
+  if(move.fastOffer?.receipt){
+    const receipt=move.fastOffer.receipt, project=FAST_PROJECTS.find(p=>p.id===receipt.project);
+    if(project)return showFastPurchaseReceipt(project,receipt);
+  }
   if(j.projectBoughtMonth===month||(state.monthlyOpportunities?.month===month&&state.monthlyOpportunities.resolved)){
     return showEvent('项目交易所','本月项目机会已处理','下个月更新报价。',[],[['继续走格',finish,true]]);
   }
@@ -398,22 +475,23 @@ function openFastAssetManagement(page=0){
     if(!valid()||!state.assets.includes(a))return;
     const after=roundCash(journeyPassiveIncome()-(a.cf||0));
     const project=FAST_PROJECTS.find(p=>p.id===a.fastProject);
-    const quote=a.value??a.cost;
+    const quote=fastProjectSaleQuote(a)??a.value??a.cost;
     const shortfall=roundCash(Math.max(0,Math.max(state.expenses,DreamGoals.freedom(state).homeExpenses)-after));
-    sellAsset(state.assets.indexOf(a),()=>openFastAssetManagement(page),[
+    const rows=[
       ['原买入成本',money(a.cost)],['本次报价',money(quote)],['预计盈亏',money(quote-a.cost)],
       ...(shortfall?[['每月收入缺口',money(shortfall)]]:[]),
       ['每月减少的项目净收入',money(a.cf||0)],['出售后预计月净收入',money(after)],
       ['出售后预计收入覆盖',fastIncomeCoverage(after,true)?'仍覆盖必要支出':'低于必要支出']
-    ]);
-    if(project)showFastProjectArt(project,'sale');
+    ];
+    sellAsset(state.assets.indexOf(a),()=>openFastAssetManagement(page),rows);
+    if(project)showFastProjectArt(project,'sale',Object.fromEntries([['预计到账',money(quote)],['转让或出售后的现金流变化',a.cf?'-'+money(a.cf):money(0)],...rows]));
   }
   const pageSize=8,pages=Math.max(1,Math.ceil(listed.length/pageSize));
   page=Math.min(page,pages-1);
   const visible=listed.slice(page*pageSize,(page+1)*pageSize);
   const rows=[['快车道持有项目',String(listed.length)],['项目每月净收入',money(fastCashFlow())],['本月出售额度',sold?'已使用':'剩余 1 次']];
   if(pages>1)rows.push(['项目列表',(page+1)+' / '+pages+' 页']);
-  const actions=visible.map(a=>['出售 '+a.name+' · '+money(a.value??a.cost),()=>preview(a),false,sold||a.fastReturnsPrincipal||a.fastIncomeFrom>month]);
+  const actions=visible.map(a=>['出售 '+a.name+' · '+money(fastProjectSaleQuote(a)??a.value??a.cost),()=>preview(a),false,sold||a.fastReturnsPrincipal||a.fastIncomeFrom>month]);
   if(page>0)actions.push(['上一页',()=>openFastAssetManagement(page-1),false]);
   if(page+1<pages)actions.push(['下一页',()=>openFastAssetManagement(page+1),false]);
   actions.push(['继续走格',finish,true]);
