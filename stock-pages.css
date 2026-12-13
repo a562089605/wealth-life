@@ -613,6 +613,10 @@
   color: #173e26;
   font: 3.65cqw/1.15 WealthHand, serif;
 }
+#game > .event.finance-original:has(.fund-add-long-description) #eventDesc {
+  inset-inline: 4%;
+  font-size: 2.8cqw;
+}
 .stock-add-art .stock-receipt-chart { inset: 37% 10.4% auto; }
 .stock-add-art .stock-receipt-chart svg { height: 15cqw; }
 .stock-add-art .stock-receipt-grid { display: none; }

@@ -220,8 +220,10 @@
   data.closest('.event').classList.add('finance-original','finance-approved-tall');
   const frame=document.createElement('div');
   frame.className=adding?'stock-add-art':'stock-position-detail-art';
-  const asset=item.kind==='基金'?'assets/finance/fund-approved/position-revised.webp':
-   stockCardAssets+(adding?'add-approved.webp':'position-approved.webp');
+  if(adding&&item.kind==='基金'&&item.desc.length>29)frame.classList.add('fund-add-long-description');
+  const directory=item.kind==='基金'?'assets/finance/fund-approved/':stockCardAssets;
+  const asset=directory+(item.kind==='基金'?(adding?'add-revised.webp':'position-revised.webp'):
+   (adding?'add-approved.webp':'position-approved.webp'));
   frame.innerHTML=`<img class="finance-original-art" width="1024" height="1536" alt="" src="${asset}">
    <svg class="stock-approved-buy-paper" viewBox="0 0 1024 1536" aria-hidden="true">${stockCardHeader(item,adding?'add':'position')}</svg>`;
   frame.insertAdjacentHTML('beforeend',receiptChart(item));
@@ -393,7 +395,7 @@
   form.innerHTML='<label for="stockTradeAmount">'+(selling?'本次卖出'+shareLabel:'本次投入金额')+'</label>'+
    '<input id="stockTradeAmount" type="number" inputmode="decimal" min="'+(selling?'0.000001':'0.01')+
    '" step="'+(selling?'0.000001':'0.01')+'"><p role="status"></p>';
-  const addCard=adding&&illustratedStocks.has(item.id)?illustratePositionDetail(data,item,true):null;
+  const addCard=adding&&(item.kind==='基金'||illustratedStocks.has(item.id))?illustratePositionDetail(data,item,true):null;
   (approved?.frame||addCard||data).append(form);
   input=form.querySelector('input');
   estimate=form.querySelector('p');
