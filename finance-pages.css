@@ -3464,3 +3464,45 @@
 }
 .fast-project-details { margin: 8px auto 0; max-width: 420px; }
 .fast-project-details > summary { cursor: pointer; padding: 8px 0; }
+
+/* The approved fund cards supply the artwork. Dates and amounts remain live. */
+.auto-invest-approved {
+  --date-top: 55.25%;
+  --input-top: 72.5%;
+  --save-top: 87.4%;
+}
+.auto-invest-approved-income {
+  --date-top: 56.3%;
+  --input-top: 73%;
+  --save-top: 87.7%;
+}
+
+.auto-invest-approved .auto-invest-art-date {
+  inset: var(--date-top) auto auto 30%;
+  width: 40%;
+  height: 4.3%;
+  background: var(--fund-card) 59% 84% / 250% 2326%;
+  font: 5cqw "Finance Ink", serif;
+}
+
+.auto-invest-approved .auto-invest-amount-paper {
+  position: absolute;
+  inset: calc(var(--input-top) + .5%) auto auto 14.5%;
+  width: 8%;
+  height: 5.8%;
+  background: var(--fund-card) 31% 78% / 1250% 1724%;
+}
+
+#eventData .auto-invest-approved #batchAutoAmount {
+  inset: var(--input-top) auto auto 15%;
+  width: 77%;
+  height: 7%;
+  padding: 0 .8cqw;
+  font: 700 8cqw "Finance Ink", serif;
+  text-align: left;
+}
+
+.auto-invest-approved .auto-invest-art-save { inset: var(--save-top) 49% 3.2% 4%; }
+.auto-invest-approved .auto-invest-art-back { inset: var(--save-top) 4% 3.2% 52%; }
+.auto-invest-approved .auto-invest-art-close { inset: 2.7% 3.8% 91% 86%; }
+.auto-invest-approved [role="alert"] { inset: 84% 6% auto; }

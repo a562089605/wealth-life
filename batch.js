@@ -314,19 +314,24 @@ function showAutoInvestArt(item,input,description){
  const data=$('eventData');
  const [saveButton,backButton]=$('actions').children;
  const kind=item.id==='gold'?'gold':item.kind==='股票'?'stock':'fund';
- const art=new Image(1122,1402);
+ const approvedFund={treasuryfund:'treasury',income:'income'}[item.id];
+ const art=approvedFund?new Image(1024,1536):new Image(1122,1402);
  art.alt='';
- art.src='assets/finance/auto-invest-20261209/'+kind+'.png';
+ art.src=approvedFund?'assets/finance/fund-auto-invest/'+approvedFund+'.webp':'assets/finance/auto-invest-20261209/'+kind+'.png';
  art.decode().then(()=>{
   if(!data.contains(input)||!data.closest('.event-active'))return;
   const frame=document.createElement('section');
   frame.className='auto-invest-art auto-invest-art-'+kind;
   frame.setAttribute('aria-label',item.name+' · 定投设置');
+  if(approvedFund){
+   frame.classList.add('auto-invest-approved','auto-invest-approved-'+approvedFund);
+   frame.style.setProperty('--fund-card', 'url("'+art.src+'")');
+  }
   const date=document.createElement('span');
   date.className='auto-invest-art-date';
   date.textContent=$('eventMonth').textContent;
   frame.append(art,date);
-  if(kind!=='gold'){
+  if(kind!=='gold'&&!approvedFund){
    const name=document.createElement('span');
    name.className='auto-invest-art-product';
    name.textContent=item.name;
@@ -345,6 +350,12 @@ function showAutoInvestArt(item,input,description){
   close.onclick=()=>$('eventClose').click();
   for(const [button,role] of [[saveButton,'save'],[backButton,'back'],[close,'close']]){
    button.className='auto-invest-art-button auto-invest-art-'+role;
+  }
+  if(approvedFund){
+   const amountPatch=document.createElement('span');
+   amountPatch.className='auto-invest-amount-paper';
+   amountPatch.setAttribute('aria-hidden','true');
+   frame.append(amountPatch);
   }
   frame.append(input,note,saveButton,backButton,close);
   data.replaceChildren(frame);
