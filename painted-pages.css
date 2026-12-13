@@ -347,8 +347,8 @@ body.painted-screen #game > #paintedView.painted-room-backdrop:not([hidden]) {
 }
 
 .painted-canvas.housing-current-card{
- width:min(100vw,calc(100dvh * 2 / 3),520px);
- aspect-ratio:2/3;
+ width:min(100vw,calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 935 / 1683),520px);
+ aspect-ratio:935/1683;
  container-type:inline-size;
 }
 .housing-current-card .painted-hotspot{min-height:0}
@@ -357,11 +357,12 @@ body.painted-screen #game > #paintedView.painted-room-backdrop:not([hidden]) {
  left:5%;width:90%;
  box-sizing:border-box;
  color:#25452c;
- background:#dce3ad;
+ background:#fbf3e0;
  border-radius:10px;
  font-size:clamp(10px,4.3cqw,24px);
 }
 .housing-card-bill{
+ top:60%;height:14.2%;
  display:grid;
  grid-template-rows:1fr 1fr;
  text-align:center;
@@ -370,24 +371,25 @@ body.painted-screen #game > #paintedView.painted-room-backdrop:not([hidden]) {
 }
 .housing-card-amount{
  display:flex;align-items:center;justify-content:space-between;
- border-bottom:1px solid #78884d;
+ border-bottom:1px solid #bf9f66;
 }
-.housing-card-bill [role="status"]{align-self:center}
+.housing-card-bill [role="status"]{align-self:center;justify-self:center;padding:2px 5%;border-radius:999px;background:#dce8bb;font-weight:700}
+.housing-card-bill-printed [role="status"]{background:transparent}
 .housing-card-bill button{
- margin:2px 0;border:1px solid #78884d;border-radius:8px;
+ justify-self:center;min-width:65%;margin:3px 0;padding:2px 8px;border:1px solid #997338;border-radius:999px;
  background:#fff1be;color:#25452c;font:inherit;font-weight:700;
 }
 .housing-card-bill-printed{color:transparent;background:transparent}
 .housing-card-bill-printed .housing-card-amount{border-color:transparent}
 .housing-card-roommate{
- left:4%;width:92%;height:4.9%;padding:0 3%;
+ left:14%;width:72%;top:55.9%;height:3.3%;padding:0 2%;
  display:flex;align-items:center;justify-content:space-between;gap:4px;
  background:#f4edcb;border:1px solid #89965b;
  font-size:clamp(9px,3.2cqw,18px);
 }
 .housing-card-roommate span:first-child{flex:1;min-width:0;overflow:auto;white-space:nowrap}
 .housing-card-roommate span:last-child{white-space:nowrap}
-.housing-card-roommate:empty{border-color:transparent}
+.housing-card-roommate:empty{display:none}
 
 .painted-screen #paintedView.painted-funded-scroll:not([hidden]){
  align-items:flex-start;overflow:auto;overscroll-behavior:contain;
@@ -397,7 +399,7 @@ body.painted-screen #game > #paintedView.painted-room-backdrop:not([hidden]) {
  background:#fcf1d7 url("assets/finance/paper.webp") center;
  border:3px double #b88a4a;border-radius:13px;overflow:hidden;color:#24452d;
 }
-.funded-housing-art{height:89.4cqw;overflow:hidden}
+.funded-housing-art{height:103cqw;overflow:hidden}
 .funded-housing-art img{display:block;width:100%;height:auto}
 .funded-housing-bill{padding:5px 7% 3px}
 .painted-funding{padding:4px 0}
@@ -420,15 +422,14 @@ body.painted-screen #game > #paintedView.painted-room-backdrop:not([hidden]) {
  border:1px solid #95925e;border-radius:7px;background:#eeeed2;font-size:3.3cqw;
 }
 .funded-housing-footer{
- position:relative;height:34.5cqw;background:var(--funded-art) center bottom / 100% auto no-repeat;
+ position:relative;height:42cqw;background:var(--funded-art) center bottom / 100% auto no-repeat;
 }
-.housing-funded-shared .funded-housing-footer{height:30cqw}
 .funded-housing-footer button{
- position:absolute;left:4%;width:92%;min-height:44px;border:0;border-radius:12px;
+ position:absolute;left:14%;width:72%;min-height:44px;border:0;border-radius:12px;
  background:none;box-shadow:none;color:transparent;font-size:0;
 }
-.funded-housing-change{top:3%;height:44%}
-.funded-housing-back{bottom:6%;height:43%}
+.funded-housing-change{top:3%;height:32%}
+.funded-housing-back{top:42%;height:32%}
 .painted-funded-page button:focus-visible{outline:2px solid #506a3b;outline-offset:-2px}
 .funded-life-art{height:155.5cqw;overflow:hidden}
 .funded-life-art .painted-canvas{width:100%;max-width:none}
