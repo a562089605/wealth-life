@@ -314,7 +314,7 @@ function showAutoInvestArt(item,input,description){
  const data=$('eventData');
  const [saveButton,backButton]=$('actions').children;
  const kind=item.id==='gold'?'gold':item.kind==='股票'?'stock':'fund';
- const approvedFund={treasuryfund:'treasury',income:'income'}[item.id];
+ const approvedFund={blend:'blend',treasuryfund:'treasury',income:'income'}[item.id];
  const art=approvedFund?new Image(1024,1536):new Image(1122,1402);
  art.alt='';
  art.src=approvedFund?'assets/finance/fund-auto-invest/'+approvedFund+'.webp':'assets/finance/auto-invest-20261209/'+kind+'.png';

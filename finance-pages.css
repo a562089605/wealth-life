@@ -3477,6 +3477,12 @@
   --save-top: 87.7%;
 }
 
+.auto-invest-approved-blend {
+  --date-top: 53.65%;
+  --input-top: 71.35%;
+  --save-top: 86.8%;
+}
+
 .auto-invest-approved .auto-invest-art-date {
   inset: var(--date-top) auto auto 30%;
   width: 40%;
@@ -3485,12 +3491,20 @@
   font: 5cqw "Finance Ink", serif;
 }
 
+.auto-invest-approved-blend .auto-invest-art-date {
+  background-position: 59% 75%;
+}
+
 .auto-invest-approved .auto-invest-amount-paper {
   position: absolute;
   inset: calc(var(--input-top) + .5%) auto auto 14.5%;
   width: 8%;
   height: 5.8%;
   background: var(--fund-card) 31% 78% / 1250% 1724%;
+}
+
+.auto-invest-approved-blend .auto-invest-amount-paper {
+  background-position: 31% 77.25%;
 }
 
 #eventData .auto-invest-approved #batchAutoAmount {
