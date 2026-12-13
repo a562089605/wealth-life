@@ -33,6 +33,7 @@
  }
 
  function page(title,description,rows,actions,back,item,chart=false,kind=item?.kind??'股票',stage=item?'position':'holdings'){
+  $('eventMonth').classList.remove('stock-nova-original-ink');
   showEvent(kind+'投资',title,description,rows,actions);
   if($('eventTitle').textContent!==title)return null;
   window.modalReturn=back;
@@ -162,20 +163,55 @@
   data.closest('.event').classList.add('finance-original','finance-approved-tall');
   const frame=document.createElement('div');
   frame.className='stock-nova-approved';
+  const assetRoot='assets/finance/stock-buy-20261209/';
   const art=document.createElement('img');
   art.className='finance-original-art';
-  art.src='assets/finance/stock-buy-20261209/nova-approved.webp?v=20261213-clean-paper1';
+  art.src=assetRoot+'nova-reference.png';
   art.alt='';
   art.width=1038;
   art.height=1515;
-  frame.append(art,data.querySelector('.stock-chart'));
+
+  // Expose the clean paper only where live ink differs from the approved art.
+  const paper=document.createElement('template');
+  paper.innerHTML=`<svg class="stock-nova-paper" viewBox="0 0 1038 1515" aria-hidden="true">
+    <clipPath id="stockNovaLiveInk">
+      <rect x="330" y="541" width="380" height="109"/>
+      <rect data-field="date" x="584" y="27" width="236" height="52"/>
+      <rect data-field="price" x="264" y="461" width="194" height="49"/>
+      <rect data-field="change" x="809" y="461" width="167" height="49"/>
+      <rect data-field="shares" x="902" y="683" width="83" height="44"/>
+      <rect data-field="cash" x="778" y="731" width="207" height="44"/>
+      <rect data-field="value" x="850" y="779" width="135" height="44"/>
+      <rect data-field="cost" x="850" y="828" width="135" height="44"/>
+      <rect data-field="profit" x="850" y="878" width="135" height="44"/>
+      <rect data-field="amount" x="420" y="1017" width="198" height="49"/>
+      <rect data-field="estimate" x="274" y="1083" width="502" height="89"/>
+    </clipPath>
+    <image href="${assetRoot}nova-approved.webp?v=20261213-clean-paper1" width="1038" height="1515" clip-path="url(#stockNovaLiveInk)"/>
+  </svg>`;
+  const chart=data.querySelector('.stock-chart');
+  chart.querySelector('svg').setAttribute('preserveAspectRatio','none');
+  frame.append(art,paper.content,chart);
+
+  const setLiveInk=(field,element,showLive)=>{
+   frame.querySelector('[data-field="'+field+'"]').toggleAttribute('hidden',!showLive);
+   element.classList.toggle('stock-nova-original-ink',!showLive);
+  };
+  setLiveInk('date',$('eventMonth'),state.month>=1);
+  const sampleRows=[
+   ['price','$100.00'],['shares','0 股'],['cash','$10,000.00'],['change','+0.00%'],
+   ['value','$0.00'],['cost','$0.00'],['profit','$0.00']
+  ];
   data.querySelectorAll(':scope > .stat').forEach((row,index)=>{
+   const [field,sample]=sampleRows[index];
+   const value=row.querySelector('.value');
    row.classList.add('stock-nova-value','stock-nova-value-'+index);
+   setLiveInk(field,value,value.textContent!==sample);
    frame.append(row);
   });
   data.replaceChildren(frame);
   data.style.display='block';
-  return frame;
+  return {frame,setLiveInk};
  }
 
  function illustrateBuy(data,item){
@@ -253,18 +289,22 @@
    ...(mode==='buy'?[['取消',finish,false],['定投设置',()=>openInvestSettings(item.id,reopen),false]]:[])],back,item,true,item.kind,mode==='sell'?'reduce':mode);
   if(!data||all)return;
   const nova=artwork&&item.id==='nova';
-  const formTarget=nova?illustrateApprovedNova(data):data;
+  const approved=nova?illustrateApprovedNova(data):null;
   if(artwork&&!nova)illustrateBuy(data,item);
   const form=document.createElement('div');
   form.className='stock-form';
   form.innerHTML='<label for="stockTradeAmount">'+(selling?'本次卖出'+shareLabel:'本次投入金额')+'</label>'+
    '<input id="stockTradeAmount" type="number" inputmode="decimal" min="'+(selling?'0.000001':'0.01')+
    '" step="'+(selling?'0.000001':'0.01')+'"><p role="status"></p>';
-  formTarget.append(form);
+  (approved?.frame||data).append(form);
   input=form.querySelector('input');
   estimate=form.querySelector('p');
   input.value=selling?(p.shares>1?1:Math.floor(p.shares*500000)/1000000).toFixed(6):Math.max(0,Math.min(adding?100:200,state.cash)).toFixed(2);
   input.addEventListener('input',update);
+  if(approved){
+   input.addEventListener('focus',update);
+   input.addEventListener('blur',update);
+  }
   update();
 
   function read(){
@@ -282,6 +322,11 @@
   function update(){
    const result=read();
    $('actions').firstElementChild.disabled=!result;
+   if(approved){
+    approved.setLiveInk('amount',input,input.value!=='200.00'||document.activeElement===input);
+    const matchesSample=result?.shares===2&&p.shares===0&&roundCash(state.cash-result.amount)===9800;
+    approved.setLiveInk('estimate',estimate,!matchesSample);
+   }
    if(!result){
     estimate.textContent=selling?'请输入小于当前持仓的'+shareLabel+'。清仓请使用「全部卖出」。':'请输入可负担且最多两位小数的正金额。';
     return;

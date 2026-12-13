@@ -292,6 +292,18 @@
   position: relative;
   color: #173e26;
 }
+.stock-nova-paper {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.stock-nova-paper [hidden] { display: none; }
+.stock-nova-approved .stock-nova-original-ink,
+#game > .event:has(.stock-nova-approved) #eventMonth.stock-nova-original-ink {
+  color: transparent !important;
+}
 #game > .event.finance-original:has(.stock-nova-approved) #eventMonth {
   inset: 1.9% auto auto 53%;
   width: 30%;
@@ -316,7 +328,16 @@
   background: transparent;
   text-align: center;
 }
-.event:has(.stock-nova-approved) .stock-chart .wl-chart { height: 65%; display: block; }
+.event:has(.stock-nova-approved) .stock-chart .wl-chart {
+  width: 62%;
+  height: 65%;
+  display: block;
+  margin-inline: auto;
+}
+.stock-nova-approved .stock-chart polyline {
+  stroke: #173e26;
+  stroke-width: 4;
+}
 .stock-nova-approved .stock-chart small {
   display: block;
   color: inherit;
@@ -345,7 +366,7 @@
 }
 .stock-nova-approved .stock-nova-value .value {
   color: #173e26;
-  font: 750 3.85cqw/1 system-ui,sans-serif;
+  font: 750 4cqw/1 system-ui,sans-serif;
   white-space: nowrap;
 }
 .stock-nova-approved .stock-nova-value-0 {
@@ -386,7 +407,7 @@
   overflow: auto;
   margin: 0;
   background: transparent;
-  font: 3.25cqw/1.15 system-ui,sans-serif;
+  font: 3.4cqw/1.15 WealthHand, serif;
   text-align: center;
 }
 #game > .card.event.finance-original:has(.stock-nova-approved) #actions > button {
