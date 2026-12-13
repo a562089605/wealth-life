@@ -330,3 +330,82 @@
   background: transparent;
   text-align: center;
 }
+
+.stock-buy-receipt-art {
+  position: relative;
+  color: #173e26;
+}
+#game > .event.finance-original:has(.stock-buy-receipt-art) #eventMonth {
+  inset: 1.9% auto auto 53%;
+  width: 30%;
+  height: 3.1%;
+  background: transparent;
+  color: #173e26;
+  font-size: 4cqw;
+}
+#game > .event.finance-original:has(.stock-buy-receipt-art) #eventClose {
+  inset: 1.7% 2.5% auto auto;
+  width: 7.7%;
+  height: 4.7%;
+}
+.stock-buy-receipt-art .stock-chart {
+  position: absolute;
+  inset: 37.95% auto auto 27.45%;
+  width: 45.1%;
+  height: 10%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  text-align: center;
+}
+.stock-buy-receipt-art .stock-chart .wl-chart {
+  display: block;
+  height: 76%;
+}
+.stock-buy-receipt-art .stock-chart polyline {
+  stroke: #274d2d;
+  stroke-width: 3;
+}
+.stock-buy-receipt-art .stock-chart small {
+  display: block;
+  color: inherit;
+  font: 3.28cqw/1 WealthHand, serif;
+  white-space: nowrap;
+}
+.stock-buy-receipt-values {
+  position: absolute;
+  inset: 51.02% 8.38% auto 52%;
+  height: 33.66%;
+  display: grid;
+  grid-template-rows: repeat(6, minmax(0, 1fr));
+}
+.stock-buy-receipt-values .stat {
+  display: grid;
+  align-items: center;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  text-align: right;
+}
+.stock-buy-receipt-values .label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.stock-buy-receipt-values .value {
+  color: inherit;
+  font: 740 5.3cqw/1 system-ui, sans-serif;
+}
+.stock-buy-receipt-values .value span { font-family: WealthHand, serif; }
+#game > .card.event.finance-original:has(.stock-buy-receipt-art) #actions > button {
+  inset: 88.25% auto auto 5.78%;
+  width: 43.26%;
+  height: 7.59%;
+  min-height: 0 !important;
+  color: transparent !important;
+}
+#game > .card.event.finance-original:has(.stock-buy-receipt-art) #actions > button:nth-child(2) { left: 50.96%; }

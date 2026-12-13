@@ -2,6 +2,7 @@
  const stocks=()=>V26_INSTRUMENTS.filter(item=>item.kind==='股票');
  const unit=item=>item.kind==='基金'?'份':'股';
  const formatShares=(item,shares)=>shares.toLocaleString('en-US',{maximumFractionDigits:6})+' '+unit(item);
+ const stockCardAssets='assets/finance/stock-buy-20261209/';
  const iconPositions=['42.8%','51.5%','59.9%','68.7%','77.4%'];
  const illustratedStocks=new Set(['nova','harbor','blue','orbit','care']);
  const openingSamples={
@@ -159,14 +160,24 @@
   return parts;
  }
 
+ function stockCardHeader(item){
+  if(item.id==='nova')return '';
+  const source=stockCardAssets+item.id+'.png';
+  return `<svg x="136" y="93" width="614" height="82" viewBox="165 98 700 89" preserveAspectRatio="none">
+      <image href="${source}" width="1024" height="1536"/>
+    </svg>
+    <svg x="40" y="183" width="958" height="261" viewBox="50 192 923 266" preserveAspectRatio="none">
+      <image href="${source}" width="1024" height="1536"/>
+    </svg>`;
+ }
+
  function illustrateApprovedBuy(data,item){
   data.closest('.event').classList.add('finance-original','finance-approved-tall');
   const frame=document.createElement('div');
   frame.className='stock-approved-buy-approved';
-  const assetRoot='assets/finance/stock-buy-20261209/';
   const art=document.createElement('img');
   art.className='finance-original-art';
-  art.src=assetRoot+'nova-reference.png?v=20261213-market-buttons1';
+  art.src=stockCardAssets+'nova-reference.png?v=20261213-market-buttons1';
   art.alt='';
   art.width=1038;
   art.height=1515;
@@ -174,6 +185,7 @@
   // Expose the clean paper only where live ink differs from the approved art.
   const paper=document.createElement('template');
   paper.innerHTML=`<svg class="stock-approved-buy-paper" viewBox="0 0 1038 1515" aria-hidden="true">
+    ${stockCardHeader(item)}
     <clipPath id="stockApprovedBuyLiveInk">
       <rect x="330" y="541" width="380" height="109"/>
       <rect data-field="date" x="584" y="27" width="236" height="52"/>
@@ -187,18 +199,8 @@
       <rect data-field="amount" x="420" y="1017" width="198" height="49"/>
       <rect data-field="estimate" x="274" y="1083" width="502" height="89"/>
     </clipPath>
-    <image href="${assetRoot}nova-approved.webp?v=20261213-clean-paper1" width="1038" height="1515" clip-path="url(#stockApprovedBuyLiveInk)"/>
+    <image href="${stockCardAssets}nova-approved.webp?v=20261213-clean-paper1" width="1038" height="1515" clip-path="url(#stockApprovedBuyLiveInk)"/>
   </svg>`;
-  if(item.id!=='nova'){
-   const stockArt=assetRoot+item.id+'.png';
-   paper.content.firstElementChild.insertAdjacentHTML('afterbegin',`
-    <svg x="136" y="93" width="614" height="82" viewBox="165 98 700 89" preserveAspectRatio="none">
-      <image href="${stockArt}" width="1024" height="1536"/>
-    </svg>
-    <svg x="40" y="183" width="958" height="261" viewBox="50 192 923 266" preserveAspectRatio="none">
-      <image href="${stockArt}" width="1024" height="1536"/>
-    </svg>`);
-  }
   const chart=data.querySelector('.stock-chart');
   chart.querySelector('svg').setAttribute('preserveAspectRatio','none');
   frame.append(art,paper.content,chart);
@@ -338,6 +340,29 @@
   }
  }
 
+ function illustrateBuyReceipt(data,item){
+  data.closest('.event').classList.add('finance-original','finance-approved-tall');
+  const frame=document.createElement('div');
+  frame.className='stock-buy-receipt-art';
+  frame.innerHTML=`<img class="finance-original-art" width="1038" height="1515" alt="" src="${stockCardAssets}receipt-approved.webp">
+    <svg class="stock-approved-buy-paper" viewBox="0 0 1038 1515" aria-hidden="true">${stockCardHeader(item)}</svg>`;
+
+  const chart=data.querySelector('.stock-chart');
+  chart.querySelector('svg').setAttribute('preserveAspectRatio','none');
+  frame.append(chart);
+  const values=document.createElement('div');
+  values.className='stock-buy-receipt-values';
+  const rows=data.querySelectorAll(':scope > .stat');
+  for(const row of rows)values.append(row);
+  const shares=values.children[1].querySelector('.value');
+  const unit=document.createElement('span');
+  unit.textContent='股';
+  shares.replaceChildren(shares.textContent.slice(0,-1),unit);
+  frame.append(values);
+  data.replaceChildren(frame);
+  data.style.display='block';
+ }
+
  function showReceipt(item,market,holdings,mode,transaction,price){
   const sharesText=shares=>formatShares(item,shares);
   const shareLabel=item.kind==='基金'?'份额':'股数';
@@ -352,7 +377,9 @@
    [selling?'实际到账':'本次成交金额',priceText(amount)],['成交后现金',priceText(state.cash)],
    [selling?'剩余持有':'持仓市值',selling?sharesText(p.shares):priceText(p.value)],[selling?'实现盈亏':'浮动盈亏',priceText(selling?roundCash(amount-cost):p.profit)]
   ],[[fundPurchase?'查看持仓':item.kind==='基金'?'管理基金持仓':'管理投资持仓',next,true],['返回'+item.kind+'品种',market,false]],holdings,item,true);
-  result?.querySelector('.stock-header')?.classList.add('stock-receipt');
+  if(!result)return;
+  if(mode==='buy'&&illustratedStocks.has(item.id))illustrateBuyReceipt(result,item);
+  else result.querySelector('.stock-header')?.classList.add('stock-receipt');
  }
 
  function showFundBuyReceipt(item,market,amount,price){
