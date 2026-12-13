@@ -42,7 +42,7 @@ const REVIEWED_OPPORTUNITIES={
  editing:{stages:'main success failure pause closed',action:'买软件并试剪',pair:[[18,82,64,10],[30,92,40,6]]},
  'pet-photos':{stages:'main success',action:'去帮忙布置',mainArt:'pet-photos-paired.webp',pair:[[4.4,88.6,45.3,9.2],[50.7,88.6,44.8,9.2]]},
  freelance:{stages:'main success',action:'接下整理',mainArt:'freelance-paired.webp',pair:[[3.5,85,46,10.7],[51,85,45.5,10.7]]},
- tutor:{stages:'main success failure',action:'筹办辅导课',mainArt:'tutor-paired.webp',chanceCell:[50.8,63.4,40,5.9],pair:[[7,88.8,42.5,8],[50.7,88.8,42.1,8]]},
+ tutor:{stages:'main success failure',action:'筹办辅导课',resultButton:[28,89,44,9],mainArt:'tutor-paired.webp',chanceCell:[50.8,63.4,40,5.9],pair:[[7,88.8,42.5,8],[50.7,88.8,42.1,8]]},
  repair:{stages:'main success failure',action:'收购并转卖',mainArt:'repair-paired.webp',chanceCell:[51.7,66,40,4.5],pair:[[6.7,82.6,43.5,9.8],[50.6,82.6,42.7,9.8]]},
  'market-research':{stages:'main success failure',action:'去试玩',resultButton:[27,87,46,10],mainArt:'market-research-paired.webp',chanceCell:[52,72.2,41,4.85],pair:[[8,89.3,41.4,8.1],[50.6,89.3,41.7,8.1]]},
  design:{stages:'main success failure',action:'提交海报样稿',resultButton:[27,87.5,46,10],mainArt:'design-paired.webp',chanceCell:[54.2,72.3,39,4.5],pair:[[7.5,88.3,45,7.8],[53.6,88.3,39.2,7.8]]},
