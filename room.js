@@ -27,7 +27,6 @@
  function syncRoom(){
   const active=visible&&activeGame();
   document.body.classList.toggle('room-screen',active);
-  document.body.classList.toggle('room-settlement-context',activeGame()&&state.roomLocation==='home');
   let box=el('roomView');
   if(!active){if(box)box.hidden=true;return;}
   if(!box){
@@ -147,13 +146,6 @@
   dialog.showModal();
  }
 
- const settlementShortcut=document.createElement('button');
- settlementShortcut.type='button';
- settlementShortcut.className='room-settle-button room-settle-shortcut';
- settlementShortcut.textContent='结算本月';
- settlementShortcut.onclick=confirmRoomSettlement;
- document.body.append(settlementShortcut);
-
  function settleFromRoom(){
   const t=townState();
   t.movement={id:++t.rolls,to:t.position,die:0,type:'payday',month:state.month,resolved:false,payExpected:state.month+1,returnReason:'home'};
@@ -183,7 +175,7 @@
   if(necessaryBills().length)return openNecessaryBills();
   if(settleAtHome&&state.homeArrival&&state.month>=state.homeArrival.targetMonth&&state.homeArrival.status!=='completed')return openRoom();
   const reasons=settleAtHome?[]:explorationReturnReasons();
-  if(reasons.length)return showEvent('暂时不能出门','先在房屋调整状态',reasons.join('；'),[],[['结算本月',confirmRoomSettlement,true],['返回房屋',openRoom,false]]);
+  if(reasons.length)return showEvent('暂时不能出门','先在房屋调整状态',reasons.join('；'),[],[['返回房屋',openRoom,true]]);
   const vetDue=typeof PetHealth==='undefined'?[]:(state.pets||[]).map((p,index)=>({p,index,q:PetHealth.quoteVet(state,index)})).filter(x=>x.q);
   if(!settleAtHome&&allowOverdueClean!==true&&vetDue.length&&typeof PetPages!=='undefined'&&typeof PetPages.openVetReminder==='function'&&PetPages.openVetReminder(vetDue,{treat:index=>PetPages.openHealth(index),bank:()=>openBankLoan(Math.max(1,Math.ceil(vetDue.reduce((n,x)=>n+x.q.due,0)-state.cash)),{after:openRoom}),later:skipOptionalCare,back:openRoom}))return;
   if(allowOverdueClean!==true&&vetDue.length)return showEvent('宠物健康','宠物需要就医','请在截止月份结束前完成治疗；三个月内未治疗，宠物将离世。现金不足可申请银行贷款。',vetDue.map(x=>[String(x.p.name||x.p.type).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),'截止第'+(Math.floor(x.q.deadlineMonth/12)+1)+'年'+(x.q.deadlineMonth%12+1)+'月末']),[['前往治疗',()=>PetPages.openHealth(vetDue[0].index),true],['前往银行贷款',()=>openBankLoan(Math.max(1,Math.ceil(vetDue.reduce((n,x)=>n+x.q.due,0)-state.cash)),{after:openRoom}),false,state.cash>=vetDue.reduce((n,x)=>n+x.q.due,0)],[settleAtHome?'稍后治疗，继续结算':'稍后治疗，继续出门',skipOptionalCare,false],['返回房屋',openRoom,false]]);

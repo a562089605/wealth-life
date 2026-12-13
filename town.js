@@ -100,7 +100,7 @@ function renderTown(){
  <span class="town-pawn" data-town-pawn style="left:${pos.x}%;top:${pos.y}%" aria-label="玩家当前位置第${t.position+1}格">${pawnArt?`<img src="${TOWN_ART}${pawnArt}" alt="">`:'●'}</span>
  <img class="town-flight-die" data-town-flight alt="" hidden>
  <button class="town-map-assets-corner" type="button" data-town="holdings" ${locked?'disabled':''}>地图资产</button></div>
- <div class="town-roll-controls"><button type="button" class="town-crystal-button" data-town="roll" aria-label="掷骰子" ${locked?'disabled':''}><img src="${TOWN_ART}crystal-die-${die}.webp" alt="">掷骰子</button><button type="button" class="town-return-button" data-town="home" aria-label="回家并结算本月" ${locked?'disabled':''}><img src="assets/finance/bill-house.webp" alt="">回家</button></div>
+ <div class="town-roll-controls"><button type="button" class="town-crystal-button" data-town="roll" aria-label="掷骰子" ${locked?'disabled':''}><img src="${TOWN_ART}crystal-die-${die}.webp" alt="">掷骰子</button><button type="button" class="town-return-button" data-town="home" aria-label="返回房屋" ${locked?'disabled':''}><img src="assets/finance/bill-house.webp" alt="">回家</button></div>
  ${state.gameProgress?.phase==='fast'?'<div class="town-asset-controls"><button type="button" data-town="fast-enter" '+(locked?'disabled':'')+'>进入快车道</button></div>':''}
  ${townPending()&&!townAnimating?'<button type="button" data-town="resume">继续处理当前事件</button>':''}`;
 

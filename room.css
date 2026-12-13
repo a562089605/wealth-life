@@ -255,15 +255,6 @@
  box-shadow:none!important;
 }
 #roomView .room-month-actions button:focus-visible { outline:3px solid #23492d; }
-.room-settle-shortcut { display:none; }
-body.room-settlement-context:is(.event-open,.painted-screen,.pet-pages-open,.pet-entry-open,.hobby-pages-open,.career-pages-open,.relationship-pages-open,.shared-interest-open) .room-settle-shortcut {
- position:fixed;
- right:12px;
- bottom:calc(6px + env(safe-area-inset-bottom,0px));
- z-index:120002;
- display:block;
-}
-body:has(#roomSettlementConfirm[open]) .room-settle-shortcut { display:none; }
 .room-settle-button {
  min-height:44px;
  padding:6px 14px;
