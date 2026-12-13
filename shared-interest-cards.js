@@ -49,6 +49,12 @@
   effects.xp=Math.min(effects.xp,Math.max(0,800-H.xp(s,r.hobby)));
   return {ok:true,label:q.label,effects,followup,available};
  }
+ function gardenDisplayEffects(s,r,effects){
+  const person=s.people?.find(p=>p.id===r.personId);
+  return {...effects,
+   happiness:clamp(s.happiness+(effects.happiness||0))-s.happiness,
+   intimacy:clamp((person?.relation||0)+(effects.intimacy||0))-(person?.relation||0)};
+ }
  function confirm(s,id,index,expectedPhase,opts={}){
   const r=current(s),m=s.town?.movement;
   if(!r||r.id!==id||r.status!==expectedPhase||typeof opts.save!=='function')return {ok:false,reason:'stale'};
@@ -78,6 +84,6 @@
    return {ok:true,receipt,followup:q.followup};
   },opts.save);
  }
- const api={cards,current,hours,installmentDue,eligible,saveCard,optionEffects,quote,confirm};root.SharedInterestCards=api;
+ const api={cards,current,hours,installmentDue,eligible,saveCard,optionEffects,quote,gardenDisplayEffects,confirm};root.SharedInterestCards=api;
  if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

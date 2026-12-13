@@ -10,8 +10,12 @@
  function stats(e,hobby,reviewed=false){const d=el('dl',null,'interest-stats');
   for(const [k,label]of [['cash','金钱'],['hours','自由时间'],['energy','能量'],['xp',hobby==='tasting'?'品鉴经验':HobbyLearning.activities[hobby].name+'经验'],['happiness','幸福度'],['stress','压力'],['intimacy','亲密度']]){
    if(!e[k])continue;const v=e[k],row=el('div');row.append(el('dt',label),el('dd',k==='cash'?(v>0?'+':'−')+money(Math.abs(v)):k==='hours'?'−'+v+'小时':(v>0?'+':'−')+Math.abs(v)+(k==='xp'?' XP':'')));if(effectIcons[k]){
+    if(k==='xp'&&hobby==='gardening'){
+     const icon=el('span','🌱','interest-effect-icon interest-garden-sprout');
+     icon.setAttribute('aria-hidden','true');row.prepend(icon);d.append(row);continue;
+    }
     const icon=el('img',null,'interest-effect-icon');
-    const reviewedIcon=k==='xp'?(hobby==='gardening'?'garden-xp':'reading-xp'):k==='hours'?'time':k;
+    const reviewedIcon=k==='xp'?'reading-xp':k==='hours'?'time':k;
     icon.src=reviewed?'assets/hobbies/events/reviewed/icon-'+reviewedIcon+'.webp':'assets/hobby-review/stat-'+effectIcons[k]+'.webp';icon.alt='';
     row.prepend(icon);
    }
@@ -33,7 +37,14 @@
   }
   return row;
  }
- function showApprovedGardenCard(section,paper,body,def,xp,valid){
+ const gardenBPositions={
+  'garden-seeds':{intimacy:79},
+  'garden-cutting':{happiness:55},
+  'garden-water':{intimacy:57},
+  'garden-strawberries':{happiness:34,intimacy:78},
+  'garden-pots':{intimacy:58}
+ };
+ function showApprovedGardenCard(section,paper,body,def,effects,valid){
   const frame=el('div',null,'interest-garden-card'),image=el('img');
   image.src='assets/hobbies/events/gardening-approved/'+def.id+'.webp';
   image.alt='';
@@ -41,12 +52,23 @@
   image.decode().then(()=>{
    if(!valid())return;
    if(def.id==='garden-pots')frame.classList.add('interest-garden-pots');
-   const printedXP=def.options[0].effects.xp;
+   const xp=effects[0].xp||0,printedXP=def.options[0].effects.xp;
    if(xp!==printedXP){
     const amount=el('span',xp?('+'+xp+' XP'):'','interest-garden-xp');
     if(!xp)amount.classList.add('interest-garden-xp-empty');
     amount.setAttribute('aria-hidden','true');frame.append(amount);
    }
+   effects.forEach((shown,index)=>{
+    const positions=index?gardenBPositions[def.id]:{intimacy:89};
+    for(const [kind,left] of Object.entries(positions)){
+     const amount=shown[kind]||0;
+     if(amount===(def.options[index].effects[kind]||0))continue;
+     const value=el('span','+'+amount,'interest-garden-capped');
+     const top=index?(def.id==='garden-pots'?94.1:94):(def.id==='garden-pots'?73.7:71.1);
+     value.style.left=left+'%';value.style.top=top+'%';
+     value.setAttribute('aria-hidden','true');frame.append(value);
+    }
+   });
    const focused=document.activeElement;
    for(const button of body.querySelectorAll('.interest-option .interest-action')){
     button.classList.add('interest-garden-action');
@@ -81,12 +103,13 @@
   const valid=()=>active===section&&section.isConnected&&state===owner&&slot===chosen&&state.month===r.month&&current()?.id===id&&current()?.status===phase;
   const message=el('p',null,'interest-message');message.setAttribute('role','status');
   const garden=def.hobby==='gardening'&&!follow&&def.reviewed;
-  let gardenXP=0;
+  const gardenEffects=[];
   const choices=follow?(art.options||[{label:art.label,effects:art.effects}]):r.options;
   choices.forEach((q,index)=>{
-   const quote=C.quote(state,r,index,opts()),effects=quote.ok?quote.effects:{...C.optionEffects(state,q)};
+   const quote=C.quote(state,r,index,opts()),baseEffects=quote.ok?quote.effects:{...C.optionEffects(state,q)};
+   const effects=garden?C.gardenDisplayEffects(state,r,baseEffects):baseEffects;
    if(effects.xp)effects.xp=Math.min(effects.xp,Math.max(0,800-HobbyLearning.xp(state,r.hobby)));
-   if(garden&&index===0)gardenXP=effects.xp||0;
+   if(garden)gardenEffects.push(effects);
    const label=garden?def.options[index].label:q.label;
    const box=el('div',null,'interest-option '+(index===1?'interest-option-b':'')),b=el('button',label,'interest-action');b.type='button';
    if(choices.length>1)b.dataset.choiceLetter=index===0?'A':'B';
@@ -108,19 +131,28 @@
     box.append(b);
    }else box.append(b,stats(effects,r.hobby));
    body.append(box);
-   if(!quote.ok)box.append(el('p',text[quote.reason]||'暂不能结算','interest-hint'));
-   else if(effects.hours+(quote.followup?(r.lockedOutcome.effects?.hours||0):0)>quote.available)
-    box.append(el('p',(quote.followup?'完成后续事件后将结束本月探索，':'本次确认后将结束本月探索，')+'超出的时间从下月扣除。','interest-hint'));
+   const timeWarning=quote.ok&&effects.hours+(quote.followup?(r.lockedOutcome.effects?.hours||0):0)>quote.available;
+   const hint=!quote.ok?(text[quote.reason]||'暂不能结算'):timeWarning?
+    (quote.followup?'完成后续事件后将结束本月探索，':'本次确认后将结束本月探索，')+'超出的时间从下月扣除。':'';
+   if(garden&&hint){
+    b.classList.add('interest-garden-action-notice');
+    b.append(el('span',hint,'interest-garden-action-detail'));
+    if(!quote.ok)b.disabled=true;
+   }else if(hint)box.append(el('p',hint,'interest-hint'));
    b.onclick=()=>{if(!valid())return;for(const btn of section.querySelectorAll('button'))btn.disabled=true;
     const result=C.confirm(state,id,index,phase,opts());
-    if(!result.ok){message.textContent=text[result.reason]||text.save;for(const btn of section.querySelectorAll('button'))btn.disabled=false;
+    if(!result.ok){
+     message.textContent=text[result.reason]||text.save;
+     for(const [i,btn] of [...section.querySelectorAll('.interest-action')].entries())
+      btn.disabled=garden&&!C.quote(state,r,i,opts()).ok;
+
      if(result.reason==='funds'&&!body.querySelector('.interest-funding')){const fund=el('button','筹措本次费用','interest-funding');fund.type='button';fund.onclick=()=>{if(!valid())return;const required=Math.max(0,-(effects.cash||0)-(index===def.followup?.choice?(r.lockedOutcome?.effects?.cash||0):0));close();showFundingOptions(required,()=>{if(state===owner&&slot===chosen)open();});};body.append(fund);}return;
     }
     close();if(result.followup){open();return;}render();finish();
    };
   });body.append(message);
-  if(garden)showApprovedGardenCard(section,paper,body,def,gardenXP,valid);
-  section.onkeydown=e=>{if(e.key==='Tab'){const all=[...section.querySelectorAll('button')].filter(b=>!b.disabled),first=all[0],last=all.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};section.querySelector('button')?.focus({preventScroll:true});return true;
+  if(garden)showApprovedGardenCard(section,paper,body,def,gardenEffects,valid);
+  section.onkeydown=e=>{if(e.key==='Tab'){const all=[...section.querySelectorAll('button')].filter(b=>!b.disabled),first=all[0],last=all.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};section.querySelector('button:not(:disabled)')?.focus({preventScroll:true});return true;
  }
  const priorSave=save;save=function(){if(!state)return priorSave();const before=JSON.parse(JSON.stringify(state));try{const k=key(slot),raw=localStorage.getItem(k),backup=k+'_before_shared_interest_20261114';if(raw&&localStorage.getItem(backup)===null)localStorage.setItem(backup,raw);if(priorSave()===false)throw Error('save');return true;}catch(e){for(const k of Object.keys(state))delete state[k];Object.assign(state,before);return false;}};
  const priorTime=currentCareerTime;currentCareerTime=function(){const t=priorTime();return !state?t:{...t,free:Math.max(0,t.free-C.hours(state)),sharedInterestHours:C.hours(state)};};

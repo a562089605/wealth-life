@@ -231,3 +231,37 @@
 .interest-garden-pots .interest-garden-xp { left: 54.1%; width: 14.8%; top: 72.3%; height: 3.1%; font-size: 4cqw; }
 .interest-garden-xp-empty { left: 35%; width: 28%; top: 65.8%; height: 7.8%; }
 .interest-garden-pots .interest-garden-xp-empty { left: 45%; width: 24%; top: 68.8%; height: 7.1%; }
+
+.interest-garden-sprout { display: inline-grid; place-items: center; font-size: 21px; }
+
+.interest-garden-capped {
+  position: absolute;
+  width: 12%;
+  height: 4%;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  background: #fff9e8;
+  color: #181c13;
+  font: 800 5cqw/1 'PingFang SC', sans-serif;
+}
+.interest-garden-action-detail {
+  display: block;
+  font: 600 12px/1.18 system-ui,sans-serif;
+  color: #6d3d27;
+}
+.interest-garden-card .interest-garden-action-notice {
+  padding: 2px 5%;
+  background: #fff5b2;
+  color: #343022;
+  font: 700 clamp(10px,3.1cqw,15px)/1.08 system-ui,sans-serif;
+}
+.interest-garden-card .interest-garden-action-notice:disabled {
+  background: #eee5d2;
+  cursor: not-allowed;
+}
+.interest-garden-card .interest-garden-action-notice:disabled { opacity: 1; }
+.interest-garden-card .interest-garden-action-notice::before {
+  content: attr(data-choice-letter) " · ";
+  font-weight: 800;
+}
