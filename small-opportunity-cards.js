@@ -43,7 +43,7 @@ const REVIEWED_OPPORTUNITIES={
  'pet-photos':{stages:'main success',action:'去帮忙布置',mainArt:'pet-photos-paired.webp',pair:[[4.4,88.6,45.3,9.2],[50.7,88.6,44.8,9.2]]},
  freelance:{stages:'main success',action:'接下整理',mainArt:'freelance-paired.webp',pair:[[3.5,85,46,10.7],[51,85,45.5,10.7]]},
  tutor:{stages:'main success failure',action:'筹办辅导课',pair:[[6,88,44,10],[52,88,42,10]]},
- repair:{stages:'main success failure',action:'收购并转卖',pair:[[7,87,47,10],[55,87,39,10]]},
+ repair:{stages:'main success failure',action:'收购并转卖',mainArt:'repair-paired.webp',chanceCell:[51.7,66,40,4.5],pair:[[6.7,82.6,43.5,9.8],[50.6,82.6,42.7,9.8]]},
  'market-research':{stages:'main success failure',action:'去试玩',pair:[[7,87,39,11],[49,87,45,11]]},
  design:{stages:'main success failure',action:'提交海报样稿',pair:[[6,87,51,11],[59,87,35,11]]},
  sound:{stages:'main success failure',action:'确认出资',pair:[[6,88,44,10],[53,88,41,10]]},

@@ -307,7 +307,8 @@ function reviewedOpportunityCard(id,stage,card){
  return {...card,reviewed:{
   art:'reviewed/'+(stage==='main'&&layout.mainArt?layout.mainArt:id+'-'+stage+'.webp'),
   floating:id==='weekend-coffee'||(stage==='main'&&(!!layout.mainArt||!!layout.floating)),
-  chanceCell:id==='weekend-coffee'&&stage==='main'?[58.7,63.05,34.1,3.9]:null,
+  chanceCell:stage==='main'?(id==='weekend-coffee'?[58.7,63.05,34.1,3.9]:layout.chanceCell):null,
+  coffeeChance:id==='weekend-coffee',
   buttons:stage==='main'?(layout.pair??[layout.single]):[[8,87,84,11]]
  }};
 }
@@ -359,12 +360,16 @@ function showReviewedOpportunity(card,message){
   chanceLine.className='reviewed-opportunity-chance';
   chanceLine.textContent=fixed?'本次成功率 '+format(actual)+'（固定）':
    '本次成功率 '+format(actual)+' · 基础 '+format(base);
-  if(card.reviewed.chanceCell){
+  if(card.reviewed.coffeeChance&&card.reviewed.chanceCell){
    const label=reviewedValue(frame,'客流好概率',[10.55,63.05,36,3.9]);
    label.classList.add('reviewed-coffee-chance','reviewed-coffee-chance-label');
    const field=reviewedValue(frame,format(actual),card.reviewed.chanceCell);
    field.setAttribute('aria-label','本次客流好概率 '+format(actual));
    field.classList.add('reviewed-coffee-chance');
+  }else if(card.reviewed.chanceCell){
+   const field=reviewedValue(frame,format(actual),card.reviewed.chanceCell);
+   field.classList.add('reviewed-actual-chance');
+   field.setAttribute('aria-label','按目标价卖出的概率 '+format(actual));
   }else data.prepend(chanceLine);
  }
  for(const [label,value] of card.rows?.filter(([,value])=>String(value).endsWith(' XP'))??[]){

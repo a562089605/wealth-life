@@ -223,7 +223,7 @@
 .reviewed-floating-card:has(> img[src$="-paired.webp"]):not(.reviewed-image-unavailable) {
  clip-path: inset(0 round 5% / 3.4%);
 }
-.reviewed-floating-card .reviewed-coffee-chance {
+.reviewed-floating-card :is(.reviewed-coffee-chance,.reviewed-actual-chance) {
  justify-content: flex-start;
  isolation: isolate;
  font-family: "Noto Serif CJK SC", "Songti SC", SimSun, serif;
@@ -293,4 +293,8 @@ body.town-map:has(#game > .event-active[data-town-opportunity]) #wlHeader {
 
 .reviewed-floating-card:has(> img:is([src$="/pet-photos-paired.webp"], [src$="/freelance-paired.webp"])):not(.reviewed-image-unavailable) {
  clip-path: inset(0 round 1%);
+}
+
+.reviewed-floating-card:has(> img[src$="/repair-paired.webp"]):not(.reviewed-image-unavailable) {
+ clip-path: inset(.45% .6% .7% round 7% / 4.9%);
 }
