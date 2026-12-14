@@ -28,3 +28,15 @@
 .pet-map-approved-exact .pet-map-pay{position:absolute;min-height:44px;max-width:none;margin:0;padding:0;border:0;box-shadow:none;background:transparent;color:transparent;font-size:0}
 .pet-map-approved-exact .pet-map-pay:disabled{background:#fff4d366;opacity:1}
 .pet-map-screen-reader{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0;padding:0;border:0}
+
+.pet-map-painted-copay {
+ position:absolute;
+ top:66.9%;
+ left:29.9%;
+ width:17%;
+ color:#a33d22;
+ text-align:center;
+ font:800 5.1cqw/1 WealthHand,serif;
+ white-space:nowrap;
+}
+.pet-map-wrap > .pet-map-note {margin:5px auto 0;width:fit-content;max-width:100%;box-sizing:border-box}
