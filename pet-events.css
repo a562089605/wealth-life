@@ -39,4 +39,4 @@
  font:800 5.1cqw/1 WealthHand,serif;
  white-space:nowrap;
 }
-.pet-map-wrap > .pet-map-note {margin:5px auto 0;width:fit-content;max-width:100%;box-sizing:border-box}
+.pet-map-approved-exact[data-card="cat-accident"] {background:transparent !important}

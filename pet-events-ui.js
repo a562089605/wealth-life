@@ -88,7 +88,7 @@
    card.classList.add('pet-map-approved');
    if(fullFace){
     card.classList.add('pet-map-approved-exact');
-    if(insuredCat)picture.src='assets/pets/silver-events/accident-insured.webp';
+    if(art.id==='cat-accident')picture.src='assets/pets/silver-events/accident'+(insuredCat?'-insured':'')+'-cutout.webp';
     card.append(picture);
     if(insuredCat){
      const copay=el('span',priceText(q.cost),'pet-map-painted-copay');
@@ -123,7 +123,7 @@
    contact.append(el('strong','新增联系人'),el('span',c.name+' · '+(c.gender==='female'?'女':'男')+' · '+c.age+'岁 · '+c.job));
    card.append(contact);
   }
-  if(medical&&q.gross>q.cost)(insuredCat?wrap:card).append(el('p','保险承担 '+priceText(q.gross-q.cost),'pet-map-note'));
+  if(medical&&q.gross>q.cost&&art?.id!=='cat-accident')card.append(el('p','保险承担 '+priceText(q.gross-q.cost),'pet-map-note'));
   const status=el('p','','pet-message');status.setAttribute('role','status');
   const pay=el('button',q.button,'pet-solid-button pet-map-pay');pay.type='button';card.append(pay);
   if(fullFace){
