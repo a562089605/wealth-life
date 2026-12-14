@@ -10,53 +10,63 @@
  const approvedCards={
   dog:{folder:'corgi-events',
    companion:{story:52,ratio:1.502,button:[16,89.8,68,8.4]},
-   unwell:{copay:[42.85,69.22,3.8],story:63,ratio:1.417,button:[16,87.4,68,10]},
+   unwell:{story:63,ratio:1.417,button:[16,87.4,68,10]},
    social:{story:62,ratio:1.417,button:[16,87.4,68,10]},
    surprise:{story:68,ratio:1.466,button:[15,87,70,10]},
    accident:{story:65,ratio:1.466,button:[15,87,70,10]}
   },
   cat:{folder:'silver-events',
    companion:{story:69,ratio:1.502,button:[16,89,68,9]},
-   unwell:{copay:[45.23,69.14,3.8],story:64,ratio:1.333,button:[15,86,70,11]},
+   unwell:{story:64,ratio:1.333,button:[15,86,70,11]},
    social:{story:62,ratio:1.333,button:[15,86,70,11]},
    surprise:{story:75,ratio:1.46,button:[15,88,70,10]},
    accident:{story:63,ratio:1.333,button:[15,86,70,11]}
   },
   crocodile:{folder:'redrawn-events/crocodile',
    companion:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]},
-   unwell:{copay:[40.14,80.19,3.65],story:76.42,ratio:1.63478,button:[13,91.22,74,6.56]},
+   unwell:{story:76.42,ratio:1.63478,button:[13,91.22,74,6.56]},
    social:{story:70.98,ratio:1.67826,button:[13,91.36,74,6.39]},
    surprise:{story:79.42,ratio:1.50000,button:[13,90.43,74,7.15]},
    accident:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]}
   },
   gecko:{folder:'redrawn-events/gecko',
    companion:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]},
-   unwell:{copay:[40.14,79.48,3.65],story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]},
+   unwell:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]},
    social:{story:70.98,ratio:1.67826,button:[13,91.36,74,6.39]},
    surprise:{story:79.42,ratio:1.50000,button:[13,90.43,74,7.15]},
    accident:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]}
   },
   spider:{folder:'redrawn-events/spider',
    companion:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]},
-   unwell:{copay:[40.14,79.48,3.65],story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]},
+   unwell:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]},
    social:{story:70.98,ratio:1.67826,button:[13,91.36,74,6.39]},
    surprise:{story:79.42,ratio:1.50000,button:[13,90.43,74,7.15]},
    accident:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]}
   },
   tortoise:{folder:'redrawn-events/tortoise',
    companion:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]},
-   unwell:{copay:[40.14,79.48,3.65],story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]},
+   unwell:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]},
    social:{story:70.98,ratio:1.67826,button:[13,91.36,74,6.39]},
    surprise:{story:79.42,ratio:1.50000,button:[13,90.43,74,7.15]},
    accident:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]}
   },
   chameleon:{folder:'redrawn-events/chameleon',
    companion:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]},
-   unwell:{copay:[40.14,80.19,3.65],story:76.42,ratio:1.63478,button:[13,91.22,74,6.56]},
+   unwell:{story:76.42,ratio:1.63478,button:[13,91.22,74,6.56]},
    social:{story:70.98,ratio:1.67826,button:[13,91.36,74,6.39]},
    surprise:{story:79.42,ratio:1.50000,button:[13,90.43,74,7.15]},
    accident:{story:75.48,ratio:1.57826,button:[13,90.82,74,6.80]}
   }
+ };
+ // November approved medical faces share the original printed button positions.
+ const medicalCopays={
+  cat:[37.6,71.97,5.7],
+  chameleon:[37.84,70.96,5.7],
+  crocodile:[37.3,71.0,5.7],
+  dog:[37.84,70.9,5.7],
+  gecko:[37.84,70.96,5.7],
+  spider:[36.87,70.96,5.7],
+  tortoise:[37.79,70.93,5.7],
  };
  function effectTile(icon,label,value,good){
   const tile=el('div','','pet-map-effect '+(good?'pet-map-effect-good':'pet-map-effect-cost'));
@@ -76,11 +86,12 @@
   const approved=approvedCards[art?.species],paint=approved?.[art?.kind];
   // Preserve reviewed face geometry when only the quoted copay differs.
   const covered=medical&&q.gross>q.cost;
-  const illustratedCopay=art?.id==='cat-accident'?[38.4,68.8,5.1]:paint?.copay;
+  const originalMedical=art?.kind==='unwell';
+  const illustratedCopay=originalMedical?medicalCopays[art.species]:art?.id==='cat-accident'?[38.4,68.8,5.1]:null;
   const matchingFace=paint&&q.title===art.title&&q.button===art.button&&
    ['hours','energy','happiness','stress'].every(field=>(q[field]??0)===(art[field]??0))&&
    (art.kind!=='social'||q.contact&&(q.contact.relation??10)===10);
-  const replaceCopay=matchingFace&&covered&&illustratedCopay;
+  const replaceCopay=matchingFace&&(originalMedical||covered)&&illustratedCopay;
   const fullFace=matchingFace&&(replaceCopay||!covered&&(q.cost??0)===(art.cost??0));
   if(art)card.dataset.card=art.id;
   if(paint){
@@ -88,9 +99,9 @@
    card.classList.add('pet-map-approved');
    if(fullFace){
     card.classList.add('pet-map-approved-exact');
-    if(art.id==='cat-accident')picture.src='assets/pets/silver-events/accident'+(replaceCopay?'-insured':'')+'-cutout.webp';
-    else if(replaceCopay)picture.src='assets/pets/'+approved.folder+'/unwell-insured.webp';
-    else if(art.species==='cat'&&['unwell','social'].includes(art.kind))
+    if(originalMedical)picture.src='assets/pets/approved-medical/'+art.id+'.webp';
+    else if(art.id==='cat-accident')picture.src='assets/pets/silver-events/accident'+(replaceCopay?'-insured':'')+'-cutout.webp';
+    else if(art.id==='cat-social')
      picture.src='assets/pets/silver-events/'+art.kind+'-cutout.webp';
     card.append(picture);
     if(replaceCopay){
@@ -133,7 +144,7 @@
   const status=el('p','','pet-message');status.setAttribute('role','status');
   const pay=el('button',q.button,'pet-solid-button pet-map-pay');pay.type='button';card.append(pay);
   if(fullFace){
-   for(const [index,property] of ['left','top','width','height'].entries())pay.style[property]=paint.button[index]+'%';
+   for(const [index,property] of ['left','top','width','height'].entries())pay.style[property]=(originalMedical?art.buttonBox:paint.button)[index]+'%';
   }
   function refresh(){const now=record()?.quote;pay.disabled=!valid()||!now||state.cash<now.cost||!r.forced&&currentCareerTime().free<now.hours;}
   pay.onclick=()=>{if(!valid()||pay.disabled)return;pay.disabled=true;const free=currentCareerTime().free;
