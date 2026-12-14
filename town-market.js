@@ -258,7 +258,7 @@ function openTownMarketTrade(move,dealId,quote=null){
    $('eventDesc').textContent=result.reason;
    return;
   }
-  if(acceptTrade&&!selling&&(dealId==='valley-stock'||dealId==='steady-fund')){
+  if(acceptTrade&&!selling&&['valley-stock','steady-fund','river-stock'].includes(dealId)){
    showTownMarketPurchaseReceipt(dealId,deal,quantity,cashPrice,amount());
    return;
   }
