@@ -737,3 +737,66 @@
   height: 36.94%;
 }
 .fund-sell-all-art .stock-buy-receipt-values .value { font-size: 4.74cqw; }
+
+.nova-reduce-reviewed { position:relative; }
+#game > .event:has(.nova-reduce-reviewed) #eventMonth { display:none; }
+.nova-reduce-value,
+#game #eventData .nova-reduce-reviewed #stockTradeAmount {
+ position:absolute;
+ right:5.9%;
+ width:43%;
+ height:4.45%;
+ margin:0;
+ padding:0 .9cqw;
+ border:0;
+ border-radius:0;
+ background:#fff0d2 url('./assets/finance/paper.webp') center / 100cqw auto;
+ color:#183b17;
+ font:700 5.5cqw/1 Georgia,serif;
+ text-align:right;
+}
+.nova-reduce-value {
+ display:flex;
+ align-items:center;
+ justify-content:flex-end;
+}
+#game #eventData .nova-reduce-reviewed #stockTradeAmount {
+ top:70.1%;
+ right:6.2%;
+ width:29.6%;
+ min-height:0;
+ height:3.5%;
+ appearance:textfield;
+}
+.nova-reduce-reviewed #stockTradeAmount::-webkit-inner-spin-button,
+.nova-reduce-reviewed #stockTradeAmount::-webkit-outer-spin-button { appearance:none; }
+.nova-reduce-value.nova-reduce-sample,
+.nova-reduce-reviewed #stockTradeAmount.nova-reduce-sample:not(:focus) { opacity:0; }
+.nova-reduce-reviewed .stock-form { position:static; padding:0; margin:0; border:0; }
+.nova-reduce-reviewed .stock-form label {
+ position:absolute;
+ width:1px;
+ height:1px;
+ clip-path:inset(50%);
+ overflow:hidden;
+}
+#game #eventData .nova-reduce-reviewed .stock-form p {
+ position:absolute;
+ inset:85.4% 6% auto;
+ margin:0;
+ min-height:0;
+ font:600 2.7cqw/1.15 system-ui,sans-serif;
+ text-align:center;
+}
+#game > .card.event:has(.nova-reduce-reviewed) #actions > button {
+ top:88.1%;
+ width:45.3%;
+ height:8.5%;
+ color:transparent !important;
+ background:transparent !important;
+}
+#game > .card.event:has(.nova-reduce-reviewed) #actions > button:first-child { left:4%; }
+#game > .card.event:has(.nova-reduce-reviewed) #actions > button:last-child { left:51%; }
+#game > .card.event:has(.nova-reduce-reviewed) #actions > button:disabled {
+ background:#f6ead980 !important;
+}

@@ -339,6 +339,41 @@
   return {frame,setLiveInk};
  }
 
+ function illustrateNovaReduce(data,form,item,price,position){
+  const frame=document.createElement('div');
+  frame.className='nova-reduce-reviewed';
+  frame.innerHTML=`<img class="finance-original-art" width="1024" height="1536" alt=""
+   src="${stockCardAssets}nova-reduce-reviewed.webp">`;
+  const rows=[
+   ['当前价格',priceText(price),'$100.00',54.6],
+   ['当前持有',formatShares(item,position.shares),'3.05 股',59.5],
+   ['持仓成本',priceText(position.cost),'$305.00',64.5],
+   ['预计到账','','$100.00',75.2],
+   ['预计剩余持有','','2.05 股',80.4]
+  ];
+  const setters=rows.map(([label,value,sample,top])=>{
+   const field=document.createElement('span');
+   field.className='nova-reduce-value';
+   field.style.top=top+'%';
+   frame.append(field);
+   const update=text=>{
+    field.textContent=text;
+    field.setAttribute('aria-label',label+' '+text);
+    field.classList.toggle('nova-reduce-sample',text===sample);
+   };
+   update(value);
+   return update;
+  });
+  frame.append(form);
+  data.closest('.event').classList.add('finance-original','finance-approved-tall');
+  data.replaceChildren(frame);
+  data.style.display='block';
+  return (amount,remaining)=>{
+   setters[3](amount);
+   setters[4](remaining);
+  };
+ }
+
  function trade(item,market,holdings,mode){
   const sharesText=shares=>formatShares(item,shares);
   const shareLabel=item.kind==='基金'?'份额':'股数';
@@ -409,7 +444,8 @@
    '" step="'+(selling?'0.000001':'0.01')+'"><p role="status"></p>';
   const addCard=adding&&(item.kind==='基金'||illustratedStocks.has(item.id))?illustratePositionDetail(data,item,'add'):null;
   const reduceCard=selling&&item.kind==='基金'?illustratePositionDetail(data,item,'reduce'):null;
-  (approved?.frame||addCard||reduceCard||data).append(form);
+  const novaReduce=mode==='sell'&&item.id==='nova'?illustrateNovaReduce(data,form,item,price,p):null;
+  if(!novaReduce)(approved?.frame||addCard||reduceCard||data).append(form);
   input=form.querySelector('input');
   estimate=form.querySelector('p');
   input.value=selling?(p.shares>1?1:Math.floor(p.shares*500000)/1000000).toFixed(6):Math.max(0,Math.min(adding?100:200,state.cash)).toFixed(2);
@@ -439,6 +475,14 @@
     approved.setLiveInk('amount',input,input.value!=='200.00'||document.activeElement===input);
     const matchesSample=result?.shares===2&&p.shares===0&&roundCash(state.cash-result.amount)===9800;
     approved.setLiveInk('estimate',estimate,!matchesSample);
+   }
+   if(novaReduce){
+    novaReduce(result?priceText(result.amount):'—',result?sharesText(p.shares-result.shares):'—');
+    input.classList.toggle('nova-reduce-sample',input.valueAsNumber===1);
+    if(result){
+     estimate.textContent='预计实现盈亏 '+priceText(roundCash(result.amount-result.cost));
+     return;
+    }
    }
    if(!result){
     estimate.textContent=selling?'请输入小于当前持仓的'+shareLabel+'。清仓请使用「全部卖出」。':'请输入可负担且最多两位小数的正金额。';
