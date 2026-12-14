@@ -343,6 +343,9 @@ body.town-map.event-open #game:has(> .card.event-active[data-town-opportunity] #
 .town-market-floating:has(> img[src$="/steady-fund-buy.webp"]):not(.reviewed-image-unavailable) {
  clip-path: inset(.9% 1.6% 1.1% round 5% / 3.7%);
 }
+.town-market-floating:has(> img[src$="/steady-fund-buyer.webp"]):not(.reviewed-image-unavailable) {
+ clip-path: inset(1.1% 1.65% 1.55% round 3% / 2%);
+}
 .event:has(.town-market-floating:not(.reviewed-image-unavailable)) #eventClose {
  display: none;
 }
@@ -377,6 +380,12 @@ body.town-map.event-open #game:has(> .card.event-active[data-town-opportunity] #
  flex-basis: 6.5cqw;
  width: 6.5cqw;
  height: 6.5cqw;
+}
+
+#game #eventData .town-market-floating:has(> img[src$="/steady-fund-buyer.webp"]) .reviewed-opportunity-value .town-market-quantity button {
+ flex-basis: 5.6cqw;
+ width: 5.6cqw;
+ height: 5.6cqw;
 }
 
 .reviewed-floating-card:has(> img[src$="/library-bond-maturity.webp"]):not(.reviewed-image-unavailable) {

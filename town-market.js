@@ -138,7 +138,7 @@ function townMarketQuote(move){
 // Image-space coordinates for the blank cells in each approved trade face.
 const REVIEWED_MARKET_LAYOUT={
  'valley-stock':{buy:[35,60.4,61,7.9],buyer:[38,54.8,58,5.8],buttons:[[11,86.5,38,9.5],[51,86.5,40,9.5]]},
- 'steady-fund':{buy:[35,63.2,61,6.7],buyer:[37,56.6,57,5.4],buttons:[[10,86.5,38,9.5],[50,86.5,40,9.5]]},
+ 'steady-fund':{buy:[35,63.2,61,6.7],buyer:[38,56.65,55,5.22],buttons:[[10,86.5,38,9.5],[50,86.5,40,9.5]]},
  'river-stock':{buy:[37,61.6,58,7.7],buyer:[38,56.4,57,5.4],buttons:[[13,86.5,36,9.5],[51,86.5,37,9.5]]},
  'river-fund':{buy:[37,62.1,57,7.7],buyer:[37,57,57,5.3],buttons:[[13,86.5,37,9.5],[51,86.5,37,9.5]]},
  'flower-equity':{buyer:[41,61.3,54,5.4],buttons:[[12,85,37,10],[51,85,42,10]]},
@@ -272,7 +272,8 @@ function openTownMarketTrade(move,dealId,quote=null){
   }
   finish();
  }
- showEvent('地图专用',title,selling&&deal.unit&&dealId!=='library-bond'&&dealId!=='valley-stock'?'有买家想按当前报价收购你持有的'+deal.name+'。':'',[],[[accept,()=>settle(true),true],[decline,()=>settle(false),false]]);
+ const floating=['library-bond','valley-stock','steady-fund'].includes(dealId);
+ showEvent('地图专用',title,selling&&deal.unit&&!floating?'有买家想按当前报价收购你持有的'+deal.name+'。':'',[],[[accept,()=>settle(true),true],[decline,()=>settle(false),false]]);
  const data=$('eventData');
  const valleyBuyer=selling&&dealId==='valley-stock';
  const reviewed=REVIEWED_MARKET_LAYOUT[dealId];
@@ -283,7 +284,7 @@ function openTownMarketTrade(move,dealId,quote=null){
  if(reviewed){
   const stage=selling?'buyer':'buy';
   frame=reviewedFrame('reviewed/'+dealId+'-'+stage+'.webp',deal.name+' · '+title);
-  if(dealId==='library-bond'||dealId==='valley-stock'||(dealId==='steady-fund'&&!selling))frame.classList.add('reviewed-floating-card','town-market-floating');
+  if(floating)frame.classList.add('reviewed-floating-card','town-market-floating');
   const positions=(!selling&&reviewed.buyButtons)||reviewed.buttons;
   buttons.forEach((button,index)=>placeReviewedAction(frame,button,positions[index]));
   data.replaceChildren(frame);
