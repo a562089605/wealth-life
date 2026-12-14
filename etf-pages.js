@@ -260,24 +260,31 @@
   update();
  }
 
+ function showReviewedEtfSummary({title,label,value,rows,actions,back},artwork){
+  showEvent('ETF',title,'',[],actions);
+  if($('eventTitle').textContent!==title)return;
+  window.modalReturn=back;
+  const data=$('eventData');
+  data.closest('.event').classList.add('finance-original','finance-approved-tall');
+  data.innerHTML='<img class="finance-original-art etf-reviewed-etf-summary-art" src="assets/etf/'+artwork+'" width="1024" height="1536" alt="">'+
+   '<span class="sp500-reader-label">国内标普500 ETF</span><dl class="etf-reviewed-etf-summary-values">'+
+   [[label,value],...rows].map(([key,amount])=>'<div><dt class="sp500-reader-label">'+key+'</dt><dd>'+amount+'</dd></div>').join('')+'</dl>';
+  data.style.display='block';
+ }
+
  function showBuyReceipt(item,amount,price,back){
-  const renderReceipt=item.id==='us500'?(viewShares,returnToDetail)=>{
-   const title='ETF买入成功';
-   showEvent('ETF',title,'',[],[['查看持有份额',viewShares,true],['返回',returnToDetail,false]]);
-   if($('eventTitle').textContent!==title)return;
-   window.modalReturn=returnToDetail;
-   const data=$('eventData');
+  const reviewed=item.id==='us500';
+  const renderReceipt=reviewed?(viewShares,returnToDetail)=>{
    const formatShares=shares=>shares.toLocaleString('en-US',{maximumFractionDigits:6})+' 份';
    const held=position(item.id).lots.reduce((sum,lot)=>lot.shares>0?sum+lot.shares:sum,0);
-   const rows=[['本次买入',formatShares(amount/price)],['买入金额',priceText(amount)],
-    ['成交价',priceText(price)+'／份'],['买入后累计持有',formatShares(held)]];
-   data.closest('.event').classList.add('finance-original','finance-approved-tall');
-   data.innerHTML='<img class="finance-original-art etf-reviewed-buy-receipt-art" src="assets/etf/us500-buy-receipt-reviewed.webp" width="1024" height="1536" alt="">'+
-    '<span class="sp500-reader-label">国内标普500 ETF</span><dl class="etf-reviewed-buy-receipt-values">'+
-    rows.map(([label,value])=>'<div><dt class="sp500-reader-label">'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
-   data.style.display='block';
+   showReviewedEtfSummary({
+    title:'ETF买入成功',label:'本次买入',value:formatShares(amount/price),
+    rows:[['买入金额',priceText(amount)],['成交价',priceText(price)+'／份'],['买入后累计持有',formatShares(held)]],
+    actions:[['查看持有份额',viewShares,true],['返回',returnToDetail,false]],back:returnToDetail
+   },'us500-buy-receipt-reviewed.webp');
   }:undefined;
-  InvestmentReceipts.buy(item,amount,price,amount/price,back,back,renderReceipt);
+  const renderPosition=reviewed?summary=>showReviewedEtfSummary(summary,'us500-position-reviewed.webp'):undefined;
+  InvestmentReceipts.buy(item,amount,price,amount/price,back,back,renderReceipt,renderPosition);
  }
 
  function showHoldings(item,backToList) {

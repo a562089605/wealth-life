@@ -19,7 +19,7 @@
   data.style.display='block';
  }
 
- function buy(item,amount,price,shares,manage,back,renderReceipt){
+ function buy(item,amount,price,shares,manage,back,renderReceipt,renderPosition=show){
   const kind=item.kind;
   const unit=kind==='股票'?'股':'份';
   const title=kind+'买入成功';
@@ -35,7 +35,7 @@
    const cost=lots.reduce((sum,lot)=>sum+lot.cost,0);
    const livePrice=quoteFor(item.id).price;
    const value=lots.reduce((sum,lot)=>sum+holdingValue(lot),0);
-   show({kind,title:'持有份额',name:item.name,label:'当前持有',value:quantity(shares,unit),
+   renderPosition({kind,title:'持有份额',name:item.name,label:'当前持有',value:quantity(shares,unit),
     rows:[['平均买入成本',shares?priceText(cost/shares)+'／'+unit:'—'],
      ['当前价格',priceText(livePrice)+'／'+unit],['当前市值',priceText(value)]],
     actions:[['管理持仓',manage,true],['返回',receipt,false]],back:receipt});
