@@ -317,3 +317,68 @@
 #eventData:has(.etf-reviewed-ustotal-art) .etf-reviewed-trade-input {
  font-family:system-ui,sans-serif;
 }
+
+#game > .card.event.finance-approved-tall:has(.etf-reviewed-detail-art) #eventMonth {
+ inset:8.65% 30.5% auto;
+ width:auto;
+ height:3%;
+ background:none;
+ color:#203a17;
+ font:700 3.55cqw/1 system-ui,sans-serif;
+}
+.etf-reviewed-detail-values { margin:0; }
+.etf-reviewed-detail-values dt {
+ position:absolute;
+ width:1px;
+ height:1px;
+ overflow:hidden;
+ clip-path:inset(50%);
+}
+.etf-reviewed-detail-values dd {
+ position:absolute;
+ margin:0;
+ transform:translateY(-50%);
+ color:#203a17;
+ font:700 4cqw/1 system-ui,sans-serif;
+ font-variant-numeric:tabular-nums;
+ white-space:nowrap;
+}
+.etf-reviewed-detail-values .sp500-price dd { top:30.5%; right:16.7%; font-size:7.6cqw; }
+.etf-reviewed-detail-values .sp500-change dd { top:34.3%; left:50%; transform:translate(-50%,-50%); }
+.etf-reviewed-detail-values .sp500-value dd { top:66.5%; right:55.3%; }
+.etf-reviewed-detail-values .sp500-shares dd { top:70.7%; right:55.9%; }
+.etf-reviewed-detail-values .sp500-cumulative dd { top:66.5%; right:8.6%; }
+.etf-reviewed-detail-values .sp500-dividend dd { top:70.7%; right:8.6%; }
+#game #eventData:has(.etf-reviewed-detail-art) .etf-share-link {
+ position:absolute;
+ inset:68.7% auto auto 6.4%;
+ width:41%;
+ height:4.4%;
+ min-height:0;
+ margin:0;
+ padding:0;
+ border:0;
+ background:none;
+ box-shadow:none;
+ color:transparent;
+}
+#eventData:has(.etf-reviewed-detail-art) .sp500-chart {
+ inset:41.5% auto auto 10.3%;
+ width:78%;
+ height:17.2%;
+}
+#eventData:has(.etf-reviewed-detail-art) .sp500-chart text {
+ font:700 23px system-ui,sans-serif;
+}
+#game > .card.event.finance-approved-tall:has(.etf-reviewed-detail-art) #actions > button {
+ inset:74.8% auto auto 4%;
+ width:45%;
+ height:6.6%;
+ color:transparent !important;
+}
+#game > .card.event.finance-approved-tall:has(.etf-reviewed-detail-art) #actions > button:nth-child(2) { left:50.6%; }
+#game > .card.event.finance-approved-tall:has(.etf-reviewed-detail-art) #actions > button:nth-child(n+3) { width:92%; top:82.4%; }
+#game > .card.event.finance-approved-tall:has(.etf-reviewed-detail-art) #actions > button:nth-child(4) { top:90.1%; }
+#game > .card.event.finance-approved-tall:has(.etf-reviewed-detail-art) #actions > button:disabled {
+ background:#fff0d477 !important;
+}
