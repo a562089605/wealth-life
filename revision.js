@@ -89,7 +89,18 @@ function previewCD(months,back){
    const previous=structuredClone(state);
    if(!spendConfirmed('cdPurchase',CD_PRINCIPAL,{choice:title}))return previewCD(months,back);
    state.assets.push({id:assetId(),name:title,kind:'cd',cost:CD_PRINCIPAL,cf:0,rate,maturesAt,interestAccrued:0});
-   commitCD(previous,back,()=>previewCD(months,back));
+   const deposit=state.assets.at(-1);
+   const details=()=>InvestmentReceipts.show({kind:'CD',title:'定期存款详情',name:deposit.name,
+    label:'存款本金',value:priceText(deposit.cost),
+    rows:[['固定年利率',(deposit.rate*100).toFixed(2)+'%'],
+     ['已累积利息',priceText(deposit.interestAccrued)],['到期时间',cdMaturityLabel(deposit.maturesAt)]],
+    actions:[['管理定期存款',back,true],['返回',receipt,false]],back:receipt});
+   const receipt=()=>InvestmentReceipts.show({kind:'CD',title:'CD 存入成功',name:months+' 个月定期存款',
+    label:'存入本金',value:priceText(CD_PRINCIPAL),
+    rows:[['年利率',(rate*100).toFixed(2)+'%'],['预计利息',priceText(interest)],
+     ['预计到期本息',priceText(CD_PRINCIPAL+interest)],['到期时间',cdMaturityLabel(maturesAt)]],
+    actions:[['查看存款',details,true],['返回',back,false]],back});
+   commitCD(previous,receipt,()=>previewCD(months,back));
   },true,state.cash<CD_PRINCIPAL],
   ['取消',back,false]
  ]);

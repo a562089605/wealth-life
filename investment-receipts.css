@@ -1,0 +1,84 @@
+body #game > .event.event-active:has(.investment-receipt-content) {
+ width:min(420px,calc(100% - 32px));
+ max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) !important;
+ padding:16px clamp(13px,4vw,24px) !important;
+ overflow-y:auto;
+ background:#fff0c8 url("assets/finance/paper.webp") center/cover !important;
+ border:1px solid #ac9057 !important;
+ border-radius:19px !important;
+ box-shadow:inset 0 0 0 3px #fff5d5,0 9px 24px #36281135;
+ color:#294322;
+}
+body #game:has(> .event.event-active .investment-receipt-content) #eventBackdrop {
+ background:transparent !important;
+ backdrop-filter:none !important;
+}
+#game > .event:has(.investment-receipt-content) #eventTitle {
+ color:#294322;
+ font:clamp(26px,7.5vw,38px)/1.12 "Finance Ink",serif;
+ text-align:center;
+}
+#game > .event:has(.investment-receipt-content) :is(#eventType,#eventMonth,#eventDesc) {
+ display:none;
+}
+.investment-receipt-content {text-align:center;color:#294322}
+.investment-receipt-art {
+ display:block;
+ width:100%;
+ height:clamp(72px,16dvh,128px);
+ object-fit:contain;
+ mix-blend-mode:multiply;
+ mask-image:radial-gradient(ellipse 65% 72%,#000 52%,transparent 97%);
+}
+.investment-receipt-name {
+ position:relative;
+ margin:3px auto 10px;
+ width:fit-content;
+ padding:4px 16px;
+ background:#e4e7b7;
+ border-radius:12px;
+ font:21px/1.2 "Finance Ink",serif;
+}
+.investment-receipt-total {margin:6px 0 12px;font-weight:700}
+.investment-receipt-total strong {display:inline-block;font-size:clamp(21px,6vw,32px)}
+.investment-receipt-content dl {margin:0}
+.investment-receipt-content dl > div {
+ display:grid;
+ grid-template-columns:1fr auto;
+ align-items:center;
+ gap:8px;
+ padding:8px 2px;
+ border-top:1px solid #a5995960;
+ text-align:start;
+}
+.investment-receipt-content dl > div:last-child {border-bottom:1px solid #a5995960}
+.investment-receipt-content dd {margin:0;text-align:end;font-weight:700}
+#game > .event:has(.investment-receipt-content) #actions {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:8px;
+ margin-top:11px;
+}
+#game > .event:has(.investment-receipt-content) #actions > button {
+ width:100%;
+ min-height:44px;
+ padding:4px;
+ border:1px solid #4b5925;
+ border-radius:13px;
+ background:#536328 !important;
+ color:#fff4d6 !important;
+ box-shadow:inset 0 0 0 2px #b4aa64;
+ font:clamp(15px,4.5vw,20px)/1.2 "Finance Ink",serif;
+}
+
+.investment-receipt-name::before,
+.investment-receipt-name::after {
+ content:"";
+ position:absolute;
+ inset-block:0;
+ width:19px;
+ background:url("assets/finance/fund-approved/leaf.webp") center/contain no-repeat;
+ pointer-events:none;
+}
+.investment-receipt-name::before {right:calc(100% + 3px)}
+.investment-receipt-name::after {left:calc(100% + 3px);transform:scaleX(-1)}

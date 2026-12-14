@@ -524,24 +524,20 @@
  }
 
  function showReceipt(item,market,holdings,mode,transaction,price){
-  const sharesText=shares=>formatShares(item,shares);
-  const shareLabel=item.kind==='基金'?'份额':'股数';
   const {amount,shares,cost}=transaction;
-  const selling=mode==='sell'||mode==='all';
+  if(mode==='buy'||mode==='add'){
+   const manage=()=>showPosition(item,market,holdings);
+   return InvestmentReceipts.buy(item,amount,price,shares,manage,mode==='add'?manage:market);
+  }
   const p=position(item);
-  const fundPurchase=item.kind==='基金'&&mode==='buy';
-  const receiptTitle=fundPurchase?'买入成功':item.name;
-  const next=fundPurchase?()=>showPosition(item,market,holdings):holdings;
-  const result=page(receiptTitle,fundPurchase?item.name+' · 已记入收支账单':mode==='all'?'卖出成功 · 已记入收支账单':selling?'减仓成功':mode==='add'?'增仓成功':'买入成功',[
-   ['成交价格',priceText(price)],[(selling?'卖出':'买入')+shareLabel,sharesText(shares)],
-   [selling?'实际到账':'本次成交金额',priceText(amount)],['成交后现金',priceText(state.cash)],
-   [selling?'剩余持有':'持仓市值',selling?sharesText(p.shares):priceText(p.value)],[selling?'实现盈亏':'浮动盈亏',priceText(selling?roundCash(amount-cost):p.profit)]
-  ],[[fundPurchase?'查看持仓':item.kind==='基金'?'管理基金持仓':'管理投资持仓',next,true],['返回'+item.kind+'品种',market,false]],holdings,item,true);
-  if(!result)return;
-  const useStockArt=!selling&&illustratedStocks.has(item.id);
-  const useFundArt=item.kind==='基金'&&(mode==='add'||mode==='sell');
-  if(useStockArt||useFundArt)illustrateStockReceipt(result,item,mode);
-  else result.querySelector('.stock-header')?.classList.add('stock-receipt');
+  const sharesText=shares=>formatShares(item,shares);
+  const result=page(item.name,mode==='all'?'卖出成功 · 已记入收支账单':'减仓成功',[
+   ['成交价格',priceText(price)],['卖出'+(item.kind==='基金'?'份额':'股数'),sharesText(shares)],
+   ['实际到账',priceText(amount)],['成交后现金',priceText(state.cash)],
+   ['剩余持有',sharesText(p.shares)],['实现盈亏',priceText(roundCash(amount-cost))]
+  ],[[item.kind==='基金'?'管理基金持仓':'管理投资持仓',holdings,true],['返回'+item.kind+'品种',market,false]],holdings,item,true);
+  if(item.kind==='基金'&&mode==='sell'&&result)illustrateStockReceipt(result,item,mode);
+  else result?.querySelector('.stock-header')?.classList.add('stock-receipt');
  }
 
  function showFundBuyReceipt(item,market,amount,price){

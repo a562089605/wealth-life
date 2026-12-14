@@ -563,27 +563,25 @@ function showBondArtwork(src,alt,description,receiptTitle){
 }
 function showBondHolding(bond,back,purchased=false){
  const market=()=>openBonds(back),holdings=()=>showMyBonds(back);
+ if(purchased){
+  return InvestmentReceipts.show({kind:'债券',title:'债券买入成功',name:bond.name,
+   label:'本次买入面值',value:priceText(bond.face),
+   rows:[['实际支付',priceText(bond.cost)],['票面年利率',(bond.coupon*100).toFixed(2)+'%'],
+    ['到期时间',bondMaturityText(bond)]],
+   actions:[['查看债券',()=>showBondHolding(bond,back),true],['返回',market,false]],back:market});
+ }
  const monthly=bondCouponCash(bond);
  const rows=[
   ['买入金额',priceText(bond.cost)],['债券面值',priceText(bond.face)],
   ['锁定年票息',(bond.coupon*100).toFixed(2)+'%'],['每月票息',priceText(monthly)]
  ];
- const actions=[];
- if(purchased){
-  rows.push(['剩余期限',Math.max(0,bond.maturesAt-state.month)+' 个月'],['买入后现金',priceText(state.cash)]);
-  actions.push(['查看我的债券',holdings,true],['返回债券市场',market,false]);
- }else{
-  const term=bond.maturesAt-bond.entryMonth;
-  rows.push(['到期时间',bondMaturityText(bond)],
-   ['到期当月到账',priceText(bond.face+monthly)+'<small>本金＋最后一期票息</small>']);
-  if(Number.isFinite(term)&&term>0)rows.push(['持有到期合计',
-   priceText(roundCash(bond.face+monthly*term))+'<small>本金＋全期票息</small>']);
-  actions.push(['返回我的债券',holdings,true]);
- }
- const title=bond.name+' · 持有中';
- const description=purchased?'买入成功。每月月末付息，到期返还本金。':'每月月末付息，到期返还本金。';
- showBondPage(purchased?'债券买入成功':'债券持仓',title,description,rows,actions,purchased?market:holdings);
- if(purchased)showBondArtwork('assets/finance/bond-receipt-20261209/purchased.png',description,description,title);
+ const term=bond.maturesAt-bond.entryMonth;
+ rows.push(['到期时间',bondMaturityText(bond)],
+  ['到期当月到账',priceText(bond.face+monthly)+'<small>本金＋最后一期票息</small>']);
+ if(Number.isFinite(term)&&term>0)rows.push(['持有到期合计',
+  priceText(roundCash(bond.face+monthly*term))+'<small>本金＋全期票息</small>']);
+ showBondPage('债券持仓',bond.name+' · 持有中','每月月末付息，到期返还本金。',rows,
+  [['返回我的债券',holdings,true]],holdings);
 }
 function etfDistributionPerShare(id,price=quoteFor(id).price){
  return roundCash(price*ETF_YIELDS[id]/12);

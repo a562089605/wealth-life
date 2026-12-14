@@ -790,13 +790,14 @@
      if(!input.isConnected||!input.checkValidity())return;
      const previous=structuredClone(state);
      if(!buyUnits('gold',input.valueAsNumber))return goldBuy(back);
+     const lot=state.assets.at(-1);
      try{if(save()===false)throw Error('save')}catch(error){
       state=previous;
       goldBuy(back);
       $('goldPreview').textContent='买入未保存，请重试。';
       return;
      }
-     back();
+     InvestmentReceipts.buy({id:'gold',kind:'黄金',name:'黄金'},lot.cost,lot.entryPrice,lot.shares,back,back);
     },true],
     ['定投设置',()=>{
      const amount=input.value;

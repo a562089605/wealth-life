@@ -251,21 +251,7 @@
  }
 
  function showBuyReceipt(item,amount,price,back){
-  showEvent('ETF买入','买入成功',item.name+'。已记入持仓和收支账单。',[],[
-   ['查看持仓',window.openFinanceAssets||back,true],
-   ['返回详情',back,false]
-  ]);
-  if($('eventTitle').textContent!=='买入成功')return;
-  window.modalReturn=back;
-  const data=$('eventData');
-  const rows=[
-   ['成交金额',priceText(amount)],['成交价格',priceText(price)+' / 份'],
-   ['买入份额',(amount/price).toFixed(6)+' 份'],['剩余现金',priceText(state.cash)]
-  ];
-  data.innerHTML='<dl class="etf-buy-values etf-receipt-values">'+rows.map(([label,value])=>
-   '<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
-  data.style.display='block';
-  renderTradeScene(data,item,'receipt');
+  InvestmentReceipts.buy(item,amount,price,amount/price,back,back);
  }
 
  function showHoldings(item,backToList) {
