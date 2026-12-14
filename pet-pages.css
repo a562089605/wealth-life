@@ -15,7 +15,6 @@
 .pet-crop{display:block;position:relative;overflow:hidden;width:100%;aspect-ratio:941/360;flex:none}.pet-crop img{display:block;position:absolute;width:100%;height:auto;top:-78%;left:0}
 .pet-add-tile{border:3px dashed #9a9f4c;box-shadow:none;min-height:190px;background:#fff8e4}.pet-add-tile span{font-size:70px;line-height:1.1;color:#8b9b3a}.pet-many .pet-add-tile{min-height:150px}.pet-add-tile strong{font-size:20px}.pet-many .pet-add-tile strong{font-size:16px}
 .pet-solid-button{display:block;width:100%;margin:10px 0 0;min-height:48px;padding:8px;border:2px solid #b79c5e;border-radius:22px;background:#f4d37d;color:#21442f;font:inherit;font-weight:bold;cursor:pointer}.pet-solid-button:disabled{opacity:.5;cursor:default}
-.pet-detail-hero{padding:0;overflow:hidden;background:#fff3d7;border-radius:10px}.pet-detail-hero .pet-crop{height:100%;aspect-ratio:auto}.pet-detail-hero img{width:140%;left:-20%;top:-86%}
 .pet-care-row{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;text-align:left;gap:1.1cqw;padding:1cqw 1.5cqw;font-size:3.25cqw;border-radius:0;background:#fff2d5;line-height:1.15}.pet-care-row strong{font-size:5cqw;line-height:1.2}.pet-care-self{background:#f1f0cd}.pet-care-row span,.pet-care-row b{display:block}.pet-summary{flex-direction:column;gap:1.5cqw}.pet-summary small{font-size:3cqw}.pet-summary strong{font-size:3.6cqw}
 .pet-cash{font-size:3.3cqw;white-space:nowrap}
 .pet-overview-heading{position:relative}.pet-overview-back{position:absolute;left:2%;top:4%;width:13%;height:38%;min-height:44px;border:0;background:transparent;cursor:pointer}.pet-overview-back:focus-visible{outline:3px solid #305f37;border-radius:50%}
@@ -45,7 +44,6 @@
  mask-image:linear-gradient(to right,transparent,#000 8% 92%,transparent),linear-gradient(transparent,#000 18% 82%,transparent);
  mask-composite:intersect;
 }
-.pet-monthly-hero{padding:0;border-radius:0}.pet-monthly-hero .pet-crop{height:100%;aspect-ratio:auto}
 .pet-annual-name,.pet-annual-date{background:#e9e3aa;border-radius:40%;font-weight:bold}.pet-annual-name{font-size:6cqw}.pet-annual-date{font-size:4.1cqw}
 .pet-annual-value{background:#fff0cf;font-size:7cqw;font-weight:bold;border-radius:30%}
 .pet-annual-fee{font-size:min(5.2cqw,calc(35cqw / var(--pet-fee-length)));white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -270,14 +268,6 @@
 .pet-adoption-form .pet-solid-button{margin:4px 0 0;min-height:44px;border:1px solid #435f26;border-radius:999px;background:#4d6929 url('assets/finance/paper.webp');background-blend-mode:multiply;color:#fff6d9;font:21px/1.2 WealthHand,serif}
 .pet-adoption-form .pet-adoption-cancel{background:none;color:inherit;box-shadow:none;font-size:17px}
 .pet-adoption-redraw :is(button,input):focus-visible{outline:2px solid #305f37;outline-offset:2px}
-
-.pet-detail-hero .pet-approved-dog-hero {
- position:static;
- display:block;
- width:100%;
- height:100%;
- object-fit:cover;
-}
 
 .pet-paper.pet-coupon-paper {
   border: 1px solid #b08a49;
@@ -769,3 +759,18 @@
  border:3px double #c49232;color:#fff6dc;font-size:24px;
 }
 .pet-policy-paper.pet-policy-gold button.pet-policy-back{border:2px solid #c49232;font-size:20px}
+
+.pet-monthly-inlaid :is(.pet-monthly-name,.pet-monthly-amount,.pet-monthly-note,.pet-monthly-due-label) {background:none;color:#28492f}
+.pet-monthly-inlaid .pet-monthly-name {font:6cqw/1.2 WealthHand,KaiTi,serif}
+.pet-monthly-inlaid .pet-monthly-note {font-size:4cqw}
+.pet-monthly-inlaid .pet-monthly-due-label {font-family:WealthHand,KaiTi,serif}
+.pet-monthly-inlaid .pet-inlaid-pay::before {background:none;box-shadow:none;color:#28492f;text-shadow:none}
+
+.pet-detail-overlay .pet-name {background:none;padding:0;font:4.45cqw/1.15 WealthHand,KaiTi,serif;overflow-wrap:anywhere}
+.pet-detail-overlay .pet-illustrated>.pet-health-card {left:28%;width:44%;top:41.45%;transform:translateY(-50%);color:#364b2c}
+.pet-detail-overlay .pet-health-painted {position:static;background:none;padding:0;height:auto;gap:.3cqw}
+.pet-detail-overlay .pet-health-card-line {font:3.2cqw/1.1 WealthHand,KaiTi,serif}
+.pet-detail-overlay .pet-health-card .pet-health-value {font:700 3.4cqw/1.1 Georgia,serif;color:#364b2c}
+.pet-detail-overlay .pet-health-card:not(.pet-health-critical) small {color:#364b2c;font-size:2.8cqw}
+.pet-detail-overlay .pet-health-meter {height:.65cqw;background:#43573532;border:0;box-shadow:none;transform:none}
+.pet-detail-overlay .pet-health-card:not(.pet-health-critical) .pet-health-fill {background:#627a42;box-shadow:none}

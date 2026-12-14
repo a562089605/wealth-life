@@ -13,7 +13,8 @@
   const ctx={node,owner,month,chosenSlot,valid:()=>active===node&&node.isConnected&&state===owner&&state.month===month&&slot===chosenSlot};view=ctx;return ctx;
  }
  function textNode(tag,txt,cls=''){const e=document.createElement(tag);e.className=cls;e.textContent=txt;return e;}
- function canvas(ctx,id,ratio='941/1672'){const e=document.createElement('div');e.className='pet-illustrated';e.style.aspectRatio=ratio;e.innerHTML='<img class="pet-page-art" src="'+asset(id)+'" alt="" aria-hidden="true">';ctx.node.append(e);return e;}
+ const profileArt=id=>'assets/pets/profile-20261214/'+id+'.webp';
+ function canvas(ctx,id,ratio='941/1672',src=asset(id)){const e=document.createElement('div');e.className='pet-illustrated';e.style.aspectRatio=ratio;e.innerHTML='<img class="pet-page-art" src="'+src+'" alt="" aria-hidden="true">';ctx.node.append(e);return e;}
  function box(parent,txt,x,y,w,h,cls=''){const e=textNode('div',txt,'pet-live '+cls);e.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';parent.append(e);return e;}
  function hit(ctx,parent,label,x,y,w,h,run,cls=''){const b=textNode('button',label,'pet-hit '+cls);b.type='button';b.style.cssText='left:'+x+'%;top:'+y+'%;width:'+w+'%;height:'+h+'%';b.onclick=()=>{if(ctx.valid()&&!b.disabled)run(b);};parent.append(b);return b;}
  function message(parent){const e=textNode('p','','pet-message');e.setAttribute('role','status');parent.append(e);return e;}
@@ -74,12 +75,8 @@
   focusFirst(ctx);return true;
  }
  function openDetail(index){const p=state.pets?.[index];if(!p)return openOverview();const c=cfg(p);if(!c){const ctx=panel('宠物资料'),paper=plain(ctx,'宠物资料待核对');paper.append(textNode('p',petName(p)+'：保留旧记录，不重新领养或收费。'));action(ctx,paper,'查看原照护',()=>{close();legacyOpenCare();});action(ctx,paper,'返回我的宠物',openOverview);return;}
-  const ctx=panel(c.name+'的资料'),e=canvas(ctx,'detail-actions');ctx.node.classList.add('pet-detail-overlay');
-  const hero=box(e,'',0,9,100,25.4,'pet-detail-hero');
-  if(spec(p)==='dog'){
-   const img=textNode('img','','pet-approved-dog-hero');img.src='assets/confirmed-20261128/pet-dog-profile.webp';img.alt='';hero.append(img);
-  }else hero.append(portrait(asset('success-'+spec(p))));
-  box(e,petName(p)+' · '+c.name,22,35.1,56,4.2,'pet-name');
+  const ctx=panel(c.name+'的资料'),e=canvas(ctx,'detail-actions',undefined,profileArt(spec(p)));ctx.node.classList.add('pet-detail-overlay');
+  box(e,petName(p)+' · '+c.name,27,34.7,46,3.6,'pet-name');
   hit(ctx,e,'每月费用',4,44.5,92,9.5,()=>{if(validPet(ctx,p,index))openBasicFees(index);});
   hit(ctx,e,'日常照顾',4,54.7,92,9.3,()=>{if(validPet(ctx,p,index))openClean(index);});
   hit(ctx,e,'年度体检',4,64.9,92,9.3,()=>{if(validPet(ctx,p,index))openAnnual(index);});
@@ -128,8 +125,8 @@
  function basicFeeOptions(){return {prices:Object.fromEntries([...Object.entries(PETS).map(([type,c])=>[type,c.monthly]),...Object.entries(A.pets).flatMap(([id,c])=>[[id,PETS[c.type]?.monthly],[c.name,PETS[c.type]?.monthly]])]),nonPetLiving:roundCash(livingBaseAmount(state)+(state.carRunningCost||0))};}
  function openBasicFees(index){const p=state.pets?.[index],c=p&&cfg(p);if(!c)return openOverview();const ctx=panel('每月费用'),q=PetBasicFees.quote(state,index,basicFeeOptions());
   if(!q){const paper=plain(ctx,petName(p)+' · 每月费用');paper.append(textNode('p','原宠物费用记录待核对，暂不收费。'));action(ctx,paper,'返回宠物资料',()=>openDetail(index));return;}
-  const e=canvas(ctx,'monthly-fee');
-  if(spec(p)!=='dog'){const hero=box(e,'',0,9.4,100,20.3,'pet-monthly-hero');hero.append(portrait(asset('success-'+spec(p))));}
+  const e=canvas(ctx,'monthly-fee',undefined,profileArt('monthly-fee'));
+  e.classList.add('pet-monthly-inlaid');
   box(e,petName(p),34,30.2,32,4.8,'pet-monthly-name');
   box(e,priceText(q.fee),52,47.7,31,6.2,'pet-monthly-amount');
   const notes={dog:'包含狗粮/零食/玩具/驱虫药等。',cat:'包含猫粮/罐头/玩具/猫砂等。',tortoise:'包含食物/钙粉/垫材/照明与保温耗用等。',chameleon:'包含活体饲料/钙粉/喷淋与照明耗用等。',gecko:'包含活体饲料/钙粉/垫材/保温耗用等。',spider:'包含活体饲料/垫材及基础耗材等。',crocodile:'包含食物/水质维护/日常耗材等。'};
