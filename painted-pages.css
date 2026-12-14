@@ -270,7 +270,21 @@ body.painted-screen #game > #paintedView.painted-room-backdrop:not([hidden]) {
  display:grid;grid-template-columns:35% 1fr auto;gap:10px;align-items:center;
  border-radius:15px;padding:5px 10px 5px 5px;text-align:left;
 }
-.housing-alternatives .housing-thumbnail {display:block;aspect-ratio:1.4}
+.housing-change-flow {border:1px solid #be9e60}
+.housing-change-flow h1 {margin:4px 0 7px}
+.housing-change-flow .housing-alternatives button {
+ grid-template-columns:42% minmax(0,1fr) auto;
+ border-color:#c0a779;background:#fff6df;
+}
+.housing-change-flow .housing-alternatives .housing-thumbnail {
+ display:block;aspect-ratio:1.57;
+ /* Frame only the room illustration from the approved current-housing card. */
+ background-size:115% auto;background-position:center 35.75%;
+}
+.housing-change-flow .housing-alternatives button > span:last-child {
+ display:grid;place-items:center;width:1.65em;aspect-ratio:1;
+ border:1px solid #be9448;border-radius:50%;background:#f8d478;
+}
 
 .painted-screen #paintedView:has(.shared-reservation-page):not([hidden]) {
  align-items: flex-start;

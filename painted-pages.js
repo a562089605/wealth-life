@@ -100,7 +100,7 @@
   if(list){
    const options=Object.entries(housingTitles).filter(([key])=>key!==kind);
    return '<h1>更换住房</h1><div class="housing-alternatives">'+options.map(([key,name])=>
-    '<button type="button" data-painted="housing-'+key+'"><span class="housing-thumbnail" style="background-image:url('+(key==='rent1'?housingArt(key):window.confirmedFinanceArt?.url('housing-change-'+key)||housingArt(key))+')"></span><strong>'+esc(name)+'</strong><span aria-hidden="true">›</span></button>'
+    '<button type="button" data-painted="housing-'+key+'"><span class="housing-thumbnail" style="background-image:url('+currentHousingArt(key)+')"></span><strong>'+esc(name)+'</strong><span aria-hidden="true">›</span></button>'
    ).join('')+'</div>'+(window.OwnerHousing&&kind!=='own'?action('owner-home',state.pendingHomePurchase?'查看自住房入住预约':'查看自住房'):'')+action('current-home','返回当前住房');
   }
   const expense=kind==='family'?'家用':kind==='own'?'房贷':'房租';
@@ -143,7 +143,7 @@
    const hasCard=page==='current'&&Object.hasOwn(currentHousingSamples,state.housing);
    if(hasCard){box.innerHTML=currentHousingCard(state.housing);box.classList.toggle('painted-funded-scroll',!!rentFunding);return;}
    rentFunding=null;
-   box.innerHTML='<div class="housing-flow'+(page==='current'&&state.housing==='family'?' housing-family-current':'')+'">'+housingPanel(page==='housing')+'</div>';
+   box.innerHTML='<div class="housing-flow'+(page==='housing'?' housing-change-flow':'')+(page==='current'&&state.housing==='family'?' housing-family-current':'')+'">'+housingPanel(page==='housing')+'</div>';
    return;
   }
   const current=state.housing===detailKey;
