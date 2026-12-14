@@ -168,6 +168,26 @@ function showLibraryBondReceipt(deal,quantity,paid,maturity){
  data.replaceChildren(frame);
  data.style.display='block';
 }
+function showLibraryBondSaleReceipt(deal,{quantity,unitPrice,proceeds,gain,remaining}){
+ showEvent('地图专用','卖出成功','',[],[['继续',finish,true]]);
+ const data=$('eventData');
+ const frame=reviewedFrame('reviewed/library-bond-sale-receipt.webp',deal.name+' · 卖出成功');
+ frame.classList.add('reviewed-floating-card','town-bond-subscription');
+ const values=[
+  ['卖出数量',quantity+' '+deal.unit],
+  ['每张成交价',priceText(unitPrice)],
+  ['实际到账',priceText(proceeds)],
+  ['价差盈亏',(gain>0?'+':'')+priceText(gain)],
+  ['剩余持有',remaining+' '+deal.unit]
+ ];
+ for(const [index,[label,value]] of values.entries()){
+  const field=reviewedValue(frame,value,[48.4,52.85+index*5.82,45.8,5.82]);
+  field.setAttribute('aria-label',label+' '+value);
+ }
+ placeReviewedAction(frame,$('actions').querySelector('button'),[21,87.1,57,9.1]);
+ data.replaceChildren(frame);
+ data.style.display='block';
+}
 function openTownMarketTrade(move,dealId,quote=null){
  if(townOpportunityMove()!==move)return;
  const deal=TOWN_MARKET_DEALS[dealId];
@@ -217,8 +237,11 @@ function openTownMarketTrade(move,dealId,quote=null){
    $('eventDesc').textContent=result.reason;
    return;
   }
-  if(acceptTrade&&!selling&&dealId==='library-bond'){
-   showLibraryBondReceipt(deal,quantity,amount(),state.month+deal.term);
+  if(acceptTrade&&dealId==='library-bond'){
+   if(selling)showLibraryBondSaleReceipt(deal,{
+    quantity,unitPrice:cashPrice,proceeds:amount(),gain:profit(),remaining:holding.quantity
+   });
+   else showLibraryBondReceipt(deal,quantity,amount(),state.month+deal.term);
    return;
   }
   finish();
