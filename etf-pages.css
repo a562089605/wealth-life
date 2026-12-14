@@ -223,3 +223,27 @@
 .etf-reviewed-trade-values #etfBuyRemaining { top:75.1%; }
 #eventData:has(.etf-reviewed-buy-art) #etfBuyEstimate:not(.sp500-reader-label) { top:80%; }
 #game > .card.event.finance-approved-tall:has(.etf-reviewed-buy-art) #actions > button { top:85.7%; }
+
+#game > .card.event.finance-approved-tall:has(.etf-reviewed-buy-receipt-art) #eventMonth { display:none; }
+#eventData .etf-reviewed-buy-receipt-values { margin:0; }
+#eventData .etf-reviewed-buy-receipt-values dd {
+ position:absolute;
+ right:7.5%;
+ margin:0;
+ transform:translateY(-50%);
+ color:#203a17;
+ font:700 5.8cqw/1 system-ui,sans-serif;
+ font-variant-numeric:tabular-nums;
+ white-space:nowrap;
+}
+.etf-reviewed-buy-receipt-values > div:nth-child(1) dd { top:56.7%; }
+.etf-reviewed-buy-receipt-values > div:nth-child(2) dd { top:63.5%; }
+.etf-reviewed-buy-receipt-values > div:nth-child(3) dd { top:70.3%; }
+.etf-reviewed-buy-receipt-values > div:nth-child(4) dd { top:77.5%; }
+#game > .card.event.finance-approved-tall:has(.etf-reviewed-buy-receipt-art) #actions > button {
+ inset:85.4% auto auto 4.8%;
+ width:44.5%;
+ height:9%;
+ color:transparent !important;
+}
+#game > .card.event.finance-approved-tall:has(.etf-reviewed-buy-receipt-art) #actions > button:last-child { left:50.6%; }
