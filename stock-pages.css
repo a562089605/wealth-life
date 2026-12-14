@@ -873,3 +873,33 @@
 }
 #game > .card.event:has(.nova-sell-all-receipt-reviewed) #actions > button:first-child { left:4.2%; }
 #game > .card.event:has(.nova-sell-all-receipt-reviewed) #actions > button:last-child { left:51%; }
+
+.blend-buy-receipt-reviewed { position:relative; }
+#game > .event:has(.blend-buy-receipt-reviewed) #eventMonth { display:none; }
+.blend-buy-receipt-date {
+ position:absolute;
+ inset:2.1% 11.7% auto 59%;
+ padding:.8cqw 0;
+ text-align:right;
+ color:#183b17;
+ font:4.4cqw/1 "Finance Ink",serif;
+ background:#fff0d2 url('./assets/finance/paper.webp') center / 100cqw auto;
+}
+.blend-buy-receipt-date.nova-reduce-sample { opacity:0; }
+.blend-buy-receipt-reviewed .stock-receipt-chart {
+ inset:48.8% 4.8% auto;
+ height:9.7%;
+ background:#fff0d2 url('./assets/finance/paper.webp') center / 100cqw auto;
+}
+.blend-buy-receipt-reviewed .stock-receipt-chart svg { width:100%; height:100%; }
+.blend-buy-receipt-reviewed .stock-receipt-chart :is(text,.stock-receipt-grid) { display:none; }
+#game > .card.event:has(.blend-buy-receipt-reviewed) #actions > button {
+ top:88.6%;
+ width:42.3%;
+ height:7.8%;
+ color:transparent !important;
+ background:transparent !important;
+}
+#game > .card.event:has(.blend-buy-receipt-reviewed) #actions > button:first-child { left:5.9%; }
+#game > .card.event:has(.blend-buy-receipt-reviewed) #actions > button:last-child { left:51.7%; }
+#game #eventData .blend-buy-receipt-reviewed .nova-reduce-receipt-value { height:3.85%; }

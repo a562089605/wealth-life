@@ -614,11 +614,44 @@
   data.style.display='block';
  }
 
+ function showBlendBuyReceipt(item,amount,price,shares,viewHoldings,market){
+  const holding=position(item);
+  const data=page('买入成功',item.name+' · 已记入收支账单',[
+   ['成交价格',priceText(price)],['买入份额',formatShares(item,shares)],
+   ['本次成交金额',priceText(amount)],['成交后现金',priceText(state.cash)],
+   ['持仓市值',priceText(holding.value)],['浮动盈亏',priceText(holding.profit)]
+  ],[['查看持仓',viewHoldings,true],['返回基金品种',market,false]],market,item,false);
+  if(!data)return;
+  const frame=document.createElement('div');
+  frame.className='blend-buy-receipt-reviewed';
+  frame.innerHTML='<img class="finance-original-art" width="1024" height="1536" alt="平衡型基金 · 已记入收支账单" src="assets/finance/fund-approved/blend-buy-receipt-reviewed.webp">';
+  const date=document.createElement('span');
+  date.className='blend-buy-receipt-date';
+  date.textContent=$('eventMonth').textContent;
+  date.classList.toggle('nova-reduce-sample',date.textContent.replace(/\s/g,'')==='第1年·第1月');
+  frame.append(date);
+  frame.insertAdjacentHTML('beforeend',receiptChart(item));
+  frame.querySelector('svg').setAttribute('viewBox','0 0 460 140');
+  const examples=['$100.00','2 份','$200.00','$9,800.00','$200.00','$0.00'];
+  const rowTops=[59.1,63.55,68,72.45,76.95,81.45];
+  data.querySelectorAll(':scope > .stat').forEach((row,index)=>{
+   row.classList.add('nova-reduce-receipt-value');
+   row.style.top=rowTops[index]+'%';
+   row.classList.toggle('nova-reduce-sample',row.querySelector('.value').textContent===examples[index]);
+   frame.append(row);
+  });
+  data.closest('.event').classList.add('finance-original','finance-approved-tall');
+  data.replaceChildren(frame);
+  data.style.display='block';
+ }
+
  function showReceipt(item,market,holdings,mode,transaction,price){
   const {amount,shares,cost}=transaction;
   if(mode==='buy'||mode==='add'){
    const manage=()=>showPosition(item,market,holdings);
-   return InvestmentReceipts.buy(item,amount,price,shares,manage,mode==='add'?manage:market);
+   const renderReceipt=mode==='buy'&&item.id==='blend'
+    ?(viewHoldings,back)=>showBlendBuyReceipt(item,amount,price,shares,viewHoldings,back):undefined;
+   return InvestmentReceipts.buy(item,amount,price,shares,manage,mode==='add'?manage:market,renderReceipt);
   }
   const p=position(item);
   const sharesText=shares=>formatShares(item,shares);

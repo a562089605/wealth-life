@@ -19,13 +19,13 @@
   data.style.display='block';
  }
 
- function buy(item,amount,price,shares,manage,back){
+ function buy(item,amount,price,shares,manage,back,renderReceipt){
   const kind=item.kind;
   const unit=kind==='股票'?'股':'份';
   const title=kind+'买入成功';
   const readLots=()=>state.assets.filter(lot=>lot.instrument===item.id&&lot.shares>0);
   const held=lots=>lots.reduce((sum,lot)=>sum+lot.shares,0);
-  const receipt=()=>show({kind,title,name:item.name,label:'本次买入',value:quantity(shares,unit),
+  const receipt=()=>renderReceipt?renderReceipt(position,back):show({kind,title,name:item.name,label:'本次买入',value:quantity(shares,unit),
    rows:[['买入金额',priceText(amount)],[kind==='基金'?'成交净值':'成交价',priceText(price)+'／'+unit],
     ['买入后累计持有',quantity(held(readLots()),unit)]],
    actions:[['查看持有份额',position,true],['返回',back,false]],back});
