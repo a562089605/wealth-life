@@ -840,3 +840,29 @@
 }
 #game > .card.event:has(.nova-reduce-receipt-reviewed) #actions > button:first-child { left:4.7%; }
 #game > .card.event:has(.nova-reduce-receipt-reviewed) #actions > button:last-child { left:51.5%; }
+#game #eventData .nova-sell-all-reviewed .nova-reduce-receipt-value { right:4.8%; }
+#game #eventData .nova-sell-all-reviewed :is(.nova-sell-all-cash,.nova-sell-all-error) {
+ position:absolute;
+ inset:84.3% 5% auto;
+ display:flex;
+ justify-content:center;
+ gap:.6em;
+ margin:0;
+ padding:0;
+ background:none;
+ border:0;
+ box-shadow:none;
+ font:600 2.65cqw/1.25 system-ui,sans-serif;
+}
+#game #eventData .nova-sell-all-cash :is(.label,.value) { font:inherit; }
+#game #eventData .nova-sell-all-reviewed .nova-sell-all-error {
+ inset:50.3% 5% auto;
+ color:#843e24;
+}
+#game > .card.event:has(.nova-sell-all-reviewed) #actions > button {
+ top:87%;
+ width:45.4%;
+ height:9.1%;
+}
+#game > .card.event:has(.nova-sell-all-reviewed) #actions > button:first-child { left:3.8%; }
+#game > .card.event:has(.nova-sell-all-reviewed) #actions > button:last-child { left:50.9%; }
