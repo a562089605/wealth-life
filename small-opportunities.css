@@ -331,19 +331,22 @@ body.town-map.event-open #game:has(> .card.event-active[data-town-opportunity] #
  backdrop-filter: none !important;
 }
 
-.town-bond-subscription:not(.reviewed-image-unavailable) {
+.town-market-floating:not(.reviewed-image-unavailable) {
  clip-path: inset(.3% .4% .35% round 9% / 5.5%);
 }
-.event:has(.town-bond-subscription:not(.reviewed-image-unavailable)) #eventClose {
+.town-market-floating:has(> img[src$="/valley-stock-buy.webp"]):not(.reviewed-image-unavailable) {
+ clip-path: inset(.83% 1.25% .75% round 6.1% / 4.5%);
+}
+.event:has(.town-market-floating:not(.reviewed-image-unavailable)) #eventClose {
  display: none;
 }
-body.town-map.event-open #game:has(> .card.event-active[data-town-opportunity] #eventData .town-bond-subscription) > #townView {
+body.town-map.event-open #game:has(> .card.event-active[data-town-opportunity] #eventData .town-market-floating) > #townView {
  display: block !important;
 }
-#game #eventData .town-bond-subscription .town-market-quantity {
+#game #eventData .town-market-floating .town-market-quantity {
  gap: 4cqw;
 }
-#game #eventData .town-bond-subscription .reviewed-opportunity-value .town-market-quantity button {
+#game #eventData .town-market-floating .reviewed-opportunity-value .town-market-quantity button {
  flex: 0 0 7.5cqw;
  width: 7.5cqw;
  height: 7.5cqw;

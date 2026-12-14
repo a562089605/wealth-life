@@ -151,7 +151,7 @@ function showLibraryBondReceipt(deal,quantity,paid,maturity){
  showEvent('地图专用','认购成功','',[],[['继续',finish,true]]);
  const data=$('eventData');
  const frame=reviewedFrame('reviewed/library-bond-receipt.webp',deal.name+' · 认购成功。次月起按月付息。');
- frame.classList.add('reviewed-floating-card','town-bond-subscription');
+ frame.classList.add('reviewed-floating-card','town-market-floating');
  const month='第 '+(Math.floor(maturity/12)+1)+' 年 · 第 '+(maturity%12+1)+' 月';
  const values=[
   ['认购数量',quantity+' '+deal.unit],
@@ -172,7 +172,7 @@ function showLibraryBondSaleReceipt(deal,{quantity,unitPrice,proceeds,gain,remai
  showEvent('地图专用','卖出成功','',[],[['继续',finish,true]]);
  const data=$('eventData');
  const frame=reviewedFrame('reviewed/library-bond-sale-receipt.webp',deal.name+' · 卖出成功');
- frame.classList.add('reviewed-floating-card','town-bond-subscription');
+ frame.classList.add('reviewed-floating-card','town-market-floating');
  const values=[
   ['卖出数量',quantity+' '+deal.unit],
   ['每张成交价',priceText(unitPrice)],
@@ -257,7 +257,7 @@ function openTownMarketTrade(move,dealId,quote=null){
  if(reviewed){
   const stage=selling?'buyer':'buy';
   frame=reviewedFrame('reviewed/'+dealId+'-'+stage+'.webp',deal.name+' · '+title);
-  if(dealId==='library-bond')frame.classList.add('reviewed-floating-card','town-bond-subscription');
+  if(dealId==='library-bond'||(dealId==='valley-stock'&&!selling))frame.classList.add('reviewed-floating-card','town-market-floating');
   const positions=(!selling&&reviewed.buyButtons)||reviewed.buttons;
   buttons.forEach((button,index)=>placeReviewedAction(frame,button,positions[index]));
   data.replaceChildren(frame);
