@@ -82,6 +82,29 @@
    if(frame.contains(focused))focused.focus({preventScroll:true});
   }).catch(()=>{}); // The fully interactive text layout remains available if art fails to load.
  }
+ function showApprovedTastingInvite(section,paper,body,xp,valid){
+  const frame=el('div',null,'interest-garden-card interest-tasting-card'),image=el('img');
+  image.src='assets/hobbies/events/tasting-invite-approved.webp';
+  image.alt='';
+  frame.append(image);
+  image.decode().then(()=>{
+   if(!valid())return;
+   if(xp!==10){
+    const value=el('span','+'+xp+' XP','interest-tasting-xp');
+    value.setAttribute('aria-hidden','true');
+    frame.append(value);
+   }
+   const focused=document.activeElement;
+   for(const hint of body.querySelectorAll('.interest-option .interest-hint'))body.append(hint);
+   for(const button of body.querySelectorAll('.interest-option .interest-action')){
+    button.classList.add('interest-garden-action');
+    frame.append(button);
+   }
+   paper.prepend(frame);
+   section.classList.add('interest-garden-approved','interest-tasting-approved');
+   if(frame.contains(focused))focused.focus({preventScroll:true});
+  }).catch(()=>{}); // Keep the text card usable if the image cannot load.
+ }
  const gardenBPositions={
   'garden-seeds':{intimacy:79},
   'garden-cutting':{happiness:55},
@@ -155,7 +178,7 @@
   const message=el('p',null,'interest-message');message.setAttribute('role','status');
   const garden=def.hobby==='gardening'&&!follow&&def.reviewed;
   const gardenEffects=[];
-  let firstFitnessEffects;
+  let firstFitnessEffects,tastingXP;
   const visit=def.id==='fitness-visit';
   const waitTraining=visit&&follow&&art.id==='wait-train';
   const trainingAvailable=waitTraining&&C.quote(state,r,0,opts()).ok;
@@ -166,6 +189,7 @@
    const effects=garden?C.gardenDisplayEffects(state,r,baseEffects):baseEffects;
    if(effects.xp)effects.xp=Math.min(effects.xp,Math.max(0,800-HobbyLearning.xp(state,r.hobby)));
    if(garden)gardenEffects.push(effects);
+   if(def.id==='tasting-invite'&&!follow&&!index)tastingXP=effects.xp||0;
    const label=garden||def.id==='fitness-news'&&!previousScene?def.options[index].label:q.label;
    const box=el('div',null,'interest-option '+(index===1?'interest-option-b':'')),b=el('button',label,'interest-action');b.type='button';
    if(choices.length>1)b.dataset.choiceLetter=index===0?'A':'B';
@@ -223,6 +247,7 @@
    const followupKind=trainingAvailable?'fitness-visit-train':art.id==='alternate-gym'?'fitness-visit-alternate':'fitness-visit-leave';
    showApprovedFitnessCard(section,paper,body,followupKind,firstFitnessEffects,valid);
   }
+  if(tastingXP!==undefined)showApprovedTastingInvite(section,paper,body,tastingXP,valid);
   if(garden)showApprovedGardenCard(section,paper,body,def,gardenEffects,valid);
   section.onkeydown=e=>{if(e.key==='Tab'){const all=[...section.querySelectorAll('button')].filter(b=>!b.disabled),first=all[0],last=all.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};section.querySelector('button:not(:disabled)')?.focus({preventScroll:true});return true;
  }

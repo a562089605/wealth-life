@@ -374,3 +374,21 @@
 .interest-fitness-class-approved .interest-invite-value.is-energy {inset:74.4% 52.5% 22.1% 22.5%}
 .interest-fitness-class-approved .interest-invite-value.is-health {inset:78.45% 52.5% 18% 22.5%}
 .interest-fitness-class-approved .interest-invite-value.is-xp {inset:74.4% 3.4% 22.1% 60.7%}
+
+.interest-tasting-card .interest-garden-action[data-choice-letter="A"] {top:56%;height:33.5%}
+.interest-tasting-card .interest-garden-action[data-choice-letter="B"] {top:90.3%;height:8.8%}
+.interest-tasting-card .interest-tasting-xp {
+ position:absolute;
+ top:69.1%;
+ right:4.9%;
+ width:15%;
+ height:3.8%;
+ display:grid;
+ place-items:center;
+ background:#fff5db;
+ color:#26351b;
+ font:800 3.8cqw/1 system-ui,sans-serif;
+}
+.interest-tasting-approved .interest-hint {padding:8px 12px}
+.interest-tasting-card .interest-garden-action::before,
+.interest-tasting-card .interest-garden-action::after {content:none}
