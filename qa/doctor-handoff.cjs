@@ -428,5 +428,321 @@ const path=require('node:path');
  a.equal(await p.evaluate(()=>load(slot).residentDraw.eventId),'resident-patient-dispute');
  await accept.click();
  console.log('PASS resident 85% threshold across 12 months, six random cards, contacts, repeat, reload and retry');
+ await p.evaluate(()=>{
+  window.startAttending=(energy=70,free=null,xp=0,roll=.4,pick=.1,months=12)=>{
+   newResident();state.job='独立执业医生';state.energy=energy;
+   state.hospitalService={job:state.job,months};
+   state.doctorCoordination={xp};state.doctorTeamwork={xp};
+   if(free!==null)state.doctorMapTime={month:state.month,hours:currentCareerTime().free-free};
+   drawLanding([roll,pick]);
+  };
+  window.teachingStats=()=>[...stats(),HospitalCareers.doctorSkillXP(state,'coordination'),state.cash,state.happiness];
+  startAttending(70,null,0,.849999);
+ });
+ a.equal(await card.getAttribute('data-card'),'mentoring');
+ a.equal(await card.getAttribute('aria-label'),'独立执业医生 · 带教新人');
+ async function checkAttendingLayout(points=[[undefined,.54],['A',.57],['A',.775],[undefined,.795],['B',.82],['B',.965]]){
+  await card.locator('img').evaluate(i=>i.decode());
+  for(const [width,height] of [[320,568],[390,844],[1280,800]]){
+   await p.setViewportSize({width,height});
+   const r=await card.boundingBox();
+   for(const [choice,y] of points){
+    a.equal(await p.evaluate(({x,y})=>document.elementFromPoint(x,y)?.dataset.choice,{x:r.x+r.width/2,y:r.y+r.height*y}),choice);
+   }
+  }
+ }
+ await checkAttendingLayout();
+ const initial=await p.evaluate(()=>teachingStats());
+ const free=initial[2],unchanged=initial.slice(-2);
+ await p.evaluate(()=>{state=load(slot);drawLanding([.99]);save=()=>false});
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>teachingStats()),initial);
+ await p.evaluate(()=>{save=oldSave;window.stale=document.querySelector('[data-choice=B]')});
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>{
+  stale.click();state=load(slot);
+  return [state.town.history.at(-1).offerId,...teachingStats()];
+ }),['attending-mentoring',68,40,free-1,0,5,1,10,...unchanged]);
+ await p.evaluate(()=>{nextLanding(2,2);drawLanding([0,0])});
+ a.equal(await card.count(),0);
+ a.equal(await p.locator('#eventTitle').textContent(),'认识新的同事');
+ await p.evaluate(()=>startAttending(70,null,0,.85));
+ a.equal(await card.count(),0);
+ a.equal(await p.evaluate(()=>load(slot).residentDraw.status),'none');
+ for(const [energy,hours] of [[70,free],[1,free],[70,0]]){
+  await p.evaluate(args=>startAttending(...args),[energy,hours]);
+  a.equal(await A.isDisabled(),energy<2||hours<1);
+  await B.click();
+  a.deepEqual(await p.evaluate(()=>teachingStats()),[energy,40,hours,0,3,1,0,...unchanged]);
+ }
+ await p.evaluate(()=>startAttending(2,1,99));
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>teachingStats()),[0,40,0,0,100,1,100,...unchanged]);
+ await p.evaluate(()=>{startAttending(21);state.town.explorationMonth=state.month;townVisible=true});
+ await A.click();
+ a.equal(await p.locator('#eventTitle').textContent(),'返回房屋结算');
+ a.equal(await p.evaluate(()=>state.town.history.length),1);
+ console.log('PASS attending mentoring, layout, both choices, monthly gate, limits, forced return and save retry');
+ await p.evaluate(()=>{
+  window.consult=(energy=70,hours=null)=>startAttending(energy,hours,0,.4,.28);
+  consult();
+ });
+ a.equal(await card.getAttribute('data-card'),'consultation');
+ await checkAttendingLayout();
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>teachingStats()),[66,40,free-2,10,10,1,0,...unchanged]);
+ await p.evaluate(()=>{consult();state=load(slot);drawLanding([0,0]);save=()=>false});
+ a.equal(await card.getAttribute('data-card'),'consultation');
+ await B.click();
+ a.deepEqual(await p.evaluate(()=>teachingStats()),initial);
+ await p.evaluate(()=>{save=oldSave;window.stale=document.querySelector('[data-choice=B]')});
+ await B.click();
+ a.deepEqual(await p.evaluate(()=>{
+  stale.click();state=load(slot);
+  return [state.town.history.at(-1).offerId,state.town.history.at(-1).outcome,...teachingStats()];
+ }),['attending-consultation','B',64,44,free-3,15,0,1,0,...unchanged]);
+ await p.evaluate(()=>{nextLanding(2,2);drawLanding([0,0])});
+ a.equal(await card.count(),0);
+ for(const [energy,hours] of [[3,5],[70,1],[4,2],[5,3],[6,2],[6,3]]){
+  await p.evaluate(args=>consult(...args),[energy,hours]);
+  if(energy<4||hours<2){
+   a.equal(await card.getAttribute('data-card'),'mentoring');
+   await B.click();
+   continue;
+  }
+  a.equal(await card.getAttribute('data-card'),'consultation');
+  a.equal(await A.isEnabled(),true);
+  const canB=energy>=6&&hours>=3;
+  a.equal(await B.isEnabled(),canB);
+  if(!canB)a.match(await card.locator('output').textContent(),/B .*不足/);
+  await (canB?B:A).click();
+  a.deepEqual(await p.evaluate(()=>stats()),[energy-(canB?6:4),canB?44:40,hours-(canB?3:2),canB?15:10,canB?0:10,1]);
+ }
+ await p.evaluate(()=>{consult(25);state.stress=98;state.town.explorationMonth=state.month;townVisible=true});
+ await B.click();
+ a.equal(await p.locator('#eventTitle').textContent(),'返回房屋结算');
+ a.deepEqual(await p.evaluate(()=>[state.stress,state.town.history.length]),[100,1]);
+ console.log('PASS consultation, layout, both costs, eligibility, reload, retry, forced return');
+ await p.evaluate(()=>{
+  window.insurance=(energy=70,hours=null,xp=0)=>startAttending(energy,hours,xp,.4,.56);
+  insurance();
+ });
+ a.equal(await card.getAttribute('data-card'),'insurance-review');
+ await checkAttendingLayout();
+ await p.evaluate(()=>{state=load(slot);drawLanding([0,0]);save=()=>false});
+ a.equal(await card.getAttribute('data-card'),'insurance-review');
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>teachingStats()),initial);
+ await p.evaluate(()=>{save=oldSave;window.stale=document.querySelector('[data-choice=B]')});
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>{
+  stale.click();state=load(slot);
+  return [state.town.history.at(-1).offerId,state.town.history.at(-1).outcome,...teachingStats()];
+ }),['attending-insurance-review','A',66,43,free-2,0,0,1,15,...unchanged]);
+ await p.evaluate(()=>{nextLanding(2,2);drawLanding([0,.99])});
+ a.equal(await card.count(),0);
+ for(const [energy,hours] of [[1,3],[70,0],[2,1],[3,2],[4,1],[4,2],[70,free]]){
+  await p.evaluate(args=>insurance(...args),[energy,hours]);
+  if(energy<2||hours<1){
+   a.equal(await card.getAttribute('data-card'),'extra-shift');
+   await B.click();
+   continue;
+  }
+  a.equal(await card.getAttribute('data-card'),'insurance-review');
+  const canA=energy>=4&&hours>=2;
+  a.equal(await A.isEnabled(),canA);
+  a.equal(await B.isEnabled(),true);
+  if(!canA)a.match(await card.locator('output').textContent(),/A .*不足/);
+  await B.click();
+  a.deepEqual(await p.evaluate(()=>teachingStats()),[energy-2,40,hours-1,5,5,1,0,...unchanged]);
+ }
+ await p.evaluate(()=>{insurance(23,null,98);state.stress=99;state.town.explorationMonth=state.month;townVisible=true});
+ await A.click();
+ a.equal(await p.locator('#eventTitle').textContent(),'返回房屋结算');
+ a.deepEqual(await p.evaluate(()=>[state.stress,state.doctorCoordination.xp,state.town.history.length]),[100,100,1]);
+ console.log('PASS insurance review, layout, both costs, eligibility, caps, reload, retry, forced return');
+ await p.evaluate(()=>{
+  window.extraShift=(energy=70,hours=null)=>startAttending(energy,hours,0,.4,.82);
+  extraShift();
+ });
+ a.equal(await card.getAttribute('data-card'),'extra-shift');
+ await checkAttendingLayout([[undefined,.52],['A',.54],['A',.80],[undefined,.818],['B',.84],['B',.97]]);
+ await p.evaluate(()=>{state=load(slot);drawLanding([0,0]);save=()=>false});
+ a.equal(await card.getAttribute('data-card'),'extra-shift');
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>teachingStats()),initial);
+ await p.evaluate(()=>{save=oldSave;window.stale=document.querySelector('[data-choice=A]')});
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>{
+  stale.click();state=load(slot);
+  return [state.town.history.at(-1).offerId,state.town.history.at(-1).outcome,...teachingStats()];
+ }),['attending-extra-shift','A',58,45,free-8,10,5,1,0,unchanged[0]+1200,unchanged[1]]);
+ await p.evaluate(()=>{nextLanding(2,2);drawLanding([0,.99])});
+ a.equal(await card.count(),0);
+ for(const [energy,hours] of [[11,8],[70,7],[12,8],[70,free],[99,0]]){
+  await p.evaluate(args=>extraShift(...args),[energy,hours]);
+  a.equal(await card.getAttribute('data-card'),'extra-shift');
+  a.equal(await A.isEnabled(),energy>=12&&hours>=8);
+  a.equal(await B.isEnabled(),true);
+  if(energy===99)await p.evaluate(()=>state.stress=1);
+  await B.click();
+  a.deepEqual(await p.evaluate(()=>teachingStats()),[Math.min(100,energy+5),energy===99?0:37,hours,0,0,1,0,...unchanged]);
+ }
+ await p.evaluate(()=>{extraShift(31);state.stress=98;state.town.explorationMonth=state.month;townVisible=true});
+ await A.click();
+ a.equal(await p.locator('#eventTitle').textContent(),'返回房屋结算');
+ a.deepEqual(await p.evaluate(()=>[state.stress,state.cash,state.town.history.length]),[100,unchanged[0]+1200,1]);
+ console.log('PASS extra shift, layout, payment once, limits, reload, retry, forced return');
+ // Identical random draws before and after completing 12 attending months.
+ for(const months of [0,11]){
+  await p.evaluate(months=>startAttending(70,null,0,.4,.94,months),months);
+  a.equal(await card.getAttribute('data-card'),'extra-shift');
+  await B.click();
+ }
+ await p.evaluate(()=>{
+  newResident();state.job='独立执业医生';state.workMonths=48;
+  state.hospitalService={job:JOBS.doctor[0],months:36};
+  drawLanding([.4,.94]);
+ });
+ a.equal(await card.getAttribute('data-card'),'extra-shift');
+ await B.click();
+ await p.evaluate(()=>{
+  newResident();state.job='独立执业医生';
+  state.hospitalService={job:state.job,months:11};
+  HospitalCareers.recordWorkMonth(state);
+  save();state=load(slot);drawLanding([.4,.94]);
+ });
+ a.equal(await p.evaluate(()=>state.hospitalService.months),12);
+ console.log('PASS award eligibility, residency excluded, 11 to 12 worked months and reload');
+ a.equal(await card.getAttribute('data-card'),'annual-award');
+ a.equal(await card.locator('button').count(),1);
+ await checkAttendingLayout([[undefined,.83],['accept',.865],['accept',.947],[undefined,.97]]);
+ await p.evaluate(()=>{state.happiness=60;save();state=load(slot);drawLanding([0,0]);save=()=>false});
+ a.equal(await card.getAttribute('data-card'),'annual-award');
+ await accept.click();
+ a.deepEqual(await p.evaluate(()=>[state.doctorAwardYear,...teachingStats()]),[undefined,70,40,free,0,0,0,0,unchanged[0],60]);
+ await p.evaluate(()=>{save=oldSave;window.stale=document.querySelector('[data-choice=accept]')});
+ await accept.click();
+ a.deepEqual(await p.evaluate(()=>{
+  stale.click();state=load(slot);
+  return [state.doctorAwardYear,state.town.history.at(-1).offerId,...teachingStats()];
+ }),[1,'attending-annual-award',70,35,free,0,0,1,0,unchanged[0]+1000,70]);
+ await p.evaluate(()=>{nextLanding(2,2);drawLanding([0,.99])});
+ a.equal(await card.count(),0);
+ await p.evaluate(()=>{nextLanding(11,3);drawLanding([0,.94])});
+ a.equal(await card.getAttribute('data-card'),'extra-shift');
+ await B.click();
+ await p.evaluate(()=>{state=load(slot);nextLanding(12,4);state.happiness=99;state.stress=2;drawLanding([0,.94])});
+ a.equal(await card.getAttribute('data-card'),'annual-award');
+ await accept.click();
+ a.deepEqual(await p.evaluate(()=>{state=load(slot);return [state.doctorAwardYear,state.cash,state.happiness,state.stress]}),[2,unchanged[0]+2000,100,0]);
+ console.log('PASS annual award, layout, retry, reload, payment once, year rollover and caps');
+ // Eligible awards get 5% both with and without lawsuit eligibility.
+ for(const [energy,low,high] of [[70,.919999,.92],[7,.949999,.95]]){
+  for(const pick of [low,high]){
+   await p.evaluate(({energy,pick})=>startAttending(energy,null,0,.4,pick),{energy,pick});
+   a.equal(await card.getAttribute('data-card'),pick===high?'annual-award':'extra-shift');
+   await (pick===high?accept:B).click();
+  }
+ }
+ await p.evaluate(()=>startAttending(7,null,0,.4,.999999,11));
+ a.equal(await card.getAttribute('data-card'),'extra-shift');
+ await B.click();
+ console.log('PASS conditional award 5% boundary and no eligible annual cards');
+ // Same 3% interval even if the annual award cannot be drawn.
+ for(const months of [11,12]){
+  for(const pick of [.969999,.97]){
+   await p.evaluate(({months,pick})=>startAttending(70,null,0,.849999,pick,months),{months,pick});
+   const art=pick>=.97?'medical-lawsuit':months===12?'annual-award':'extra-shift';
+   a.equal(await card.getAttribute('data-card'),art);
+   await (art==='extra-shift'?B:accept).click();
+  }
+ }
+ console.log('PASS conditional lawsuit 3% boundary with and without award eligibility');
+ await p.evaluate(()=>{
+  window.lawsuit=(energy=70,hours=null)=>startAttending(energy,hours,0,.4,.99);
+  lawsuit();
+ });
+ a.equal(await card.getAttribute('data-card'),'medical-lawsuit');
+ a.equal(await card.locator('button').count(),1);
+ await checkAttendingLayout([[undefined,.83],['accept',.865],['accept',.947],[undefined,.97]]);
+ await p.evaluate(()=>{state=load(slot);drawLanding([0,0]);save=()=>false});
+ a.equal(await card.getAttribute('data-card'),'medical-lawsuit');
+ await accept.click();
+ a.equal(await p.evaluate(()=>state.doctorLawsuitYear),undefined);
+ a.deepEqual(await p.evaluate(()=>teachingStats()),initial);
+ await p.evaluate(()=>{save=oldSave;window.stale=document.querySelector('[data-choice=accept]')});
+ await accept.click();
+ a.deepEqual(await p.evaluate(()=>{
+  stale.click();state=load(slot);
+  return [state.town.history.at(-1).offerId,...teachingStats()];
+ }),['attending-medical-lawsuit',62,50,free-5,0,0,1,0,unchanged[0],unchanged[1]-5]);
+ await p.evaluate(()=>{nextLanding(2,2);drawLanding([0,.99])});
+ a.equal(await card.count(),0);
+ a.equal(await p.evaluate(()=>load(slot).doctorLawsuitYear),1);
+ await p.evaluate(()=>{state=load(slot);nextLanding(3,3);drawLanding([0,.99])});
+ a.equal(await card.getAttribute('data-card'),'annual-award');
+ await accept.click();
+ await p.evaluate(()=>{state=load(slot);delete state.doctorLawsuitYear;nextLanding(11,4);drawLanding([0,.99])});
+ a.equal(await card.getAttribute('data-card'),'extra-shift');
+ await B.click();
+ await p.evaluate(()=>{state=load(slot);nextLanding(12,5);drawLanding([0,.99])});
+ a.equal(await card.getAttribute('data-card'),'medical-lawsuit');
+ await accept.click();
+ a.equal(await p.evaluate(()=>load(slot).doctorLawsuitYear),2);
+ await p.evaluate(()=>{state=load(slot);state.town.history=[];nextLanding(13,6);drawLanding([0,.99])});
+ a.equal(await card.getAttribute('data-card'),'annual-award');
+ await accept.click();
+ console.log('PASS annual lawsuit limit, independent award, legacy history and year rollover');
+ for(const args of [[7,5],[8,4],[0,0]]){
+  await p.evaluate(args=>lawsuit(...args),args);
+  a.equal(await card.getAttribute('data-card'),'annual-award');
+  await accept.click();
+ }
+ await p.evaluate(()=>{lawsuit(8,5);state.stress=96;state.happiness=3});
+ a.equal(await card.getAttribute('data-card'),'medical-lawsuit');
+ await accept.click();
+ a.deepEqual(await p.evaluate(()=>teachingStats()),[0,100,0,0,0,1,0,unchanged[0],0]);
+ await p.evaluate(()=>{lawsuit(27);state.town.explorationMonth=state.month;townVisible=true});
+ await accept.click();
+ a.equal(await p.locator('#eventTitle').textContent(),'返回房屋结算');
+ a.deepEqual(await p.evaluate(()=>[state.energy,state.stress,state.town.history.length]),[19,50,1]);
+ console.log('PASS medical lawsuit, layout, resource gate, caps, reload, retry, forced return');
+ // Event XP is immediate. Passive benefits use the original level until next month.
+ await p.evaluate(()=>{
+  window.bonuses=()=>['coordination','teamwork'].map(id=>HospitalCareers.doctorSkillBenefitLevel(state,id));
+  startAttending(70,null,15,.4,.56);
+ });
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>[currentCareerTime().free,state.doctorCoordination.xp,...bonuses()]),[free-2,30,0,0]);
+ for(const practiceFirst of [true,false]){
+  await p.evaluate(first=>{
+   startAttending(70,null,15);
+   window.practiceBoth=()=>['coordination','teamwork'].map(id=>HospitalCareers.practiceDoctorSkill(state,id,{free:20}));
+   if(first)practiceBoth();
+  },practiceFirst);
+  await A.click();
+  a.deepEqual(await p.evaluate(()=>{
+   state=load(slot);
+   const practiced=practiceBoth(),result=[...practiced,...bonuses(),state.doctorCoordination.xp,state.doctorTeamwork.xp];
+   state.month++;
+   return [...result,...bonuses()];
+  }),[!practiceFirst,!practiceFirst,0,0,35,30,1,1]);
+ }
+ await p.evaluate(()=>{
+  startAttending(70,1,35);
+  state.familyEvents={records:{3:{status:'resolved'}}};
+  state.town.explorationMonth=state.month;townVisible=true;
+ });
+ await A.click();
+ a.equal(await p.locator('#eventTitle').textContent(),'返回房屋结算');
+ a.deepEqual(await p.evaluate(()=>{
+  clearModals();state=load(slot);openGame();
+  return [currentCareerTime().free,...bonuses(),state.doctorCoordination.xp,state.doctorTeamwork.xp];
+ }),[0,1,1,45,40]);
+ await p.evaluate(()=>$('actions').querySelector('button').click());
+ await p.waitForFunction(()=>state.month===3);
+ a.deepEqual(await p.evaluate(()=>[state.lastSettlement.doctorTeamwork.level,...bonuses(),currentCareerTime().free]),[1,2,2,free+2]);
+ console.log('PASS next-month passive benefits, practice order, save/reload and last-hour settlement');
  a.deepEqual(report.errors,[]);console.log("PASS resident handoff");
  }finally{console.log(report.errors);await browser?.close()}})()

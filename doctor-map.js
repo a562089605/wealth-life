@@ -1,4 +1,4 @@
-// In-service residents get one draw per month on their first career landing.
+// Doctor stages share one monthly draw (residentDraw in existing saves).
 (function(){
  'use strict';
  const handoff={
@@ -37,8 +37,45 @@
   story:'一位患者家属对治疗效果不满，在病房里情绪激动地质问你。尽管你耐心解释，对方仍然向医院提出了投诉。',
   accept:'调整心态，继续工作，能量 −5，压力 +8，幸福度 −5'
  };
- const cards=[handoff,rounds,family,overtime,letter,dispute];
- const isResidentCard=entry=>entry.type==='career'&&cards.some(card=>card.id===entry.offerId);
+ const mentoring={
+  id:'attending-mentoring',title:'带教新人',art:'mentoring',hours:1,energyCost:2,
+  story:'一位住院医师在处理复杂病例时遇到了困难，希望你能抽出时间，指导他梳理诊疗思路。',
+  A:'耐心讲解，带他分析病例，自由时间 −1 小时，能量 −2，沟通协调 +10 XP，团队协作 +5 XP',
+  B:'指出关键问题，让他先自行整理，团队协作 +3 XP'
+ };
+ const consultation={
+  id:'attending-consultation',title:'疑难病例会诊',art:'consultation',
+  hours:2,energyCost:4,bCost:{hours:3,energyCost:6},
+  story:'一位患者的检查结果与临床表现并不完全吻合。为了进一步明确诊断，你需要决定下一步的处理方式。',
+  A:'组织多学科会诊，自由时间 −2 小时，能量 −4，临床判断 +10 XP，团队协作 +10 XP',
+  B:'独立复查病历和检查结果，自由时间 −3 小时，能量 −6，临床判断 +15 XP，压力 +4'
+ };
+ const insuranceReview={
+  id:'attending-insurance-review',title:'保险审核',art:'insurance-review',
+  hours:2,energyCost:4,bCost:{hours:1,energyCost:2},
+  story:'医院保险专员通知你，患者的检查申请未获批准。保险公司要求进一步说明检查的医学必要性。',
+  A:'亲自与保险公司的审核医生沟通，自由时间 −2 小时，能量 −4，压力 +3，沟通协调 +15 XP',
+  B:'补充临床依据，交由保险专员申诉，自由时间 −1 小时，能量 −2，临床判断 +5 XP，团队协作 +5 XP'
+ };
+ const extraShift={
+  id:'attending-extra-shift',title:'临时顶班',art:'extra-shift',hours:8,energyCost:12,
+  story:'一位同事因突发状况无法值班，科室负责人询问你是否愿意临时顶班，并提供额外报酬。',
+  A:'接受顶班，现金 +$1,200，自由时间 −8 小时，能量 −12，压力 +5，临床判断 +10 XP，团队协作 +5 XP',
+  B:'婉拒，按原计划休息，能量 +5，压力 −3'
+ };
+ const annualAward={
+  id:'attending-annual-award',title:'年度优秀医师',art:'annual-award',requiredMonths:12,
+  story:'凭借出色的临床表现和良好的患者评价，你获得了医院颁发的年度优秀医师奖。',
+  accept:'领取奖励，现金 +$1,000，幸福度 +10，压力 −5'
+ };
+ const lawsuit={
+  id:'attending-medical-lawsuit',title:'医疗诉讼',art:'medical-lawsuit',hours:5,energyCost:8,
+  story:'一位患者因治疗结果未达预期，对你提起了医疗诉讼。尽管医院法务部门和医疗责任保险公司已介入处理，你仍需花费时间配合调查。',
+  accept:'配合调查，自由时间 −5 小时，能量 −8，压力 +10，幸福度 −5'
+ };
+ const residents=[handoff,rounds,family,overtime,letter,dispute];
+ const attendings=[mentoring,consultation,insuranceReview,extraShift,annualAward,lawsuit];
+ const isResidentCard=entry=>entry.type==='career'&&residents.some(card=>card.id===entry.offerId);
  // Older saves reused the completed career move for the trip home. Only
  // repair a matching resident roll, never an ordinary contact encounter.
  function restoreResidentReturn(town){
@@ -68,30 +105,66 @@
   restoreResidentReturn(state?.town);
   return loadBefore.apply(this,args);
  };
- const resident=()=>state.job===JOBS.doctor[0]&&!state.retired&&!state.unemployedMonths;
+ function activeDeck(){
+  if(state.retired||state.unemployedMonths)return null;
+  if(state.job===JOBS.doctor[0])return residents;
+  if(state.job==='独立执业医生')return attendings;
+  return null;
+ }
  const before=currentCareerTime;
  currentCareerTime=function(){
   const time=before(),used=state?.doctorMapTime;
   return used&&used.month===state.month?{...time,free:Math.max(0,time.free-used.hours)}:time;
  };
+ function choiceCost(card,choice){
+  return choice==='B'?card.bCost:card;
+ }
+ const gameYear=(month=state.month)=>Math.floor(month/12)+1;
+ function playable(card){
+  if(card===annualAward)return state.hospitalService?.job===state.job&&
+   state.hospitalService.months>=card.requiredMonths&&state.doctorAwardYear!==gameYear();
+  if(card===lawsuit){
+   const year=gameYear();
+   if(state.doctorLawsuitYear===year)return false;
+   // Earlier local saves only recorded the settlement in town history.
+   if(state.doctorLawsuitYear==null&&state.town.history?.some(entry=>
+    entry.offerId===lawsuit.id&&entry.outcome==='accept'&&Number.isInteger(entry.month)&&gameYear(entry.month)===year))return false;
+  }
+  if(card.accept)return !blocked(card);
+  return !card.bCost||!blocked(card)||!blocked(card.bCost);
+ }
  function blocked(card){
-  if(!card.hours)return '';
+  if(!card?.hours)return '';
   if(currentCareerTime().free-necessaryPetCareHours()<card.hours)return '可用自由时间不足 '+card.hours+' 小时';
   if(state.energy<card.energyCost)return '能量不足 '+card.energyCost+' 点';
   return '';
  }
  function gainXP(skill,amount){
-  const h=HospitalCareers,key=h.doctorSkills[skill].saveKey;
-  (state[key]??={}).xp=Math.min(h.doctorSkillMaxXP,h.doctorSkillXP(state,skill)+amount);
+  HospitalCareers.grantDoctorSkillXP(state,skill,amount);
  }
  function settle(move,card,choice){
   const draw=state.residentDraw;
   if(draw?.cycle!==state.month||draw.status!=='pending'||draw.eventId!==card.id||draw.moveId!==move.id)return false;
   draw.status='resolved';
+  const cost=choiceCost(card,choice);
+  if(cost?.hours){
+   state.energy-=cost.energyCost;
+   if(state.doctorMapTime?.month!==state.month)state.doctorMapTime={month:state.month,hours:0};
+   state.doctorMapTime.hours+=cost.hours;
+  }
   if(card===dispute){
    state.energy=Math.max(0,state.energy-5);
    state.stress=Math.min(100,state.stress+8);
    state.happiness=Math.max(0,state.happiness-5);
+  }else if(card===lawsuit){
+   state.doctorLawsuitYear=gameYear();
+   state.stress=Math.min(100,state.stress+10);
+   state.happiness=Math.max(0,state.happiness-5);
+  }else if(card===annualAward){
+   state.doctorAwardYear=gameYear();
+   state.cash+=1000;
+   state.happiness=Math.min(100,state.happiness+10);
+   state.stress=Math.max(0,state.stress-5);
   }else if(card===letter){
    state.energy=Math.min(100,state.energy+5);
    state.stress=Math.max(0,state.stress-5);
@@ -103,11 +176,33 @@
   }else if(card===rounds){
    gainXP('clinicalJudgment',choice==='A'?10:5);
    state.stress=Math.min(100,Math.max(0,state.stress+(choice==='A'?2:-1)));
+  }else if(card===extraShift){
+   if(choice==='A'){
+    state.cash+=1200;
+    state.stress=Math.min(100,state.stress+5);
+    gainXP('clinicalJudgment',10);
+    gainXP('teamwork',5);
+   }else{
+    state.energy=Math.min(100,state.energy+5);
+    state.stress=Math.max(0,state.stress-3);
+   }
+  }else if(card===insuranceReview){
+   if(choice==='A'){
+    state.stress=Math.min(100,state.stress+3);
+    gainXP('coordination',15);
+   }else{
+    gainXP('clinicalJudgment',5);
+    gainXP('teamwork',5);
+   }
+  }else if(card===consultation){
+   gainXP('clinicalJudgment',choice==='A'?10:15);
+   if(choice==='A')gainXP('teamwork',10);
+   else state.stress=Math.min(100,state.stress+4);
+  }else if(card===mentoring){
+   if(choice==='A')gainXP('coordination',10);
+   gainXP('teamwork',choice==='A'?5:3);
   }else if(choice==='A'){
-   state.energy-=card.energyCost;
    if(card.stressCost)state.stress=Math.min(100,state.stress+card.stressCost);
-   if(state.doctorMapTime?.month!==state.month)state.doctorMapTime={month:state.month,hours:0};
-   state.doctorMapTime.hours+=card.hours;
    gainXP('clinicalJudgment',card.skillGain);
    gainXP('teamwork',card.skillGain);
   }else{
@@ -120,16 +215,29 @@
   (state.town.history??=[]).push({id:move.id,die:move.die,to:move.to,month:state.month,
    type:'career',offerId:card.id,outcome:choice});
  }
+ // Each eligible annual event keeps its own share. Split the remainder evenly.
+ function pickEvent(cards){
+  const pool=cards.filter(playable);
+  if(!pool.length)return null;
+  const roll=Math.random();
+  if(cards===residents)return pool[Math.floor(roll*pool.length)].id;
+  const lawsuitPct=pool.includes(lawsuit)?3:0;
+  const awardPct=pool.includes(annualAward)?5:0;
+  const ordinaryPct=100-lawsuitPct-awardPct;
+  if(roll>=(100-lawsuitPct)/100)return lawsuit.id;
+  if(roll>=ordinaryPct/100)return annualAward.id;
+  const ordinary=pool.filter(card=>card!==lawsuit&&card!==annualAward);
+  return ordinary[Math.floor(roll/(ordinaryPct/100)*ordinary.length)].id;
+ }
  const unsavedDraws=new WeakMap();
- function monthlyDraw(move){
+ function monthlyDraw(move,cards){
   if(state.residentDraw?.cycle===state.month)return state.residentDraw;
   // Pre-monthly saves may already have awarded a card in this cycle.
   if(state.town.history?.some(entry=>entry.month===state.month&&isResidentCard(entry)))return null;
   let draw=unsavedDraws.get(state);
-  if(!draw||draw.slot!==slot||draw.record.cycle!==state.month||draw.record.moveId!==move.id){
-   const hit=Math.random()<0.85;
-   const eventId=hit?cards[Math.floor(Math.random()*cards.length)].id:null;
-   draw={slot,record:{cycle:state.month,moveId:move.id,eventId,status:eventId?'pending':'none'}};
+  if(!draw||draw.cards!==cards||draw.slot!==slot||draw.record.cycle!==state.month||draw.record.moveId!==move.id){
+   const eventId=Math.random()<0.85?pickEvent(cards):null;
+   draw={slot,cards,record:{cycle:state.month,moveId:move.id,eventId,status:eventId?'pending':'none'}};
    unsavedDraws.set(state,draw);
   }
   const result=CareerLearningRules.atomic(state,()=>{state.residentDraw=draw.record;},save);
@@ -138,9 +246,10 @@
   return state.residentDraw;
  }
  function open(move){
-  if(!resident()||!townEnabled()||move.resolved||move!==state.town?.movement||
+  const cards=activeDeck();
+  if(!cards||!townEnabled()||move.resolved||move!==state.town?.movement||
      move.month!==state.month||townMoveType(move)!=='career'||TOWN_TYPES[move.to]!=='career')return false;
-  const draw=monthlyDraw(move);
+  const draw=monthlyDraw(move,cards);
   if(draw?.saveFailed){
    const owner=state,month=state.month,chosen=slot,pendingMove=state.town.movement;
    showEvent('暂未保存','职业事件尚未保存','请重试保存本次职业安排。',[],[['重试',()=>{
@@ -151,12 +260,12 @@
   }
   if(draw?.status!=='pending'||draw.moveId!==move.id)return false;
   const card=cards.find(item=>item.id===draw.eventId);
-  if(!card)return false;
+  if(!card||!playable(card))return false;
   const owner=state,month=state.month,chosen=slot;
   const dialog=document.createElement('dialog');
   dialog.className='resident-handoff';
   dialog.dataset.card=card.art;
-  dialog.setAttribute('aria-label','住院医师 · '+card.title);
+  dialog.setAttribute('aria-label',(cards===residents?'住院医师':'独立执业医生')+' · '+card.title);
   dialog.innerHTML=`
    <img src="assets/career/hospital/doctor/${card.art}.gif" alt="${card.story}">
    ${card.accept
@@ -174,8 +283,12 @@
   const message=dialog.querySelector('output');
   const buttons=dialog.querySelectorAll('button');
   function refresh(){
-   message.textContent=blocked(card);
-   buttons[0].disabled=!!message.textContent;
+   message.textContent='';
+   for(const button of buttons){
+    const choice=button.dataset.choice,reason=blocked(choiceCost(card,choice));
+    button.disabled=!!reason;
+    if(reason)message.textContent=(card.bCost?choice+' · ':'')+reason;
+   }
   }
   dialog.oncancel=e=>e.preventDefault();
   function close(){dialog.close();dialog.remove()}
@@ -186,9 +299,9 @@
   dialog.focus({preventScroll:true});
   for(const button of buttons)button.onclick=()=>{
    if(!dialog.isConnected||state!==owner||slot!==chosen||state.month!==month||
-      state.town?.movement!==move||move.resolved||!resident())return;
+      state.town?.movement!==move||move.resolved||activeDeck()!==cards)return;
    const choice=button.dataset.choice;
-   if(choice==='A'&&blocked(card))return refresh();
+   if(blocked(choiceCost(card,choice)))return refresh();
    const result=CareerLearningRules.atomic(state,()=>settle(move,card,choice),save);
    if(!result.ok){
     // The transaction restores a deep copy, including the movement.

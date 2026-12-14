@@ -33,3 +33,8 @@ dialog.resident-handoff.text-only {aspect-ratio:auto;padding:12px;box-sizing:bor
 .resident-handoff:not(.text-only) button[data-choice=accept] {
  left:5%;width:90%;top:86.4%;height:10%;border-radius:8% / 50%;
 }
+.resident-handoff:is([data-card="mentoring"],[data-card="consultation"],[data-card="insurance-review"]) [data-choice=A] {top:56.2%;height:22.4%}
+.resident-handoff:is([data-card="mentoring"],[data-card="consultation"],[data-card="insurance-review"]) [data-choice=B] {top:80.3%;height:17.5%}
+.resident-handoff[data-card="extra-shift"] [data-choice=A] {top:53%;height:28%}
+.resident-handoff[data-card="extra-shift"] [data-choice=B] {top:82.7%;height:15.2%}
+.resident-handoff:not(.text-only):is([data-card="annual-award"],[data-card="medical-lawsuit"]) button[data-choice=accept] {top:85.7%;height:10%}

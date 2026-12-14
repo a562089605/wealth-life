@@ -147,9 +147,22 @@ window.HospitalCareers=(()=>{
  }
  function doctorSkillBenefitLevel(s,id){
   if(roleFor(s.job)!=='doctor'||s.retired||s.unemployedMonths)return 0;
-  const skill=doctorSkills[id];
-  return practicedThisMonth(s,skill)
-   ?s[skill.saveKey].levelBeforePractice:doctorSkillLevel(doctorSkillXP(s,id));
+  const skill=doctorSkills[id],record=s[skill.saveKey];
+  if(record&&record.benefitMonth===s.month)return record.benefitLevel;
+  // Older saves only recorded the level before practice.
+  if(practicedThisMonth(s,skill)&&record.levelBeforePractice!=null)return record.levelBeforePractice;
+  return doctorSkillLevel(doctorSkillXP(s,id));
+ }
+ function grantDoctorSkillXP(s,id,amount){
+  const key=doctorSkills[id].saveKey,record=s[key]??={};
+  const xp=Math.min(doctorSkillMaxXP,doctorSkillXP(s,id)+amount);
+  // Freeze only passive bonuses, regardless of practice/event order.
+  if(id!=='clinicalJudgment'&&doctorSkillLevel(xp)>doctorSkillLevel(record.xp??0)){
+   const level=doctorSkillBenefitLevel(s,id);
+   record.benefitMonth=s.month;
+   record.benefitLevel=level;
+  }
+  record.xp=xp;
  }
  function doctorPracticeBlock(s,id,{free,recovery}){
   const skill=doctorSkills[id];
@@ -163,12 +176,11 @@ window.HospitalCareers=(()=>{
  }
  function practiceDoctorSkill(s,id,context){
   if(doctorPracticeBlock(s,id,context))return false;
-  const skill=doctorSkills[id],xp=doctorSkillXP(s,id);
-  s[skill.saveKey]={
-   xp:Math.min(doctorSkillMaxXP,xp+doctorSkillPracticeXP),
-   lastPracticeMonth:s.month,
-   levelBeforePractice:doctorSkillLevel(xp)
-  };
+  const skill=doctorSkills[id];
+  grantDoctorSkillXP(s,id,doctorSkillPracticeXP);
+  const record=s[skill.saveKey];
+  record.levelBeforePractice=doctorSkillBenefitLevel(s,id);
+  record.lastPracticeMonth=s.month;
   s.energy-=skill.energy;
   return true;
  }
@@ -245,5 +257,5 @@ window.HospitalCareers=(()=>{
     width:hitWidth/room.width*100+'%',height:height/room.height*100+'%'});
   });
  }
- return {byId,roleFor,path,roomFor,positionRoom,stageFor,syncService,recordWorkMonth,advance,sameTrack,syncDoctorCredentials,syncDoctorTerms,doctorWeeklyHours,doctorLeadershipStatus,applyForDoctorLeadership,declineDoctorLeadership,doctorSkills,doctorSkillMaxXP,doctorSkillXPPerLevel,doctorSkillPracticeXP,doctorEarlyReviewMonths,doctorSkillXP,doctorSkillLevel,doctorPracticeHours,doctorSkillBenefitLevel,doctorPracticeBlock,practiceDoctorSkill,doctorEarlyReviewStatus,requestDoctorEarlyReview};
+ return {byId,roleFor,path,roomFor,positionRoom,stageFor,syncService,recordWorkMonth,advance,sameTrack,syncDoctorCredentials,syncDoctorTerms,doctorWeeklyHours,doctorLeadershipStatus,applyForDoctorLeadership,declineDoctorLeadership,doctorSkills,doctorSkillMaxXP,doctorSkillXPPerLevel,doctorSkillPracticeXP,doctorEarlyReviewMonths,doctorSkillXP,doctorSkillLevel,doctorPracticeHours,doctorSkillBenefitLevel,grantDoctorSkillXP,doctorPracticeBlock,practiceDoctorSkill,doctorEarlyReviewStatus,requestDoctorEarlyReview};
 })();
