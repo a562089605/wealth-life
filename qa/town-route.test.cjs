@@ -9,6 +9,7 @@ async function verify() {
   let billOpens = 0;
   let landings = 0;
   const c = {
+    onFastBoard: () => false, // Exercise the standard 24-tile board.
     save: () => true,
     render() {},
     clearModals() {},

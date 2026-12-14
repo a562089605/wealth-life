@@ -265,7 +265,14 @@ function showTownPaydayArtwork(){
   data.replaceChildren(frame);
  },()=>{}); // The standard settlement preview remains usable if the card cannot load.
 }
-function resolveTownMove(){const t=townState(),m=t.movement;if(!m||m.resolved)return;m.resolved=true;m.completedMonth=state.month;t.history.push({id:m.id,die:m.die,to:m.to,month:state.month,type:townMoveType(m),offerId:m.offers?.ids?.[0]||null,outcome:m.offers?.resolved||null});save();render()}
+function resolveTownMove(){
+ const t=townState(),m=t.movement;
+ if(!m||m.resolved)return;
+ m.resolved=true;
+ m.completedMonth=state.month;
+ if(!m.settlementOnly)t.history.push({id:m.id,die:m.die,to:m.to,month:state.month,type:townMoveType(m),offerId:m.offers?.ids?.[0]||null,outcome:m.offers?.resolved||null});
+ save();render();
+}
 const offersBeforeTown=monthlyOffers;
 const TOWN_SMALL_DEAL_LIMIT=3000;
 function townOpportunityMove(){
@@ -401,7 +408,7 @@ function openTownLanding(){
  if(type==='opportunity')return openTownOpportunity();
  if(type==='market'&&!move.type){if(openBuyerOffer())return;resolveTownMove();return}
  if(type==='growth'){showEvent('学习成长','投资自己','',[],[['查看学历计划',openEducation,true],['练习兴趣技能',()=>$('hobbyBtn').click(),false],['本次不安排',finish,false]]);$('eventData').innerHTML=learningCareerCard();$('eventData').style.display='block';return}
- if(type==='career'){if(state.job&&!state.retired&&!state.unemployedMonths&&(window.SchoolMapCards?.open(move)||workplaceEvent()))return;resolveTownMove();return}
+ if(type==='career'){if(state.job&&!state.retired&&!state.unemployedMonths&&(window.SchoolMapCards?.open(move)||window.DoctorMapCards?.open(move)||workplaceEvent()))return;resolveTownMove();return}
  if(type==='life'){if(typeof openMapLife==='function')return openMapLife(move);$('lifestyleBtn').click();return}
  if(type==='community'){$('networkBtn').click();return}
  if(type==='risk'){requireIncident(state.carOwned?'车辆必要维修':'家用电器损坏',state.carOwned?420:180);return}

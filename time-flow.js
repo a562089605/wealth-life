@@ -37,6 +37,11 @@ function openForcedTimeReturn(){if(!timeReturnPending())return false;
  townVisible=false;save();showEvent('本月探索结束','返回房屋结算','当前事件已完成，本月探索结束。',[],[['返回房屋，结算本月',()=>{
  if(!timeReturnPending())return;
  const t=townState();if(!t.movement)t.movement={id:++t.rolls,to:t.position,die:0,month:state.month,resolved:false};
+ // The landing already has a history entry. Settle the month without
+ // reopening that event or consuming another roll.
+ if(t.movement.landingRecorded){
+  t.movement={id:t.movement.id,to:t.position,die:0,type:'payday',month:state.month,settlementOnly:true};
+ }
  t.movement.resolved=false;t.movement.payExpected=state.month+1;t.movement.returnReason='forced-time';
  clearModals();pending=false;state.turn={month:state.month,index:9,startCash:state.turn?.month===state.month?state.turn.startCash:state.cash};save();settleMonth();
  },true]]);
