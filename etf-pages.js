@@ -52,7 +52,7 @@
    value.textContent=price;
    button.append(value);
   }
-  buttons.at(-1).classList.add('etf-product-back');
+  window.FinancePages.assetFooter($('actions'),buttons.at(-1),'ETF',reopen);
  }
 
  function position(id) {

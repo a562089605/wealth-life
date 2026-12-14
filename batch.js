@@ -403,7 +403,8 @@ function openBonds(back=finish){
   months+' 个月 · '+priceText(price)+' · 年票息 '+(coupon*100).toFixed(2)+'%',
   ()=>previewBond(months,back),false
  ]);
- actions.push(['我的债券',()=>showMyBonds(back),true],['返回储蓄与投资',back,false]);
+ const market=()=>openBonds(back);
+ actions.push(['我的债券',()=>window.FinancePages.assetLedger('债券',market,()=>showMyBonds(back)),true],['返回储蓄与投资',back,false]);
  const title='政府债券';
  const description='买入锁定票息，到期还本。提前出售按市值。以下为本月报价。';
  showBondPage('债券市场',title,description,[],actions,back);

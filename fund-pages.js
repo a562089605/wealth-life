@@ -52,7 +52,7 @@
   place(frame,button,...rect);
  }
 
- function marketArt(list){
+ function marketArt(list,reopen){
   if(!list||list.children.length!==3||$('actions').children.length!==2)return;
   cardArt('market',list,(frame,buttons)=>{
    [...list.children].forEach((row,index)=>{
@@ -64,8 +64,8 @@
     row.replaceChildren(quote);
     action(frame,row,[92,[751,915,1081][index],840,151]);
    });
-   action(frame,buttons[0],[190,1263,642,103]);
-   action(frame,buttons[1],[215,1384,585,106]);
+   frame.append(buttons[1]);
+   window.FinancePages.assetFooter(frame,buttons[1],'基金',reopen,()=>StockPages.showFundHoldings(reopen));
   });
  }
 
@@ -139,10 +139,10 @@
    const manage=document.createElement('button');
    manage.type='button';
    manage.textContent='管理基金持仓';
-   manage.onclick=()=>StockPages.showFundHoldings(reopen);
+   manage.onclick=()=>FinancePages.assetLedger('基金',reopen,()=>StockPages.showFundHoldings(reopen));
    back.before(manage);
   }
-  marketArt(list);
+  marketArt(list,reopen);
  }
 
  function decorateManagement(item,stage){

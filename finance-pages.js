@@ -137,6 +137,102 @@
    (hasDue?'':'<span class="finance-approved-paid" aria-hidden="true"></span>'),targets);
  }
 
+ const assetLedgerTitles={股票:'我的股票',基金:'我的基金',ETF:'我的 ETF',黄金:'我的黄金',债券:'我的债券',房产:'我的房产',应急金:'我的应急金',退休账户:'我的退休账户'};
+ function assetLedger(kind,back,manage){
+  const title=assetLedgerTitles[kind];
+  const instruments=V26_INSTRUMENTS.filter(item=>kind==='黄金'?item.id==='gold':item.kind===kind);
+  const names=new Map(instruments.map(item=>[item.id,item.name]));
+  const lots=state.assets.filter(asset=>names.has(asset.instrument)||(!asset.instrument&&asset.category===kind)||
+   (kind==='债券'&&asset.kind==='bond')||(kind==='房产'&&asset.kind==='rental'));
+  const moneyIf=value=>Number.isFinite(value)?priceText(value):'—';
+  const monthLabel=month=>Number.isInteger(month)&&month>=0?'第 '+(Math.floor(month/12)+1)+' 年 · 第 '+(month%12+1)+' 月':'日期未记录';
+  const row=(name,value,details='')=>'<div class="cd-ledger-row"><span class="cd-ledger-row-head"><strong>'+batchEscape(name)+'</strong><strong>'+batchEscape(value)+'</strong></span>'+details+'</div>';
+  const note=text=>'<span class="cd-ledger-row-date">'+batchEscape(text)+'</span>';
+  const empty=text=>'<p class="cd-ledger-empty">'+text+'</p>';
+  const holdings=kind==='应急金'?row('应急金余额',moneyIf(state.emergencyFund||0)):
+   kind==='退休账户'?row('401(k) 余额',moneyIf(state.retirement?.k401Balance||0))+row('IRA 余额',moneyIf(state.retirement?.iraBalance||0)):
+   lots.map(asset=>row(names.get(asset.instrument)||asset.name||kind,moneyIf(asset.value??asset.face??asset.cost),
+    note('成本 '+moneyIf(asset.cost)+(Number.isFinite(asset.shares)?' · '+asset.shares.toFixed(6)+' 份':''))+
+    (Number.isInteger(asset.maturesAt)?note(cdMaturityLabel(asset.maturesAt)+'到期'):Number.isInteger(asset.entryMonth)?note('买入于 '+monthLabel(asset.entryMonth)):''))).join('')||empty('暂无持仓');
+  const supportsPlans=instruments.some(supportsAutoInvest);
+  const plans=instruments.filter(item=>state.autoInvest?.[item.id]?.amount>0)
+   .map(item=>row(item.name,moneyIf(state.autoInvest[item.id].amount)+' / 月')).join('');
+  const journal=state.financeLedger||[];
+  const autoRows=journal.filter(entry=>entry.kind==='autoInvest'&&names.has(entry.instrument))
+   .map(entry=>({...entry,status:'已买入'}));
+  const settlements=[...(state.history||[])];
+  if(state.lastSettlement&&!settlements.some(entry=>entry.month===state.lastSettlement.month))settlements.push(state.lastSettlement);
+  for(const settlement of settlements){
+   for(const entry of settlement.autoPurchases||[]){
+    if(!names.has(entry.instrument))continue;
+    const month=settlement.month-1;
+    if(entry.status==='purchased'&&autoRows.some(row=>row.instrument===entry.instrument&&row.month===month))continue;
+    autoRows.push({...entry,month,status:entry.status==='purchased'?'已买入':'现金不足 · 已跳过'});
+   }
+  }
+  const auto=autoRows.sort((a,b)=>b.month-a.month).map(entry=>row(names.get(entry.instrument),
+   (entry.status==='已买入'?'':'计划 ')+moneyIf(entry.amount),note(monthLabel(entry.month)+' · '+entry.status))).join('');
+  const ledgerKinds=kind==='应急金'?{emergencyTransfer:'转入应急金',emergencyWithdrawal:'应急金转回现金'}:
+   kind==='退休账户'?{retirementWithdrawal:'退休账户提款',iraTransfer:'投入 IRA'}:null;
+  const transactions=ledgerKinds?journal.filter(entry=>Object.hasOwn(ledgerKinds,entry.kind)).slice().reverse()
+   .map(entry=>row(ledgerKinds[entry.kind],moneyIf(entry.amount),note(monthLabel(entry.month)+(entry.account?' · '+entry.account:'')))).join(''):'';
+  const backLabel=({ETF:'返回 ETF 品种',股票:'返回股票品种',基金:'返回基金品种',黄金:'返回黄金',债券:'返回政府债券',房产:'返回房产投资',应急金:'返回应急金',退休账户:'返回退休账户'})[kind];
+  showEvent('资产明细',title,'',[],[[backLabel,back,false]]);
+  if($('eventTitle').textContent!==title)return;
+  window.modalReturn=back;
+  const summary=ledgerKinds?'':'<div class="cd-ledger-summary"><span>持有 '+lots.length+' 笔</span><strong>总市值 '+priceText(lots.reduce((sum,asset)=>sum+(asset.value??asset.face??asset.cost??0),0))+'</strong></div>';
+  const ledger=document.createElement('section');
+  ledger.className='cd-ledger';
+  ledger.innerHTML=summary+'<h3 class="asset-ledger-holdings-title"><span>当前持仓</span></h3>'+holdings+
+   (supportsPlans?'<h3 class="asset-ledger-plan-title"><span>当前定投计划</span></h3>'+(plans||empty('暂无启用的定投计划'))+'<h3 class="asset-ledger-history-title"><span>定投执行记录</span></h3>'+(auto||empty('暂无定投执行记录')):'')+
+   (ledgerKinds?'<h3 class="asset-ledger-history-title"><span>资金记录</span></h3>'+(transactions||empty('暂无资金记录')):'');
+  if(manage){
+   const control=document.createElement('button');
+   control.type='button';
+   control.className='asset-ledger-manage';
+   control.textContent='管理持仓 ›';
+   control.onclick=manage;
+   const next=ledger.querySelector('.asset-ledger-plan-title');
+   ledger.insertBefore(control,next);
+  }
+  mountAssetLedger(ledger,title);
+ }
+ function mountAssetLedger(ledger,title){
+  const banner=document.createElement('div');
+  banner.className='asset-ledger-vignette';
+  banner.setAttribute('aria-hidden','true');
+  const heading=document.createElement('span');
+  heading.className='asset-ledger-vignette-title';
+  heading.textContent=title;
+  banner.append(heading);
+  ledger.classList.add('asset-ledger');
+  ledger.prepend(banner);
+  $('actions').lastElementChild.classList.add('asset-ledger-card-back');
+  const data=$('eventData');
+  data.replaceChildren(ledger);
+  data.style.display='block';
+ }
+ function assetFooter(container,backButton,kind,reopen,manage){
+  const footer=document.createElement('div');
+  footer.className='asset-ledger-footer';
+  const entry=document.createElement('button');
+  entry.type='button';
+  entry.textContent=assetLedgerTitles[kind];
+  entry.onclick=()=>assetLedger(kind,reopen,manage);
+  if(backButton){
+   backButton.className='';
+   backButton.removeAttribute('style');
+   backButton.textContent='返回储蓄与投资';
+   backButton.removeAttribute('aria-label');
+   backButton.replaceWith(footer);
+   footer.append(entry,backButton);
+  }else{
+   footer.append(entry);
+   container.append(footer);
+  }
+  return footer;
+ }
+
  function renderCD(holdings){
   eventCard.classList.add('finance-cd');
   const values=$('eventData');
@@ -147,8 +243,8 @@
    return '<div class="cd-quote cd-quote-'+index+'"><span class="cd-rate">'+(rate*100).toFixed(2)+
     '%</span><span class="cd-total">'+priceText(total)+'</span></div>';
   });
-  values.innerHTML=cash+quotes.join('')+
-   (holdings.length?'':'<p class="cd-empty">暂无定期存款</p>');
+  const principal=holdings.reduce((sum,asset)=>sum+asset.cost,0);
+  values.innerHTML=cash+quotes.join('')+'<div class="cd-holdings-summary">持有 '+holdings.length+' 笔 · 本金 '+priceText(principal)+'</div>';
   values.style.display='block';
   const actions=$('actions');
   const buttons=[...actions.children];
@@ -163,13 +259,14 @@
    button.classList.add('cd-hotspot');
    button.setAttribute('aria-description','固定年利率 '+(rate*100).toFixed(2)+'%，到期 '+priceText(roundCash(CD_PRINCIPAL+CD_PRINCIPAL*rate*months/12)));
   });
-  back.classList.add('cd-hotspot','cd-back');
-  const list=document.createElement('div');
-  list.className='cd-holdings';
-  list.setAttribute('role','region');
-  list.setAttribute('aria-label','我的定期存款');
-  for(const button of buttons.slice(3))list.append(button);
-  if(list.childElementCount)actions.insertBefore(list,back);
+  const footer=document.createElement('div');
+  footer.className='cd-footer';
+  for(const button of [buttons[3],back]){
+   button.setAttribute('aria-label',button.textContent.trim());
+   button.textContent='';
+   footer.append(button);
+  }
+  actions.append(footer);
  }
 
  function open(openWealth,showAssets=false,goldBack){
@@ -457,7 +554,7 @@
     ['应急金',emergency],['定期存款',()=>openCD(savings,true)],
     ['ETF投资',()=>window.ETFPages.showList(savings,true)],['股票投资',stocks],
     ['基金投资',()=>openMarket('基金',savings)],['政府债券',()=>openBonds(savings)],
-    ['房产投资',()=>{clearModals();window.v242RealEstate();}],['退休账户',retirement],
+    ['房产投资',()=>{clearModals();window.v242RealEstate(savings);}],['退休账户',retirement],
     ['黄金',gold],['返回财务',home]
    ];
    showEvent('财务','储蓄与投资','',[],actions);
@@ -494,6 +591,7 @@
     values.map(([label,value],i)=>'<div class="emergency-live-value emergency-live-'+i+'" aria-label="'+label+'">'+batchEscape(value)+'</div>').join('')+
     '<p class="emergency-housing-note">'+(housingPending?'住房待选，参考金额暂未计入住房费。':'')+'</p>',
     [[53,1245,454,110],[522,1245,458,110],[256,1373,512,125]]);
+   assetFooter($('actions'),$('actions').lastElementChild,'应急金',emergency);
   }
 
   function emergencyTransfer(deposit){
@@ -589,6 +687,10 @@
     </details>
     <p class="retirement-age"><span>计划退休年龄</span><strong>${state.retirementAge||67} 岁</strong></p>`;
    data.style.display='block';
+   const actions=$('actions'),planning=actions.children[actions.children.length-2];
+   const footer=assetFooter(actions,actions.lastElementChild,'退休账户',retirement);
+   planning.className='asset-ledger-planning';
+   footer.prepend(planning);
    const image=new Image();
    const balances=[...data.querySelectorAll('.retirement-balance strong'),data.querySelector('.retirement-age strong')];
    const firstMonth=state.month===0;
@@ -755,6 +857,7 @@
     saleOptions.append(...saleButtons);
     actions.insertBefore(saleOptions,actions.lastElementChild);
    }
+   if(back===savings)assetFooter($('actions'),$('actions').lastElementChild,'黄金',reopen);
    window.modalReturn=back;
    eventCard.classList.add('finance-parchment','retirement-transaction');
    const data=$('eventData');
@@ -930,5 +1033,5 @@
 
  V26_INSTRUMENTS.push({id:'gold',name:'黄金',kind:'黄金',beta:.45,
   desc:'价格按月波动，不产生利息或分红。'});
- window.FinancePages={open,renderCD,illustratedInsurance,illustratedBillInsurance,illustratedAutoQuote,gold:back=>open(undefined,false,back)};
+ window.FinancePages={open,renderCD,assetLedger,assetFooter,mountAssetLedger,illustratedInsurance,illustratedBillInsurance,illustratedAutoQuote,gold:back=>open(undefined,false,back)};
 })();

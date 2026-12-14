@@ -634,7 +634,7 @@
  padding: 0;
  border: 0 !important;
  border-radius: 0 !important;
- background: #efd4a5 url("./assets/finance/cd-scene.webp") center / 100% 100% no-repeat !important;
+ background: #efd4a5 url("./assets/finance/cd-ledger-scene-20261214.webp") center / 100% 100% no-repeat !important;
  color: #273b15;
 }
 .finance-cd #eventType { display: none; }
@@ -675,7 +675,7 @@
  pointer-events: none;
  overflow: visible;
 }
-.cd-cash, .cd-rate, .cd-total, .cd-empty {
+.cd-cash, .cd-rate, .cd-total {
  position: absolute;
  display: grid;
  place-items: center;
@@ -690,7 +690,6 @@
 .cd-quote-2 { left: 60.3%; }
 .cd-rate { inset: 52.7% 0 auto; height: 2.8%; }
 .cd-total { inset: 58.45% 0 auto; height: 2.8%; }
-.cd-empty { inset: 85.4% 18% auto; height: 3%; font: calc(var(--cd-frame) * .033) / 1 "Finance Ink", serif; }
 #game > .event.finance-cd #eventClose,
 #game > .event.finance-cd #actions > .cd-hotspot {
  position: absolute !important;
@@ -711,37 +710,51 @@
  opacity: 0;
 }
 #game > .event.finance-cd #actions > .cd-hotspot { pointer-events: auto; }
-#game > .event.finance-cd #actions > .cd-back {
- inset: 90.9% 31.8% 3.6% 27.7%;
- width: auto;
-}
 #game > .event.finance-cd #eventClose:focus-visible { opacity: 1; }
 #game > .event.finance-cd #eventClose:focus-visible,
-#game > .event.finance-cd #actions > button:focus-visible {
+#game > .event.finance-cd #actions button:focus-visible {
  outline: 2px solid #417048;
  outline-offset: -2px;
 }
-.cd-holdings {
- position: absolute;
- inset: 85% 20% 11.25% 18%;
- overflow: auto;
- overscroll-behavior: contain;
- scrollbar-width: thin;
- scrollbar-color: #ad701e #edc583;
- pointer-events: auto;
+.cd-holdings-summary {
+ position:absolute;inset:85.4% 22.5% auto 34%;height:4.5%;
+ display:grid;place-items:center;
+ color:#314724;font:700 calc(var(--cd-frame) * .031)/1.1 WealthHand,serif;
 }
-#game > .event.finance-cd .cd-holdings button {
- display: block;
- width: 100%;
- min-height: 22px;
- margin: 0 0 3px;
- padding: 2px 4px;
- border: 1px solid #b78942;
- border-radius: 6px;
- background: #fae6b6;
- color: #273b15;
- font-size: max(10px, calc(var(--cd-frame) * .029));
+.cd-footer {
+ position:absolute;inset:92.2% 22.4% 2.9% 18.8%;
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2%;
+ align-items:stretch;
 }
+#game > .event.finance-cd .cd-footer > button {
+ pointer-events:auto;min-height:0;margin:0;padding:2px;
+ border:0;border-radius:12px;
+ background:transparent !important;box-shadow:none;
+}
+#game > .event.event-active:has(.cd-ledger) {
+ background:#fff1d2 url("assets/finance/paper.webp") center !important;
+ border:2px solid #b88b48 !important;color:#304a2b;
+}
+#game > .event:has(.cd-ledger) #eventType {display:none}
+#game > .event:has(.cd-ledger) #eventTitle {
+ margin:8px 0;color:#304a2b;font:clamp(25px,7vw,33px)/1.2 WealthHand,serif;
+}
+.cd-ledger {display:grid;gap:8px;color:#304a2b}
+.cd-ledger-summary {
+ display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px;
+ padding:8px 10px;border-radius:10px;background:#e8edc9;font-size:14px;
+}
+.cd-ledger-empty {margin:10px 0;text-align:center}
+#game > .event .cd-ledger-row {
+ display:grid;gap:4px;text-align:left;width:100%;margin:0;padding:9px 10px;
+ border:1px solid #b88e52;border-radius:10px;background:#fff6df;color:#304a2b;
+ font-size:13px;cursor:pointer;
+}
+.cd-ledger-row-head,.cd-ledger-row-meta {display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px 8px}
+.cd-ledger-row-head {font-size:15px}
+.cd-ledger-row-head > :last-child {white-space:nowrap}
+.cd-ledger-row-date,.cd-ledger-row-meta {color:#526044}
+.cd-ledger-row-link {justify-self:end;font-weight:700}
 
 #game > .event.event-active.finance-etf {
  --etf-frame: min(132vw, 70dvh, 590px);
@@ -3618,3 +3631,195 @@
 .auto-invest-approved-nova .auto-invest-art-save { right: 51%; left: 5%; }
 .auto-invest-approved-nova .auto-invest-art-back { right: 5%; left: 51%; }
 .auto-invest-approved-nova [role="alert"] { inset: 84.6% 6% auto; }
+
+.asset-ledger h3 {margin:5px 0 0;font:700 17px/1.2 system-ui,sans-serif}
+.asset-ledger .cd-ledger-row {
+ display:grid;gap:4px;padding:8px 10px;border:1px solid #c6a36a;border-radius:10px;background:#fff6df;
+}
+.asset-ledger-footer {
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;
+ box-sizing:border-box;width:100%;pointer-events:auto;
+}
+#game .asset-ledger-footer > button,#v242RE .asset-ledger-footer > button {
+ position:static !important;display:grid;place-items:center;
+ width:100%;height:auto;min-height:36px;margin:0;padding:3px 4px;
+ border:1px solid #ad7736 !important;border-radius:12px;
+ color:#304728 !important;background:#f8d37f url("assets/finance/paper.webp") center !important;
+ background-blend-mode:multiply !important;
+ box-shadow:inset 0 0 0 2px #ffebb7 !important;
+ font:700 clamp(11px,3.8vw,18px)/1.1 system-ui,sans-serif;
+}
+.finance-etf .asset-ledger-footer,.finance-approved-emergency-overview .asset-ledger-footer,
+.retirement-home-painted .asset-ledger-footer,.stock-market-art .asset-ledger-footer,
+.fund-redraw .asset-ledger-footer {
+ position:absolute;width:auto;padding:3px;background:#fff0d0 url("assets/finance/paper.webp") center;border-radius:10px;
+}
+.finance-etf .asset-ledger-footer {inset:90.5% 16% 3% 13.8%}
+.finance-approved-emergency-overview .asset-ledger-footer {inset:89.1% 5% 2.6%}
+.retirement-home-painted .asset-ledger-footer {inset:85.6% 4.8% auto 4.8%;gap:2px 6px}
+.retirement-home-painted .asset-ledger-planning {grid-column:1/-1}
+#game .retirement-home-painted .asset-ledger-footer > button {min-height:23px;font-size:clamp(10px,3.3vw,15px)}
+.stock-market-art .asset-ledger-footer {inset:81% 10% 4%;align-items:center}
+.fund-redraw .asset-ledger-footer {inset:82% 7% 2.4%;align-items:center}
+#game > .event:has(.gold-overview-art) #actions > .asset-ledger-footer {grid-column:1/-1}
+#v242RE .asset-ledger-footer {margin-top:12px}
+#v242RE .asset-ledger-footer > button {min-height:44px}
+#game .asset-ledger-footer {grid-column:1/-1}
+#game .asset-ledger-footer > button::before {content:none}
+
+#game > .event.event-active:has(.asset-ledger) {
+ padding:12px clamp(13px,4vw,20px) !important;
+ border:4px double #ba822a !important;
+ border-radius:20px !important;
+}
+#game > .event:has(.asset-ledger) #eventTitle {
+ text-align:center;color:#263e1f;font-size:clamp(28px,8vw,39px);
+}
+.asset-ledger-vignette {
+ aspect-ratio:4/1;
+ background:url("assets/finance/bill-desk.webp") center 54% / cover no-repeat;
+ border-radius:9px;
+ mask-image:linear-gradient(transparent,#000 8% 87%,transparent);
+}
+.etf-ledger-vignette {
+ background-image:url("assets/finance/asset-ledger-approved-20261214.webp");
+ background-size:100% auto;
+ background-position:center 11.3%;
+}
+.asset-ledger h3 {
+ margin:5px 0 0;padding:3px 18px;text-align:center;justify-self:center;
+ color:#2b4828;background:#dfe4ab url("assets/finance/paper.webp") center;
+ background-blend-mode:multiply;
+ border-radius:49% 46% 39% 35% / 32% 30% 28% 25%;
+ font:700 clamp(16px,4.8vw,22px)/1.1 system-ui,sans-serif;
+}
+.asset-ledger .cd-ledger-summary {
+ border:1px solid #c4a260;background:#ebedbb;
+}
+#game > .event .asset-ledger .cd-ledger-row {
+ border:0;border-bottom:1px solid #bd924b93;border-radius:0;
+ background:transparent;padding:6px 3px;color:#294323;
+}
+.asset-ledger .cd-ledger-row-head {font-size:clamp(12px,4vw,17px)}
+#game > .event:has(.asset-ledger) > #eventData {
+ scrollbar-width:thin;scrollbar-color:#ad762e #f3e2b9;
+}
+#game > .event:has(.asset-ledger) #actions {
+ background:none;justify-content:center;
+}
+#game > .event:has(.asset-ledger) #actions button {
+ background:#f1c768 url("assets/finance/paper.webp") center !important;
+ background-blend-mode:multiply;color:#284324 !important;
+ border:3px double #aa742d;border-radius:14px;
+ font:700 clamp(15px,4.5vw,21px)/1.1 system-ui,sans-serif;
+ padding:5px 10px;
+}
+
+/* Reuse the approved artwork bands around the live ledger rows. */
+#game > .event.event-active:has(.asset-ledger) {
+ container-type:inline-size;
+ width:min(440px,calc(100vw - 24px));
+ top:50% !important;left:50% !important;right:auto !important;
+ transform:translate(-50%,-50%);
+ padding:0 !important;
+ border:4px double #b78334 !important;
+ border-radius:21px !important;
+ background:#fff1cf url("assets/finance/paper.webp") center !important;
+ box-shadow:0 12px 32px #38261250;
+}
+#game > .event:has(.asset-ledger) > #eventData {margin:0;padding:0;background:none}
+#game > .event:has(.asset-ledger) > .row {display:none}
+#game > .event:has(.asset-ledger) > :is(#eventTitle,#eventClose) {
+ position:absolute;width:1px;height:1px;min-width:0;min-height:0;margin:0;padding:0;clip-path:inset(50%);overflow:hidden;
+}
+.asset-ledger {
+ --ledger-drawing:var(--ledger-shared-drawing);
+ gap:0;padding:0 5.5%;
+}
+.asset-ledger .asset-ledger-vignette {
+ aspect-ratio:1003/384;
+ margin:0 -3%;border-radius:0;
+ mask-image:linear-gradient(to right,transparent,#000 5% 95%,transparent),linear-gradient(transparent,#000 8% 89%,transparent);
+ mask-composite:intersect;
+ background:var(--ledger-shared-drawing) center top / 100% auto no-repeat;
+ position:relative;
+}
+.asset-ledger .cd-ledger-summary {
+ margin:1.6cqw 0 .8cqw;padding:2cqw 4%;border-radius:10px;
+ background:#eeedcd;border-color:#d7bc7e;
+ font:650 4.25cqw/1.2 system-ui,sans-serif;
+}
+.asset-ledger h3:is(.asset-ledger-holdings-title,.asset-ledger-plan-title,.asset-ledger-history-title) {
+ position:relative;justify-self:stretch;
+ margin:1.1cqw -2% 0;padding:0;border-radius:0;
+ mask-image:linear-gradient(to right,transparent,#000 8% 92%,transparent);
+ background:var(--ledger-drawing) center var(--ledger-band-position) / 100% auto no-repeat;
+}
+.asset-ledger-holdings-title {aspect-ratio:1003/100;--ledger-band-position:32.7%}
+.asset-ledger-plan-title {aspect-ratio:1003/115;--ledger-band-position:52.3%}
+.asset-ledger-history-title {aspect-ratio:1003/123;--ledger-band-position:65.8%}
+.asset-ledger h3:is(.asset-ledger-holdings-title,.asset-ledger-plan-title,.asset-ledger-history-title) span {
+ position:absolute;inset:0;display:grid;place-items:center;
+ font:700 4.8cqw/1.15 system-ui,sans-serif;
+}
+#game > .event .asset-ledger .cd-ledger-row {
+ display:block;padding:0;border-top:0;border-bottom:1px solid #ba8540;
+}
+.asset-ledger h3 + .cd-ledger-row {border-top:1px solid #ba8540 !important}
+.asset-ledger .cd-ledger-row-head {
+ padding:1.8cqw 2%;
+ font:650 4.3cqw/1.25 system-ui,sans-serif;
+}
+.asset-ledger .cd-ledger-row-head > strong:last-child {font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.asset-ledger .cd-ledger-row-date {
+ display:block;padding:1.1cqw 2%;
+ color:#506047;font:3.8cqw/1.25 system-ui,sans-serif;
+}
+#game > .event:has(.asset-ledger) > #actions {display:block;margin:0;padding:0;max-height:none;overflow:visible}
+#game > .event:has(.asset-ledger) > #actions > .asset-ledger-card-back {
+ display:block;width:100%;min-height:0;aspect-ratio:1003/232;
+ margin:0;padding:0;border:0 !important;border-radius:0;
+ background:var(--ledger-shared-drawing) center bottom / 100% auto no-repeat !important;
+ mask-image:linear-gradient(to right,transparent,#000 9% 91%,transparent),linear-gradient(transparent,#000 11% 86%,transparent);
+ mask-composite:intersect;
+}
+.asset-ledger {
+ grid-template-columns:minmax(0,1fr);
+ width:100%;height:auto;box-sizing:border-box;
+}
+#game > .event .asset-ledger .cd-ledger-row {
+ width:100%;min-width:0;box-sizing:border-box;
+}
+.asset-ledger .cd-ledger-row-head > strong:first-child {min-width:0;overflow-wrap:anywhere}
+
+
+#game > .event:has(.asset-ledger) {
+ --ledger-shared-drawing:url("assets/finance/asset-ledger-shared-20261214.webp");
+}
+.asset-ledger-vignette-title {
+ position:absolute;inset:9% 20% 61%;
+ display:grid;place-items:center;
+ text-align:center;white-space:nowrap;color:#243e1e;
+ font:750 8cqw/1.1 system-ui,sans-serif;
+}
+.asset-ledger .cd-ledger-empty,
+.asset-ledger .cd-ledger-row-meta,
+.asset-ledger .cd-ledger-row-link {
+ font:500 3.8cqw/1.25 system-ui,sans-serif;
+}
+#game > .event:has(.asset-ledger) > #actions > .asset-ledger-card-back {
+ display:grid;place-items:center;padding:0 21% 2.6cqw;
+ white-space:nowrap;font:700 5.15cqw/1.1 system-ui,sans-serif;
+ background-image:var(--ledger-shared-drawing) !important;
+}
+
+
+#game > .event .asset-ledger .asset-ledger-manage {
+ justify-self:end;margin:0;padding:4px 3%;min-height:0;
+ border:0;border-radius:0;background:none;color:#30482a;box-shadow:none;
+ font:700 3.6cqw/1.15 system-ui,sans-serif;cursor:pointer;
+}
+.asset-ledger .asset-ledger-manage:focus-visible {outline:2px solid #557443}
+#game > .event .asset-ledger .asset-ledger-manage {
+ min-height:28px !important;background:transparent !important;
+}

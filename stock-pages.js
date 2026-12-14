@@ -65,7 +65,7 @@
   const items=stocks();
   if(!page('股票品种','股票行情',[],[
    ...items.map(item=>[item.name,()=>trade(item,market,holdings,'buy'),false]),
-   ...extraActions,['管理投资持仓',holdings,false],['返回储蓄与投资',back,true]
+   ...extraActions,['我的股票',()=>FinancePages.assetLedger('股票',market,holdings),false],['返回储蓄与投资',back,true]
   ],back))return;
   const buttons=[...$('actions').children];
   items.forEach((item,index)=>{
@@ -81,10 +81,11 @@
    button.prepend(icon);
    button.append(values);
   });
-  if(items.length===5&&!extraActions.length)illustrateMarket(items,buttons);
+  if(items.length===5&&!extraActions.length)illustrateMarket(items,buttons,market,holdings);
+  else {buttons.at(-2).remove();window.FinancePages.assetFooter($('actions'),buttons.at(-1),'股票',market,holdings);}
  }
 
- function illustrateMarket(items,buttons){
+ function illustrateMarket(items,buttons,market,holdings){
   const actions=$('actions');
   if(buttons.length!==items.length+2)return;
   const picture=document.createElement('img');
@@ -112,6 +113,8 @@
     }else button.setAttribute('aria-label',label);
     frame.append(button);
    });
+   buttons.at(-2).remove();
+   window.FinancePages.assetFooter(frame,buttons.at(-1),'股票',market,holdings);
    $('eventData').replaceChildren(frame);
    $('eventData').style.display='block';
   };

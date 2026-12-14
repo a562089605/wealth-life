@@ -65,15 +65,40 @@ openCD=function(back=finish,illustrated=false){
   ['现有定期存款',holdings.length+' 笔']
  ],[
   ...CD_TERMS.map(months=>['选择 '+months+' 个月',()=>previewCD(months,reopen),false]),
-  ...holdings.map((asset,index)=>['查看存款 '+(index+1)+' · '+priceText(asset.cost)+' · '+cdMaturityLabel(asset.maturesAt),
-   ()=>previewCDWithdrawal(asset,reopen),false]),
-  ['返回',back,false]
+  ...(illustrated?[['我的定期存款',()=>openCDHoldings(reopen),false]]:holdings.map((asset,index)=>['查看存款 '+(index+1)+' · '+priceText(asset.cost)+' · '+cdMaturityLabel(asset.maturesAt),
+   ()=>previewCDWithdrawal(asset,reopen),false])),
+  [illustrated?'返回储蓄与投资':'返回',back,false]
  ]);
  if($('eventTitle').textContent!=='定期存款')return;
  window.modalReturn=back;
  if(illustrated)window.FinancePages.renderCD(holdings);
 
 };
+function openCDHoldings(back){
+ const reopen=()=>openCDHoldings(back);
+ const holdings=state.assets.filter(asset=>asset.kind==='cd');
+ const title='我的定期存款';
+ showEvent('CD',title,'',[],[['返回定期存款',back,false]]);
+ if($('eventTitle').textContent!==title)return;
+ window.modalReturn=back;
+ const ledger=document.createElement('section');
+ ledger.className='cd-ledger';
+ const principal=holdings.reduce((sum,asset)=>sum+asset.cost,0);
+ ledger.innerHTML='<div class="cd-ledger-summary"><span>持有 '+holdings.length+' 笔</span><strong>总本金 '+priceText(principal)+'</strong></div><h3 class="asset-ledger-holdings-title"><span>当前持仓</span></h3>';
+ if(!holdings.length)ledger.insertAdjacentHTML('beforeend','<p class="cd-ledger-empty">暂无定期存款</p>');
+ holdings.forEach((asset,index)=>{
+  const button=document.createElement('button');
+  button.type='button';
+  button.className='cd-ledger-row';
+  button.innerHTML='<span class="cd-ledger-row-head"><strong>第 '+(index+1)+' 笔 · '+batchEscape(asset.name||'定期存款')+'</strong><strong>'+priceText(asset.cost)+'</strong></span>'+
+   '<span class="cd-ledger-row-date">'+cdMaturityLabel(asset.maturesAt)+'到期</span>'+
+   '<span class="cd-ledger-row-meta"><span>固定年利率 '+(asset.rate*100).toFixed(2)+'%</span><span>已累积利息 '+priceText(asset.interestAccrued||0)+'</span></span>'+
+   '<span class="cd-ledger-row-link">查看详情 ›</span>';
+  button.onclick=()=>previewCDWithdrawal(asset,reopen);
+  ledger.append(button);
+ });
+ FinancePages.mountAssetLedger(ledger,title);
+}
 function previewCD(months,back){
  const rate=cdRate(months);
  const maturesAt=state.month+months;
