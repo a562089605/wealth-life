@@ -170,16 +170,18 @@
  }
  const approvedPolicyNames={dog:'豆豆',cat:'团团',tortoise:'慢慢',chameleon:'彩彩',gecko:'点点',spider:'毛毛',crocodile:'小鳄'};
  const approvedPolicyFrames={
-  dog:[941,1672,10,37,82,7.5,90.5,7],
+  dogOffer:[941,1672,10,37,82,7.5,90.5,7],
+  dogHeld:[941,1672,10,37,84.6,6.7,92.2,6],
+  dogStop:[941,1672,11.3,43,80.2,7.4,89,7.2],
   offerFirst:[538,965,9.3,38.1,80,7.5,88.5,7.3],
   offerSecond:[548,948,9.4,39,79,8.5,88.3,7.5],
   held:[586,887,10,40.8,79,7.6,87.2,7.6],
   stop:[586,887,11.9,50,72.3,11,84,11]
  };
  function showApprovedPolicyFrame(ctx,paper,q,mode,eligible){
-  if(!eligible||(q.species==='dog'&&mode!=='offer'))return;
+  if(!eligible)return;
   const first=['cat','tortoise','chameleon'].includes(q.species);
-  const frame=q.species==='dog'?'dog':mode==='offer'?(first?'offerFirst':'offerSecond'):mode;
+  const frame=q.species==='dog'?{offer:'dogOffer',held:'dogHeld',stop:'dogStop'}[mode]:mode==='offer'?(first?'offerFirst':'offerSecond'):mode;
   const [width,height,date,name,primary,primaryHeight,back,backHeight]=approvedPolicyFrames[frame];
   const image=new Image(width,height);
   image.className='pet-policy-approved-frame';image.alt='';
@@ -226,12 +228,12 @@
   const button=action(ctx,paper,label,b=>{
    if(paying||!validPet(ctx,p,index))return;
    if(held){
-    if(PetInsurance.quote(state,index)?.token!==q.token){status.textContent='保单已变化，请返回重新查看。';return;}
+    if(PetInsurance.quote(state,index)?.token!==q.token){paper.classList.remove('pet-policy-original');status.textContent='保单已变化，请返回重新查看。';return;}
     return openStopInsurance(index,q);
    }
    paying=true;b.disabled=true;
    const result=PetInsurance.confirm(state,index,q.token,insuranceSave);paying=false;
-   if(!result.ok){b.disabled=false;status.textContent=result.reason==='cash'?'现金不足，尚未投保。':'暂未完成，请返回核对或重试。';return;}
+   if(!result.ok){paper.classList.remove('pet-policy-original');b.disabled=false;status.textContent=result.reason==='cash'?'现金不足，尚未投保。':'暂未完成，请返回核对或重试。';return;}
    render();openPetInsurance(index);
   },held?held.stopMonth!==undefined:state.cash<q.due);
   button.classList.add('pet-policy-action');
