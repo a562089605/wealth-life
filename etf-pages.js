@@ -273,7 +273,8 @@
  }
 
  function showBuyReceipt(item,amount,price,back){
-  const renderReceipt=(item.id==='us500'||item.id==='ustotal')?(viewShares,returnToDetail)=>{
+  const reviewed=item.id==='us500'||item.id==='ustotal';
+  const renderReceipt=reviewed?(viewShares,returnToDetail)=>{
    const formatShares=shares=>shares.toLocaleString('en-US',{maximumFractionDigits:6})+' 份';
    const held=position(item.id).lots.reduce((sum,lot)=>lot.shares>0?sum+lot.shares:sum,0);
    showReviewedEtfSummary({
@@ -282,7 +283,7 @@
     actions:[['查看持有份额',viewShares,true],['返回',returnToDetail,false]],back:returnToDetail
    },item,item.id+'-buy-receipt-reviewed.webp');
   }:undefined;
-  const renderPosition=item.id==='us500'?summary=>showReviewedEtfSummary(summary,item,'us500-position-reviewed.webp'):undefined;
+  const renderPosition=reviewed?summary=>showReviewedEtfSummary(summary,item,item.id+'-position-reviewed.webp'):undefined;
   InvestmentReceipts.buy(item,amount,price,amount/price,back,back,renderReceipt,renderPosition);
  }
 
