@@ -1,6 +1,7 @@
 // Render shared-interest events saved by the town movement.
 (function(){'use strict';const C=SharedInterestCards;let active=null;
  const el=(tag,text,cls)=>{const n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;return n;};
+ const restoredHobbies={tasting:'☕',baking:'🧁',photography:'📷',drawing:'🎨'};
  const current=()=>C.current(state),waiting=()=>{const r=current();return !!r&&r.month===state.month&&!state.town.movement.resolved&&['pending','followup'].includes(r.status);};
  const blocked=()=>!state||state.requiredIncident||state.gameOver?.final||unfinishedTreatment()||healthTreatmentKind(state.health)||isRecoveryMonth(state);
  const opts=()=>({free:currentCareerTime().free,reserve:typeof necessaryPetCareHours==='function'?necessaryPetCareHours():0,recovery:isRecoveryMonth(state),save});
@@ -164,6 +165,13 @@
   paper.append(body);
   const previousScene=def.previousScene&&r.options[0]?.effects.hours!==1;
   const story=(previousScene?def.previousScene:art.scene).replaceAll('{person}',()=>r.personName||'书友');
+  const restored=Object.hasOwn(restoredHobbies,r.hobby)&&artId!=='tasting-invite';
+  if(restored){
+   section.classList.add('interest-shared-confirmed');
+   if(artId!=='drawing-invite')img.src='assets/hobbies/events/confirmed-scenes/'+artId+'.webp';
+   category.replaceChildren(el('span',restoredHobbies[r.hobby]+' 兴趣生活卡'),el('span',HobbyLearning.activities[r.hobby].name));
+   paper.replaceChildren(scene,category,heading,body);
+  }
   const reading=r.hobby==='personalReading';
   const readingRedraw=reading&&art.readingRedraw;
   if(reviewed){section.classList.add('interest-reviewed');category.textContent='兴趣生活卡 · '+HobbyLearning.activities[r.hobby].name;paper.replaceChildren(scene,category,heading,body);}
@@ -201,6 +209,11 @@
      row.append(icon,el('dt','录制报酬'),el('dd',money(def.installments.amount)+'/月 × '+def.installments.months+'个月'));
      summary.append(row);
     }
+    if(summary.childElementCount)box.append(summary);
+   }else if(restored){
+    const summary=stats(effects,r.hobby);
+    if(choices.length===1)box.classList.add('interest-confirmed-single');
+    box.append(b);
     if(summary.childElementCount)box.append(summary);
    }else if(reviewed){
     if(def.installments)box.append(el('p','次月起每月 +'+money(def.installments.amount)+'，持续 '+def.installments.months+' 个月','interest-installments'));

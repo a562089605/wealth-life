@@ -392,3 +392,82 @@
 .interest-tasting-approved .interest-hint {padding:8px 12px}
 .interest-tasting-card .interest-garden-action::before,
 .interest-tasting-card .interest-garden-action::after {content:none}
+
+/* Map hobby cards with their confirmed illustrations and live option values. */
+.interest-shared-confirmed .interest-paper {
+  max-width: 460px;
+  min-height: 0;
+  padding: 8px;
+  border: 2px solid #b89a57;
+  background: #fff8df;
+  border-radius: 14px;
+}
+.interest-shared-confirmed .interest-scene { aspect-ratio: auto; margin: 0; border-radius: 9px }
+.interest-shared-confirmed .interest-scene img { width: 100%; height: auto; display: block }
+.interest-shared-confirmed .interest-paper > .interest-person {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  width: auto;
+  margin: 6px 2px;
+  padding: 0;
+  background: none;
+  color: #254022;
+}
+.interest-shared-confirmed .interest-person span { padding: 1px 11px; border-radius: 999px; background: #bcebd5 }
+.interest-shared-confirmed .interest-person span + span { background: #ffd4c6 }
+.interest-shared-confirmed .interest-paper > h1 {
+  margin: 4px 2px;
+  padding: 2px 6px;
+  background: #fff394;
+  color: #254022;
+  text-align: center;
+  font-size: clamp(21px, 6.3vw, 32px);
+}
+.interest-shared-confirmed .interest-content { padding: 0 2px }
+.interest-shared-confirmed .interest-story { margin: 6px 2px; padding: 0; color: #30281a }
+.interest-shared-confirmed .interest-option {
+  margin: 6px 0;
+  padding: 4px;
+  border: 2px solid #e2ca51;
+  border-radius: 15px;
+  background: #fffae9;
+}
+.interest-shared-confirmed .interest-option-b,
+.interest-shared-confirmed .interest-confirmed-single { border-color: #68c9a7 }
+.interest-shared-confirmed .interest-action {
+  border: 0;
+  border-radius: 999px;
+  background: #fff394;
+  color: #254022;
+  padding: 5px 9px;
+  min-height: 35px;
+  line-height: 1.25;
+}
+.interest-shared-confirmed .interest-action[data-choice-letter]::before {
+  display: grid;
+  place-items: center;
+  flex: 0 0 1.35em;
+  height: 1.35em;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: #b94224;
+}
+.interest-shared-confirmed .interest-option-b .interest-action::before { background: #1673b2 }
+.interest-shared-confirmed .interest-option-b .interest-action,
+.interest-shared-confirmed .interest-confirmed-single .interest-action { background: #bcebd5 }
+.interest-shared-confirmed .interest-confirmed-single { display: flex; flex-direction: column }
+.interest-shared-confirmed .interest-confirmed-single .interest-action { order: 1; justify-content: center }
+.interest-shared-confirmed .interest-confirmed-single .interest-hint { order: 2 }
+.interest-shared-confirmed .interest-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; margin: 4px 0 }
+.interest-shared-confirmed .interest-stats > div { min-width: 0 }
+.interest-shared-confirmed .interest-stats dd { white-space: normal; overflow-wrap: anywhere }
+.interest-shared-confirmed .interest-paper::before,
+.interest-shared-confirmed h1::before,
+.interest-shared-confirmed h1::after { content: none }
+.interest-shared-confirmed .interest-story { border: 0; background: transparent }
+.interest-reading-confirmed .interest-stats { flex-wrap: wrap }
+.interest-reading-confirmed .interest-stats > div { flex-basis: 65px }
+.interest-reading-confirmed .interest-stats dd { overflow-wrap: anywhere }
