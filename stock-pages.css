@@ -866,3 +866,10 @@
 }
 #game > .card.event:has(.nova-sell-all-reviewed) #actions > button:first-child { left:3.8%; }
 #game > .card.event:has(.nova-sell-all-reviewed) #actions > button:last-child { left:50.9%; }
+#game > .card.event:has(.nova-sell-all-receipt-reviewed) #actions > button {
+ top:87.6%;
+ width:44.8%;
+ height:8.7%;
+}
+#game > .card.event:has(.nova-sell-all-receipt-reviewed) #actions > button:first-child { left:4.2%; }
+#game > .card.event:has(.nova-sell-all-receipt-reviewed) #actions > button:last-child { left:51%; }
