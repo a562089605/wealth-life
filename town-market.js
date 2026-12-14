@@ -141,6 +141,27 @@ const REVIEWED_MARKET_LAYOUT={
  'town-dividend':{buy:[38,64.4,58,7.1],buyer:[40,59.5,55,5.1],buttons:[[6,88,44,10],[51,88,45,10]]},
  'library-bond':{buy:[[41.3,62.2,52.6,5.4],[41.3,67.6,52.6,6.8],[41.3,74.4,52.6,5.1],[41.3,79.5,52.6,5.3]],buyer:[39,62.6,56,5.1],buttons:[[12,86,37,11],[51,86,38,11]],buyButtons:[[13.5,87,36,8],[50.8,87,36,8]]}
 };
+function showLibraryBondReceipt(deal,quantity,paid,maturity){
+ showEvent('地图专用','认购成功','',[],[['继续',finish,true]]);
+ const data=$('eventData');
+ const frame=reviewedFrame('reviewed/library-bond-receipt.webp',deal.name+' · 认购成功。次月起按月付息。');
+ frame.classList.add('reviewed-floating-card','town-bond-subscription');
+ const month='第 '+(Math.floor(maturity/12)+1)+' 年 · 第 '+(maturity%12+1)+' 月';
+ const values=[
+  ['认购数量',quantity+' '+deal.unit],
+  ['已扣款',priceText(paid)],
+  ['每月利息',priceText(roundCash(deal.coupon*quantity))],
+  ['到期月份',month],
+  ['到期返还本金',priceText(roundCash(deal.price*quantity))]
+ ];
+ for(const [index,[label,value]] of values.entries()){
+  const field=reviewedValue(frame,value,[47.5,52.2+index*5.78,46.5,5.78]);
+  field.setAttribute('aria-label',label+' '+value);
+ }
+ placeReviewedAction(frame,$('actions').querySelector('button'),[21,87,57,9.5]);
+ data.replaceChildren(frame);
+ data.style.display='block';
+}
 function openTownMarketTrade(move,dealId,quote=null){
  if(townOpportunityMove()!==move)return;
  const deal=TOWN_MARKET_DEALS[dealId];
@@ -188,6 +209,10 @@ function openTownMarketTrade(move,dealId,quote=null){
   if(!result.ok){
    openTownOpportunity(result.reason);
    $('eventDesc').textContent=result.reason;
+   return;
+  }
+  if(acceptTrade&&!selling&&dealId==='library-bond'){
+   showLibraryBondReceipt(deal,quantity,amount(),state.month+deal.term);
    return;
   }
   finish();
