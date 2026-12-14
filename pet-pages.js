@@ -2,10 +2,6 @@
 (function(){
  const A=PetAdoptionEntry,asset=id=>id.startsWith('vet-reminder-')?'assets/pets/'+id+'-20261107.webp':id==='adoption-dog'?'assets/pets/adoption-card-20261105.webp':['detail-actions','monthly-fee'].includes(id)||(id.startsWith('annual-')||id.startsWith('insurance-'))?'assets/pets/'+id+'-20261106.webp':'assets/pets/'+id+'-20261104.webp';
  const copy=s=>JSON.parse(JSON.stringify(s)),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const insurancePaintings={
-  dog:{name:'豆豆',fee:55},cat:{name:'团团',fee:40},tortoise:{name:'慢慢',fee:10},
-  chameleon:{name:'彩彩',fee:15},gecko:{name:'点点',fee:10},spider:{name:'毛毛',fee:10},crocodile:{name:'小鳄',fee:50}
- };
  let active=null,returnFocus=null,view=null,paying=false;
  function close(){if(active){active.remove();active=null;}document.body.classList.remove('pet-pages-open');view=null;returnFocus?.isConnected&&returnFocus.focus({preventScroll:true});}
  function panel(kind){A.close();close();clearModals();returnFocus=document.activeElement;const owner=state,month=state.month,chosenSlot=slot;
@@ -111,7 +107,7 @@
    paper.append(settlement);
    const bill=document.createElement('dl');bill.className='pet-health-tiers pet-treatment-bill';for(const [label,v]of [['治疗总费',priceText(q.total)],['保险报销'+Math.round(q.coverage*100)+'%',priceText(q.insurancePaid)],['实际自付',priceText(q.due)],['本人自由时间',q.hours+' 小时'],['治疗截止',calendar(q.deadlineMonth)+'末'],['治疗后健康','80 / 100']])bill.append(textNode('dt',label),textNode('dd',v));settlement.append(bill);notes.append(textNode('p','三个月内未完成治疗，宠物将离世。待就医期间暂停新的普通宠物地图事件，完成治疗后恢复。疏忽照护治疗保险最多赔付50%。需先完成治疗，再安排清洁护理。'));
    const status=message(settlement);const confirm=action(ctx,paper,'确认治疗 · '+priceText(q.due),b=>{if(paying||!validPet(ctx,p,index))return;paying=true;b.disabled=true;const result=PetHealth.confirmVet(state,index,q.token,()=>{backup();return save();},{free:currentCareerTime().free});paying=false;
-    if(!result.ok){paper.classList.remove('pet-policy-painted');b.disabled=false;status.textContent=result.reason==='cash'?'现金不足，尚未治疗。':result.reason==='time'?'自由时间不足，尚未治疗。':'暂未完成，请重试。';return;}render();openDetail(index);
+    if(!result.ok){b.disabled=false;status.textContent=result.reason==='cash'?'现金不足，尚未治疗。':result.reason==='time'?'自由时间不足，尚未治疗。':'暂未完成，请重试。';return;}render();openDetail(index);
    },state.cash<q.due||currentCareerTime().free<q.hours);
    confirm.classList.add('pet-treatment-confirm');
    paper.append(notes);
@@ -148,17 +144,34 @@
   for(const [index,p]of pets.entries()){const q=PetInsurance.quote(state,index);if(q)action(ctx,paper,petName(p)+' · '+petInsuranceStatus(p)+' · '+priceText(q.monthly)+'/月',()=>{if(validPet(ctx,p,index))openPetInsurance(index);});}
   action(ctx,paper,'返回我的宠物',openOverview);focusFirst(ctx);
  }
+ function policyPaper(ctx,index,mode,title){
+  const pet=state.pets[index],species=PetInsurance.species(pet);
+  const paper=plain(ctx,title);
+  paper.classList.add('pet-policy-paper','pet-policy-redraw','pet-policy-'+mode);
+  const hero=textNode('div','','pet-policy-hero');
+  const art=textNode('img','','pet-policy-art');
+  const suffix=species==='dog'||mode==='offer'?'':'-'+mode;
+  art.src='assets/pets/insurance-20261214/'+species+suffix+'.webp';
+  art.alt='';
+  if(species==='dog'&&mode==='stop'){
+   const calendarArt=textNode('img','','pet-policy-calendar-art');
+   calendarArt.src='assets/pets/insurance-20261214/calendar.webp';
+   calendarArt.alt='';
+   hero.classList.add('pet-policy-dog-stop');
+   hero.append(calendarArt);
+  }
+  hero.append(art);
+  const back=action(ctx,paper,'←',()=>mode==='stop'?openPetInsurance(index):openDetail(index));
+  back.classList.add('pet-policy-arrow');
+  back.setAttribute('aria-label',mode==='stop'?'返回宠物保险':'返回资料');
+  paper.append(textNode('p',calendar(state.month),'pet-policy-date'),hero,
+   textNode('p',petName(pet)+' · '+A.pets[species].name,'pet-policy-name'));
+  return paper;
+ }
  function openPetInsurance(index){
   const p=state.pets?.[index],q=PetInsurance.quote(state,index);
   if(!p||!q)return openOverview();
-  const ctx=panel('宠物保险'),held=q.held,paper=plain(ctx,'宠物保险'),id=q.species;
-  paper.classList.add('pet-policy-paper');
-  if(id!=='dog')paper.classList.add('pet-policy-gold');
-  const art=textNode('img','','pet-policy-art');
-  art.src='assets/pets/insurance-review/'+id+'.webp';
-  art.alt='';
-  paper.append(textNode('p',calendar(state.month),'pet-policy-date'),art,
-   textNode('p',petName(p)+' · '+A.pets[id].name,'pet-policy-name'));
+  const ctx=panel('宠物保险'),held=q.held,paper=policyPaper(ctx,index,held?'held':'offer','宠物保险');
   const details=textNode('div','','pet-policy-details');
   const summary=textNode('dl','','pet-policy-summary');
   details.append(summary);paper.append(details);
@@ -181,7 +194,8 @@
   if(held&&window.HomeInsurance){
    const bill=HomeInsurance.premiumBill();
    const reopen=()=>{if(state===ctx.owner&&slot===ctx.chosenSlot&&state.month===ctx.month)openPetInsurance(index);};
-   action(ctx,details,bill.total?'缴纳保费':'本月保费已缴',()=>{close();HomeInsurance.openPremiumPayment(reopen);},bill.total<=0);
+   if(bill.total>0)action(ctx,details,'缴纳保费',()=>{close();HomeInsurance.openPremiumPayment(reopen);});
+   else details.append(textNode('p','✓ 本月保费已缴','pet-policy-paid'));
   }
   const label=held?(held.stopMonth!==undefined?'已安排下月停保':'下月停保'):'确认投保';
   const button=action(ctx,paper,label,b=>{
@@ -192,30 +206,17 @@
    }
    paying=true;b.disabled=true;
    const result=PetInsurance.confirm(state,index,q.token,insuranceSave);paying=false;
-   if(!result.ok){paper.classList.remove('pet-policy-painted');b.disabled=false;status.textContent=result.reason==='cash'?'现金不足，尚未投保。':'暂未完成，请返回核对或重试。';return;}
+   if(!result.ok){b.disabled=false;status.textContent=result.reason==='cash'?'现金不足，尚未投保。':'暂未完成，请返回核对或重试。';return;}
    render();openPetInsurance(index);
   },held?held.stopMonth!==undefined:state.cash<q.due);
   button.classList.add('pet-policy-action');
   action(ctx,paper,'返回宠物资料',()=>openDetail(index)).classList.add('pet-policy-back');
-  const painting=insurancePaintings[id];
-  if(id==='dog'&&painting&&!held&&q.monthly===painting.fee&&q.due===painting.fee&&state.cash>=q.due){
-   const url='assets/pets/insurance-review/'+id+'-card-20261209.webp';
-   const cardArt=new Image();
-   cardArt.onload=()=>{
-    if(!ctx.valid()||status.textContent)return;
-    paper.style.setProperty('--pet-policy-painting','url("./'+url+'")');
-    paper.classList.add('pet-policy-painted');
-   };
-   cardArt.src=url;
-   if(state.month===0)paper.classList.add('pet-policy-painted-date');
-   if(petName(p)===painting.name)paper.classList.add('pet-policy-painted-name');
-  }
   focusFirst(ctx);
  }
  function insuranceSave(){backup();const k=key(slot),raw=localStorage.getItem(k),bk=k+'_before_pet_insurance_20261106';if(raw&&!localStorage.getItem(bk))localStorage.setItem(bk,raw);return save();}
- function openStopInsurance(index,q){const p=state.pets[index],ctx=panel('下月停保'),paper=InsuranceApproved.pet(ctx.node,'stop','确认下月停保');
+ function openStopInsurance(index,q){const p=state.pets[index],ctx=panel('下月停保'),paper=policyPaper(ctx,index,'stop','确认下月停保');
   paper.append(textNode('p',q.policyKey==='pet'?'这是旧版共用保单，停保会同时影响该保单保障的所有宠物。':'仅停止这位伙伴的保险。'));
-  paper.append(textNode('p','本月保障保留，不退本月保费。'+calendar(state.month+1)+'起停止续保和保障。'));
+  paper.append(textNode('p','本月保障保留，保费不退。'),textNode('p',calendar(state.month+1)+'起停止续保和保障。'));
   const status=message(paper);action(ctx,paper,'确认下月停保',b=>{if(paying||!validPet(ctx,p,index))return;paying=true;b.disabled=true;const result=PetInsurance.stop(state,index,q.token,insuranceSave);paying=false;
    if(!result.ok){b.disabled=false;status.textContent='暂未完成，请返回核对或重试。';return;}render();openPetInsurance(index);
   });action(ctx,paper,'保留保险',()=>openPetInsurance(index));focusFirst(ctx);

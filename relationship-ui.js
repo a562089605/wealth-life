@@ -143,6 +143,7 @@
  }
  function detail(id){const p=person(id);if(!p)return contacts();const ctx=panel(p.name,contacts);
   ctx.paper.classList.add('relationship-detail','relationship-interaction','relationship-crayon','relationship-forest-detail','relationship-paper-detail','relationship-contact-grid');
+  if(p.relationshipRole==='teacher'&&p.name==='周老师')ctx.paper.classList.add('relationship-zhou-redraw');
   const heading=ctx.paper.querySelector('h1'),hero=node('div',null,'relationship-detail-hero');
   const identity=node('div',null,'relationship-detail-identity');
   heading.before(hero);

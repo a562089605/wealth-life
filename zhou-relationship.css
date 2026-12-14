@@ -1,0 +1,59 @@
+.relationship-overlay .relationship-paper.relationship-zhou-redraw {
+ position:relative;
+ padding:14px 14px 12px;
+ border:1px solid #bb965d;
+ border-radius:19px;
+ background:#fff2d3 url("assets/finance/paper.webp") center/cover;
+}
+.relationship-overlay .relationship-paper.relationship-zhou-redraw::before,
+.relationship-overlay .relationship-paper.relationship-zhou-redraw::after {
+ content:"";
+ position:absolute;
+ inset:7px 8px;
+ width:auto;
+ height:auto;
+ opacity:.62;
+ pointer-events:none;
+ background:url("assets/approved-skills/crayon-b/leaf.webp") top left/45px auto no-repeat,
+  url("assets/approved-skills/crayon-b/leaf.webp") bottom right/35px auto no-repeat;
+}
+.relationship-overlay .relationship-paper.relationship-zhou-redraw::after {transform:scaleX(-1)}
+.relationship-paper.relationship-zhou-redraw.relationship-forest-detail.relationship-contact-grid .relationship-detail-hero {
+ display:grid;
+ grid-template-columns:1fr;
+ justify-items:center;
+ padding:3px 0;
+ gap:4px;
+ border:0;
+ background:none;
+}
+.relationship-paper.relationship-zhou-redraw.relationship-forest-detail.relationship-contact-grid .relationship-detail-hero .relationship-avatar {
+ width:84px;
+ height:84px;
+}
+.relationship-paper.relationship-zhou-redraw.relationship-forest-detail.relationship-contact-grid .relationship-detail-identity {text-align:center}
+.relationship-paper.relationship-zhou-redraw.relationship-forest-detail.relationship-contact-grid .relationship-detail-identity h1 {
+ color:#25452c;
+ text-align:center;
+ font:clamp(27px,8vw,36px)/1.12 WealthHand,serif;
+}
+.relationship-paper.relationship-zhou-redraw.relationship-forest-detail.relationship-contact-grid :is(.relationship-option,.relationship-primary,.relationship-secondary) {
+ border-radius:999px;
+ background:#f6e5aa;
+}
+.relationship-paper.relationship-zhou-redraw .relationship-detail-hero {
+ display:flex !important;
+ flex-direction:column;
+ align-items:center;
+}
+.relationship-paper.relationship-zhou-redraw .relationship-detail-identity,
+.relationship-paper.relationship-zhou-redraw .relationship-detail-identity h1 {
+ width:100%;
+ max-width:none;
+ text-align:center !important;
+}
+.relationship-paper.relationship-zhou-redraw .relationship-detail-identity .relationship-ribbon {
+ display:block;
+ width:fit-content;
+ margin-inline:auto;
+}
