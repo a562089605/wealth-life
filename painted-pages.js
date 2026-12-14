@@ -3,7 +3,6 @@
  const el=id=>document.getElementById(id),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  let page=null,restQuote=null;
  let detailKey='family',billQuote=null,rentQuote=null,billFunding=null,rentFunding=null;
- const detailAssets={family:['family','family-occupied-500'],shared:['shared-reservation-900','shared-occupied-900'],studio:['studio-reservation-1400','studio-occupied-1400'],rent1:['one-bedroom-reservation-1600-inlaid','one-bedroom-occupied-1600-inlaid']};
  function close(){page=null;document.body.classList.remove('painted-screen');const box=el('paintedView');if(box)box.hidden=true;}
  function button(action,label,style,disabled=false){return '<button type="button" class="painted-hotspot" data-painted="'+action+'" aria-label="'+esc(label)+'" style="'+style+'" '+(disabled?'disabled':'')+'>'+esc(label)+'</button>';}
  function patch(text,style,kind=''){return '<div class="painted-value '+kind+'" style="'+style+'">'+esc(text)+'</div>';}
@@ -27,8 +26,7 @@
  function housingName(){return ({family:'与家人同住',shared:'合租',studio:'Studio',rent1:'小公寓',own:'自住房'})[state.housing]||'尚未选择';}
  const housingTitles={family:'与家人同住',shared:'合租',studio:'Studio',rent1:'小公寓'};
  function housingArt(key){
-  const name=detailAssets[key]?.[0];
-  return name?'assets/pages/'+name+'-20261101.webp':window.roomArtworkForHousing(key);
+  return Object.hasOwn(housingTitles,key)?HousingMoveCards.art(key):window.roomArtworkForHousing(key);
  }
  const currentHousingSamples={family:500,shared:900,studio:1400,rent1:1600};
  const currentHousingArt=kind=>'assets/pages/current-housing-20261213/'+kind+'.webp';
@@ -94,16 +92,26 @@
    button('housing-list','更换住房','left:14%;width:72%;top:77.4%;height:7.4%')+
    button('life','返回生活','left:14%;width:72%;top:86.5%;height:7.4%')+'</article>';
  }
+ function moveButton(action,label,disabled=false){
+  return '<button type="button" data-painted="'+action+'"'+(disabled?' disabled':'')+'>'+esc(label)+'</button>';
+ }
+ function moveImage(key){
+  return '<img class="housing-move-scene" src="'+HousingMoveCards.art(key)+'" alt="">';
+ }
  function housingChangeCard(){
-  const kind=state.housing;
+  const kind=state.housing,selected=livingBillQuote().selected,move=state.pendingHousingMove;
   const options=Object.entries(housingTitles).filter(([key])=>key!==kind);
   const ownerLabel=state.pendingHomePurchase?'查看自住房入住预约':'查看自住房';
-  return '<article class="housing-change-card"><h1 class="housing-change-heading"><span>更换住房</span></h1>'+
-   options.map(([key,name])=>'<button type="button" class="housing-change-row housing-change-'+key+'" data-painted="housing-'+key+'" aria-label="查看'+esc(name)+'详情">'+
-    (key==='family'?'<span class="housing-change-family-art" aria-hidden="true"></span><strong aria-hidden="true">'+esc(name)+'</strong>':'')+'</button>').join('')+
-   (window.OwnerHousing&&kind!=='own'?'<button type="button" class="housing-change-owner" data-painted="owner-home" aria-label="'+ownerLabel+'">'+
-    (state.pendingHomePurchase?'<span>'+ownerLabel+'</span>':'')+'</button>':'')+
-   '<button type="button" class="housing-change-back" data-painted="current-home" aria-label="返回当前住房"></button></article>';
+  return '<article class="housing-move-card"><h1>'+(selected?'更换住房':'选择住房')+'</h1>'+
+   (move?'<section class="housing-move-booked">'+moveImage('booked')+
+    '<h2>已预约下月入住</h2><p>'+esc(move.key==='rent1'?'小公寓':move.name)+' · 预约未扣款</p>'+
+    moveButton('cancel-move','取消预约')+'</section>':'')+
+   '<div class="housing-move-options">'+options.map(([key,name])=>
+    '<button type="button" data-painted="housing-'+key+'" aria-label="查看'+esc(name)+'详情">'+
+    moveImage(key)+'<strong>'+esc(key==='shared'?'2B2B 合租':name)+'</strong><span aria-hidden="true">›</span></button>').join('')+'</div>'+
+   '<div class="housing-move-buttons">'+
+   (window.OwnerHousing&&kind!=='own'?moveButton('owner-home',ownerLabel):'')+
+   moveButton(selected?'current-home':'life',selected?'返回当前住房':'返回生活')+'</div></article>';
  }
  function housingPanel(){
   const kind=state.housing, q=rentQuote=livingBillQuote();
@@ -118,19 +126,21 @@
    action('housing-list','更换住房',kind==='family'?'housing-primary':'')+
    (kind==='own'&&window.OwnerHousing?action('owner-home','管理自住房'):'')+action('life','返回生活');
  }
- function sharedReservation(){
-  const choice=housingChoices().find(option=>option[3]==='shared'),q=housingQuote(choice);
-  const booked=state.pendingHousingMove?.key==='shared',short=state.cash<q.total;
+ function housingDetailCard(){
+  const choice=housingChoices().find(option=>option[3]===detailKey),q=housingQuote(choice);
+  const booked=state.pendingHousingMove?.key===detailKey,short=state.cash<q.total;
   const total=q.first?q.total:q.monthly+q.deposit;
+  const name=detailKey==='shared'?'2B2B 合租':housingTitles[detailKey];
   const label=booked?'已预约下月入住':q.scheduled?'预约下月入住':'确认入住';
-  const action=(id,title,cls='',disabled=false)=>'<button type="button" class="'+cls+'" data-painted="'+id+'"'+(disabled?' disabled':'')+'>'+esc(title)+'</button>';
-  return '<article class="shared-reservation-page" aria-label="合租 · 自己的房间，共享生活空间"><div class="shared-reservation-content">'+
-   '<h2>住房费用</h2><strong class="shared-monthly-rent">'+esc(money(q.monthly))+' / 月</strong>'+
-   '<dl><div><dt>押金</dt><dd>'+esc(money(q.deposit))+'</dd></div><div><dt>搬入时合计</dt><dd>'+esc(money(total))+'</dd></div></dl>'+
-   (booked?action('cancel-move','已预约下月入住 · 取消预约','shared-reservation-note'):'<p class="shared-reservation-note">'+(q.scheduled?'下月搬入 · 预约不扣款':'确认后入住')+'</p>')+
-   (short?'<p role="status">可用现金不足，尚需 '+esc(money(q.total-state.cash))+'</p>'+action('funding','筹措住房资金'):'')+
-   action('detail-confirm',label,'shared-reservation-primary',booked||short)+
-   action('housing','返回住房选择')+'</div></article>';
+  const rows=[[detailKey==='family'?'每月家用':'每月房租',q.monthly],['押金',q.deposit],['搬入时合计',total]];
+  return '<article class="housing-move-card"><h1>'+esc(name)+'</h1>'+moveImage(detailKey)+
+   '<dl>'+rows.map(([title,value])=>'<div><dt>'+esc(title)+'</dt><dd>'+esc(money(value))+'</dd></div>').join('')+'</dl>'+
+   (booked?'<p>已预约下月入住 · 预约未扣款</p>':q.scheduled?'<p>下月搬入 · 预约不扣款</p>':'')+
+   (short?'<p role="status">可用现金不足，尚需 '+esc(money(q.total-state.cash))+'</p>':'')+
+   '<div class="housing-move-buttons">'+
+   (booked?moveButton('cancel-move','取消预约'):moveButton('detail-confirm',label,short))+
+   moveButton('housing','返回住房选择')+
+   (short?moveButton('funding','筹措住房资金'):'')+'</div></article>';
  }
  function draw(){
   const active=!!page&&!!state&&!el('game').classList.contains('hidden');
@@ -143,25 +153,27 @@
   if(roomArt)box.style.setProperty('--painted-room-art','url("'+roomArt+'")');
   else box.style.removeProperty('--painted-room-art');
   box.classList.toggle('painted-room-backdrop',!!roomArt);
-  if(page==='current' || (page==='housing' && livingBillQuote().selected)){
+  if(page==='housing'||page==='detail'){
+   box.innerHTML=page==='housing'?housingChangeCard():housingDetailCard();
+   box.classList.add('painted-funded-scroll');
+   return;
+  }
+  if(page==='current'){
    box.setAttribute('aria-label',page==='current'?'当前住房':'更换住房');
    const hasCard=page==='current'&&Object.hasOwn(currentHousingSamples,state.housing);
    if(hasCard){box.innerHTML=currentHousingCard(state.housing);box.classList.toggle('painted-funded-scroll',!!rentFunding);return;}
    rentFunding=null;
-   if(page==='housing'){box.innerHTML=housingChangeCard();box.classList.add('painted-funded-scroll');return;}
    box.innerHTML='<div class="housing-flow">'+housingPanel()+'</div>';
    return;
   }
-  const current=state.housing===detailKey;
-  if(page==='detail'&&detailKey==='shared'&&!current){box.innerHTML=sharedReservation();return;}
   const teacherRest=page==='rest'&&!!window.SchoolCareer?.role(state.job);
   const chefRest=page==='rest'&&['备料厨工','厨师','副主厨','主厨'].includes(state.job);
   let html=chefRest
    ? '<img class="painted-image" src="assets/career/restaurant/chef-rest.webp" width="853" height="1844" alt="休息安排：主厨在沙发上盖着毯子休息，蓝猫睡在旁边">'
    : teacherRest
    ? '<img class="painted-image" src="assets/school-career/teacher-rest.webp" width="868" height="1742" alt="休息安排：小学教师在橄榄绿沙发上休息，柯基睡在旁边">'
-   : image(page==='life'?'life-monthly-bill':page==='detail'?detailAssets[detailKey][current?1:0]:page);
-  const approvedScene=page==='life'?'life-overview':page==='detail'&&detailKey==='rent1'?'housing-apartment-detail':null;
+   : image(page==='life'?'life-monthly-bill':page);
+  const approvedScene=page==='life'?'life-overview':null;
   if(approvedScene){
    const artFolder = page==='life' && window.SchoolCareer?.role(state.job)
     ? 'assets/school-career/review-20261211/' : 'assets/confirmed-20261128/';
@@ -191,64 +203,6 @@
    html+='<button type="button" class="life-back-button" data-painted="room">返回房屋</button></div>';
    html+=button('health','健康：治疗与康复','left:4%;top:23.5%;width:45%;height:11.5%')+button('rest','能量：安排休息','left:51%;top:23.5%;width:45%;height:11.5%')+button('activities','幸福度：生活活动','left:4%;top:35.5%;width:45%;height:12%')+button('rest','压力：放松减压','left:51%;top:35.5%;width:45%;height:12%');
    html+=button('current-home',q.selected?'查看当前住房详情':'选择住房','left:4%;top:64.3%;width:92%;height:7.6%');
-  }else if(page==='housing'){
-   html+=button('life','返回生活','left:3%;top:2%;width:25%;height:3.6%');
-   for(const [key,name,y] of [['family','与家人同住',26],['shared','合租',41.6],['studio','Studio',57.4],['rent1','小公寓',73.1]]){
-    html+=patch(name,'top:'+(y+1.9)+'%','housing-option-title');
-    html+=button('housing-'+key,'查看'+name+'详情','left:4%;top:'+y+'%;width:92%;height:14.1%');
-   }
-   html+='<div class="painted-preview-cover housing-rule-cover" aria-hidden="true"></div>';
-   if(window.OwnerHousing)html+='<button type="button" class="owner-housing-entry" data-painted="owner-home">'+
-    (state.housing==='own'?'我的自住房':state.pendingHomePurchase?'查看自住房入住预约':'查看自住房')+'</button>';
-   if(state.pendingHousingMove)html+=button('cancel-move','已预约次月入住'+(state.pendingHousingMove.key==='rent1'?'小公寓':state.pendingHousingMove.name)+' · 取消预约','left:19%;top:88.8%;width:62%;height:3.4%');
-   html+=button('life','返回生活','left:28%;top:92.2%;width:45%;height:5%');
-  }else if(page==='detail'){
-   const h=housingChoices().find(x=>x[3]===detailKey),q=housingQuote(h),occupied=q.current;
-   const family=detailKey==='family',studio=detailKey==='studio';
-   if(detailKey==='rent1')html+='<span class="housing-printed-rent">小公寓</span>';
-   const booked=state.pendingHousingMove?.key===detailKey;
-   const label=occupied?'更换住房':booked?'已预约下月入住':q.scheduled?'预约下月入住':'确认入住';
-   const monthlyTop=family?(occupied?76:75.1):studio?(occupied?75.8:74.5):76;
-   const printedRent={family:500,shared:900,studio:1400,rent1:1600}[detailKey];
-   const monthlyLabel=money(q.monthly)+' / 月';
-   html+=q.monthly===printedRent&&(!family||occupied)
-    ?'<span class="housing-printed-rent">'+esc(monthlyLabel)+'</span>'
-    :patch(monthlyLabel,'top:'+(monthlyTop-.55)+'%','housing-detail-rent');
-   const bill=rentQuote=occupied?livingBillQuote():null;
-   if(!family){
-    const detailsTop=studio?82.4:83.2,deposit=occupied?heldHousingDeposit():q.deposit;
-    const total=q.first?q.total:q.monthly+q.deposit;
-    html+=deposit===printedRent
-     ?'<span class="housing-printed-rent">'+esc((occupied?'押金已缴 ':'押金 ')+money(deposit))+'</span>'
-     :patch(money(deposit),'top:'+(occupied?83.3:detailsTop)+'%','housing-deposit-value');
-    if(!occupied)html+=total===2*printedRent
-     ?'<span class="housing-printed-rent">'+esc('搬入时合计 '+money(total))+'</span>'
-     :patch(money(total),'left:53%;top:'+detailsTop+'%;width:23%;height:3.1%','housing-small');
-   }
-   rentFunding=null;
-   if(bill){
-    const placement=family?' housing-payment-family':' housing-payment-compact';
-    const statusClass='housing-payment-status'+placement;
-    if(bill.blocked||bill.housing>0){
-     const paymentLabel=bill.blocked?'查看住房交接':(family?'交本月家用':'交本月房租')+' · '+money(bill.housing);
-     html+='<button type="button" class="'+statusClass+'" data-painted="rent-pay" aria-label="'+esc(paymentLabel)+'">'+esc(paymentLabel)+'</button>';
-    }else{
-     html+='<div class="'+statusClass+' is-paid" role="status"><span aria-hidden="true">✓</span> '+(family?'本月家用已支付':'本月住房已支付')+'</div>';
-    }
-   }
-   const primaryTop=family&&!occupied?84.2:studio?88.5:occupied?88.5:90.2;
-   const secondaryTop=family&&!occupied?91:studio?94:occupied?94:95;
-   // Occupied artwork already prints 更换住房; only changing booking/confirmation labels need a caption.
-   if(!occupied)html+=patch(label,'left:23%;top:'+(primaryTop+.5)+'%;width:54%;height:3.7%','painted-button-caption');
-   html+=button(occupied?'housing':'detail-confirm',label,'left:18%;top:'+primaryTop+'%;width:64%;height:5.3%',!occupied&&(booked||state.cash<q.total));
-   html+=button(occupied?'life':'housing',occupied?'返回生活':'返回住房选择','left:18%;top:'+secondaryTop+'%;width:64%;height:4.5%');
-   html+=button(occupied?'life':'housing',occupied?'返回生活':'返回住房选择','left:3%;top:2%;width:31%;height:3.8%');
-   if(!occupied&&!family){const note=booked?'已预约下月入住 · 取消预约':q.scheduled?'下月搬入 · 预约不扣款':'确认后入住';
-    html+=patch(note,'left:27%;top:'+(studio?86.1:87.3)+'%;width:46%;height:2.2%','painted-caption');
-    if(booked)html+=button('cancel-move','取消预约','left:25%;top:'+(studio?85.3:86.5)+'%;width:50%;height:3%');
-   }
-   if(!occupied&&family&&booked)html+=button('cancel-move','取消预约','left:30%;top:81%;width:40%;height:3%');
-   if(!occupied&&state.cash<q.total)html+='<div class="painted-alert" role="status">可用现金不足，尚需 '+esc(money(q.total-state.cash))+'</div>'+button('funding','筹措住房资金','left:18%;top:79%;width:64%;height:4%');
   }
   box.innerHTML='<div class="painted-canvas '+page+(teacherRest?' teacher-rest':'')+'">'+html+'</div>';
   if(page==='life'&&billFunding)expandFundedLife(box,billFunding);
@@ -262,7 +216,7 @@
  const roomBefore=window.openRoom;window.openRoom=function(){close();return roomBefore();};townHome=window.openRoom;
  openExtraRest=function(){if(state.health<30||isRecoveryMonth(state))return openHealthTreatment();open('rest');};
  openHousing=function(){if(window.OwnerHousing?.saleDue())return OwnerHousing.show();if(housingHandoverDue())return openHousingHandover();return livingBillQuote().selected?openCurrentHome():openHousingSelection();};el('housingBtn').onclick=openHousing;
- function openDetail(key){detailKey=key;if(!detailAssets[key])return openHousingSelection();if(state?.housing===key)return openCurrentHome();open('detail');}
+ function openDetail(key){detailKey=key;if(!Object.hasOwn(housingTitles,key))return openHousingSelection();if(state?.housing===key)return openCurrentHome();open('detail');}
  function openCurrentHome(){
   if(window.OwnerHousing?.saleDue()||housingHandoverDue())return openHousing();
   return livingBillQuote().selected?open('current'):openHousingSelection();
@@ -289,7 +243,7 @@
  const actions={'owner-home':()=>window.OwnerHousing.show(),room:()=>openRoom(),life:()=>openLifeOverview(),rest:()=>openExtraRest(),housing:()=>openHousingSelection(),'housing-list':()=>openHousingSelection(),living:()=>openTownLiving(),health:()=>openHealthTreatment(),activities:()=>el('lifestyleBtn').click(),
   'cancel-move':()=>{cancelHousingMove();draw();},'life-confirm':confirmLife,'current-home':openCurrentHome,'rent-pay':confirmRent,'detail-confirm':()=>{const key=detailKey;if(confirmHousing(key)!==false){if(state.housing===key)openCurrentHome();else openHousingSelection();}else draw();},
   'rest-confirm':()=>{const quote=restQuote;const result=confirmExtraRest(quote.cycle,quote.count);draw();return result;},
-  funding:()=>{const h=housingChoices().find(x=>x[3]===detailKey);showFundingOptions(housingQuote(h).total,()=>openDetail(detailKey));}
+  funding:()=>{const h=housingChoices().find(x=>x[3]===detailKey);showFundingOptions(housingQuote(h).total,()=>openDetail(detailKey),{housing:true});}
  };
  document.addEventListener('click',e=>{const b=e.target.closest('[data-painted]');if(!b||b.disabled||!page||document.querySelector('.event-active')||!el('wlDrawer').hidden)return;
   const action=b.dataset.painted;if(action!=='housing-list'&&action.startsWith('housing-')){const key=action.slice(8);openDetail(key);return;}

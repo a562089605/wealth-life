@@ -44,14 +44,14 @@
   const pending = state.pendingHomePurchase;
   const back = ['返回生活', openLifeOverview, false];
   if (pending) {
-   return showEvent('自住房','已预约入住','本月继续使用当前住房。入住时退回原住处押金，并开始计算房贷月供。',[
+   return HousingMoveCards.ownerEvent('自住房','已预约入住','本月继续使用当前住房。入住时退回原住处押金，并开始计算房贷月供。',[
     ['入住月份',monthLabel(pending.starts)],['房价',priceText(pending.price)],
     ['首付已付',priceText(pending.down)],['固定年利率',aprLabel(pending.apr)],
     ['月供',priceText(pending.payment)]
    ],[back]);
   }
   if (state.housing === 'own' || state.ownerMortgage || state.homeEquity || state.homeMortgage) {
-   return showEvent('自住房','我的自住房',state.ownerMortgage ? '本月房贷可在生活账单里支付。' : '本月住房费用可在生活账单里支付。',[
+   return HousingMoveCards.ownerEvent('自住房','我的自住房',state.ownerMortgage ? '本月房贷可在生活账单里支付。' : '本月住房费用可在生活账单里支付。',[
     ['房屋净值',priceText(state.homeEquity || 0)],['剩余房贷',priceText(state.homeMortgage || 0)],
     ['本月房贷',priceText(state.housingCost || 0)],
     ...(state.ownerMortgage ? [['固定年利率',aprLabel(state.ownerMortgage.apr)]] : [])
@@ -65,7 +65,7 @@
    state.cash < q.down ? '现金还差 '+priceText(q.down-state.cash)+'。签约付首付，下个月搬入。' :
    q.surplus < 0 ? '按当前收入及支出估算，每月预算暂时无法承担房贷。' :
    '签约付首付，下个月搬入并开始支付房贷。试算结余已计入基础房险。';
-  showEvent('自住房','入门自住房',message,[
+  HousingMoveCards.ownerEvent('自住房','入门自住房',message,[
    ['房价',priceText(q.price)],['首付（20%）',priceText(q.down)],
    ['签约后现金',priceText(state.cash-q.down)],['贷款金额',priceText(q.principal)],
    ['30 年固定年利率',aprLabel(q.apr)],['每月房贷',priceText(q.payment)],
@@ -87,7 +87,7 @@
  function chooseDestination() {
   if (state.requiredIncident) return openRequiredIncident();
   if (state.housing !== 'own' || saleValue() <= 0) return show();
-  showEvent('自住房','出售或换购自住房','选择卖房之后的住处。预约当月继续住在现有房屋。',[],[
+  HousingMoveCards.ownerEvent('自住房','出售或换购自住房','选择卖房之后的住处。预约当月继续住在现有房屋。',[],[
    ['换购改善型自住房',()=>showSale({key:'own',name:'改善型自住房',...quote(1.25)}),true],
    ...housingOptions().map(([name,monthly,,key])=>[
     '搬到'+name,()=>showSale({key,name,monthly,deposit:key==='family'?0:monthly}),false
@@ -130,7 +130,7 @@
   const message = closing
    ? '确认时同时清偿旧房贷、终止旧房险并入住新住处。'
    : '预约锁定报价，当月继续按原住房账单付款。下月确认交接时结算。';
-  showEvent('自住房',closing?'办理自住房交接':saved?'已预约出售自住房':'确认出售方案',message,rows,[
+  HousingMoveCards.ownerEvent('自住房',closing?'办理自住房交接':saved?'已预约出售自住房':'确认出售方案',message,rows,[
    ...(!saved?[['预约次月交接',()=>{
     if(state.housing!=='own'||state.pendingOwnerSale||state.pendingHousingMove||state.requiredIncident||
        plan.starts!==state.month+1||plan.price!==saleValue()||saleCosts(plan,false).cashAfter<0||
@@ -138,7 +138,7 @@
     if(housingTransaction(()=>{state.pendingOwnerSale=plan;return true}))showSale();
    },true,costs.cashAfter<0||(buying&&plan.destination.surplus<0)]]:[]),
    ...(closing?[['确认交接',closeSale,true,costs.cashAfter<0]]:[]),
-   ...(closing&&costs.cashAfter<0?[['筹措交接资金',()=>showFundingOptions(roundCash(costs.nextCost-costs.saleNet),showSale),false]]:[]),
+   ...(closing&&costs.cashAfter<0?[['筹措交接资金',()=>showFundingOptions(roundCash(costs.nextCost-costs.saleNet),showSale,{housing:true}),false]]:[]),
    ...(saved?[['取消出售预约',()=>{
     if(housingTransaction(()=>{if(state.pendingOwnerSale!==plan)return false;delete state.pendingOwnerSale;return true}))show();
    },false]]:[]),

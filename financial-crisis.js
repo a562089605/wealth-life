@@ -1,3 +1,4 @@
+const housingFundingCases=new WeakSet();
 let fundingReturnAction=null,fundingReturnCaseId=null;
 function fundingShortage(needed){return roundCash(Math.max(0,needed-state.cash))}
 function bankruptcyEligible(){const c=state.financialCrisis;return !!c&&c.month===state.month&&!['resolved','ended'].includes(c.status)&&fundingShortage(c.needed)>0&&calcMetrics().nw<500;}
@@ -13,13 +14,13 @@ function openFundingAssets(){
    ()=>sellAsset(i,openFundingAssets),false]).concat([['返回资金处理',back,true]]));
  window.modalReturn=back;
 }
-showFundingOptions=function(needed,after){if(state.gameOver?.final)return showGameOver();const c=ensureFundingCase(needed),m=calcMetrics(),short=fundingShortage(c.needed);if(fundingReturnCaseId!==c.id){fundingReturnAction=after||null;fundingReturnCaseId=c.id;}else if(after)fundingReturnAction=after;save();
+showFundingOptions=function(needed,after,options={}){if(state.gameOver?.final)return showGameOver();const c=ensureFundingCase(needed),m=calcMetrics(),short=fundingShortage(c.needed);if(options.housing)housingFundingCases.add(c);if(fundingReturnCaseId!==c.id){fundingReturnAction=after||null;fundingReturnCaseId=c.id;}else if(after)fundingReturnAction=after;save();
  showEvent('资金处理','处理当前资金缺口','借款增加现金和同额债务，不提高净资产。暂不处理可留在房屋，不会自动推进月份或判破产。',[
  ['当前现金',priceText(state.cash)],['待付所需现金',priceText(c.needed)],['资金缺口',priceText(short)],['净资产',priceText(m.nw)]],[
  ['申请借款',()=>openBankLoan(Math.max(1,Math.ceil(short)),{after:()=>showFundingOptions(c.needed,fundingReturnAction)}),true,short<=0],
  ['使用应急金',()=>transferEmergencyForFunding(c.needed,()=>showFundingOptions(c.needed,fundingReturnAction)),false,!(state.emergencyFund>0)||short<=0],
  ['查看可变现投资',openFundingAssets,false],['返回付款',returnToFundingBill,true,short>0],
- ...(m.nw<500&&short>0?[['放弃补救，查看破产确认',previewBankruptcy,false]]:[]),['暂不处理，返回房屋',townHome,false]]);$('eventClose').hidden=true;};
+ ...(m.nw<500&&short>0?[['放弃补救，查看破产确认',previewBankruptcy,false]]:[]),['暂不处理，返回房屋',townHome,false]]);if(housingFundingCases.has(c))HousingMoveCards.decorate('处理当前资金缺口','funding','compact');$('eventClose').hidden=true;};
 function previewBankruptcy(){if(!bankruptcyEligible())return showFundingOptions(state.financialCrisis?.needed||0,fundingReturnAction);state.financialCrisis.status='final-confirmation';save();showEvent('破产确认','是否结束本次人生？','净资产低于$500.00且当前付款缺口尚未解决。只有你再次确认，才进入最终破产；仍可返回继续补救。',[
  ['净资产',priceText(calcMetrics().nw)],['资金缺口',priceText(fundingShortage(state.financialCrisis.needed))]],[['确认破产',confirmBankruptcy,true],['继续补救',()=>{state.financialCrisis.status='active';save();showFundingOptions(state.financialCrisis.needed,fundingReturnAction);},false]]);$('eventClose').hidden=true;}
 function ownedPetsForPlacement(){return state.pets?.length?state.pets:state.pet?[{type:state.pet,legacy:true}]:[];}
