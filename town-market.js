@@ -283,7 +283,7 @@ function openTownMarketTrade(move,dealId,quote=null){
  if(reviewed){
   const stage=selling?'buyer':'buy';
   frame=reviewedFrame('reviewed/'+dealId+'-'+stage+'.webp',deal.name+' · '+title);
-  if(dealId==='library-bond'||dealId==='valley-stock')frame.classList.add('reviewed-floating-card','town-market-floating');
+  if(dealId==='library-bond'||dealId==='valley-stock'||(dealId==='steady-fund'&&!selling))frame.classList.add('reviewed-floating-card','town-market-floating');
   const positions=(!selling&&reviewed.buyButtons)||reviewed.buttons;
   buttons.forEach((button,index)=>placeReviewedAction(frame,button,positions[index]));
   data.replaceChildren(frame);
