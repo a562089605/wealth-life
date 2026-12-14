@@ -171,6 +171,7 @@ function showLibraryBondReceipt(deal,quantity,paid,maturity){
 function showTownMarketSaleReceipt(dealId,deal,{quantity,unitPrice,proceeds,gain,remaining}){
  showEvent('地图专用','卖出成功','',[],[['继续',finish,true]]);
  const data=$('eventData');
+ const equity=dealId==='flower-equity';
  const bond=dealId==='library-bond';
  const rowTops={
   'steady-fund':[51.35,58.05,64.65,71.15,77.75],
@@ -178,20 +179,26 @@ function showTownMarketSaleReceipt(dealId,deal,{quantity,unitPrice,proceeds,gain
   'river-fund':[53.75,60.2,66.45,72.7,79.05]
  }[dealId]??[53.2,60.1,66.4,72.6,78.55];
  const art=dealId==='river-fund'?'river-fund-sale-receipt-v2':dealId+'-sale-receipt';
- const frame=reviewedFrame('reviewed/'+art+'.webp',deal.name+' · 卖出成功');
+ const frame=reviewedFrame('reviewed/'+art+'.webp',deal.name+' · 卖出成功'+(equity?'。卖出后停止领取分成。':''));
  frame.classList.add('reviewed-floating-card','town-market-floating');
- const values=[
+ const profitText=(gain>0?'+':'')+priceText(gain);
+ const values=equity?[
+  ['转让份额',deal.share+'%'],
+  ['实际到账',priceText(proceeds)],
+  ['本次盈亏',profitText]
+ ]:[
   [bond?'卖出数量':'卖出'+deal.unit+'数',quantity+' '+deal.unit],
   ['每'+deal.unit+'成交价',priceText(unitPrice)],
   ['实际到账',priceText(proceeds)],
-  [bond?'价差盈亏':'本次盈亏',(gain>0?'+':'')+priceText(gain)],
+  [bond?'价差盈亏':'本次盈亏',profitText],
   ['剩余持有',remaining+' '+deal.unit]
  ];
  for(const [index,[label,value]] of values.entries()){
-  const field=reviewedValue(frame,value,bond?[48.4,52.85+index*5.82,45.8,5.82]:[46.8,rowTops[index],48.2,dealId==='valley-stock'?6.2:6.6]);
+  const position=equity?[46.6,61.65+index*6.7,49,6.7]:bond?[48.4,52.85+index*5.82,45.8,5.82]:[46.8,rowTops[index],48.2,dealId==='valley-stock'?6.2:6.6];
+  const field=reviewedValue(frame,value,position);
   field.setAttribute('aria-label',label+' '+value);
  }
- placeReviewedAction(frame,$('actions').querySelector('button'),bond?[21,87.1,57,9.1]:[21,87.5,57.5,9.1]);
+ placeReviewedAction(frame,$('actions').querySelector('button'),equity?[20.2,88.65,59.2,9.3]:bond?[21,87.1,57,9.1]:[21,87.5,57.5,9.1]);
  data.replaceChildren(frame);
  data.style.display='block';
 }
@@ -272,7 +279,7 @@ function openTownMarketTrade(move,dealId,quote=null){
    showTownMarketPurchaseReceipt(dealId,deal,quantity,cashPrice,amount());
    return;
   }
-  if(acceptTrade&&selling&&['library-bond','valley-stock','steady-fund','river-stock','river-fund'].includes(dealId)){
+  if(acceptTrade&&selling&&['library-bond','valley-stock','steady-fund','river-stock','river-fund','flower-equity'].includes(dealId)){
    showTownMarketSaleReceipt(dealId,deal,{
     quantity,unitPrice:cashPrice,proceeds:amount(),gain:profit(),remaining:holding.quantity
    });
