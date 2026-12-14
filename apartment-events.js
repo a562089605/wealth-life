@@ -461,7 +461,7 @@
  }
  function data(s){return s.apartmentEvents??={version:1,seen:{},records:{}};}
  function eligible(s){const seen=s.apartmentEvents?.seen||{},pool=cards.filter(c=>(seen[c.id]==null||s.month-seen[c.id]>6)&&(c.id!=='close-door'||friends(s).length)),unseen=pool.filter(c=>seen[c.id]==null);return unseen.length?unseen:pool;}
- function draw(s,random=Math.random){const d=data(s);if(d.records[s.month])return d.records[s.month];const r=d.records[s.month]={pool:'apartment',month:s.month,status:'none',cardId:null};if(s.housing!=='rent1')return r;const pool=eligible(s);if(random()>=.5||!pool.length)return r;const c=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];r.cardId=c.id;r.status='pending';r.presented=false;
+ function draw(s,random=Math.random){const d=data(s);if(d.records[s.month])return d.records[s.month];const r=d.records[s.month]={pool:'apartment',month:s.month,status:'none',cardId:null};if(s.housing!=='rent1')return r;const pool=eligible(s);if(random()>=.25||!pool.length)return r;const c=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];r.cardId=c.id;r.status='pending';r.presented=false;
   if(Object.hasOwn(previousCards,c.id))r.revised=true;
   if(c.id==='close-door'){
    const visitors=friends(s);

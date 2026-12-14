@@ -29,7 +29,7 @@
   const d=data(s);if(d.records[s.month])return d.records[s.month];
   const r={month:s.month,status:'none',cardId:null};d.records[s.month]=r;
   if(s.housing!=='family')return r;
-  const pool=eligible(s);if(random()>=.5||!pool.length)return r;
+  const pool=eligible(s);if(random()>=.25||!pool.length)return r;
   const c=pool[Math.min(pool.length-1,Math.floor(random()*pool.length))];
   r.cardId=c.id;r.status='pending';r.presented=false;d.seen[c.id]=s.month;return r;
  }
