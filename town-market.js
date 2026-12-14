@@ -176,7 +176,8 @@ function showTownMarketSaleReceipt(dealId,deal,{quantity,unitPrice,proceeds,gain
  const rowTops={
   'steady-fund':[51.35,58.05,64.65,71.15,77.75],
   'river-stock':[52.45,59.2,65.75,72.05,78.35],
-  'river-fund':[53.75,60.2,66.45,72.7,79.05]
+  'river-fund':[53.75,60.2,66.45,72.7,79.05],
+  'town-water':[52.45,58.95,65.5,71.6,77.7]
  }[dealId]??[53.2,60.1,66.4,72.6,78.55];
  const art=dealId==='river-fund'?'river-fund-sale-receipt-v2':dealId+'-sale-receipt';
  const frame=reviewedFrame('reviewed/'+art+'.webp',deal.name+' · 卖出成功'+(equity?'。卖出后停止领取分成。':''));
@@ -198,7 +199,7 @@ function showTownMarketSaleReceipt(dealId,deal,{quantity,unitPrice,proceeds,gain
   const field=reviewedValue(frame,value,position);
   field.setAttribute('aria-label',label+' '+value);
  }
- placeReviewedAction(frame,$('actions').querySelector('button'),equity?[20.2,88.65,59.2,9.3]:bond?[21,87.1,57,9.1]:[21,87.5,57.5,9.1]);
+ placeReviewedAction(frame,$('actions').querySelector('button'),equity?[20.2,88.65,59.2,9.3]:bond?[21,87.1,57,9.1]:dealId==='town-water'?[20.7,86,58.2,10]:[21,87.5,57.5,9.1]);
  data.replaceChildren(frame);
  data.style.display='block';
 }
@@ -279,7 +280,7 @@ function openTownMarketTrade(move,dealId,quote=null){
    showTownMarketPurchaseReceipt(dealId,deal,quantity,cashPrice,amount());
    return;
   }
-  if(acceptTrade&&selling&&['library-bond','valley-stock','steady-fund','river-stock','river-fund','flower-equity'].includes(dealId)){
+  if(acceptTrade&&selling&&['library-bond','valley-stock','steady-fund','river-stock','river-fund','flower-equity','town-water'].includes(dealId)){
    showTownMarketSaleReceipt(dealId,deal,{
     quantity,unitPrice:cashPrice,proceeds:amount(),gain:profit(),remaining:holding.quantity
    });
