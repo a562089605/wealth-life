@@ -348,3 +348,89 @@
 .month-leave-card dt span {color:#677c3a}
 .month-leave-card img {display:block;width:100%;border-radius:12px}
 .month-leave-message:empty {display:none}
+
+/* The confirmation and receipt retain their approved painted faces. */
+#game > .event.event-active:has(.month-leave-approved) {
+ width:min(430px, calc(100% - 22px), calc((100dvh - 28px) * .75));
+ padding:0 !important;
+ border:0 !important;
+ border-radius:15px;
+ container-type:inline-size;
+ overflow:hidden;
+}
+#game > .event:has(.month-leave-approved) > #eventData {padding:0 !important;margin:0}
+#game > .event:has(.month-leave-approved) > .row,
+#game > .event:has(.month-leave-approved) #eventDesc,
+#game > .event:has(.month-leave-approved) #eventClose {display:none !important}
+#game > .event:has(.month-leave-approved) #eventTitle,
+.month-leave-approved .month-leave-readable {
+ position:absolute;
+ width:1px;
+ height:1px;
+ padding:0;
+ margin:0;
+ clip-path:inset(50%);
+ overflow:hidden;
+}
+.month-leave-approved {position:relative;aspect-ratio:3/4}
+.month-leave-approved img {width:100%;height:auto}
+.month-leave-approved .month-leave-hours {
+ position:absolute;
+ right:9.8%;
+ top:23.4%;
+ color:#304d29;
+ font:700 5.2cqw/1 system-ui,"PingFang SC",sans-serif;
+ white-space:nowrap;
+}
+.month-leave-approved p.month-leave-message:not(:empty) {
+ position:absolute;
+ left:6%;
+ right:6%;
+ bottom:13.5%;
+ margin:0;
+ padding:4px;
+ border-radius:8px;
+ background:#fff4dc;
+}
+#game > .event:has(.month-leave-approved) > #actions {
+ position:absolute !important;
+ inset:0 !important;
+ width:100% !important;
+ height:100% !important;
+ max-height:none !important;
+ padding:0 !important;
+ margin:0 !important;
+ overflow:visible !important;
+ background:transparent !important;
+ box-shadow:none !important;
+ pointer-events:none;
+}
+#game > .event:has(.month-leave-approved) #actions > button {
+ position:absolute;
+ top:87.6%;
+ left:6.4%;
+ width:46%;
+ height:8.6%;
+ min-height:0 !important;
+ margin:0;
+ padding:0 !important;
+ border:0 !important;
+ border-radius:999px;
+ box-shadow:none !important;
+ background:transparent !important;
+ color:transparent !important;
+ pointer-events:auto;
+}
+#game > .event:has(.month-leave-approved) #actions > button:nth-child(2) {
+ left:54%;
+ width:40%;
+}
+#game > .event:has(.month-leave-approved[data-leave-face="scheduled"]) #actions > button {
+ left:7%;
+ width:86%;
+}
+#game > .event:has(.month-leave-approved) #actions > button:disabled {background:#fff3d8a8 !important}
+#game > .event:has(.month-leave-approved) #actions > button:focus-visible {
+ outline:3px solid #36562f;
+ outline-offset:2px;
+}

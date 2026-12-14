@@ -64,14 +64,22 @@ function openMonthLeave(){
  actions.push(['返回房屋',openRoom,false]);
  showEvent('请假安排',title,'',[],actions);
  if($('eventTitle').textContent!==title)return;
- const period=active?'本月':'下月';
+ if(!active){
+  const mode=scheduled?'scheduled':'confirm';
+  $('eventData').innerHTML='<section class="month-leave-card month-leave-approved" data-leave-face="'+mode+'">'+
+   '<img src="assets/pages/month-leave/'+mode+'-face.webp" alt="">'+
+   '<strong class="month-leave-hours" aria-label="下月自由时间增加 '+batchEscape(String(hours))+' 小时">+'+batchEscape(String(hours))+' 小时</strong>'+
+   '<p class="month-leave-readable">下月请假一个月。工资与小费 $0.00，学历学习照常。自由时间由你安排，能量不自动恢复。</p>'+
+   '<p class="month-leave-message" role="status">'+(hours<=0?'下月没有可请假的工作时数。':'')+'</p></section>';
+  $('eventData').style.display='block';
+  return;
+ }
  $('eventData').innerHTML='<section class="month-leave-card">'+
-  '<p>'+(scheduled||active?period+'请假一个月。':'确认后，下月请假一个月。')+'</p>'+
-  '<dl><div><dt><span aria-hidden="true">▦</span> '+period+'自由时间</dt><dd>+'+batchEscape(String(hours))+' 小时</dd></div>'+
+  '<p>本月请假一个月。</p>'+
+  '<dl><div><dt><span aria-hidden="true">▦</span> 本月自由时间</dt><dd>+'+batchEscape(String(hours))+' 小时</dd></div>'+
   '<div><dt><span aria-hidden="true">＄</span> 工资与小费</dt><dd>$0.00</dd></div>'+
   '<div><dt><span aria-hidden="true">▤</span> 学历学习</dt><dd>照常</dd></div></dl>'+
-  '<p>'+(scheduled||active?'可安排学习、兴趣爱好、休息或地图探索。':'自由时间由你安排，能量不自动恢复。')+'</p>'+
-  '<img src="assets/pages/month-leave/'+(scheduled||active?'scheduled':'confirm')+'.webp" alt="">'+
-  '<p class="month-leave-message" role="status">'+(hours<=0&&!scheduled&&!active?'下月没有可请假的工作时数。':'')+'</p></section>';
+  '<p>可安排学习、兴趣爱好、休息或地图探索。</p>'+
+  '<img src="assets/pages/month-leave/scheduled.webp" alt=""></section>';
  $('eventData').style.display='block';
 }
