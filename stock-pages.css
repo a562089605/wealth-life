@@ -800,3 +800,43 @@
 #game > .card.event:has(.nova-reduce-reviewed) #actions > button:disabled {
  background:#f6ead980 !important;
 }
+
+.nova-reduce-receipt-reviewed { position:relative; }
+#game > .event:has(.nova-reduce-receipt-reviewed) #eventMonth { display:none; }
+#game #eventData .nova-reduce-receipt-value {
+ position:absolute;
+ right:6.7%;
+ width:43%;
+ height:4.7%;
+ display:flex;
+ align-items:center;
+ justify-content:flex-end;
+ margin:0;
+ padding:0 .9cqw;
+ border:0;
+ border-radius:0;
+ box-shadow:none;
+ background:#fff0d2 url('./assets/finance/paper.webp') center / 100cqw auto;
+}
+#game #eventData .nova-reduce-receipt-value .label {
+ position:absolute;
+ width:1px;
+ height:1px;
+ clip-path:inset(50%);
+ overflow:hidden;
+}
+#game #eventData .nova-reduce-receipt-value .value {
+ color:#183b17;
+ font:700 5.5cqw/1 Georgia,serif;
+ white-space:nowrap;
+}
+#game #eventData .nova-reduce-receipt-value.nova-reduce-sample { opacity:0; }
+#game > .card.event:has(.nova-reduce-receipt-reviewed) #actions > button {
+ top:87.8%;
+ width:43.8%;
+ height:7.9%;
+ color:transparent !important;
+ background:transparent !important;
+}
+#game > .card.event:has(.nova-reduce-receipt-reviewed) #actions > button:first-child { left:4.7%; }
+#game > .card.event:has(.nova-reduce-receipt-reviewed) #actions > button:last-child { left:51.5%; }

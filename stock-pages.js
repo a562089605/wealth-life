@@ -567,6 +567,25 @@
   data.style.display='block';
  }
 
+ function illustrateNovaReduceReceipt(data){
+  const frame=document.createElement('div');
+  frame.className='nova-reduce-receipt-reviewed';
+  frame.innerHTML=`<img class="finance-original-art" width="1024" height="1536" alt=""
+    src="${stockCardAssets}nova-reduce-receipt-reviewed.webp">`;
+  const sample=['$100.00','1 股','$100.00','$9,795.00','2.05 股','$0.00'];
+  const rowTops=[50.7,56.4,62.1,67.7,73.3,79.1];
+  data.querySelectorAll(':scope > .stat').forEach((row,index)=>{
+   const value=row.querySelector('.value').textContent;
+   row.classList.add('nova-reduce-receipt-value');
+   row.style.top=rowTops[index]+'%';
+   row.classList.toggle('nova-reduce-sample',value===sample[index]);
+   frame.append(row);
+  });
+  data.closest('.event').classList.add('finance-original','finance-approved-tall');
+  data.replaceChildren(frame);
+  data.style.display='block';
+ }
+
  function showReceipt(item,market,holdings,mode,transaction,price){
   const {amount,shares,cost}=transaction;
   if(mode==='buy'||mode==='add'){
@@ -580,7 +599,8 @@
    ['实际到账',priceText(amount)],['成交后现金',priceText(state.cash)],
    ['剩余持有',sharesText(p.shares)],['实现盈亏',priceText(roundCash(amount-cost))]
   ],[[item.kind==='基金'?'管理基金持仓':'管理投资持仓',holdings,true],['返回'+item.kind+'品种',market,false]],holdings,item,true);
-  if(item.kind==='基金'&&mode==='sell'&&result)illustrateStockReceipt(result,item,mode);
+  if(result&&mode==='sell'&&item.id==='nova')illustrateNovaReduceReceipt(result);
+  else if(item.kind==='基金'&&mode==='sell'&&result)illustrateStockReceipt(result,item,mode);
   else result?.querySelector('.stock-header')?.classList.add('stock-receipt');
  }
 
