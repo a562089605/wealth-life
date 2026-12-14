@@ -260,30 +260,29 @@
   update();
  }
 
- function showReviewedEtfSummary({title,label,value,rows,actions,back},artwork){
+ function showReviewedEtfSummary({title,label,value,rows,actions,back},item,artwork){
   showEvent('ETF',title,'',[],actions);
   if($('eventTitle').textContent!==title)return;
   window.modalReturn=back;
   const data=$('eventData');
   data.closest('.event').classList.add('finance-original','finance-approved-tall');
   data.innerHTML='<img class="finance-original-art etf-reviewed-etf-summary-art" src="assets/etf/'+artwork+'" width="1024" height="1536" alt="">'+
-   '<span class="sp500-reader-label">国内标普500 ETF</span><dl class="etf-reviewed-etf-summary-values">'+
+   '<span class="sp500-reader-label">'+batchEscape(item.name)+'</span><dl class="etf-reviewed-etf-summary-values">'+
    [[label,value],...rows].map(([key,amount])=>'<div><dt class="sp500-reader-label">'+key+'</dt><dd>'+amount+'</dd></div>').join('')+'</dl>';
   data.style.display='block';
  }
 
  function showBuyReceipt(item,amount,price,back){
-  const reviewed=item.id==='us500';
-  const renderReceipt=reviewed?(viewShares,returnToDetail)=>{
+  const renderReceipt=(item.id==='us500'||item.id==='ustotal')?(viewShares,returnToDetail)=>{
    const formatShares=shares=>shares.toLocaleString('en-US',{maximumFractionDigits:6})+' 份';
    const held=position(item.id).lots.reduce((sum,lot)=>lot.shares>0?sum+lot.shares:sum,0);
    showReviewedEtfSummary({
     title:'ETF买入成功',label:'本次买入',value:formatShares(amount/price),
     rows:[['买入金额',priceText(amount)],['成交价',priceText(price)+'／份'],['买入后累计持有',formatShares(held)]],
     actions:[['查看持有份额',viewShares,true],['返回',returnToDetail,false]],back:returnToDetail
-   },'us500-buy-receipt-reviewed.webp');
+   },item,item.id+'-buy-receipt-reviewed.webp');
   }:undefined;
-  const renderPosition=reviewed?summary=>showReviewedEtfSummary(summary,'us500-position-reviewed.webp'):undefined;
+  const renderPosition=item.id==='us500'?summary=>showReviewedEtfSummary(summary,item,'us500-position-reviewed.webp'):undefined;
   InvestmentReceipts.buy(item,amount,price,amount/price,back,back,renderReceipt,renderPosition);
  }
 
