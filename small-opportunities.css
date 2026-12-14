@@ -356,3 +356,14 @@ body.town-map.event-open #game:has(> .card.event-active[data-town-opportunity] #
  font: inherit;
  box-shadow: none;
 }
+
+.reviewed-floating-card:has(> img[src$="/library-bond-maturity.webp"]):not(.reviewed-image-unavailable) {
+ clip-path: inset(.3% .4% .35% round 9% / 5.5%);
+}
+.event:has(.reviewed-floating-card:not(.reviewed-image-unavailable) > img[src$="/library-bond-maturity.webp"]) #eventClose {
+ display: none;
+}
+#game:has(> .event-active .reviewed-floating-card > img[src$="/library-bond-maturity.webp"]) #eventBackdrop {
+ background: url("assets/confirmed-20261128/town-board-no-pawn.webp") center / max(100vw, 105dvh) auto no-repeat !important;
+ backdrop-filter: none !important;
+}

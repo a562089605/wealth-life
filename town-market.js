@@ -77,6 +77,12 @@ function townMarketMaturityCard(notice){
  const title=deal.name+' · 到期回执';
  const {quantity,principal,interest}=notice;
  const total=roundCash(principal+interest);
+ if(notice.id==='library-bond'){
+  const month='第 '+(Math.floor(notice.month/12)+1)+' 年 · 第 '+(notice.month%12+1)+' 月';
+  const values=[month,quantity+' '+deal.unit,priceText(principal),priceText(interest),priceText(total)];
+  return {title,reviewed:{art:'reviewed/library-bond-maturity.webp',floating:true,buttons:[[19.6,87.1,60.4,8.9]]},
+   values:values.map((value,index)=>[value,[44.5,55.25+index*5.8,50.1,5.8]])};
+ }
  const amounts=[quantity+' '+deal.unit,priceText(principal),priceText(interest),priceText(total)];
  return {title,reviewed:{art:'reviewed/'+notice.id+'-maturity.webp',buttons:[[18,87,64,11]]},
   values:amounts.map((value,index)=>[value,[42.5,63.8+index*5.45,53,5.45]])};
