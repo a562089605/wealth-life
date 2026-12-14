@@ -284,7 +284,7 @@ function openTownMarketTrade(move,dealId,quote=null){
   }
   finish();
  }
- const floating=['library-bond','valley-stock','steady-fund','river-stock','river-fund'].includes(dealId)||(dealId==='flower-equity'&&!selling);
+ const floating=['library-bond','valley-stock','steady-fund','river-stock','river-fund','flower-equity'].includes(dealId);
  showEvent('地图专用',title,selling&&deal.unit&&!floating?'有买家想按当前报价收购你持有的'+deal.name+'。':'',[],[[accept,()=>settle(true),true],[decline,()=>settle(false),false]]);
  const data=$('eventData');
  const valleyBuyer=selling&&dealId==='valley-stock';
