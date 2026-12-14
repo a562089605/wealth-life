@@ -15,3 +15,30 @@ function openExtraRest(){if(state.health<30||isRecoveryMonth(state))return openH
 const restTimeBefore=currentCareerTime;currentCareerTime=function(){const t=restTimeBefore(),used=state.extraRest?.month===state.month?state.extraRest.entries.length*4:0;return {...t,free:Math.max(0,t.free-used),restHours:used};};
 $('wellnessBtn').onclick=openExtraRest;
 
+
+function canSchedulePriorityRest(){
+ return state.energy<20&&currentCareerTime().free<4&&state.health>=30&&!isRecoveryMonth(state);
+}
+
+function priorityRestScheduled(){
+ return state.priorityRest?.month===state.month+1;
+}
+
+function schedulePriorityRest(){
+ if(priorityRestScheduled()||!canSchedulePriorityRest())return false;
+ const previous=state.priorityRest;
+ state.priorityRest={month:state.month+1};
+ if(save()!==false)return true;
+ if(previous)state.priorityRest=previous;
+ else delete state.priorityRest;
+ return false;
+}
+
+function applyPriorityRest(s){
+ if(s.priorityRest?.month!==s.month)return;
+ delete s.priorityRest;
+ if(s.health<30||isRecoveryMonth(s)||currentCareerTime().free-necessaryPetCareHours()<4)return;
+ const energy=Math.min(4,100-s.energy);
+ s.energy+=energy;
+ monthlyRest().entries.push({energy,stress:0,health:0,happiness:0,hours:4});
+}

@@ -166,6 +166,22 @@
    box.innerHTML='<div class="housing-flow">'+housingPanel()+'</div>';
    return;
   }
+  if(page==='rest'&&(priorityRestScheduled()||canSchedulePriorityRest())){
+   const scheduled=priorityRestScheduled();
+   const energy=batchEscape(String(Math.round(state.energy)));
+   const free=batchEscape(String(currentCareerTime().free));
+   const stats='<p><span aria-hidden="true">▰</span> 当前能量 <strong>'+energy+' / 100</strong></p>';
+   box.classList.add('painted-funded-scroll');
+   box.innerHTML='<article class="priority-rest-card"><h1>'+(scheduled?'已安排下月休息':'先休息一下')+'</h1>'+
+    '<img src="assets/pages/priority-rest/'+(scheduled?'scheduled':'prompt')+'.webp" alt="">'+
+    (scheduled?'':stats+'<p><span aria-hidden="true">▦</span> 本月剩余自由时间 <strong>'+free+' 小时</strong></p>')+
+    '<p>'+(scheduled?'下月先预留 4 小时休息。':'本月时间不够，可先安排下月休息。')+'</p>'+
+    '<div class="priority-rest-effects"><p><span aria-hidden="true">◷</span> '+(scheduled?'下月自由时间 −4 小时':'下月优先预留 4 小时')+'</p>'+
+    '<p><span aria-hidden="true">⚡</span> 休息后能量 +4</p></div>'+
+    (scheduled?stats:'<button type="button" data-painted="rest-schedule">下月优先休息</button>')+
+    '<p class="priority-rest-message" role="status"></p><button type="button" data-painted="room">返回房屋</button></article>';
+   return;
+  }
   const teacherRest=page==='rest'&&!!window.SchoolCareer?.role(state.job);
   const chefRest=page==='rest'&&['备料厨工','厨师','副主厨','主厨'].includes(state.job);
   let html=chefRest
@@ -242,6 +258,7 @@
  const handoverBefore=confirmHousingHandover;confirmHousingHandover=function(){const r=handoverBefore();if(r===true)openLifeOverview();return r;};
  const actions={'owner-home':()=>window.OwnerHousing.show(),room:()=>openRoom(),life:()=>openLifeOverview(),rest:()=>openExtraRest(),housing:()=>openHousingSelection(),'housing-list':()=>openHousingSelection(),living:()=>openTownLiving(),health:()=>openHealthTreatment(),activities:()=>el('lifestyleBtn').click(),
   'cancel-move':()=>{cancelHousingMove();draw();},'life-confirm':confirmLife,'current-home':openCurrentHome,'rent-pay':confirmRent,'detail-confirm':()=>{const key=detailKey;if(confirmHousing(key)!==false){if(state.housing===key)openCurrentHome();else openHousingSelection();}else draw();},
+  'rest-schedule':()=>{if(schedulePriorityRest())draw();else el('paintedView').querySelector('.priority-rest-message').textContent='未能安排休息，请重试。';},
   'rest-confirm':()=>{const quote=restQuote;const result=confirmExtraRest(quote.cycle,quote.count);draw();return result;},
   funding:()=>{const h=housingChoices().find(x=>x[3]===detailKey);showFundingOptions(housingQuote(h).total,()=>openDetail(detailKey),{housing:true});}
  };

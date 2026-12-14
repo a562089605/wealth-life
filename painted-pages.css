@@ -466,3 +466,34 @@ body.painted-screen #game > #paintedView.painted-room-backdrop:not([hidden]) {
 .life-funded-page .life-bill .painted-funding{border:0}
 .life-funded-page .painted-funding-total{background:#eeebcf;padding:4px}
 .life-funded-page .life-actions {margin:0 4%;padding:10px 0 14px}
+
+.priority-rest-card {
+ box-sizing:border-box;
+ width:min(100%,420px);
+ margin:8px auto;
+ padding:14px;
+ border:2px solid #7d884a;
+ border-radius:22px;
+ background:#fff3d7 url("assets/finance/paper.webp") center;
+ color:#244128;
+ font:600 15px/1.45 system-ui,sans-serif;
+ text-align:center;
+}
+.priority-rest-card h1 {margin:0 0 8px;font:700 clamp(27px,8vw,37px)/1.15 WealthHand,serif}
+.priority-rest-card img {display:block;width:100%;border-radius:15px}
+.priority-rest-card p {margin:9px 0}
+.priority-rest-card p span {color:#6a762f;margin-right:5px}
+.priority-rest-effects {border-radius:14px;background:#e6e8bd;padding:2px 9px}
+.priority-rest-card button {
+ display:block;
+ width:min(92%,310px);
+ margin:10px auto 0;
+ border:2px solid #67763c;
+ border-radius:999px;
+ background:#64723a;
+ color:#fff7db;
+ font:700 20px/1.2 WealthHand,serif;
+}
+.priority-rest-card:has([data-painted="rest-schedule"]) button:last-child {background:transparent;color:#244128}
+.priority-rest-card button:focus-visible {outline:3px solid #94783e;outline-offset:2px}
+.priority-rest-message:empty {display:none}
