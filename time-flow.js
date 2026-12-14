@@ -32,12 +32,34 @@ function markExplorationReturn(){if(!explorationStarted()||unfinishedCareerGroup
 }
 function openForcedTimeReturn(){if(!timeReturnPending())return false;
  const r=shiftRecord();if(r?.follow&&!r.follow.settled){openShiftFollow();return true;}
- townVisible=false;save();showEvent('本月探索结束','返回房屋结算','当前事件已完成，本月探索结束。',[['返回原因',(state.forcedTimeReturn.reasons||['强制事件耗尽自由时间']).join('；')],['待扣自由时间',state.forcedTimeReturn.debt+'h']],[['返回房屋，结算本月',()=>{
+ const {debt}=state.forcedTimeReturn;
+ const reasons=state.forcedTimeReturn.reasons||['强制事件耗尽自由时间'];
+ townVisible=false;save();showEvent('本月探索结束','返回房屋结算','当前事件已完成，本月探索结束。',[],[['返回房屋，结算本月',()=>{
  if(!timeReturnPending())return;
  const t=townState();if(!t.movement)t.movement={id:++t.rolls,to:t.position,die:0,month:state.month,resolved:false};
  t.movement.resolved=false;t.movement.payExpected=state.month+1;t.movement.returnReason='forced-time';
  clearModals();pending=false;state.turn={month:state.month,index:9,startCash:state.turn?.month===state.month?state.turn.startCash:state.cash};save();settleMonth();
- },true]]);globalThis.showRedrawnEventArt?.('返回房屋结算','return-home');$('eventClose').hidden=true;return true;}
+ },true]]);
+ if($('eventTitle').textContent==='返回房屋结算')renderForcedReturn(reasons,debt);
+ $('eventClose').hidden=true;return true;
+}
+
+function renderForcedReturn(reasons,debt){
+ const illustrations={
+  '能量低于20':'energy','压力达到80或以上':'stress','幸福度低于20':'happiness',
+  '本月自由时间已用完':'time','健康过低，治疗已安排':'health'
+ };
+ const artwork=reasons.length>1?'multiple':illustrations[reasons[0]]||'event';
+ const data=$('eventData');
+ data.innerHTML=`<section class="forced-return-content">
+  <img src="assets/forced-return/${artwork}.webp" width="450" height="280" alt="">
+  <dl>
+   <div><dt>返回原因</dt><dd>${reasons.map(reason=>'<span>'+batchEscape(reason)+'</span>').join('')}</dd></div>
+   <div><dt>待扣自由时间</dt><dd>${batchEscape(String(debt))}h</dd></div>
+  </dl>
+ </section>`;
+ data.style.display='block';
+}
 const timeFinishBefore=finish;finish=function(){markExplorationReturn();if(timeReturnPending()){clearModals();pending=false;openForcedTimeReturn();return;}return timeFinishBefore();};
 const timeRollBefore=rollTown;rollTown=function(){if(document.querySelector('.event-active'))return;if(markExplorationReturn()||timeReturnPending())return openForcedTimeReturn();const reasons=explorationReturnReasons();if(reasons.length){showEvent('暂时不能出门','先在房屋调整状态',reasons.join('；')+'。本次没有推进月份。',[],[['返回房屋',townHome,true]]);return;}const before=state.town?.rolls||0;const result=timeRollBefore();if((state.town?.rolls||0)>before){state.town.explorationMonth=state.month;save();}return result;};
 const timeResumeBefore=resumeTownMove;resumeTownMove=function(){if(timeReturnPending())return openForcedTimeReturn();return timeResumeBefore();};
