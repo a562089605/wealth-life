@@ -275,7 +275,7 @@
   if(reviewed&&!lots.length)list.textContent='暂无可卖出的持仓。';
   for (const lot of lots) {
    const choice = document.createElement('button');
-   choice.className = 'wl-choice-card etf-card';
+   choice.className = reviewed ? 'etf-reviewed-lot-choice' : 'wl-choice-card etf-card';
    const shares=lot.shares.toFixed(6)+' 份';
    const value=priceText(lot.value);
    choice.disabled=lot.value<.01;
