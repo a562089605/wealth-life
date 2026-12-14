@@ -306,3 +306,14 @@
  font:3.4cqw/1.15 system-ui,sans-serif;
  text-align:center;
 }
+
+#game > .card.event.finance-approved-tall:has(.etf-reviewed-ustotal-art) #eventMonth {
+ font:700 4.3cqw/1.1 system-ui,sans-serif;
+}
+#eventData:has(.etf-reviewed-ustotal-art) .etf-reviewed-trade-values dd {
+ font-family:system-ui,sans-serif;
+ font-variant-numeric:tabular-nums;
+}
+#eventData:has(.etf-reviewed-ustotal-art) .etf-reviewed-trade-input {
+ font-family:system-ui,sans-serif;
+}

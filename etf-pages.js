@@ -197,11 +197,11 @@
  }
 
  function renderReviewedTradeScene(data,item,mode){
-  if(item.id!=='us500')return renderTradeScene(data,item,mode);
+  if(item.id!=='us500'&&!(item.id==='ustotal'&&mode==='buy'))return renderTradeScene(data,item,mode);
   const buying=mode==='buy';
   data.closest('.event').classList.add('finance-original','finance-approved-tall');
-  data.insertAdjacentHTML('afterbegin','<img class="finance-original-art etf-reviewed-trade-art etf-reviewed-'+mode+'-art" src="assets/etf/us500-'+mode+'-reviewed.webp" width="1024" height="1536" alt="">'+
-   '<span class="sp500-reader-label">国内标普500 ETF。'+(buying?'确认后才会扣款。':'确认后才会卖出。')+'</span>');
+  data.insertAdjacentHTML('afterbegin','<img class="finance-original-art etf-reviewed-trade-art etf-reviewed-'+mode+'-art etf-reviewed-'+item.id+'-art" src="assets/etf/'+item.id+'-'+mode+'-reviewed.webp" width="1024" height="1536" alt="">'+
+   '<span class="sp500-reader-label">'+batchEscape(item.name)+'。'+(buying?'确认后才会扣款。':'确认后才会卖出。')+'</span>');
   data.querySelector('dl').className='etf-reviewed-trade-values';
   data.querySelector('.etf-buy-input').className='etf-reviewed-trade-input';
  }
