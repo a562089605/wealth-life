@@ -42,3 +42,36 @@ function applyPriorityRest(s){
  s.energy+=energy;
  monthlyRest().entries.push({energy,stress:0,health:0,happiness:0,hours:4});
 }
+
+function openMonthLeave(){
+ const owner=state,chosenSlot=slot,month=owner.month;
+ const scheduled=owner.monthLeave?.month===month+1,active=isMonthOnLeave(owner);
+ const hours=active?(owner.monthLeave.hours??scheduledCareerWeeklyHours(owner,month)*4):scheduledCareerWeeklyHours(owner,month+1)*4;
+ const title=active?'本月正在请假':scheduled?'已安排请假':'请假一个月';
+ const actions=scheduled||active?[]:[['确认请假',()=>{
+  if(state!==owner||slot!==chosenSlot||state.month!==month||state.monthLeave?.month>=month)return;
+  const previous=state.monthLeave;
+  state.monthLeave={month:month+1};
+  if(save()===false){
+   if(previous)state.monthLeave=previous;
+   else delete state.monthLeave;
+   const notice=$('eventData').querySelector('[role="status"]');
+   if(notice)notice.textContent='请假未保存，请重试。';
+   return;
+  }
+  openMonthLeave();
+ },true, hours<=0]];
+ actions.push(['返回房屋',openRoom,false]);
+ showEvent('请假安排',title,'',[],actions);
+ if($('eventTitle').textContent!==title)return;
+ const period=active?'本月':'下月';
+ $('eventData').innerHTML='<section class="month-leave-card">'+
+  '<p>'+(scheduled||active?period+'请假一个月。':'确认后，下月请假一个月。')+'</p>'+
+  '<dl><div><dt><span aria-hidden="true">▦</span> '+period+'自由时间</dt><dd>+'+batchEscape(String(hours))+' 小时</dd></div>'+
+  '<div><dt><span aria-hidden="true">＄</span> 工资与小费</dt><dd>$0.00</dd></div>'+
+  '<div><dt><span aria-hidden="true">▤</span> 学历学习</dt><dd>照常</dd></div></dl>'+
+  '<p>'+(scheduled||active?'可安排学习、兴趣爱好、休息或地图探索。':'自由时间由你安排，能量不自动恢复。')+'</p>'+
+  '<img src="assets/pages/month-leave/'+(scheduled||active?'scheduled':'confirm')+'.webp" alt="">'+
+  '<p class="month-leave-message" role="status">'+(hours<=0&&!scheduled&&!active?'下月没有可请假的工作时数。':'')+'</p></section>';
+ $('eventData').style.display='block';
+}

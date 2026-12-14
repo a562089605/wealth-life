@@ -20,7 +20,7 @@ const COFFEE_EVENTS={
 function coffeeSeason(calendarMonth){return calendarMonth===9?{key:'low',name:'淡季',tips:225,busy:.5,cut:2}:calendarMonth>=11?{key:'peak',name:'旺季',tips:450,busy:2,cut:.5}:{key:'normal',name:'普通月',tips:300,busy:1,cut:1}}
 function coffeeCalendar(cycle=state.month){return{year:Math.floor(cycle/12)+1,month:cycle%12+1}}
 function isCoffeeRole(job=state?.job){return job===COFFEE_ROLE||job==='Barista'||job==='咖啡师'}
-function coffeeWorking(){return !!state&&isCoffeeRole()&&!state.retired&&!state.unemployedMonths}
+function coffeeWorking(){return !!state&&isCoffeeRole()&&!isMonthOnLeave(state)&&!state.retired&&!state.unemployedMonths}
 function coffeeData(){state.coffee??={version:2,managerTrust:0,monthly:null};state.coffee.customerFavor??=0;state.coffee.version=2;return state.coffee}
 function coffeeRecord(){const x=state?.coffee?.monthly;return x?.cycle===state.month?x:null}
 // This is an absolute probability for personnel, not a weight in the seasonal pool.
@@ -31,20 +31,30 @@ function sampleCoffeeEvent(month,random=Math.random){const u=random();if(u<.20)r
 function ensureCoffeeMonth(){if(!coffeeWorking())return coffeeRecord();const c=coffeeData();if(c.monthly?.cycle===state.month)return c.monthly;const date=coffeeCalendar(),eventId=sampleCoffeeEvent(date.month);c.monthly={cycle:state.month,year:date.year,calendarMonth:date.month,eventId,status:eventId?'pending':'none',quoteContext:coffeeQuoteContext(date.month),quotes:null,extraWages:0,extraTips:0,workHoursDelta:0,choice:null};if(eventId)c.monthly.quotes=COFFEE_EVENTS[eventId].choices.map((x,i)=>coffeeQuote(eventId,i,c.monthly.quoteContext));save();return c.monthly}
 // Pure shared conversion. A temporary shift changes this month only, never base weekly hours.
 function careerTimeBudget(weeklyHours=40,workHoursDelta=0){return{weeklyHours,baseMonthlyWork:weeklyHours*4,monthlyWork:weeklyHours*4+workHoursDelta,baseFree:Math.max(0,260-weeklyHours*4),free:Math.max(0,260-weeklyHours*4-workHoursDelta),workHoursDelta}}
+function scheduledCareerWeeklyHours(s,cycle=s.month){
+ if(!s.job||s.retired||(s.unemployedMonths||0)>cycle-s.month)return 0;
+ if(['小学教师','资深小学教师','年级组长'].includes(s.job)){
+  const {month}=coffeeCalendar(cycle);
+  return month===6||month===7?0:month===12?24:40;
+ }
+ if(['值班主管 Shift Lead','Shift Lead','值班主管'].includes(s.job))return 40;
+ const hospitalId=window.HospitalCareers?.roleFor(s.job);
+ const fixedSchedule=hospitalId==='doctor'||hospitalId==='nurse';
+ const c=CAREERS.find(c=>c.name===(fixedSchedule?JOBS[hospitalId][0]:s.job));
+ if(isCoffeeRole(s.job))return COFFEE_CONFIG.weeklyHours;
+ return fixedSchedule?(window.HospitalCareers?.doctorWeeklyHours?.(s)??c.weeklyHours):(s.workHoursPerWeek??c?.weeklyHours??40);
+}
 function currentCareerTime(){
  if(!state?.job||state.retired||state.unemployedMonths)return careerTimeBudget(0);
- if(['小学教师','资深小学教师','年级组长'].includes(state.job)){
-  const {month}=coffeeCalendar();
-  const weeklyHours=month===6||month===7?0:month===12?24:40;
-  return careerTimeBudget(weeklyHours);
+ const weekly=scheduledCareerWeeklyHours(state),leave=isMonthOnLeave(state);
+ const time=careerTimeBudget(weekly,leave?0:coffeeRecord()?.workHoursDelta||0);
+ if(leave){
+  time.leaveHours=state.monthLeave.hours??time.baseMonthlyWork;
+  time.baseFree+=time.leaveHours;
+  time.free=time.baseFree;
+  time.weeklyHours=time.baseMonthlyWork=time.monthlyWork=0;
  }
- // Older doctor and nurse offers may still carry the former 40-hour default.
- const hospitalId=window.HospitalCareers?.roleFor(state.job);
- const fixedSchedule=hospitalId==='doctor'||hospitalId==='nurse';
- const c=CAREERS.find(c=>c.name===(fixedSchedule?JOBS[hospitalId][0]:state.job));
- const weekly=coffeeWorking()?COFFEE_CONFIG.weeklyHours:
-  (fixedSchedule?(window.HospitalCareers?.doctorWeeklyHours?.(state)??c.weeklyHours):(state.workHoursPerWeek??c?.weeklyHours??40));
- const time=careerTimeBudget(weekly,coffeeRecord()?.workHoursDelta||0);
+ if(['小学教师','资深小学教师','年级组长'].includes(state.job))return time;
  const hospital=window.HospitalCareers;
  const practiceHours=hospital?.doctorPracticeHours(state)??0;
  const coordinationBonus=hospital?.doctorSkillBenefitLevel(state,'coordination')??0;

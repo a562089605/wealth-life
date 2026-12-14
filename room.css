@@ -304,3 +304,47 @@
  box-shadow:inset 0 0 0 1px #ffefce;
  line-height:1.25;
 }
+
+#roomView .room-month-leave {
+ position:absolute;
+ z-index:2;
+ left:50%;
+ top:20%;
+ transform:translateX(-50%);
+ min-height:44px;
+ padding:4px 14px;
+ border:1px solid #899454;
+ border-radius:999px;
+ background:#faf1d7;
+ color:#294a32;
+ font:700 clamp(14px,4vw,20px)/1.2 WealthHand,serif;
+}
+#roomView .room-month-leave:focus-visible {outline:3px solid #23492d}
+#game > .event:has(.month-leave-card) {
+ background:#fff1d1 url("assets/finance/paper.webp") center !important;
+ border:3px double #b88d46;
+ border-radius:21px;
+}
+#game > .event:has(.month-leave-card) #eventTitle {
+ color:#294a32;
+ font-family:WealthHand,serif;
+ text-align:center;
+}
+.month-leave-card {text-align:center;color:#294a32}
+.month-leave-card p {margin:7px 0}
+.month-leave-card dl {margin:7px 0;display:grid;gap:5px}
+.month-leave-card dl div {
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:7px;
+ padding:6px 9px;
+ border:1px solid #b1b474;
+ border-radius:10px;
+ background:#ebedc7;
+}
+.month-leave-card dt {text-align:left}
+.month-leave-card dd {margin:0;font-weight:700;white-space:nowrap}
+.month-leave-card dt span {color:#677c3a}
+.month-leave-card img {display:block;width:100%;border-radius:12px}
+.month-leave-message:empty {display:none}

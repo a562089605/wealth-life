@@ -58,6 +58,12 @@
     stats.append(cell);
    }
    box.querySelector('.room-date').after(stats);
+   const monthLeave=document.createElement('button');
+   monthLeave.type='button';
+   monthLeave.className='room-month-leave';
+   monthLeave.dataset.room='month-leave';
+   monthLeave.textContent='请假一个月';
+   stats.after(monthLeave);
    el('game').append(box);
   }
   const apartment=state.housing==='rent1',studio=state.housing==='studio',shared=state.housing==='shared',family=state.housing==='family';
@@ -207,7 +213,7 @@
   state.roomLocation='overview';save();visible=false;syncRoom();clearModals();el('qAssets').click();
  }
  window.openFinanceAssets=()=>window.FinancePages.open(openWealth,true);
- const actions={work:()=>openWorkAdjustment(),study:learning,rest:()=>openExtraRest(),life:living,
+ const actions={'month-leave':openMonthLeave,work:()=>openWorkAdjustment(),study:learning,rest:()=>openExtraRest(),life:living,
   relations:()=>el('networkBtn').click(),finance:()=>window.FinancePages.open(openWealth),pets:()=>el('petBtn').click(),leave:leaveRoom,settle:confirmRoomSettlement,menu:()=>el('wlMenu').click()};
  document.addEventListener('click',e=>{
   const b=e.target.closest('[data-room]');if(!b||b.disabled||!visible||!activeGame())return;

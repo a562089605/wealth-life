@@ -12,6 +12,10 @@ const INSURANCE={health:['健康保险',220],life:['人寿保险',35],auto:['汽
 function inferDomain(job){if(/护士|护理/.test(job||''))return'nursing';if(/教师|年级组长|小学校长|小学副校长/.test(job||''))return'education';if(/机械工程/.test(job||''))return'engineering';if(/软件/.test(job||''))return'computing';if(/汽车技师/.test(job||''))return'automotive';if(/剪辑/.test(job||''))return'film';if(/设计/.test(job||''))return'design';if(/主厨|餐厅|备料厨工|吧台助理|调酒师/.test(job||''))return'hospitality';return'general'}
 function loanDebtName(l){return(l.type==='学生贷款'?'学生贷款':'银行贷款')+' · '+l.id}
 function livingBaseAmount(s=state){return Math.max(0,(s.baseLiving||0)-(s.livingBudgetVersion===1&&s.carOwned?150*(s.cpiIndex||100)/100:0))}
+function isMonthOnLeave(s=state){
+ return !!s&&s.monthLeave?.month===s.month;
+}
+
 function applySchoolEnergyDebt(s){
  const debt=s?.schoolCareer?.energyDebt;
  if(!debt||!Number.isFinite(s.energy))return 0;
@@ -101,11 +105,12 @@ calcMetrics=function(){
  const debtTotal=Object.values(s.debt||{}).reduce((n,v)=>n+v,0);
  const assetValue=(globalThis.CafeEquity?.assetValue(s)||0)+(s.cash||0)+(s.emergencyFund||0)+(typeof DreamGoals!=='undefined'?DreamGoals.balance(s):0)+(rr.k401Balance||0)+(rr.iraBalance||0)+(rr.brokerageBalance||0)+(s.carValue||0)+(s.homeEquity||0)+(s.homeMortgage||0)+(s.assets||[]).reduce((n,a)=>n+holdingValue(a),0);
  const recovery=typeof isRecoveryMonth==='function'&&isRecoveryMonth(s);
- const careerIncome=!recovery&&typeof coffeeMonthlyIncome==='function'?coffeeMonthlyIncome():null;
- const schoolSkillAllowance=recovery?0:(globalThis.SchoolCareer?.skillAllowance?.(s)||0);
- const schoolDoctorateAllowance=recovery?0:(globalThis.SchoolCareer?.doctorateAllowance?.(s)||0);
- const schoolTransferRaise=recovery?0:(globalThis.SchoolCareer?.transferRaise?.(s)||0);
- const regularSalary=recovery?0:careerIncome?careerIncome.total:(s.job&&!s.retired&&!s.unemployedMonths?roundCash(s.salary+schoolSkillAllowance+schoolDoctorateAllowance+schoolTransferRaise):0);
+ const offWork=recovery||isMonthOnLeave(s);
+ const careerIncome=!offWork&&typeof coffeeMonthlyIncome==='function'?coffeeMonthlyIncome():null;
+ const schoolSkillAllowance=offWork?0:(globalThis.SchoolCareer?.skillAllowance?.(s)||0);
+ const schoolDoctorateAllowance=offWork?0:(globalThis.SchoolCareer?.doctorateAllowance?.(s)||0);
+ const schoolTransferRaise=offWork?0:(globalThis.SchoolCareer?.transferRaise?.(s)||0);
+ const regularSalary=offWork?0:careerIncome?careerIncome.total:(s.job&&!s.retired&&!s.unemployedMonths?roundCash(s.salary+schoolSkillAllowance+schoolDoctorateAllowance+schoolTransferRaise):0);
  const audiobookIncome=globalThis.SharedInterestCards?.installmentDue(s)||0;
  const schoolAnnualBonus=regularSalary>0?(globalThis.SchoolCareer?.awardDue(s)||0):0;
  const salary=roundCash(regularSalary+schoolAnnualBonus),contrib=roundCash(salary*(rr.k401Rate||0)),tax=0;
@@ -242,10 +247,11 @@ function settleMonthUnsafe(){
   const p=settleLoan(s.ownerMortgage,s.homeMortgage);
   s.homeMortgage=p.balance;s.homeEquity=roundCash(value-p.balance);
  }else if(s.homeMortgage>0){const old=s.homeMortgage,p=settleLoan({apr:ec.rate,payment:s.housingCost,monthsLeft:360},old);s.homeMortgage=p.balance;s.homeEquity+=old-p.balance;}
- const schoolWorked=!recovery&&globalThis.SchoolCareer?.working(s);
- const teamworkLevel=recovery?0:window.HospitalCareers?.doctorSkillBenefitLevel(s,'teamwork')??0;
- if(!recovery&&s.job&&!s.retired&&!s.unemployedMonths){const d=inferDomain(s.job);s.domainExperience[d]=(s.domainExperience[d]||0)+1;s.workMonths=(s.workMonths??(s.experienceYears||0)*12)+1;s.experienceYears=Math.floor(s.workMonths/12);window.HospitalCareers?.recordWorkMonth(s)}
- if(!recovery&&s.burnoutMonths>0){s.burnoutMonths--;if(s.job&&!s.retired)s.salary=roundCash(s.salary*.995)}if(!recovery&&s.stress>90&&Math.random()<.12){s.burnoutMonths=3;s.energy=Math.max(0,s.energy-15);s.happiness=Math.max(0,s.happiness-8)}if(s.unemployedMonths>0)s.unemployedMonths--;if(s.romance)s.romance.months++;
+ const offWork=recovery||isMonthOnLeave(s);
+ const schoolWorked=!offWork&&globalThis.SchoolCareer?.working(s);
+ const teamworkLevel=offWork?0:window.HospitalCareers?.doctorSkillBenefitLevel(s,'teamwork')??0;
+ if(!offWork&&s.job&&!s.retired&&!s.unemployedMonths){const d=inferDomain(s.job);s.domainExperience[d]=(s.domainExperience[d]||0)+1;s.workMonths=(s.workMonths??(s.experienceYears||0)*12)+1;s.experienceYears=Math.floor(s.workMonths/12);window.HospitalCareers?.recordWorkMonth(s)}
+ if(!offWork&&s.burnoutMonths>0){s.burnoutMonths--;if(s.job&&!s.retired)s.salary=roundCash(s.salary*.995)}if(!offWork&&s.stress>90&&Math.random()<.12){s.burnoutMonths=3;s.energy=Math.max(0,s.energy-15);s.happiness=Math.max(0,s.happiness-8)}if(s.unemployedMonths>0)s.unemployedMonths--;if(s.romance)s.romance.months++;
  if(typeof RelationshipHomeRules!=='undefined')settlement.relationships=RelationshipHomeRules.settle(s,s.month);
  if(typeof PetHealth!=='undefined'){ensurePetCare(s);settlement.petHealth=PetHealth.settle(s,s.month);}
  globalThis.SchoolCareer?.closeMonth(s,settlement,schoolWorked);
@@ -274,10 +280,10 @@ function settleMonthUnsafe(){
  const allocateSlowLane=move?.payExpected===month&&move.allocateSlowLane===true;
  if(allocateSlowLane)delete move.allocateSlowLane;
  settlement.endCash=s.cash;
- if(month%12===0){s.age++;(s.people||[]).forEach(p=>p.age++);const g=goalStats();s.goalProgressHistory.push({year:month/12,age:s.age,pct:g.pct,current:g.current,target:g.target});s.yearStartNetWorth=calcMetrics().nw;s.yearStartCash=s.cash;if(!recovery&&s.job&&!s.retired&&!globalThis.SchoolCareer?.role(s.job)&&!(typeof coffeeSalaryRole==='function'&&coffeeSalaryRole(s.job))){const growth=s.experienceYears<=5?.035:s.experienceYears<=10?.025:.015;s.salary=roundCash(s.salary*(1+growth));s.annualSalary=roundCash(s.salary*12)}}
- if(!recovery&&!globalThis.SchoolCareer?.role(s.job)&&!window.HospitalCareers?.roleFor(s.job))applyCareerProgression();if(recoveryTreatment){completeTreatment(s,{id:recoveryTreatment.id,completedMonth:month-1,monthEffectsComplete:true});settlement.recoveryTreatmentId=recoveryTreatment.id;}if(typeof applyCoffeeSalaryForNextMonth==='function')applyCoffeeSalaryForNextMonth(settlement);if(typeof deliverAcceptedJob==='function')deliverAcceptedJob(s,settlement);
+ if(month%12===0){s.age++;(s.people||[]).forEach(p=>p.age++);const g=goalStats();s.goalProgressHistory.push({year:month/12,age:s.age,pct:g.pct,current:g.current,target:g.target});s.yearStartNetWorth=calcMetrics().nw;s.yearStartCash=s.cash;if(!offWork&&s.job&&!s.retired&&!globalThis.SchoolCareer?.role(s.job)&&!(typeof coffeeSalaryRole==='function'&&coffeeSalaryRole(s.job))){const growth=s.experienceYears<=5?.035:s.experienceYears<=10?.025:.015;s.salary=roundCash(s.salary*(1+growth));s.annualSalary=roundCash(s.salary*12)}}
+ if(!offWork&&!globalThis.SchoolCareer?.role(s.job)&&!window.HospitalCareers?.roleFor(s.job))applyCareerProgression();if(recoveryTreatment){completeTreatment(s,{id:recoveryTreatment.id,completedMonth:month-1,monthEffectsComplete:true});settlement.recoveryTreatmentId=recoveryTreatment.id;}if(typeof applyCoffeeSalaryForNextMonth==='function')applyCoffeeSalaryForNextMonth(settlement);if(typeof deliverAcceptedJob==='function')deliverAcceptedJob(s,settlement);
  globalThis.SchoolCareer?.reconcileAnnualAwards(s);
- s.turn={month:s.month,index:0,startCash:s.cash};if(typeof applyPriorityRest==='function')applyPriorityRest(s);if(typeof prepareSmallOpportunityMonth==='function')prepareSmallOpportunityMonth(s,settlement);if(save()===false)throw Error('Monthly settlement save failed');render();const showSettlementAudit=()=>{if(typeof showMonthlyAudit==='function')showMonthlyAudit(settlement);else showEvent('MONTH END','第 '+month+' 月结算完成','本月已结算。',[['当前现金',money(s.cash)]],[['继续',()=>{clearModals();monthlyEvent()},true]]);};const showAudit=()=>allocateSlowLane&&canAllocateSlowLane()?openSlowLaneAllocation(settlement,showSettlementAudit):showSettlementAudit();const showNext=()=>{if(!globalThis.CareerPages?.showReadySchoolPromotion(showAudit))showAudit();};const showReview=()=>{if(settlement.schoolReview&&globalThis.CareerPages?.schoolReviewResult)CareerPages.schoolReviewResult(settlement.schoolReview,showNext);else showNext();};const showResult=()=>typeof showSmallOpportunityNotices==='function'?showSmallOpportunityNotices(settlement,showReview):showReview();if(typeof showPetDeathNotice==='function'&&showPetDeathNotice(showResult))return;showResult();
+ s.turn={month:s.month,index:0,startCash:s.cash};if(isMonthOnLeave(s))s.monthLeave.hours=scheduledCareerWeeklyHours(s)*4;if(typeof applyPriorityRest==='function')applyPriorityRest(s);if(typeof prepareSmallOpportunityMonth==='function')prepareSmallOpportunityMonth(s,settlement);if(save()===false)throw Error('Monthly settlement save failed');render();const showSettlementAudit=()=>{if(typeof showMonthlyAudit==='function')showMonthlyAudit(settlement);else showEvent('MONTH END','第 '+month+' 月结算完成','本月已结算。',[['当前现金',money(s.cash)]],[['继续',()=>{clearModals();monthlyEvent()},true]]);};const showAudit=()=>allocateSlowLane&&canAllocateSlowLane()?openSlowLaneAllocation(settlement,showSettlementAudit):showSettlementAudit();const showNext=()=>{if(!globalThis.CareerPages?.showReadySchoolPromotion(showAudit))showAudit();};const showReview=()=>{if(settlement.schoolReview&&globalThis.CareerPages?.schoolReviewResult)CareerPages.schoolReviewResult(settlement.schoolReview,showNext);else showNext();};const showResult=()=>typeof showSmallOpportunityNotices==='function'?showSmallOpportunityNotices(settlement,showReview):showReview();if(typeof showPetDeathNotice==='function'&&showPetDeathNotice(showResult))return;showResult();
 }
 // Settlement owns its synchronous lock; a stale event flag cannot strand the month.
 let settlementInProgress=false;
