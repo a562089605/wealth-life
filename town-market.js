@@ -175,9 +175,10 @@ function showTownMarketSaleReceipt(dealId,deal,{quantity,unitPrice,proceeds,gain
  const rowTops={
   'steady-fund':[51.35,58.05,64.65,71.15,77.75],
   'river-stock':[52.45,59.2,65.75,72.05,78.35],
-  'river-fund':[55,61.2,67.35,73.45,79.75]
+  'river-fund':[53.75,60.2,66.45,72.7,79.05]
  }[dealId]??[53.2,60.1,66.4,72.6,78.55];
- const frame=reviewedFrame('reviewed/'+dealId+'-sale-receipt.webp',deal.name+' · 卖出成功');
+ const art=dealId==='river-fund'?'river-fund-sale-receipt-v2':dealId+'-sale-receipt';
+ const frame=reviewedFrame('reviewed/'+art+'.webp',deal.name+' · 卖出成功');
  frame.classList.add('reviewed-floating-card','town-market-floating');
  const values=[
   [bond?'卖出数量':'卖出'+deal.unit+'数',quantity+' '+deal.unit],
