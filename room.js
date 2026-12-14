@@ -31,7 +31,7 @@
   if(!active){if(box)box.hidden=true;return;}
   if(!box){
    box=document.createElement('section');box.id='roomView';box.setAttribute('aria-label','房屋：本月安排');
-   box.innerHTML='<div class="room-canvas"><img src="assets/confirmed-20261128/room-apartment.webp" width="853" height="1844" alt="温暖的手绘房间：人物坐在绿沙发阅读，柯基在地毯上休息。地毯上的三色柯基旁有宠物入口。"><div class="room-date"><strong id="roomCalendar"></strong><span id="roomHousingTitle">房屋 · 本月安排</span></div><button type="button" class="room-menu" data-room="menu" aria-label="打开游戏菜单">菜单</button><button type="button" class="room-hotspot room-work" data-room="work" aria-label="工作">工作</button><button type="button" class="room-hotspot room-study" data-room="study" aria-label="学习">学习</button><button type="button" class="room-hotspot room-rest" data-room="rest" aria-label="休息">休息</button><button type="button" class="room-hotspot room-life" data-room="life" aria-label="生活">生活</button><button type="button" class="room-hotspot room-relations" data-room="relations" aria-label="关系">关系</button><button type="button" class="room-hotspot room-finance" data-room="finance" aria-label="财务">财务</button><button type="button" class="room-hotspot room-pets" data-room="pets" aria-label="宠物">宠物</button><div class="room-month-actions"><button type="button" data-room="settle">结算本月</button><button type="button" data-room="leave">现在出门</button></div></div>';
+   box.innerHTML='<div class="room-canvas"><img src="assets/confirmed-20261128/room-apartment.webp" width="853" height="1844" alt="温暖的手绘房间：人物坐在绿沙发阅读，柯基在地毯上休息。地毯上的三色柯基旁有宠物入口。"><div class="room-date"><strong id="roomCalendar"></strong><span id="roomHousingTitle">房屋 · 本月安排</span></div><button type="button" class="room-menu" data-room="menu" aria-label="打开游戏菜单">菜单</button><button type="button" class="room-hotspot room-work" data-room="work" aria-label="工作">工作</button><button type="button" class="room-hotspot room-study" data-room="study" aria-label="学习">学习</button><button type="button" class="room-hotspot room-rest" data-room="rest" aria-label="休息">休息</button><button type="button" class="room-hotspot room-life" data-room="life" aria-label="生活">生活</button><button type="button" class="room-hotspot room-relations" data-room="relations" aria-label="关系">关系</button><button type="button" class="room-hotspot room-finance" data-room="finance" aria-label="财务">财务</button><button type="button" class="room-hotspot room-pets" data-room="pets" aria-label="宠物">宠物</button><div class="room-month-actions"><button type="button" data-room="month-leave">请假一个月</button><button type="button" data-room="settle">结算本月</button><button type="button" data-room="leave" aria-label="进入城镇">现在出门</button></div></div>';
    const stats=document.createElement('dl');
    stats.className='room-status';
    stats.setAttribute('aria-label','当前状态');
@@ -58,12 +58,6 @@
     stats.append(cell);
    }
    box.querySelector('.room-date').after(stats);
-   const monthLeave=document.createElement('button');
-   monthLeave.type='button';
-   monthLeave.className='room-month-leave';
-   monthLeave.dataset.room='month-leave';
-   monthLeave.textContent='请假一个月';
-   stats.after(monthLeave);
    el('game').append(box);
   }
   const apartment=state.housing==='rent1',studio=state.housing==='studio',shared=state.housing==='shared',family=state.housing==='family';

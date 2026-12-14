@@ -235,15 +235,19 @@
 .room-month-actions {
  position:absolute;
  inset:auto 0 0;
- aspect-ratio:853 / 151;
+ min-height:17.7cqw;
  display:grid;
- grid-template-columns:1fr .9fr;
- gap:3%;
- padding:3% 4%;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ align-items:center;
+ gap:2%;
+ padding:2% 3%;
  box-sizing:border-box;
- background:#fff0cc url("assets/confirmed-20261128/room-month-end.webp") center bottom / 100% auto no-repeat;
+ background:#fff0cc url("assets/finance/paper.webp") center;
 }
 #roomView .room-month-actions button {
+ display:grid;
+ place-items:center;
+ position:relative;
  margin:0;
  min-height:44px;
  min-width:0;
@@ -251,8 +255,37 @@
  border:0;
  border-radius:999px;
  background:transparent !important;
- color:transparent !important;
- box-shadow:none!important;
+ box-shadow:none;
+ color:transparent;
+ font-size:0;
+}
+#roomView .room-month-actions button::before {
+ content:"";
+ width:100%;
+ aspect-ratio:380/112;
+ border-radius:999px;
+ background:url("assets/confirmed-20261128/room-month-end.webp") center / 224.47% 1646.43% no-repeat;
+}
+#roomView .room-month-actions [data-room="settle"]::before {
+ background-size:218.72% 1646.43%;
+ background-position:7.56% 98.01%;
+}
+#roomView .room-month-actions [data-room="leave"]::before {
+ background-position:94.3% 98.01%;
+}
+#roomView .room-month-actions [data-room="month-leave"] {
+ color:#21482c;
+ font:700 clamp(13px,4.2cqw,19px)/1.2 system-ui,sans-serif;
+ white-space:nowrap;
+ isolation:isolate;
+}
+#roomView .room-month-actions [data-room="month-leave"]::before {
+ position:absolute;
+ z-index:-1;
+ box-sizing:border-box;
+ border:1px solid #a97929;
+ background:linear-gradient(105deg,#ffe481,#f9d442);
+ box-shadow:inset 0 0 0 1px #d9a438;
 }
 #roomView .room-month-actions button:focus-visible { outline:3px solid #23492d; }
 .room-settle-button {
@@ -305,21 +338,6 @@
  line-height:1.25;
 }
 
-#roomView .room-month-leave {
- position:absolute;
- z-index:2;
- left:50%;
- top:20%;
- transform:translateX(-50%);
- min-height:44px;
- padding:4px 14px;
- border:1px solid #899454;
- border-radius:999px;
- background:#faf1d7;
- color:#294a32;
- font:700 clamp(14px,4vw,20px)/1.2 WealthHand,serif;
-}
-#roomView .room-month-leave:focus-visible {outline:3px solid #23492d}
 #game > .event:has(.month-leave-card) {
  background:#fff1d1 url("assets/finance/paper.webp") center !important;
  border:3px double #b88d46;
