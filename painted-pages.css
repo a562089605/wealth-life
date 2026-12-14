@@ -265,26 +265,36 @@ body.painted-screen #game > #paintedView.painted-room-backdrop:not([hidden]) {
 .housing-flow button {cursor:pointer}
 .housing-flow .housing-primary {background:#f8d478;border-color:#9c7632}
 .housing-flow .housing-paid {min-height:0;background:#dfe8c0}
-.housing-alternatives {display:grid;gap:8px}
-.housing-alternatives button {
- display:grid;grid-template-columns:35% 1fr auto;gap:10px;align-items:center;
- border-radius:15px;padding:5px 10px 5px 5px;text-align:left;
+/* Slices of the approved card keep its artwork intact while the selectable rows vary by save. */
+.housing-change-card {
+ --housing-change-art:url("assets/pages/housing-change-approved-20261214.webp");
+ width:min(100%,calc(100dvh / 2),460px);flex:none;margin:auto;
+ container-type:inline-size;background:#fcf4df;
 }
-.housing-change-flow {border:1px solid #be9e60}
-.housing-change-flow h1 {margin:4px 0 7px}
-.housing-change-flow .housing-alternatives button {
- grid-template-columns:42% minmax(0,1fr) auto;
- border-color:#c0a779;background:#fff6df;
+.housing-change-card > :is(h1,button) {
+ display:block;position:relative;width:100%;margin:0;padding:0;border:0;border-radius:0;
+ background:var(--housing-change-art) center var(--slice-position,0%) / 100% auto no-repeat;
+ box-shadow:none;
 }
-.housing-change-flow .housing-alternatives .housing-thumbnail {
- display:block;aspect-ratio:1.57;
- /* Frame only the room illustration from the approved current-housing card. */
- background-size:115% auto;background-position:center 35.75%;
+.housing-change-heading {aspect-ratio:887 / 402}
+.housing-change-heading span {position:absolute;clip-path:inset(50%);white-space:nowrap}
+.housing-change-card > .housing-change-row {aspect-ratio:887 / 335;cursor:pointer}
+.housing-change-shared,.housing-change-family {--slice-position:27.94%}
+.housing-change-studio {--slice-position:51.22%}
+.housing-change-rent1 {--slice-position:74.50%}
+.housing-change-card > .housing-change-owner {aspect-ratio:887 / 176;--slice-position:88.36%;cursor:pointer}
+.housing-change-card > .housing-change-back {aspect-ratio:887 / 184;--slice-position:100%;cursor:pointer}
+.housing-change-family-art,.housing-change-family strong,.housing-change-owner span {position:absolute}
+.housing-change-family-art {
+ left:5.5%;top:8.6%;width:50%;height:84%;border-radius:9%;
+ background:url("assets/pages/current-housing-20261213/family.webp") center 35.75% / 115% auto no-repeat #fdf5e1;
 }
-.housing-change-flow .housing-alternatives button > span:last-child {
- display:grid;place-items:center;width:1.65em;aspect-ratio:1;
- border:1px solid #be9448;border-radius:50%;background:#f8d478;
+.housing-change-family strong,.housing-change-owner span {
+ display:grid;place-items:center;color:#12432d;background:#fdf5e1;font:800 5.3cqw/1.15 system-ui;
 }
+.housing-change-family strong {left:58%;right:8%;top:22%;height:25%;justify-items:start}
+.housing-change-owner span {left:26%;right:26%;top:43%;height:39%}
+.housing-change-card button:focus-visible {outline:3px solid #315f45;outline-offset:-5px}
 
 .painted-screen #paintedView:has(.shared-reservation-page):not([hidden]) {
  align-items: flex-start;

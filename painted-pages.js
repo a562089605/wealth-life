@@ -94,15 +94,20 @@
    button('housing-list','更换住房','left:14%;width:72%;top:77.4%;height:7.4%')+
    button('life','返回生活','left:14%;width:72%;top:86.5%;height:7.4%')+'</article>';
  }
- function housingPanel(list){
+ function housingChangeCard(){
+  const kind=state.housing;
+  const options=Object.entries(housingTitles).filter(([key])=>key!==kind);
+  const ownerLabel=state.pendingHomePurchase?'查看自住房入住预约':'查看自住房';
+  return '<article class="housing-change-card"><h1 class="housing-change-heading"><span>更换住房</span></h1>'+
+   options.map(([key,name])=>'<button type="button" class="housing-change-row housing-change-'+key+'" data-painted="housing-'+key+'" aria-label="查看'+esc(name)+'详情">'+
+    (key==='family'?'<span class="housing-change-family-art" aria-hidden="true"></span><strong aria-hidden="true">'+esc(name)+'</strong>':'')+'</button>').join('')+
+   (window.OwnerHousing&&kind!=='own'?'<button type="button" class="housing-change-owner" data-painted="owner-home" aria-label="'+ownerLabel+'">'+
+    (state.pendingHomePurchase?'<span>'+ownerLabel+'</span>':'')+'</button>':'')+
+   '<button type="button" class="housing-change-back" data-painted="current-home" aria-label="返回当前住房"></button></article>';
+ }
+ function housingPanel(){
   const kind=state.housing, q=rentQuote=livingBillQuote();
   const action=(id,label,cls='')=>'<button type="button" class="'+cls+'" data-painted="'+id+'">'+esc(label)+'</button>';
-  if(list){
-   const options=Object.entries(housingTitles).filter(([key])=>key!==kind);
-   return '<h1>更换住房</h1><div class="housing-alternatives">'+options.map(([key,name])=>
-    '<button type="button" data-painted="housing-'+key+'"><span class="housing-thumbnail" style="background-image:url('+currentHousingArt(key)+')"></span><strong>'+esc(name)+'</strong><span aria-hidden="true">›</span></button>'
-   ).join('')+'</div>'+(window.OwnerHousing&&kind!=='own'?action('owner-home',state.pendingHomePurchase?'查看自住房入住预约':'查看自住房'):'')+action('current-home','返回当前住房');
-  }
   const expense=kind==='family'?'家用':kind==='own'?'房贷':'房租';
   const art=kind==='family'?'assets/pages/family-current-redraw.webp':housingArt(kind);
   const monthly='<div class="housing-monthly"><span>本月'+expense+'</span><strong>'+esc(money(state.housingCost||0))+'</strong></div>';
@@ -143,7 +148,8 @@
    const hasCard=page==='current'&&Object.hasOwn(currentHousingSamples,state.housing);
    if(hasCard){box.innerHTML=currentHousingCard(state.housing);box.classList.toggle('painted-funded-scroll',!!rentFunding);return;}
    rentFunding=null;
-   box.innerHTML='<div class="housing-flow'+(page==='housing'?' housing-change-flow':'')+(page==='current'&&state.housing==='family'?' housing-family-current':'')+'">'+housingPanel(page==='housing')+'</div>';
+   if(page==='housing'){box.innerHTML=housingChangeCard();box.classList.add('painted-funded-scroll');return;}
+   box.innerHTML='<div class="housing-flow">'+housingPanel()+'</div>';
    return;
   }
   const current=state.housing===detailKey;
