@@ -326,11 +326,22 @@
      return;
     }
     const detail=()=>showDetail(item,backToList);
-    showEvent('ETF卖出','卖出成功','已记入持仓和收支账单。',[
+    const receipt=[
      ['卖出份额',soldShares.toFixed(6)+' 份'],['实际到账',priceText(amount)],
      ['该笔剩余市值',priceText(maximum-amount)]
-    ],[['返回详情',detail,true]]);
-    if($('eventTitle').textContent==='卖出成功')window.modalReturn=detail;
+    ];
+    showEvent('ETF卖出','卖出成功','已记入持仓和收支账单。',receipt,[['返回详情',detail,true]]);
+    if($('eventTitle').textContent!=='卖出成功')return;
+    window.modalReturn=detail;
+    if(item.id==='us500'){
+     const receiptData=$('eventData');
+     receiptData.closest('.event').classList.add('finance-original','finance-approved-tall');
+     receiptData.innerHTML='<img class="finance-original-art etf-reviewed-receipt-art" src="assets/etf/us500-sell-receipt-reviewed.webp" width="1024" height="1536" alt="">'+
+      '<span class="sp500-reader-label">国内标普500 ETF。已记入持仓和收支账单。</span>'+
+      '<dl class="etf-reviewed-receipt-values">'+receipt.map(([label,value])=>
+       '<div><dt class="sp500-reader-label">'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>';
+     receiptData.style.display='block';
+    }
    },true,true],
    ['返回持仓',back,false]
   ]);

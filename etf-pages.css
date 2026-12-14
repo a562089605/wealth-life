@@ -86,7 +86,7 @@
  background:transparent !important;
 }
 
-#game > .card.event.finance-approved-tall:has(.etf-reviewed-sell-art) #eventMonth {
+#game > .card.event.finance-approved-tall:has(:is(.etf-reviewed-sell-art,.etf-reviewed-receipt-art)) #eventMonth {
  inset:17.6% 24% auto;
  width:auto;
  height:3%;
@@ -187,4 +187,31 @@
  outline:2px solid #56672e;
  border-radius:2cqw;
  outline-offset:1.7cqw;
+}
+
+#game > .card.event.finance-approved-tall:has(.etf-reviewed-receipt-art) #eventMonth {
+ top:20.9%;
+}
+#eventData .etf-reviewed-receipt-values {
+ margin:0;
+}
+#eventData .etf-reviewed-receipt-values dd {
+ position:absolute;
+ left:47%;
+ right:7.5%;
+ margin:0;
+ transform:translateY(-50%);
+ color:#203a17;
+ font:700 5.8cqw/1 Georgia,serif;
+ text-align:right;
+ white-space:nowrap;
+}
+.etf-reviewed-receipt-values > div:nth-child(1) dd { top:57%; }
+.etf-reviewed-receipt-values > div:nth-child(2) dd { top:64.1%; }
+.etf-reviewed-receipt-values > div:nth-child(3) dd { top:71.1%; }
+#game > .card.event.finance-approved-tall:has(.etf-reviewed-receipt-art) #actions > button {
+ inset:83.8% auto auto 8.5%;
+ width:83%;
+ height:10.5%;
+ color:transparent !important;
 }
