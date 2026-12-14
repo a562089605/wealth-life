@@ -1,0 +1,85 @@
+.pet-pages-overlay .pet-paper.pet-policy-original {
+ position:relative;
+ display:block;
+ width:min(100%,430px);
+ padding:0;
+ border:0;
+ border-radius:0;
+ box-shadow:none;
+ background:none;
+}
+.pet-policy-approved-frame {display:none}
+.pet-policy-original > .pet-policy-approved-frame {
+ display:block;
+ width:100%;
+ height:auto;
+}
+.pet-policy-original > :not(.pet-policy-approved-frame):not(button) {
+ position:absolute;
+ inset:0 auto auto 0;
+ width:1px;
+ height:1px;
+ overflow:hidden;
+ clip-path:inset(50%);
+ margin:0;
+ padding:0;
+}
+.pet-policy-original.pet-policy-custom-date > .pet-policy-date,
+.pet-policy-original.pet-policy-custom-name > .pet-policy-name {
+ inset:auto;
+ left:50%;
+ transform:translateX(-50%);
+ clip-path:none;
+ width:max-content;
+ max-width:84%;
+ height:auto;
+ padding:0 7px;
+ line-height:1.15;
+ white-space:normal;
+ text-align:center;
+ z-index:1;
+}
+.pet-policy-original.pet-policy-custom-date > .pet-policy-date {
+ top:var(--policy-date);
+ font-size:clamp(12px,3.8vw,18px);
+ background:#f4e9bb;
+}
+.pet-policy-original.pet-policy-custom-name > .pet-policy-name {
+ top:var(--policy-name);
+ font-size:clamp(15px,4.8vw,21px);
+}
+.pet-policy-original > button.pet-solid-button {
+ position:absolute;
+ left:8%;
+ width:84%;
+ min-height:0;
+ margin:0;
+ padding:0;
+ background:transparent;
+ border:0;
+ color:transparent;
+ box-shadow:none;
+}
+.pet-policy-original > button.pet-policy-action {top:var(--policy-primary);height:var(--policy-primary-height)}
+.pet-policy-original > button.pet-policy-back {top:var(--policy-back);height:var(--policy-back-height)}
+.pet-policy-original > button.pet-policy-arrow {left:2%;top:0;width:14%;height:8%}
+.pet-policy-original > button:focus-visible {outline:2px solid #315130;outline-offset:2px}
+.pet-policy-original.pet-policy-custom-date > .pet-policy-stop-date {
+ inset:64.9% auto auto 50%;
+ transform:translateX(-50%);
+ width:86%;
+ height:6.2%;
+ clip-path:none;
+ padding:0 2px;
+ background:#fff0c8;
+ display:grid;
+ place-items:center;
+ font-size:clamp(12px,3.8vw,18px);
+ line-height:1.3;
+ white-space:normal;
+ text-align:center;
+ z-index:1;
+}
+.pet-policy-original.pet-policy-custom-date > .pet-policy-date,
+.pet-policy-original.pet-policy-custom-name > .pet-policy-name {min-width:40%}
+.pet-policy-redraw.pet-policy-stop > .pet-policy-stop-date {margin:6px 0}
