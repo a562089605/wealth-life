@@ -903,3 +903,12 @@
 #game > .card.event:has(.blend-buy-receipt-reviewed) #actions > button:first-child { left:5.9%; }
 #game > .card.event:has(.blend-buy-receipt-reviewed) #actions > button:last-child { left:51.7%; }
 #game #eventData .blend-buy-receipt-reviewed .nova-reduce-receipt-value { height:3.85%; }
+
+.blend-all-receipt-reviewed .blend-buy-receipt-date { right:13%; }
+.blend-all-receipt-reviewed .stock-receipt-chart {
+ inset:48.25% 4.4% auto;
+ height:9.2%;
+}
+#game > .card.event:has(.blend-all-receipt-reviewed) #actions > button { width:44%; }
+#game > .card.event:has(.blend-all-receipt-reviewed) #actions > button:first-child { left:4.4%; }
+#game > .card.event:has(.blend-all-receipt-reviewed) #actions > button:last-child { left:51.4%; }

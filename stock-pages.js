@@ -621,10 +621,15 @@
    ['本次成交金额',priceText(amount)],['成交后现金',priceText(state.cash)],
    ['持仓市值',priceText(holding.value)],['浮动盈亏',priceText(holding.profit)]
   ],[['查看持仓',viewHoldings,true],['返回基金品种',market,false]],market,item,false);
-  if(!data)return;
+  if(data)illustrateBlendReceipt(data,item,false);
+ }
+
+ function illustrateBlendReceipt(data,item,sold){
   const frame=document.createElement('div');
   frame.className='blend-buy-receipt-reviewed';
-  frame.innerHTML='<img class="finance-original-art" width="1024" height="1536" alt="平衡型基金 · 已记入收支账单" src="assets/finance/fund-approved/blend-buy-receipt-reviewed.webp">';
+  if(sold)frame.classList.add('blend-all-receipt-reviewed');
+  const art=sold?'blend-all-receipt-reviewed.webp':'blend-buy-receipt-reviewed.webp';
+  frame.innerHTML=`<img class="finance-original-art" width="1024" height="1536" alt="平衡型基金 · 已记入收支账单" src="assets/finance/fund-approved/${art}">`;
   const date=document.createElement('span');
   date.className='blend-buy-receipt-date';
   date.textContent=$('eventMonth').textContent;
@@ -632,8 +637,9 @@
   frame.append(date);
   frame.insertAdjacentHTML('beforeend',receiptChart(item));
   frame.querySelector('svg').setAttribute('viewBox','0 0 460 140');
-  const examples=['$100.00','2 份','$200.00','$9,800.00','$200.00','$0.00'];
-  const rowTops=[59.1,63.55,68,72.45,76.95,81.45];
+  const examples=sold?['$100.00','5.05 份','$505.00','$9,695.00','0 份','$0.00']:
+   ['$100.00','2 份','$200.00','$9,800.00','$200.00','$0.00'];
+  const rowTops=sold?[58,62.5,67,71.5,76.1,80.7]:[59.1,63.55,68,72.45,76.95,81.45];
   data.querySelectorAll(':scope > .stat').forEach((row,index)=>{
    row.classList.add('nova-reduce-receipt-value');
    row.style.top=rowTops[index]+'%';
@@ -660,7 +666,8 @@
    ['实际到账',priceText(amount)],['成交后现金',priceText(state.cash)],
    ['剩余持有',sharesText(p.shares)],['实现盈亏',priceText(roundCash(amount-cost))]
   ],[[item.kind==='基金'?'管理基金持仓':'管理投资持仓',holdings,true],['返回'+item.kind+'品种',market,false]],holdings,item,true);
-  if(result&&item.id==='nova')illustrateNovaSale(result,mode);
+  if(result&&item.id==='blend'&&mode==='all')illustrateBlendReceipt(result,item,true);
+  else if(result&&item.id==='nova')illustrateNovaSale(result,mode);
   else if(item.kind==='基金'&&mode==='sell'&&result)illustrateStockReceipt(result,item,mode);
   else result?.querySelector('.stock-header')?.classList.add('stock-receipt');
  }
