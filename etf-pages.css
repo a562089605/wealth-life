@@ -247,3 +247,62 @@
  color:transparent !important;
 }
 #game > .card.event.finance-approved-tall:has(.etf-reviewed-etf-summary-art) #actions > button:last-child { left:50.6%; }
+
+#game > .card.event.finance-approved-tall:has(.etf-reviewed-settings-art) #eventMonth,
+#eventData:has(.etf-reviewed-settings-art) .etf-settings-dollar { display:none; }
+#game #eventData:has(.etf-reviewed-settings-art) #batchAutoAmount {
+ position:absolute;
+ inset:45.1% auto auto 55.8%;
+ width:36%;
+ height:4.7%;
+ box-sizing:border-box;
+ min-height:0;
+ margin:0;
+ padding:0;
+ background:none;
+ border:0;
+ box-shadow:none;
+ color:#203a17;
+ font:700 4.8cqw/1 system-ui,sans-serif;
+}
+#game #eventData:has(.etf-reviewed-settings-art) .etf-settings-choice {
+ inset:71.35% auto auto 5.9%;
+ width:43.2%;
+ height:6.55%;
+ box-sizing:border-box;
+ border:0;
+ margin:0;
+ padding:0 0 0 3cqw;
+ border-radius:2cqw;
+ background:none;
+ box-shadow:none;
+}
+#game #eventData:has(.etf-reviewed-settings-art) .etf-settings-choice + .etf-settings-choice { left:51.7%; }
+#game #eventData:has(.etf-reviewed-settings-art) .etf-settings-choice:has(input:checked) {
+ background:#91b13d24;
+}
+#game #eventData:has(.etf-reviewed-settings-art) .etf-settings-choice input {
+ width:5cqw;
+ height:5cqw;
+ min-height:0;
+ margin:0;
+ accent-color:#426827;
+}
+#game > .card.event.finance-approved-tall:has(.etf-reviewed-settings-art) #actions > button {
+ inset:86.4% auto auto 4.6%;
+ width:44.6%;
+ height:9.1%;
+ color:transparent !important;
+}
+#game > .card.event.finance-approved-tall:has(.etf-reviewed-settings-art) #actions > button:last-child { left:50.5%; }
+#game > .card.event.finance-approved-tall:has(.etf-reviewed-settings-art) #eventDesc:not(:empty) {
+ display:block;
+ position:absolute;
+ z-index:1;
+ inset:84.5% 10% auto;
+ margin:0;
+ background:#fff0d4;
+ color:#762d1d;
+ font:3.4cqw/1.15 system-ui,sans-serif;
+ text-align:center;
+}
