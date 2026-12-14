@@ -171,21 +171,23 @@ function showLibraryBondReceipt(deal,quantity,paid,maturity){
 function showTownMarketSaleReceipt(dealId,deal,{quantity,unitPrice,proceeds,gain,remaining}){
  showEvent('地图专用','卖出成功','',[],[['继续',finish,true]]);
  const data=$('eventData');
- const stock=dealId==='valley-stock';
+ const bond=dealId==='library-bond';
+ const fund=dealId==='steady-fund';
+ const rowTops=fund?[51.35,58.05,64.65,71.15,77.75]:[53.2,60.1,66.4,72.6,78.55];
  const frame=reviewedFrame('reviewed/'+dealId+'-sale-receipt.webp',deal.name+' · 卖出成功');
  frame.classList.add('reviewed-floating-card','town-market-floating');
  const values=[
-  [stock?'卖出股数':'卖出数量',quantity+' '+deal.unit],
-  [stock?'每股成交价':'每张成交价',priceText(unitPrice)],
+  [bond?'卖出数量':'卖出'+deal.unit+'数',quantity+' '+deal.unit],
+  ['每'+deal.unit+'成交价',priceText(unitPrice)],
   ['实际到账',priceText(proceeds)],
-  [stock?'本次盈亏':'价差盈亏',(gain>0?'+':'')+priceText(gain)],
+  [bond?'价差盈亏':'本次盈亏',(gain>0?'+':'')+priceText(gain)],
   ['剩余持有',remaining+' '+deal.unit]
  ];
  for(const [index,[label,value]] of values.entries()){
-  const field=reviewedValue(frame,value,stock?[46.8,[53.2,60.1,66.4,72.6,78.55][index],48.2,6.2]:[48.4,52.85+index*5.82,45.8,5.82]);
+  const field=reviewedValue(frame,value,bond?[48.4,52.85+index*5.82,45.8,5.82]:[46.8,rowTops[index],48.2,fund?6.6:6.2]);
   field.setAttribute('aria-label',label+' '+value);
  }
- placeReviewedAction(frame,$('actions').querySelector('button'),stock?[21,87.5,57.5,9.1]:[21,87.1,57,9.1]);
+ placeReviewedAction(frame,$('actions').querySelector('button'),bond?[21,87.1,57,9.1]:[21,87.5,57.5,9.1]);
  data.replaceChildren(frame);
  data.style.display='block';
 }
@@ -260,7 +262,7 @@ function openTownMarketTrade(move,dealId,quote=null){
    showTownMarketPurchaseReceipt(dealId,deal,quantity,cashPrice,amount());
    return;
   }
-  if(acceptTrade&&selling&&(dealId==='library-bond'||dealId==='valley-stock')){
+  if(acceptTrade&&selling&&['library-bond','valley-stock','steady-fund'].includes(dealId)){
    showTownMarketSaleReceipt(dealId,deal,{
     quantity,unitPrice:cashPrice,proceeds:amount(),gain:profit(),remaining:holding.quantity
    });
