@@ -514,3 +514,48 @@ body:has(#home:not(.hidden) #newGame:not(.hidden) #coffeeIntro) .wl-home-brand{d
 #wlDrawer:not(.wl-room-drawer) #wlRoomProgress,
 .wl-room-drawer .wl-menu-items > :not(#wlRoomProgress):not(#wlSaveExit),
 .wl-room-drawer .wl-drawer-panel > p:first-of-type { display:none !important; }
+
+/* Float the illustrated deck stacks above the existing town board. */
+body.town-map #game > .event.event-active[data-town-opportunity]:has(.town-opportunity-picker) {
+ width:min(410px, calc(100% - 44px));
+ max-height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 40px) !important;
+ padding:18px clamp(12px,4vw,20px) 15px !important;
+ border:1px solid #ad9057 !important;
+ border-radius:22px !important;
+ box-shadow:inset 0 0 0 3px #fff5d8,0 10px 22px #30251555;
+}
+body.town-map #game > .event[data-town-opportunity]:has(.town-opportunity-picker) #eventTitle {
+ font-size:clamp(22px,7vw,35px);
+}
+body.town-map .town-opportunity-picker .town-opportunity-art {
+ display:none;
+}
+body.town-map .town-opportunity-picker p {
+ margin:6px 0 7px;
+}
+body.town-map #game > .event[data-town-opportunity]:has(.town-opportunity-picker) > #actions {
+ gap:14px 11px;
+ padding:2px 4px 5px;
+}
+body.town-map #game > .event[data-town-opportunity]:has(.town-opportunity-picker) #actions > .town-deck-choice {
+ padding:9px 4px 10px;
+ border-color:#ad9057;
+ background:linear-gradient(155deg,#fff7de,#f5e8c1) !important;
+ box-shadow:inset 0 0 0 2px #fff8e7,1px 3px #f8e8c0,1px 4px #b69b60,2px 6px #f4dfac,2px 7px #af945c,2px 9px 4px #89673736;
+}
+body.town-map #game > .event[data-town-opportunity]:has(.town-opportunity-picker) #actions > .town-deck-choice:is(:hover,:focus-visible) {
+ background:linear-gradient(155deg,#f6f3da,#e8ecc9) !important;
+}
+body.town-map #game > .event[data-town-opportunity]:has(.town-opportunity-picker) .town-deck-choice img {
+ height:clamp(60px,20vw,92px);
+}
+body.town-map #game > .event[data-town-opportunity]:has(.town-opportunity-picker) .town-deck-choice strong {
+ background:transparent;
+ font-size:clamp(20px,6vw,28px);
+}
+body.town-map #game > .event[data-town-opportunity]:has(.town-opportunity-picker) .town-deck-choice small {
+ padding:2px 5px;
+ border-radius:9px;
+ background:#e6e9c6;
+ color:#405039;
+}
