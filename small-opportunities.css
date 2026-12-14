@@ -337,7 +337,7 @@ body.town-map.event-open #game:has(> .card.event-active[data-town-opportunity] #
 .town-market-floating:has(> img[src$="/valley-stock-buy.webp"]):not(.reviewed-image-unavailable) {
  clip-path: inset(.83% 1.25% .75% round 6.1% / 4.5%);
 }
-.town-market-floating:has(> img:is([src$="/valley-stock-buyer.webp"], [src$="/river-stock-buyer.webp"])):not(.reviewed-image-unavailable) {
+.town-market-floating:has(> img:is([src$="/valley-stock-buyer.webp"], [src$="/river-stock-buyer.webp"], [src$="/river-fund-buyer.webp"])):not(.reviewed-image-unavailable) {
  clip-path: inset(.7% 1.3% 1% round 6.1% / 4.5%);
 }
 .town-market-floating:has(> img:is([src$="/steady-fund-buy.webp"], [src$="/river-fund-buy.webp"])):not(.reviewed-image-unavailable) {
@@ -391,7 +391,7 @@ body.town-map.event-open #game:has(> .card.event-active[data-town-opportunity] #
  height: 6cqw;
 }
 
-#game #eventData .town-market-floating:has(> img[src$="/steady-fund-buyer.webp"]) .reviewed-opportunity-value .town-market-quantity button {
+#game #eventData .town-market-floating:has(> img:is([src$="/steady-fund-buyer.webp"], [src$="/river-fund-buyer.webp"])) .reviewed-opportunity-value .town-market-quantity button {
  flex-basis: 5.6cqw;
  width: 5.6cqw;
  height: 5.6cqw;
