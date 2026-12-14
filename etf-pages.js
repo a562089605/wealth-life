@@ -311,6 +311,12 @@
   const list=$('etfSellLots');
   list.classList.toggle('etf-reviewed-lot-list',reviewed);
   if(reviewed&&lots.length!==1)list.classList.add('etf-reviewed-lot-list-multiple');
+  if(totalMarket&&lots.length>2){
+   list.tabIndex=0;
+   list.setAttribute('role','region');
+   list.setAttribute('aria-describedby','etfSellLotsScrollHint');
+   list.insertAdjacentHTML('afterend','<p id="etfSellLotsScrollHint" class="etf-lot-scroll-hint">↓ 向下滑动查看更多持仓</p>');
+  }
   if(reviewed&&!lots.length)list.textContent='暂无可卖出的持仓。';
   for (const lot of lots) {
    const choice = document.createElement('button');

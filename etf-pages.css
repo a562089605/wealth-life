@@ -387,8 +387,36 @@
  inset:71% 3.2% 17%;
 }
 #game .etf-reviewed-lot-card-total-market .etf-reviewed-lot-list-multiple {
- bottom:14%;
- grid-auto-rows:10cqw;
+ --etf-lot-row-height:10.3cqw;
+ bottom:auto;
+ height:calc(2 * var(--etf-lot-row-height) + 1cqw);
+ gap:1cqw;
+ grid-auto-rows:var(--etf-lot-row-height);
+ overscroll-behavior-y:contain;
+ touch-action:pan-y;
+ scroll-snap-type:y mandatory;
+ scrollbar-color:#ae842e #fff0d2;
+}
+#game .etf-reviewed-lot-card-total-market .etf-reviewed-lot-list-multiple:not(:has(> button:nth-child(3))) {
+ overflow-y:hidden;
+}
+#game #eventData .etf-reviewed-lot-card-total-market .etf-reviewed-lot-list-multiple .etf-reviewed-lot-choice {
+ min-height:0 !important;
+ height:100%;
+ scroll-snap-align:start;
+}
+#game #eventData .etf-lot-scroll-hint {
+ position:absolute;
+ inset:69% 6% auto;
+ margin:0;
+ color:#4a551f;
+ font:700 2.65cqw/1 system-ui,sans-serif;
+ text-align:center;
+ pointer-events:none;
+}
+#game .etf-reviewed-lot-card-total-market .etf-reviewed-lot-list:focus-visible {
+ outline:2px solid #56672e;
+ outline-offset:1px;
 }
 #game #eventData .etf-reviewed-lot-card-total-market .etf-reviewed-lot-choice {
  font-family:system-ui,sans-serif;
