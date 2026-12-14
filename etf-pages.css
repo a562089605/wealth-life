@@ -86,7 +86,7 @@
  background:transparent !important;
 }
 
-#game > .card.event.finance-approved-tall:has(:is(.etf-reviewed-sell-art,.etf-reviewed-receipt-art)) #eventMonth {
+#game > .card.event.finance-approved-tall:has(:is(.etf-reviewed-trade-art,.etf-reviewed-receipt-art)) #eventMonth {
  inset:17.6% 24% auto;
  width:auto;
  height:3%;
@@ -94,10 +94,10 @@
  color:#243b19;
  font:4.5cqw/1.1 WealthHand,serif;
 }
-#eventData:has(.etf-reviewed-sell-art) .etf-reviewed-sell-values {
+#eventData:has(.etf-reviewed-trade-art) .etf-reviewed-trade-values {
  margin:0;
 }
-#eventData:has(.etf-reviewed-sell-art) :is(dt,label,.sp500-reader-label) {
+#eventData:has(.etf-reviewed-trade-art) :is(dt,label,.sp500-reader-label) {
  position:absolute;
  width:1px;
  height:1px;
@@ -105,7 +105,7 @@
  overflow:hidden;
  white-space:nowrap;
 }
-#eventData:has(.etf-reviewed-sell-art) .etf-reviewed-sell-values dd {
+#eventData:has(.etf-reviewed-trade-art) .etf-reviewed-trade-values dd {
  position:absolute;
  right:10.6%;
  left:51%;
@@ -116,12 +116,12 @@
  text-align:right;
  white-space:nowrap;
 }
-#eventData:has(.etf-reviewed-sell-art) #etf-sell-quote { top:44.5%; }
-#eventData:has(.etf-reviewed-sell-art) #etf-sell-max { top:49.6%; }
-#eventData:has(.etf-reviewed-sell-art) #etfSellShares { top:70.45%; }
-#eventData:has(.etf-reviewed-sell-art) #etfSellCash { top:75.1%; }
-#eventData:has(.etf-reviewed-sell-art) #etfSellRemaining { top:80%; }
-#eventData:has(.etf-reviewed-sell-art) .etf-reviewed-sell-input {
+#eventData:has(.etf-reviewed-trade-art) #etf-sell-quote { top:44.5%; }
+#eventData:has(.etf-reviewed-trade-art) #etf-sell-max { top:49.6%; }
+#eventData:has(.etf-reviewed-trade-art) #etfSellShares { top:70.45%; }
+#eventData:has(.etf-reviewed-trade-art) #etfSellCash { top:75.1%; }
+#eventData:has(.etf-reviewed-trade-art) #etfSellRemaining { top:80%; }
+#eventData:has(.etf-reviewed-trade-art) .etf-reviewed-trade-input {
  position:absolute;
  inset:60% 36% 34% 9.8%;
  display:flex;
@@ -129,7 +129,7 @@
  color:#203a17;
  font:700 6.4cqw/1 Georgia,serif;
 }
-#game #eventData:has(.etf-reviewed-sell-art) #etfSellAmount {
+#game #eventData:has(.etf-reviewed-trade-art) :is(#etfSellAmount,#etfBuyAmount) {
  appearance:textfield;
  box-sizing:border-box;
  width:100%;
@@ -147,8 +147,8 @@
  color:inherit;
  font:inherit;
 }
-#etfSellAmount::-webkit-inner-spin-button { appearance:none; }
-#game #eventData:has(.etf-reviewed-sell-art) #etfSellMax {
+:is(#etfSellAmount,#etfBuyAmount)::-webkit-inner-spin-button { appearance:none; }
+#game #eventData:has(.etf-reviewed-trade-art) #etfSellMax {
  position:absolute;
  inset:59.7% 5.5% 33.8% 66.5%;
  min-height:0;
@@ -158,7 +158,7 @@
  box-shadow:none;
  color:transparent;
 }
-#eventData:has(.etf-reviewed-sell-art) #etfSellEstimate:not(.sp500-reader-label) {
+#eventData:has(.etf-reviewed-trade-art) :is(#etfSellEstimate,#etfBuyEstimate):not(.sp500-reader-label) {
  position:absolute;
  z-index:1;
  inset:83% 8% auto;
@@ -169,21 +169,21 @@
  font:3.4cqw/1.15 system-ui,sans-serif;
  text-align:center;
 }
-#game > .card.event.finance-approved-tall:has(.etf-reviewed-sell-art) #actions > button {
+#game > .card.event.finance-approved-tall:has(.etf-reviewed-trade-art) #actions > button {
  inset:87.5% auto auto 6%;
  width:43%;
  height:8.5%;
  color:transparent !important;
 }
-#game > .card.event.finance-approved-tall:has(.etf-reviewed-sell-art) #actions > button:last-child { left:51%; }
-#game > .card.event.finance-approved-tall:has(.etf-reviewed-sell-art) #actions > button:disabled {
+#game > .card.event.finance-approved-tall:has(.etf-reviewed-trade-art) #actions > button:last-child { left:51%; }
+#game > .card.event.finance-approved-tall:has(.etf-reviewed-trade-art) #actions > button:disabled {
  background:#fff0d477 !important;
 }
-#eventData:has(.etf-reviewed-sell-art) #etfSellMax:focus-visible {
+#eventData:has(.etf-reviewed-trade-art) #etfSellMax:focus-visible {
  outline:2px solid #56672e;
  outline-offset:-2px;
 }
-#eventData:has(.etf-reviewed-sell-art) .etf-reviewed-sell-input:focus-within {
+#eventData:has(.etf-reviewed-trade-art) .etf-reviewed-trade-input:focus-within {
  outline:2px solid #56672e;
  border-radius:2cqw;
  outline-offset:1.7cqw;
@@ -215,3 +215,11 @@
  height:10.5%;
  color:transparent !important;
 }
+
+#eventData:has(.etf-reviewed-buy-art) .etf-reviewed-trade-input { right:9.8%; }
+.etf-reviewed-trade-values #etfBuyQuote { top:44.5%; }
+.etf-reviewed-trade-values #etfBuyCash { top:49.6%; }
+.etf-reviewed-trade-values #etfBuyShares { top:70.45%; }
+.etf-reviewed-trade-values #etfBuyRemaining { top:75.1%; }
+#eventData:has(.etf-reviewed-buy-art) #etfBuyEstimate:not(.sp500-reader-label) { top:80%; }
+#game > .card.event.finance-approved-tall:has(.etf-reviewed-buy-art) #actions > button { top:85.7%; }
