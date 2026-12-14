@@ -326,6 +326,9 @@ function openTownOpportunity(message=''){
    '<p>选一叠抽一张，再决定是否参与。</p>'+
    (message?'<p class="town-opportunity-notice" role="status">'+batchEscape(message)+'</p>':'')+'</div>';
   data.style.display='block';
+  const picker=data.firstElementChild;
+  const hasAssets=actions.length===4;
+  picker.dataset.assets=hasAssets?'shown':'hidden';
   const deckCards=[
    ['小机会','savings',priceText(0)+'–'+priceText(TOWN_SMALL_DEAL_LIMIT)],
    ['大机会','bank','超过 '+priceText(TOWN_SMALL_DEAL_LIMIT)]
@@ -341,6 +344,8 @@ function openTownOpportunity(message=''){
    button.setAttribute('aria-describedby',cost.id);
    button.replaceChildren(icon,title,cost);
   });
+  $('actions').lastElementChild.classList.add('town-deck-skip');
+  if(hasAssets)$('actions').children[2].classList.add('town-deck-assets');
   return;
  }
  if(move.offers.pool==='map-project'&&!move.offers.resolved)return openTownProjectOffer(move,move.offers.ids[0]);
