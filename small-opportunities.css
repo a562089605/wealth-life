@@ -417,3 +417,7 @@ body.town-map.event-open #game:has(> .card.event-active[data-town-opportunity] #
 .town-market-floating:has(> img[src$="/town-water-sale-receipt.webp"]) .reviewed-opportunity-value {
  font-size: clamp(.72rem, 5.3cqw, 1.35rem);
 }
+
+.town-market-floating:has(> img[src$="/bluestone-bookshop-buy.webp"]):not(.reviewed-image-unavailable) {
+ clip-path: inset(.7% .85% .6% round 5% / 3.3%);
+}

@@ -143,7 +143,7 @@ const REVIEWED_MARKET_LAYOUT={
  'river-fund':{buy:[37,62.1,57,7.7],buyer:[38,56.95,55,5.22],buttons:[[13,86.5,37,9.5],[51,86.5,37,9.5]]},
  'flower-equity':{buyer:[41,61.3,54,5.4],buttons:[[12,85,37,10],[51,85,42,10]]},
  'town-water':{buy:[39,64.2,56,6.6],buyer:[40,59.4,55,5.1],buttons:[[10,87,40,10],[51,87,40,10]]},
- 'bluestone-bookshop':{buyer:[41,61.8,54,5.7],buttons:[[5,87,44,11],[51,87,45,11]]},
+ 'bluestone-bookshop':{buyButtons:[[4,87.6,45,9.4],[51,87.6,45,9.4]],buyer:[41,61.8,54,5.7],buttons:[[5,87,44,11],[51,87,45,11]]},
  'town-dividend':{buy:[38,64.4,58,7.1],buyer:[40,59.5,55,5.1],buttons:[[6,88,44,10],[51,88,45,10]]},
  'library-bond':{buy:[[41.3,62.2,52.6,5.4],[41.3,67.6,52.6,6.8],[41.3,74.4,52.6,5.1],[41.3,79.5,52.6,5.3]],buyer:[[41.6,61.05,53.3,5.3],[41.6,66.34,53.3,8.3],[41.6,74.64,53.3,5.2],[41.6,79.81,53.3,5.3]],buttons:[[13,87.2,36,8],[50.8,87.2,36,8]],buyButtons:[[13.5,87,36,8],[50.8,87,36,8]]}
 };
@@ -292,7 +292,7 @@ function openTownMarketTrade(move,dealId,quote=null){
   }
   finish();
  }
- const floating=['library-bond','valley-stock','steady-fund','river-stock','river-fund','flower-equity','town-water'].includes(dealId);
+ const floating=(!selling&&dealId==='bluestone-bookshop')||['library-bond','valley-stock','steady-fund','river-stock','river-fund','flower-equity','town-water'].includes(dealId);
  showEvent('地图专用',title,selling&&deal.unit&&!floating?'有买家想按当前报价收购你持有的'+deal.name+'。':'',[],[[accept,()=>settle(true),true],[decline,()=>settle(false),false]]);
  const data=$('eventData');
  const valleyBuyer=selling&&dealId==='valley-stock';
