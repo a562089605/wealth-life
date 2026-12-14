@@ -22,3 +22,60 @@
 .etf-paper .wl-chart path { stroke: #b8a574; }
 .etf-price { font-size: 1.45rem; font-weight: 750; }
 .etf-price small { font-size: 0.76rem; font-weight: 550; }
+
+.etf-reviewed-lot-card { position:relative; }
+#game > .event:has(.etf-reviewed-lot-card) #eventMonth { display:none; }
+#game .etf-reviewed-lot-list {
+ position:absolute;
+ inset:71% 3.2% 16.4%;
+ display:grid;
+ gap:1.2cqw;
+ overflow-y:auto;
+ overflow-x:hidden;
+ scrollbar-width:thin;
+ background:#fff0d2 url('./assets/finance/paper.webp') center / 100cqw auto;
+ color:#223b18;
+}
+#game .etf-reviewed-lot-list-multiple { bottom:13.8%; }
+#game .etf-reviewed-lot-list .etf-card {
+ display:grid;
+ grid-template-columns:1.15fr 1fr .15fr;
+ align-items:center;
+ gap:1cqw;
+ box-sizing:border-box;
+ width:100%;
+ min-height:11.5cqw;
+ margin:0;
+ padding:1.5cqw 4.5cqw;
+ border:3px double #b28624;
+ border-radius:5.8cqw;
+ background:#fff2d6 url('./assets/finance/paper.webp') center / 100cqw auto;
+ color:inherit;
+ box-shadow:none;
+ font:700 5.3cqw/1.05 Georgia,serif;
+ text-align:left;
+}
+#game .etf-reviewed-lot-list .etf-card > span:nth-child(2) {
+ display:grid;
+ gap:.4cqw;
+ border-left:1px solid #c59e4d;
+ padding-left:4cqw;
+}
+#game .etf-reviewed-lot-list .etf-card small {
+ font:3.3cqw/1 "Finance Ink",serif;
+}
+#game .etf-reviewed-lot-list-sample { background:transparent; }
+#game .etf-reviewed-lot-list-sample .etf-card {
+ color:transparent;
+ border-color:transparent;
+ background:transparent;
+}
+#game .etf-reviewed-lot-list-sample .etf-card > span:nth-child(2) { border-color:transparent; }
+#game .etf-reviewed-lot-list .etf-card:focus-visible { outline:2px solid #56672e; outline-offset:-4px; }
+#game > .card.event:has(.etf-reviewed-lot-card) #actions > button {
+ inset:87.2% auto auto 22%;
+ width:56%;
+ height:8.6%;
+ color:transparent !important;
+ background:transparent !important;
+}

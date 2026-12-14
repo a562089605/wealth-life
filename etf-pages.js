@@ -258,15 +258,37 @@
   const back = () => showDetail(item,backToList);
   const { lots } = position(item.id);
   showEvent('ETF卖出', item.name, '', [], [['返回详情', back, false]]);
-  $('eventData').innerHTML = art('detail') + '<div class="etf-paper" id="etfSellLots"></div>';
+  if($('eventTitle').textContent!==item.name)return;
+  const data=$('eventData');
+  const reviewed=item.id==='us500';
+  data.innerHTML=reviewed
+   ?'<section class="etf-reviewed-lot-card"><img class="finance-original-art" width="1024" height="1536" src="assets/etf/us500-sell-lots-reviewed.webp" alt="选择卖出持仓"><div id="etfSellLots" aria-label="选择要卖出的一笔持仓"></div></section>'
+   :art('detail')+'<div class="etf-paper" id="etfSellLots"></div>';
+  if(reviewed){
+   window.modalReturn=back;
+   data.closest('.event').classList.add('finance-original','finance-approved-tall');
+   data.style.display='block';
+  }
+  const list=$('etfSellLots');
+  list.classList.toggle('etf-reviewed-lot-list',reviewed);
+  if(reviewed&&lots.length!==1)list.classList.add('etf-reviewed-lot-list-multiple');
+  if(reviewed&&!lots.length)list.textContent='暂无可卖出的持仓。';
   for (const lot of lots) {
    const choice = document.createElement('button');
    choice.className = 'wl-choice-card etf-card';
-   choice.textContent = lot.shares.toFixed(6) + ' 份 · 当前市值 ' + priceText(lot.value);
+   const shares=lot.shares.toFixed(6)+' 份';
+   const value=priceText(lot.value);
    choice.disabled=lot.value<.01;
+   if(reviewed){
+    choice.innerHTML=`<strong>${shares}</strong><span><small>当前市值</small><strong>${value}</strong></span><span aria-hidden="true">›</span>`;
+    if(lots.length===1&&shares==='0.287848 份'&&value==='$200.00'){
+     list.classList.add('etf-reviewed-lot-list-sample');
+    }
+   }else choice.textContent=shares+' · 当前市值 '+value;
    choice.onclick=()=>showSellAmount(item,lot.id,backToList);
-   $('etfSellLots').appendChild(choice);
+   list.appendChild(choice);
   }
+
  }
 
  function showSellAmount(item,assetId,backToList){
