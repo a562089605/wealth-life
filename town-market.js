@@ -145,7 +145,7 @@ const REVIEWED_MARKET_LAYOUT={
  'town-water':{buy:[39,64.2,56,6.6],buyer:[40,59.4,55,5.1],buttons:[[10,87,40,10],[51,87,40,10]]},
  'bluestone-bookshop':{buyer:[41,61.8,54,5.7],buttons:[[5,87,44,11],[51,87,45,11]]},
  'town-dividend':{buy:[38,64.4,58,7.1],buyer:[40,59.5,55,5.1],buttons:[[6,88,44,10],[51,88,45,10]]},
- 'library-bond':{buy:[[41.3,62.2,52.6,5.4],[41.3,67.6,52.6,6.8],[41.3,74.4,52.6,5.1],[41.3,79.5,52.6,5.3]],buyer:[39,62.6,56,5.1],buttons:[[12,86,37,11],[51,86,38,11]],buyButtons:[[13.5,87,36,8],[50.8,87,36,8]]}
+ 'library-bond':{buy:[[41.3,62.2,52.6,5.4],[41.3,67.6,52.6,6.8],[41.3,74.4,52.6,5.1],[41.3,79.5,52.6,5.3]],buyer:[[41.6,61.05,53.3,5.3],[41.6,66.34,53.3,8.3],[41.6,74.64,53.3,5.2],[41.6,79.81,53.3,5.3]],buttons:[[13,87.2,36,8],[50.8,87.2,36,8]],buyButtons:[[13.5,87,36,8],[50.8,87,36,8]]}
 };
 function showLibraryBondReceipt(deal,quantity,paid,maturity){
  showEvent('地图专用','认购成功','',[],[['继续',finish,true]]);
@@ -223,7 +223,7 @@ function openTownMarketTrade(move,dealId,quote=null){
   }
   finish();
  }
- showEvent('地图专用',title,selling&&deal.unit?'有买家想按当前报价收购你持有的'+deal.name+'。':'',[],[[accept,()=>settle(true),true],[decline,()=>settle(false),false]]);
+ showEvent('地图专用',title,selling&&deal.unit&&dealId!=='library-bond'?'有买家想按当前报价收购你持有的'+deal.name+'。':'',[],[[accept,()=>settle(true),true],[decline,()=>settle(false),false]]);
  const data=$('eventData');
  const valleyBuyer=selling&&dealId==='valley-stock';
  const reviewed=REVIEWED_MARKET_LAYOUT[dealId];
@@ -234,7 +234,7 @@ function openTownMarketTrade(move,dealId,quote=null){
  if(reviewed){
   const stage=selling?'buyer':'buy';
   frame=reviewedFrame('reviewed/'+dealId+'-'+stage+'.webp',deal.name+' · '+title);
-  if(!selling&&reviewed.buyButtons)frame.classList.add('reviewed-floating-card','town-bond-subscription');
+  if(dealId==='library-bond')frame.classList.add('reviewed-floating-card','town-bond-subscription');
   const positions=(!selling&&reviewed.buyButtons)||reviewed.buttons;
   buttons.forEach((button,index)=>placeReviewedAction(frame,button,positions[index]));
   data.replaceChildren(frame);
