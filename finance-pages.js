@@ -65,6 +65,13 @@
   background??=kind.startsWith('emergency-')?art+'emergency-20261209/'+kind.slice(10)+'.png':kind==='savings'?'assets/confirmed-20261128/finance-savings.webp':art+kind+'-approved.webp';
   data.innerHTML='<img class="finance-original-art" src="'+background+'" width="1024" height="1536" alt="">'+content;
   positionActions(targets.map(box=>[null,null,...box]),1024,1536);
+  if(kind==='insurance'||kind==='debt'){
+   // The captions are printed on these two cards. Keep accessible labels on the hit targets.
+   for(const button of $('actions').children){
+    button.setAttribute('aria-label',button.textContent.trim());
+    button.textContent='';
+   }
+  }
   data.querySelectorAll('.finance-original-scroll').forEach(showDetailScroll);
  }
 
