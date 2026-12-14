@@ -382,3 +382,53 @@
 #game > .card.event.finance-approved-tall:has(.etf-reviewed-detail-art) #actions > button:disabled {
  background:#fff0d477 !important;
 }
+
+#game .etf-reviewed-lot-card-total-market .etf-reviewed-lot-list {
+ inset:71% 3.2% 17%;
+}
+#game .etf-reviewed-lot-card-total-market .etf-reviewed-lot-list-multiple {
+ bottom:14%;
+ grid-auto-rows:10cqw;
+}
+#game #eventData .etf-reviewed-lot-card-total-market .etf-reviewed-lot-choice {
+ font-family:system-ui,sans-serif;
+ font-variant-numeric:tabular-nums;
+}
+#game .etf-reviewed-lot-card-total-market .etf-reviewed-lot-choice small {
+ font:700 3.3cqw/1 system-ui,sans-serif;
+}
+#game .etf-reviewed-lot-card-total-market .etf-reviewed-lot-list:not(.etf-reviewed-lot-list-multiple),
+#game #eventData .etf-reviewed-lot-card-total-market .etf-reviewed-lot-list:not(.etf-reviewed-lot-list-multiple) .etf-reviewed-lot-choice {
+ background:none;
+}
+#game #eventData .etf-reviewed-lot-card-total-market .etf-reviewed-lot-list:not(.etf-reviewed-lot-list-multiple) .etf-reviewed-lot-choice {
+ position:relative;
+ border-color:transparent;
+}
+#game .etf-reviewed-lot-card-total-market .etf-reviewed-lot-list:not(.etf-reviewed-lot-list-multiple) .etf-reviewed-lot-choice strong {
+ position:absolute;
+ top:50%;
+ left:6%;
+ transform:translateY(-50%);
+ font-size:6.2cqw;
+}
+#game .etf-reviewed-lot-card-total-market .etf-reviewed-lot-list:not(.etf-reviewed-lot-list-multiple) .etf-reviewed-lot-choice > span {
+ border-color:transparent;
+ visibility:hidden;
+}
+#game .etf-reviewed-lot-card-total-market .etf-reviewed-lot-list:not(.etf-reviewed-lot-list-multiple) .etf-reviewed-lot-choice > span:nth-child(2) {
+ display:contents;
+ visibility:visible;
+}
+#game .etf-reviewed-lot-card-total-market .etf-reviewed-lot-list:not(.etf-reviewed-lot-list-multiple) .etf-reviewed-lot-choice small {
+ position:absolute;
+ clip-path:inset(50%);
+}
+#game .etf-reviewed-lot-card-total-market .etf-reviewed-lot-list:not(.etf-reviewed-lot-list-multiple) .etf-reviewed-lot-choice > span strong {
+ top:63%;
+ left:59%;
+}
+#game #eventData .etf-reviewed-lot-card-total-market .etf-reviewed-lot-choice:disabled {
+ background:#fff0d477;
+ opacity:.65;
+}
