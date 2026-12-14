@@ -73,6 +73,7 @@
   const kind=eventKind(type,title);
   if(!kind||$('eventTitle').textContent!==title)return result;
   const card=$('eventTitle').closest('.event');
+  if(type==='车险'&&title==='汽车保险投保预览'&&window.FinancePages?.illustratedAutoQuote)return result;
   if((type==='房险'&&title==='确认投保')||(type==='车险'&&title==='汽车保险投保预览')){
    restore=enrollmentLayout(card);
    return result;

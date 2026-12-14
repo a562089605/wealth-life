@@ -38,6 +38,7 @@
   stopDetailScroll?.();
   stopDetailScroll=null;
   delete eventCard.dataset.etfDetail;
+  eventCard.classList.remove('finance-reviewed-transaction');
   eventCard.style.removeProperty('--etf-history-art');
   eventCard.classList.remove('finance-original','finance-original-bills','finance-original-assets','finance-approved-tall','finance-approved-savings','finance-approved-debt','finance-approved-insurance','finance-home','dream-fund','finance-bill','finance-bill-current','finance-debt','finance-assets','finance-savings','finance-approved-emergency-overview','finance-approved-emergency-deposit','finance-cd','finance-etf','finance-etf-share-history','finance-etf-history-art','finance-sp500','finance-etf-buy','finance-etf-receipt','finance-etf-sell','finance-etf-settings','finance-parchment','retirement-home-painted','retirement-home-withdrawals','retirement-option-painted','retirement-option-ira','retirement-option-planning','retirement-transaction');
   $('eventMonth').classList.remove('retirement-home-sample-date');
@@ -66,6 +67,58 @@
   positionActions(targets.map(box=>[null,null,...box]),1024,1536);
   data.querySelectorAll('.finance-original-scroll').forEach(showDetailScroll);
  }
+
+ function reviewedPosition([x,y,w,h]){
+  return `left:${x/10.24}%;top:${y/15.36}%;width:${w/10.24}%;height:${h/15.36}%`;
+ }
+
+ function reviewedText(rect,value,label='',extra=''){
+  return `<span class="finance-reviewed-value ${extra}" style="${reviewedPosition(rect)}"${label?' aria-label="'+batchEscape(label+' '+value)+'"':''}>${batchEscape(value)}</span>`;
+ }
+
+ function reviewedCard(file,dateRect,content,targets){
+  eventCard.classList.add('finance-reviewed-transaction');
+  const date=$('eventMonth').textContent.trim();
+  const dateClass='finance-reviewed-date'+(date.replace(/\s/g,'')==='第1年·第1月'?' finance-reviewed-sample-date':'');
+  approvedTallCard('reviewed-transaction',reviewedText(dateRect,date,'',dateClass)+content,targets,
+   art+'reviewed-20261214/'+file+'.webp');
+ }
+
+ function illustratedBillInsurance(total){
+  const targets=[[52,606,450,280],[520,606,452,280],[52,904,450,293],[520,904,452,293]];
+  if(total>0)targets.push([68,1232,884,128]);
+  targets.push([68,1377,884,119]);
+  reviewedCard('bill-insurance',[352,174,320,53],
+   reviewedText([620,487,329,82],priceText(total),'本月待付保费','finance-reviewed-green')+
+   (total>0?'':'<span class="finance-reviewed-value" style="'+reviewedPosition([63,1225,899,142])+'"></span>'),targets);
+ }
+
+ function illustratedAutoQuote(monthly,due){
+  reviewedCard('auto-quote',[330,319,370,59],
+   reviewedText([650,1028,305,73],priceText(monthly),'月保费')+
+   reviewedText([650,1123,305,73],priceText(due),'本次应付')+
+   reviewedText([533,1263,313,86],priceText(due),'','finance-reviewed-gold'),
+   [[49,1247,923,124],[49,1390,923,111]]);
+ }
+
+ const retirementReview={
+  '401(k)':{
+   withdrawal:'401k-withdrawal',receipt:'401k-receipt',
+   date:[330,188,354,56],balance:[515,779,381,88],input:[69,1004,611,80],
+   all:[702,995,264,94],incoming:[646,1137,310,64],remaining:[635,1227,321,67],
+   message:[65,1101,899,28],actions:[[43,1353,457,130],[520,1353,461,130]],
+   receiptDate:[299,267,425,62],receiptAmounts:[[531,909,437,109],[580,1072,388,82],[570,1195,399,84]],
+   receiptBack:[51,1326,920,151]
+  },
+  IRA:{
+   withdrawal:'ira-withdrawal',receipt:'ira-receipt',
+   date:[308,213,403,57],balance:[648,838,326,69],input:[67,1020,612,79],
+   all:[709,1012,265,95],incoming:[665,1158,309,68],remaining:[620,1252,354,68],
+   message:[62,1113,911,28],actions:[[41,1364,459,128],[520,1364,464,128]],
+   receiptDate:[299,273,425,64],receiptAmounts:[[586,940,385,93],[581,1080,389,75],[571,1194,399,73]],
+   receiptBack:[63,1326,897,150]
+  }
+ };
 
  function illustratedInsurance(total){
   const hasDue=total>0;
@@ -625,41 +678,39 @@
      showEvent('退休账户',receipt,'',[],[['返回退休账户',retirement,true]]);
      if($('eventTitle').textContent!==receipt)return;
      window.modalReturn=retirement;
-     eventCard.classList.add('finance-parchment','retirement-transaction');
-     const data=$('eventData');
-     data.innerHTML=`<img class="retirement-art" src="${art}retirement-receipt.webp" width="900" height="300" alt="">
-      <div class="retirement-transfer-panel">
-       <div class="retirement-transfer-total"><span>本次到账</span><strong>${priceText(amount)}</strong></div>
-       <dl><div><dt>账户剩余</dt><dd>${priceText(account[key])}</dd></div>
-        <div><dt>可用现金</dt><dd>${priceText(state.cash)}</dd></div></dl>
-      </div>`;
-     data.style.display='block';
+     const design=retirementReview[name];
+     const values=[amount,account[key],state.cash];
+     const labels=['本次到账','账户剩余','可用现金'];
+     reviewedCard(design.receipt,design.receiptDate,values.map((value,index)=>
+      reviewedText(design.receiptAmounts[index],priceText(value),labels[index],index===0?'finance-reviewed-total':'')
+     ).join(''),[design.receiptBack]);
     },true,true],
     ['返回退休账户',retirement,false]
    ]);
    if($('eventTitle').textContent!==title)return;
    window.modalReturn=retirement;
-   const data=$('eventData');
-   eventCard.classList.add('finance-parchment','retirement-transaction');
-   data.innerHTML=`<img class="retirement-art" src="${art}retirement-withdraw.webp" width="900" height="300" alt="">
-    <div class="retirement-transfer-panel">
-     <div class="retirement-transfer-total"><span>可提取余额</span><strong>${priceText(balance)}</strong></div>
-     <label for="retirementWithdrawalAmount">提款金额（美元）</label>
-     <div class="retirement-transfer-entry">
-      <input id="retirementWithdrawalAmount" type="number" inputmode="decimal" min="0.01" max="${balance}" step="0.01" required>
-      <button id="retirementWithdrawalAll" type="button">全部提取</button>
-     </div>
-     <p id="retirementWithdrawalPreview" aria-live="polite"></p>
-    </div>`;
-   data.style.display='block';
+   const design=retirementReview[name];
+   reviewedCard(design.withdrawal,design.date,
+    reviewedText(design.balance,priceText(balance),'可提取余额','finance-reviewed-total')+
+    `<input id="retirementWithdrawalAmount" aria-label="提款金额（美元）" aria-describedby="retirementWithdrawalPreview"
+     style="${reviewedPosition(design.input)}" type="number" inputmode="decimal" min="0.01" max="${balance}" step="0.01" required>
+    <button id="retirementWithdrawalAll" type="button" style="${reviewedPosition(design.all)}">全部提取</button>
+    <p id="retirementWithdrawalPreview" style="${reviewedPosition(design.message)}" aria-live="polite"></p>`+
+    reviewedText(design.incoming,'—','本次到账','finance-reviewed-incoming')+
+    reviewedText(design.remaining,'—','账户剩余','finance-reviewed-remaining'),design.actions);
    const input=$('retirementWithdrawalAmount');
    const confirm=$('actions').firstElementChild;
    const update=()=>{
     confirm.disabled=!input.checkValidity();
     const amount=input.valueAsNumber;
-    $('retirementWithdrawalPreview').textContent=confirm.disabled
-     ?'请输入 $0.01 至 '+priceText(balance)+'。'
-     :'本次到账 '+priceText(amount)+' · 账户剩余 '+priceText(roundCash(balance-amount));
+    const preview=$('retirementWithdrawalPreview');
+    const values=confirm.disabled?['—','—']:[priceText(amount),priceText(roundCash(balance-amount))];
+    for(const [index,key] of ['incoming','remaining'].entries()){
+     const field=$('eventData').querySelector('.finance-reviewed-'+key);
+     field.textContent=values[index];
+     field.setAttribute('aria-label',(index===0?'本次到账 ':'账户剩余 ')+values[index]);
+    }
+    preview.textContent=confirm.disabled?'请输入 $0.01 至 '+priceText(balance)+'。':'';
    };
    input.oninput=update;
    $('retirementWithdrawalAll').onclick=()=>{input.value=balance;update()};
@@ -872,5 +923,5 @@
 
  V26_INSTRUMENTS.push({id:'gold',name:'黄金',kind:'黄金',beta:.45,
   desc:'价格按月波动，不产生利息或分红。'});
- window.FinancePages={open,renderCD,illustratedInsurance,gold:back=>open(undefined,false,back)};
+ window.FinancePages={open,renderCD,illustratedInsurance,illustratedBillInsurance,illustratedAutoQuote,gold:back=>open(undefined,false,back)};
 })();

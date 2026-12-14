@@ -101,10 +101,11 @@
     $('actions').children[index].dataset.insuranceIcon = kind;
    });
    window.modalReturn = back;
-   if(backLabel==='返回财务'&&window.FinancePages?.illustratedInsurance){
+   if(['返回财务','返回收支账单'].includes(backLabel)&&window.FinancePages?.illustratedInsurance){
     $('actions').classList.remove('home-insurance-menu');
     delete $('eventTitle').closest('.event').dataset.insuranceArt;
-    window.FinancePages.illustratedInsurance(bill.total);
+    if(backLabel==='返回收支账单')window.FinancePages.illustratedBillInsurance(bill.total);
+    else window.FinancePages.illustratedInsurance(bill.total);
    }
   }
  }
@@ -134,6 +135,9 @@
    }, true, state.cash < due]] : []),
    ['返回保险与保障', back, false]
   ]);
+  if(canBuy&&$('eventTitle').textContent===name+'投保预览'){
+   window.FinancePages?.illustratedAutoQuote(monthly,due);
+  }
   window.modalReturn = back;
  }
 

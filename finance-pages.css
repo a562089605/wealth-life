@@ -3520,3 +3520,78 @@
 .auto-invest-approved .auto-invest-art-back { inset: var(--save-top) 4% 3.2% 52%; }
 .auto-invest-approved .auto-invest-art-close { inset: 2.7% 3.8% 91% 86%; }
 .auto-invest-approved [role="alert"] { inset: 84% 6% auto; }
+
+/* Keep the approved illustrations and printed controls under live, accessible data. */
+#game > .event.finance-reviewed-transaction #eventMonth { display:none; }
+.finance-reviewed-value,
+#eventData #retirementWithdrawalAmount,
+#eventData #retirementWithdrawalAll,
+#eventData #retirementWithdrawalPreview {
+ position:absolute;
+ box-sizing:border-box;
+ margin:0;
+}
+.finance-reviewed-value,
+#eventData #retirementWithdrawalAmount {
+ display:flex;
+ align-items:center;
+ justify-content:flex-end;
+ padding:0 .8cqw;
+ background-color:#fff0d2;
+ background-image:url('./assets/finance/paper.webp');
+ background-size:100cqw auto;
+ color:#193b14;
+ font:700 5.5cqw/1 Georgia,serif;
+ white-space:nowrap;
+}
+.finance-reviewed-value.finance-reviewed-date {
+ justify-content:center;
+ font:700 4.6cqw/1 "Finance Ink",serif;
+}
+.finance-reviewed-value.finance-reviewed-sample-date { opacity:0; }
+.finance-reviewed-value.finance-reviewed-total { font-size:7cqw; }
+.finance-reviewed-value.finance-reviewed-green {
+ background-color:#e6eab8;
+ background-blend-mode:multiply;
+}
+.finance-reviewed-value.finance-reviewed-gold {
+ justify-content:flex-start;
+ background-color:#ffcf54;
+ background-blend-mode:multiply;
+ font-size:6.4cqw;
+}
+#eventData #retirementWithdrawalAmount {
+ border:0;
+ border-radius:1cqw;
+ padding:0 2.5cqw;
+ min-height:0;
+ appearance:textfield;
+}
+#eventData #retirementWithdrawalAmount::-webkit-inner-spin-button,
+#eventData #retirementWithdrawalAmount::-webkit-outer-spin-button { appearance:none; }
+#eventData #retirementWithdrawalAll {
+ padding:0;
+ min-height:0;
+ border:0;
+ background:transparent;
+ color:transparent;
+ box-shadow:none;
+}
+#eventData :is(#retirementWithdrawalAll,#retirementWithdrawalAmount):focus-visible {
+ outline:2px solid #56672e;
+ outline-offset:-2px;
+}
+#eventData #retirementWithdrawalPreview {
+ text-align:center;
+ font:600 2.6cqw/1.1 system-ui,sans-serif;
+ color:#82452d;
+}
+#game > .card.event.finance-reviewed-transaction #actions > button,
+#game > .card.event.finance-reviewed-transaction #eventClose,
+#game #eventData #retirementWithdrawalAll {
+ color:transparent !important;
+ background:transparent !important;
+}
+#game > .card.event.finance-reviewed-transaction #actions > button:disabled {
+ background:#f6ead980 !important;
+}
