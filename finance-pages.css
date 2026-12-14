@@ -3595,3 +3595,26 @@
 #game > .card.event.finance-reviewed-transaction #actions > button:disabled {
  background:#f6ead980 !important;
 }
+
+.auto-invest-approved-nova {
+  --date-top: 57.2%;
+  --input-top: 74.75%;
+  --save-top: 87.9%;
+}
+.auto-invest-approved-nova .auto-invest-art-date { background-position: 59% 78.5%; }
+.auto-invest-approved-nova .auto-invest-original-date { opacity:0; }
+.auto-invest-approved-nova .auto-invest-amount-paper {
+  inset: 75.35% auto auto 11.7%;
+  width: 5.5%;
+  height: 4.4%;
+  background-position: 31% 79%;
+  background-size: 1818.2% 2272.7%;
+}
+#eventData .auto-invest-approved-nova #batchAutoAmount {
+  left: 12%;
+  height: 5%;
+  font: 700 6.5cqw Georgia,serif;
+}
+.auto-invest-approved-nova .auto-invest-art-save { right: 51%; left: 5%; }
+.auto-invest-approved-nova .auto-invest-art-back { right: 5%; left: 51%; }
+.auto-invest-approved-nova [role="alert"] { inset: 84.6% 6% auto; }

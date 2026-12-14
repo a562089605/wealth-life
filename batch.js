@@ -317,23 +317,25 @@ function showAutoInvestArt(item,input,description){
  const [saveButton,backButton]=$('actions').children;
  const kind=item.id==='gold'?'gold':item.kind==='股票'?'stock':'fund';
  const approvedFund={blend:'blend',treasuryfund:'treasury',income:'income'}[item.id];
- const art=approvedFund?new Image(1024,1536):new Image(1122,1402);
+ const approvedCard=item.id==='nova'?'nova':approvedFund;
+ const art=approvedCard?new Image(1024,1536):new Image(1122,1402);
  art.alt='';
- art.src=approvedFund?'assets/finance/fund-auto-invest/'+approvedFund+'.webp':'assets/finance/auto-invest-20261209/'+kind+'.png';
+ art.src=item.id==='nova'?'assets/finance/auto-invest-20261209/nova-reviewed.webp':approvedFund?'assets/finance/fund-auto-invest/'+approvedFund+'.webp':'assets/finance/auto-invest-20261209/'+kind+'.png';
  art.decode().then(()=>{
   if(!data.contains(input)||!data.closest('.event-active'))return;
   const frame=document.createElement('section');
   frame.className='auto-invest-art auto-invest-art-'+kind;
   frame.setAttribute('aria-label',item.name+' · 定投设置');
-  if(approvedFund){
-   frame.classList.add('auto-invest-approved','auto-invest-approved-'+approvedFund);
+  if(approvedCard){
+   frame.classList.add('auto-invest-approved','auto-invest-approved-'+approvedCard);
    frame.style.setProperty('--fund-card', 'url("'+art.src+'")');
   }
   const date=document.createElement('span');
   date.className='auto-invest-art-date';
   date.textContent=$('eventMonth').textContent;
+  if(approvedCard==='nova'&&date.textContent.replace(/\s/g,'')==='第1年·第1月')date.classList.add('auto-invest-original-date');
   frame.append(art,date);
-  if(kind!=='gold'&&!approvedFund){
+  if(kind!=='gold'&&!approvedCard){
    const name=document.createElement('span');
    name.className='auto-invest-art-product';
    name.textContent=item.name;
@@ -353,7 +355,7 @@ function showAutoInvestArt(item,input,description){
   for(const [button,role] of [[saveButton,'save'],[backButton,'back'],[close,'close']]){
    button.className='auto-invest-art-button auto-invest-art-'+role;
   }
-  if(approvedFund){
+  if(approvedCard){
    const amountPatch=document.createElement('span');
    amountPatch.className='auto-invest-amount-paper';
    amountPatch.setAttribute('aria-hidden','true');
