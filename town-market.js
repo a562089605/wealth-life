@@ -196,20 +196,26 @@ function showTownMarketSaleReceipt(dealId,deal,{quantity,unitPrice,proceeds,gain
  data.style.display='block';
 }
 function showTownMarketPurchaseReceipt(dealId,deal,quantity,unitPrice,paid){
- showEvent('地图专用','买入成功','',[],[['继续',finish,true]]);
+ const equity=dealId==='flower-equity';
+ const title=equity?'入股成功':'买入成功';
+ showEvent('地图专用',title,'',[],[['继续',finish,true]]);
  const data=$('eventData');
- const frame=reviewedFrame('reviewed/'+dealId+'-buy-receipt.webp',deal.name+' · 买入成功');
+ const frame=reviewedFrame('reviewed/'+dealId+'-buy-receipt.webp',deal.name+' · '+title);
  frame.classList.add('reviewed-floating-card','town-market-floating');
- const values=[
+ const values=equity?[
+  ['实际出资',priceText(paid)],
+  ['持有份额',deal.share+'%'],
+  ['每月分成','$0–$'+deal.maximum]
+ ]:[
   ['买入'+deal.unit+'数',quantity+' '+deal.unit],
   ['每'+deal.unit+'成交价',priceText(unitPrice)],
   ['实际支出',priceText(paid)]
  ];
  for(const [index,[label,value]] of values.entries()){
-  const field=reviewedValue(frame,value,[46.3,59.05+index*8,48,8]);
+  const field=reviewedValue(frame,value,equity?[46.6,62+index*7.3,48.6,7.3]:[46.3,59.05+index*8,48,8]);
   field.setAttribute('aria-label',label+' '+value);
  }
- placeReviewedAction(frame,$('actions').querySelector('button'),[21.4,86,57,10]);
+ placeReviewedAction(frame,$('actions').querySelector('button'),equity?[20.5,87,58.7,9.7]:[21.4,86,57,10]);
  data.replaceChildren(frame);
  data.style.display='block';
 }
@@ -262,7 +268,7 @@ function openTownMarketTrade(move,dealId,quote=null){
    $('eventDesc').textContent=result.reason;
    return;
   }
-  if(acceptTrade&&!selling&&['valley-stock','steady-fund','river-stock','river-fund'].includes(dealId)){
+  if(acceptTrade&&!selling&&['valley-stock','steady-fund','river-stock','river-fund','flower-equity'].includes(dealId)){
    showTownMarketPurchaseReceipt(dealId,deal,quantity,cashPrice,amount());
    return;
   }
