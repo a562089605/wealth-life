@@ -173,7 +173,8 @@ function showTownMarketSaleReceipt(dealId,deal,{quantity,unitPrice,proceeds,gain
  const data=$('eventData');
  const bond=dealId==='library-bond';
  const fund=dealId==='steady-fund';
- const rowTops=fund?[51.35,58.05,64.65,71.15,77.75]:[53.2,60.1,66.4,72.6,78.55];
+ const river=dealId==='river-stock';
+ const rowTops=fund?[51.35,58.05,64.65,71.15,77.75]:river?[52.45,59.2,65.75,72.05,78.35]:[53.2,60.1,66.4,72.6,78.55];
  const frame=reviewedFrame('reviewed/'+dealId+'-sale-receipt.webp',deal.name+' · 卖出成功');
  frame.classList.add('reviewed-floating-card','town-market-floating');
  const values=[
@@ -184,7 +185,7 @@ function showTownMarketSaleReceipt(dealId,deal,{quantity,unitPrice,proceeds,gain
   ['剩余持有',remaining+' '+deal.unit]
  ];
  for(const [index,[label,value]] of values.entries()){
-  const field=reviewedValue(frame,value,bond?[48.4,52.85+index*5.82,45.8,5.82]:[46.8,rowTops[index],48.2,fund?6.6:6.2]);
+  const field=reviewedValue(frame,value,bond?[48.4,52.85+index*5.82,45.8,5.82]:[46.8,rowTops[index],48.2,(fund||river)?6.6:6.2]);
   field.setAttribute('aria-label',label+' '+value);
  }
  placeReviewedAction(frame,$('actions').querySelector('button'),bond?[21,87.1,57,9.1]:[21,87.5,57.5,9.1]);
@@ -262,7 +263,7 @@ function openTownMarketTrade(move,dealId,quote=null){
    showTownMarketPurchaseReceipt(dealId,deal,quantity,cashPrice,amount());
    return;
   }
-  if(acceptTrade&&selling&&['library-bond','valley-stock','steady-fund'].includes(dealId)){
+  if(acceptTrade&&selling&&['library-bond','valley-stock','steady-fund','river-stock'].includes(dealId)){
    showTownMarketSaleReceipt(dealId,deal,{
     quantity,unitPrice:cashPrice,proceeds:amount(),gain:profit(),remaining:holding.quantity
    });
