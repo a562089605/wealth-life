@@ -139,7 +139,7 @@ const REVIEWED_MARKET_LAYOUT={
  'town-water':{buy:[39,64.2,56,6.6],buyer:[40,59.4,55,5.1],buttons:[[10,87,40,10],[51,87,40,10]]},
  'bluestone-bookshop':{buyer:[41,61.8,54,5.7],buttons:[[5,87,44,11],[51,87,45,11]]},
  'town-dividend':{buy:[38,64.4,58,7.1],buyer:[40,59.5,55,5.1],buttons:[[6,88,44,10],[51,88,45,10]]},
- 'library-bond':{buy:[34.5,63.6,60,5.3],buyer:[39,62.6,56,5.1],buttons:[[12,86,37,11],[51,86,38,11]]}
+ 'library-bond':{buy:[[41.3,62.2,52.6,5.4],[41.3,67.6,52.6,6.8],[41.3,74.4,52.6,5.1],[41.3,79.5,52.6,5.3]],buyer:[39,62.6,56,5.1],buttons:[[12,86,37,11],[51,86,38,11]],buyButtons:[[13.5,87,36,8],[50.8,87,36,8]]}
 };
 function openTownMarketTrade(move,dealId,quote=null){
  if(townOpportunityMove()!==move)return;
@@ -203,7 +203,9 @@ function openTownMarketTrade(move,dealId,quote=null){
  if(reviewed){
   const stage=selling?'buyer':'buy';
   frame=reviewedFrame('reviewed/'+dealId+'-'+stage+'.webp',deal.name+' · '+title);
-  buttons.forEach((button,index)=>placeReviewedAction(frame,button,reviewed.buttons[index]));
+  if(!selling&&reviewed.buyButtons)frame.classList.add('reviewed-floating-card','town-bond-subscription');
+  const positions=(!selling&&reviewed.buyButtons)||reviewed.buttons;
+  buttons.forEach((button,index)=>placeReviewedAction(frame,button,positions[index]));
   data.replaceChildren(frame);
  }else{
   const art='assets/confirmed-20261128/'+(valleyBuyer?'valley-buyer':dealId+(selling?'-buyer':'-purchase'))+'.webp';
@@ -231,7 +233,7 @@ function openTownMarketTrade(move,dealId,quote=null){
     if(selling)values.push((profit()>0?'+':'')+priceText(profit()));
     if(deal.term&&!selling)values.push(priceText(roundCash(deal.coupon*quantity)));
     fields=values.map((value,index)=>{
-     const field=reviewedValue(frame,value instanceof Node?'':value,[left,top+height*index,width,height]);
+     const field=reviewedValue(frame,value instanceof Node?'':value,Array.isArray(left)?layout[index]:[left,top+height*index,width,height]);
      if(value instanceof Node)field.append(value);
      const labels=deal.term?(selling?['买家出价','卖出数量','预计到账','预计价差盈亏']:['认购价','认购数量','预计支出','每月利息']):
       selling?(deal.unit?['持仓成本','买家出价','卖出数量','预计到账','预计盈亏']:['原始出资','买家报价','预计到账','预计盈亏']):
