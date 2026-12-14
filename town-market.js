@@ -268,7 +268,7 @@ function openTownMarketTrade(move,dealId,quote=null){
   }
   finish();
  }
- showEvent('地图专用',title,selling&&deal.unit&&dealId!=='library-bond'?'有买家想按当前报价收购你持有的'+deal.name+'。':'',[],[[accept,()=>settle(true),true],[decline,()=>settle(false),false]]);
+ showEvent('地图专用',title,selling&&deal.unit&&dealId!=='library-bond'&&dealId!=='valley-stock'?'有买家想按当前报价收购你持有的'+deal.name+'。':'',[],[[accept,()=>settle(true),true],[decline,()=>settle(false),false]]);
  const data=$('eventData');
  const valleyBuyer=selling&&dealId==='valley-stock';
  const reviewed=REVIEWED_MARKET_LAYOUT[dealId];
@@ -279,7 +279,7 @@ function openTownMarketTrade(move,dealId,quote=null){
  if(reviewed){
   const stage=selling?'buyer':'buy';
   frame=reviewedFrame('reviewed/'+dealId+'-'+stage+'.webp',deal.name+' · '+title);
-  if(dealId==='library-bond'||(dealId==='valley-stock'&&!selling))frame.classList.add('reviewed-floating-card','town-market-floating');
+  if(dealId==='library-bond'||dealId==='valley-stock')frame.classList.add('reviewed-floating-card','town-market-floating');
   const positions=(!selling&&reviewed.buyButtons)||reviewed.buttons;
   buttons.forEach((button,index)=>placeReviewedAction(frame,button,positions[index]));
   data.replaceChildren(frame);
