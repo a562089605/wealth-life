@@ -349,6 +349,9 @@ body.town-map.event-open #game:has(> .card.event-active[data-town-opportunity] #
 .town-market-floating:has(> img[src$="/river-stock-buy.webp"]):not(.reviewed-image-unavailable) {
  clip-path: inset(.8% .8% .7% round 4% / 3%);
 }
+.town-market-floating:has(> img[src$="/flower-equity-buy.webp"]):not(.reviewed-image-unavailable) {
+ clip-path: inset(.6% .85% .65% round 6% / 4.2%);
+}
 .event:has(.town-market-floating:not(.reviewed-image-unavailable)) #eventClose {
  display: none;
 }
