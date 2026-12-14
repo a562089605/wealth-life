@@ -282,3 +282,166 @@
  border:0;border-radius:999px;margin:0;padding:0;box-shadow:none;background:transparent;color:transparent;text-shadow:none;
 }
 .doctor-degree-card.ready button:focus-visible{outline:3px solid #214629;outline-offset:2px}
+
+/* Education progress on the confirmed illustrated paper frame. */
+.education-progress-paper.study-progress-redrawn {
+ border:1px solid #d59625;
+ border-radius:16px;
+ box-shadow:inset 0 0 0 2px #fff1cc;
+ padding:8px clamp(7px,2.5vw,13px) 10px;
+ color:#193c23;
+}
+.study-progress-redrawn .education-progress-heading {
+ min-height:0;
+ padding:0;
+ margin:0;
+}
+.study-progress-redrawn .education-progress-heading h1 {
+ padding:0;
+ border:0;
+ font:700 clamp(24px,9cqw,39px)/1.12 WealthHand,serif;
+}
+.study-progress-redrawn .education-progress-heading h1 {
+ color:transparent;
+ height:9.5cqw;
+ background:url("assets/education/progress-frame/title.webp") center / auto 100% no-repeat;
+ mask-image:radial-gradient(ellipse 48% 83%,#000 55%,transparent 100%);
+ mix-blend-mode:multiply;
+}
+.study-progress-redrawn .study-progress-date {
+ width:1px;
+ height:1px;
+ overflow:hidden;
+ clip-path:inset(50%);
+ white-space:nowrap;
+}
+.study-progress-redrawn .education-scene {aspect-ratio:969/334;border:0;border-radius:12px}
+.study-progress-redrawn .education-panel {margin-bottom:5px;border-color:#a5aa54;background:linear-gradient(#ebedab8c,#f8efca70);box-shadow:inset 0 0 0 2px #fff5cd}
+.study-progress-redrawn .study-progress-course {
+ position:relative;
+ margin-top:8.3cqw;
+ padding:4px 9px;
+ border:1px solid #a5aa54;
+ border-radius:12px;
+}
+.study-progress-redrawn .study-course-status {
+ position:absolute;
+ bottom:100%;
+ inset-inline:0;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ gap:5px;
+ padding-bottom:4px;
+}
+.study-progress-redrawn .study-course-status::before,
+.study-progress-redrawn .study-course-status::after {
+ content:"";
+ width:15%;
+ height:6.8cqw;
+ background:url("assets/education/progress-frame/ribbon-left.webp") center / contain no-repeat;
+ mask-image:radial-gradient(ellipse 48% 70%,#000 55%,transparent 100%);
+ mix-blend-mode:multiply;
+}
+.study-progress-redrawn .study-course-status::after {
+ background-image:url("assets/education/progress-frame/ribbon-right.webp");
+}
+.study-progress-redrawn .study-course-status h2,
+.study-progress-redrawn .study-course-status .education-badge {
+ font:700 clamp(13px,4.7cqw,20px)/1.2 WealthHand,serif;
+}
+.study-progress-redrawn .study-course-status .education-badge {background:#e7e9bb}
+.study-progress-redrawn .education-progress-count {justify-content:start;align-items:baseline;gap:7px;font-family:WealthHand,serif;font-size:4.75cqw}
+.study-progress-redrawn .education-progress-count strong {font:700 4.7cqw/1 Georgia,serif}
+.study-progress-redrawn .education-content {padding-top:3px}
+.study-progress-redrawn .education-progress {
+ appearance:none;
+ border:1px solid #84975a;
+ border-radius:12px;
+ height:16px;
+ padding:1px;
+ background:#f7f4cb;
+}
+.study-progress-redrawn .education-progress::-webkit-progress-bar {background:#f7f4cb;border-radius:10px}
+.study-progress-redrawn .education-progress::-webkit-progress-value {background:linear-gradient(90deg,#a4bf57,#87aa40);border-radius:10px}
+.study-progress-redrawn .education-progress::-moz-progress-bar {background:linear-gradient(90deg,#a4bf57,#87aa40);border-radius:10px}
+.study-progress-redrawn .study-progress-course .education-notice {text-align:center}
+.study-progress-redrawn .education-study-times {grid-template-columns:1fr}
+.study-progress-redrawn .education-study-times h3,
+.study-progress-redrawn .study-tuition-caption h3 {
+ height:6.7cqw;
+ margin:0;
+ color:transparent;
+ background:url("assets/education/progress-frame/arrangement.webp") center / auto 100% no-repeat;
+ mask-image:radial-gradient(ellipse 45% 77%,#000 55%,transparent 100%);
+ mix-blend-mode:multiply;
+}
+.study-progress-redrawn .study-tuition-caption h3 {
+ background-image:url("assets/education/progress-frame/tuition.webp");
+}
+.study-progress-redrawn .education-row {
+ flex-direction:row;
+ justify-content:space-between;
+ gap:8px;
+}
+.study-progress-redrawn .education-row + .education-row,
+.study-progress-redrawn .study-tuition-row + .study-tuition-row {border:0;border-top:1px dotted #b0a467}
+.study-progress-redrawn .education-study-tuition {background:linear-gradient(#ffe38185,#fff0c876 27%);border-color:#dfaa37}
+.study-progress-redrawn .study-tuition-caption {display:grid;justify-content:stretch;text-align:center;gap:1px}
+.study-progress-redrawn .study-tuition-caption > span {
+ justify-self:end;
+ font-size:3cqw;
+}
+.study-progress-redrawn .study-tuition-row strong,
+.study-progress-redrawn .education-row strong {white-space:nowrap;font:700 4.5cqw/1.18 Georgia,"Noto Serif CJK SC",serif}
+.study-progress-redrawn :is(.education-row,.study-tuition-row) > span {
+ font:700 4.5cqw/1.2 WealthHand,serif;
+}
+.study-progress-redrawn :is(.education-row,.study-tuition-row)::before,
+.study-progress-redrawn :is(.study-manage-button,.study-return-room)::before {
+ content:"";
+ width:30px;
+ height:23px;
+ flex:0 0 30px;
+ background:var(--study-icon) center / contain no-repeat;
+ mix-blend-mode:multiply;
+}
+.study-progress-redrawn .education-row > span,
+.study-progress-redrawn .study-tuition-row > span {margin-right:auto}
+.study-progress-redrawn .education-row {--study-icon:url("assets/education/progress-frame/books.webp")}
+.study-progress-redrawn .education-row + .education-row {--study-icon:url("assets/education/progress-frame/clock.webp")}
+.study-progress-redrawn .study-tuition-row {--study-icon:url("assets/education/progress-frame/cap.webp")}
+.study-progress-redrawn .study-tuition-row + .study-tuition-row {--study-icon:url("assets/education/progress-frame/coins.webp")}
+.study-progress-redrawn .study-tuition-row + .study-tuition-row + .study-tuition-row {--study-icon:url("assets/education/progress-frame/wallet.webp")}
+.study-progress-redrawn .education-actions {display:flex;flex-wrap:wrap;justify-content:center}
+.study-progress-redrawn .education-management {display:contents}
+.study-progress-redrawn .education-actions :is(.study-manage-button,.study-tuition-pay,.study-return-room) {
+ display:flex;
+ flex:1 1 29%;
+ align-items:center;
+ justify-content:center;
+ gap:3px;
+ min-width:0;
+ min-height:44px;
+ padding:5px;
+ border:1px solid #778a4d;
+ border-radius:12px;
+ background:linear-gradient(#f0efb6,#d9e39c);box-shadow:inset 0 0 0 2px #fff0c9;
+ color:#193c23;
+ text-decoration:none;
+ font:700 clamp(11px,3.9cqw,17px)/1.2 WealthHand,serif;
+}
+.study-progress-redrawn .education-actions .study-tuition-pay {order:1;margin:0;background:#f8dc89}
+.study-progress-redrawn .education-actions .study-tuition-pay:disabled {background:#eef0c8;--study-icon:url("assets/education/progress-frame/check.webp")}
+.study-progress-redrawn .education-actions .study-tuition-pay:disabled::before {
+ content:"";
+ width:16px;
+ height:16px;
+ flex:none;
+ background:var(--study-icon) center / contain no-repeat;
+ mix-blend-mode:multiply;
+}
+.study-progress-redrawn .education-actions .study-return-room {order:2;background:linear-gradient(#fff0ad,#fbd271);--study-icon:url("assets/education/progress-frame/house.webp")}
+.study-progress-redrawn .education-actions .study-manage-button {--study-icon:url("assets/education/progress-frame/calendar.webp")}
+.study-progress-redrawn .education-actions button:not(:is(.study-manage-button,.study-tuition-pay,.study-return-room)) {order:3;flex:1 1 100%}
+.study-progress-redrawn :is(.study-manage-button,.study-return-room)::before {width:18px;height:19px;flex-basis:18px}
