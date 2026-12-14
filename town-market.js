@@ -204,7 +204,8 @@ function showTownMarketSaleReceipt(dealId,deal,{quantity,unitPrice,proceeds,gain
  data.style.display='block';
 }
 function showTownMarketPurchaseReceipt(dealId,deal,quantity,unitPrice,paid){
- const equity=dealId==='flower-equity';
+ const bookshop=dealId==='bluestone-bookshop';
+ const equity=!!deal.share;
  const title=equity?'入股成功':'买入成功';
  showEvent('地图专用',title,'',[],[['继续',finish,true]]);
  const data=$('eventData');
@@ -220,10 +221,10 @@ function showTownMarketPurchaseReceipt(dealId,deal,quantity,unitPrice,paid){
   ['实际支出',priceText(paid)]
  ];
  for(const [index,[label,value]] of values.entries()){
-  const field=reviewedValue(frame,value,equity?[46.6,62+index*7.3,48.6,7.3]:[46.3,59.05+index*8,48,8]);
+  const field=reviewedValue(frame,value,bookshop?[49.7,60+index*6.6,46,6.6]:equity?[46.6,62+index*7.3,48.6,7.3]:[46.3,59.05+index*8,48,8]);
   field.setAttribute('aria-label',label+' '+value);
  }
- placeReviewedAction(frame,$('actions').querySelector('button'),equity?[20.5,87,58.7,9.7]:[21.4,86,57,10]);
+ placeReviewedAction(frame,$('actions').querySelector('button'),bookshop?[19.2,86.2,61,10.4]:equity?[20.5,87,58.7,9.7]:[21.4,86,57,10]);
  data.replaceChildren(frame);
  data.style.display='block';
 }
@@ -276,7 +277,7 @@ function openTownMarketTrade(move,dealId,quote=null){
    $('eventDesc').textContent=result.reason;
    return;
   }
-  if(acceptTrade&&!selling&&['valley-stock','steady-fund','river-stock','river-fund','flower-equity'].includes(dealId)){
+  if(acceptTrade&&!selling&&['valley-stock','steady-fund','river-stock','river-fund','flower-equity','bluestone-bookshop'].includes(dealId)){
    showTownMarketPurchaseReceipt(dealId,deal,quantity,cashPrice,amount());
    return;
   }
