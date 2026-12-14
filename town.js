@@ -566,7 +566,9 @@ townPaydayStyles.textContent=`
 #eventData .town-payday-total .value {font-size:4.6cqw}
 #eventData .town-payday-art .town-payday-action {
  position:absolute;
- min-height:0;
+ /* The illustrated bounds define these three hit areas. */
+ min-height:0 !important;
+ margin:0;
  padding:0;
  border:0;
  border-radius:999px;
@@ -578,6 +580,8 @@ townPaydayStyles.textContent=`
 .town-payday-loans {inset:90.5% 6% 4.1%}
 #eventData .town-payday-art .town-payday-allocation {
  inset:83.8% 6% 10.5%;
+ display:grid;
+ place-items:center;
  color:#3e5128 !important;
  font:700 4.75cqw/1.1 WealthHand,KaiTi,serif;
 }
