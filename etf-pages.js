@@ -351,7 +351,13 @@
   data.innerHTML='<dl class="etf-buy-values etf-sell-values">'+values.map(([key,label,value])=>
    '<div class="'+key+'"><dt>'+label+'</dt><dd id="'+key+'">'+value+'</dd></div>').join('')+
    '</dl><div class="etf-buy-input"><span aria-hidden="true">$</span>'+inputMarkup+'</div>'+maxMarkup+estimateMarkup;
-  renderTradeScene(data,item,'sell');
+  if(item.id==='us500'){
+   data.closest('.event').classList.add('finance-original','finance-approved-tall');
+   data.insertAdjacentHTML('afterbegin','<img class="finance-original-art" src="assets/etf/us500-sell-reviewed.webp" width="1024" height="1536" alt=""><span class="sp500-reader-label">国内标普500 ETF。确认后才会卖出。</span>');
+   data.firstElementChild.classList.add('etf-reviewed-sell-art');
+   data.querySelector('dl').className='etf-reviewed-sell-values';
+   data.querySelector('.etf-buy-input').className='etf-reviewed-sell-input';
+  }else renderTradeScene(data,item,'sell');
   data.style.display='block';
   const input=$('etfSellAmount');
   input.max=maximum.toFixed(2);
