@@ -83,7 +83,7 @@
 }
 .pet-policy-original.pet-policy-custom-date > .pet-policy-date,
 .pet-policy-original.pet-policy-custom-name > .pet-policy-name {min-width:40%}
-.pet-policy-redraw.pet-policy-stop > .pet-policy-stop-date {margin:6px 0}
+.pet-policy-redraw.pet-policy-stop:not(.pet-policy-original) > .pet-policy-stop-date {margin:6px 0}
 
 .pet-pages-overlay .pet-paper.pet-policy-redraw {
  border-radius:0;
