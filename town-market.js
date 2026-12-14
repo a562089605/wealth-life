@@ -188,6 +188,24 @@ function showLibraryBondSaleReceipt(deal,{quantity,unitPrice,proceeds,gain,remai
  data.replaceChildren(frame);
  data.style.display='block';
 }
+function showValleyStockPurchaseReceipt(deal,quantity,unitPrice,paid){
+ showEvent('地图专用','买入成功','',[],[['继续',finish,true]]);
+ const data=$('eventData');
+ const frame=reviewedFrame('reviewed/valley-stock-buy-receipt.webp',deal.name+' · 买入成功');
+ frame.classList.add('reviewed-floating-card','town-market-floating');
+ const values=[
+  ['买入股数',quantity+' '+deal.unit],
+  ['每股成交价',priceText(unitPrice)],
+  ['实际支出',priceText(paid)]
+ ];
+ for(const [index,[label,value]] of values.entries()){
+  const field=reviewedValue(frame,value,[46.3,59.05+index*8,48,8]);
+  field.setAttribute('aria-label',label+' '+value);
+ }
+ placeReviewedAction(frame,$('actions').querySelector('button'),[21.4,86,57,10]);
+ data.replaceChildren(frame);
+ data.style.display='block';
+}
 function openTownMarketTrade(move,dealId,quote=null){
  if(townOpportunityMove()!==move)return;
  const deal=TOWN_MARKET_DEALS[dealId];
@@ -235,6 +253,10 @@ function openTownMarketTrade(move,dealId,quote=null){
   if(!result.ok){
    openTownOpportunity(result.reason);
    $('eventDesc').textContent=result.reason;
+   return;
+  }
+  if(acceptTrade&&!selling&&dealId==='valley-stock'){
+   showValleyStockPurchaseReceipt(deal,quantity,cashPrice,amount());
    return;
   }
   if(acceptTrade&&dealId==='library-bond'){
