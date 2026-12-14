@@ -1184,3 +1184,134 @@
  border-color:#b99450;
  color:#24432c;
 }
+
+#game > .event.event-active:has(.school-map-c-scene) {
+ display:block;
+ width:min(470px,calc(100vw - 12px));
+ padding:9px;
+ border:7px double #a85627!important;
+ border-radius:22px;
+ background:#fff2d7 url("assets/shift-map-20261208/paper.webp")!important;
+ color:#273d23;
+}
+#game > .event.event-active:has(.school-map-c-scene) #eventType {margin-inline:auto}
+#game > .event.event-active:has(.school-map-c-scene) #eventType {
+ display:inline-block;
+ border-radius:999px;
+ padding:3px 13px;
+ background:#405328;
+ color:#fff7dd;
+}
+#game > .event.event-active:has(.school-map-c-scene) :is(#eventMonth,#eventDesc,#actions:empty) {display:none}
+#game > .event.event-active:has(.school-map-c-scene) #eventTitle {
+ margin:4px 0 9px;
+ color:#24401e;
+ text-align:center;
+ font:700 clamp(23px,6.1vw,34px)/1.18 WealthHand,system-ui,sans-serif;
+}
+#game > .event.event-active:has(.school-map-c-scene) #eventData {margin:0;padding:0;max-height:none;overflow:visible}
+#game .school-map-c-scene {
+ border:0;
+ border-radius:13px;
+ margin:0;
+ overflow:hidden;
+ aspect-ratio:auto;
+}
+#game .school-map-c-scene img {display:block;width:100%;height:auto;transform:none}
+#game .school-map-c-story {
+ margin:7px 3px 9px;
+ white-space:pre-line;
+ font:600 16px/1.45 WealthHand,system-ui,sans-serif;
+}
+#game > .event.event-active:has(.school-map-c-scene) .career-event-option,
+#game .school-map-c-result {
+ display:block;
+ width:100%;
+ margin:6px 0 0;
+ padding:4px;
+ border:2px solid #a85627;
+ border-radius:15px;
+ background:#fff5dd;
+ color:#283e24;
+ text-align:left;
+}
+#game > .event.event-active:has(.school-map-c-scene) .school-map-c-button {
+ box-sizing:border-box;
+ display:flex;
+ width:100%;
+ min-height:34px;
+ align-items:center;
+ gap:8px;
+ justify-content:space-between;
+ padding:4px 9px;
+ border:1px solid #be8628;
+ border-radius:999px;
+ background:#f7d762;
+ color:#25421f;
+ font:700 clamp(15px,4.5vw,21px)/1.2 WealthHand,system-ui,sans-serif;
+}
+#game .school-map-c-button::before {content:'';width:30px;height:22px;flex:none;background:url("assets/school-career/map-c/pencil.webp") center/contain no-repeat;mix-blend-mode:multiply}
+#game .school-map-c-button::after {
+ content:'➜';
+ flex:none;
+ border:1px solid #807531;
+ border-radius:50%;
+ padding:1px 3px;
+ font:700 15px/1 system-ui,sans-serif;
+}
+#game > .event.event-active:has(.school-map-c-scene) .career-event-option small {
+ display:block;
+ margin:4px 4px 1px;
+ color:#3a442d;
+ font:600 14px/1.45 WealthHand,system-ui,sans-serif;
+}
+#game > .event.event-active:has(.school-map-c-scene) .career-event-effects {
+ display:flex;
+ flex-wrap:wrap;
+ gap:4px;
+ margin:4px 0 0;
+}
+#game > .event.event-active:has(.school-map-c-scene) .career-event-effects > div {
+ display:flex;
+ flex:1 0 auto;
+ align-items:center;
+ gap:5px;
+ padding:3px 5px;
+ border-radius:8px;
+ background:#f9e8a4;
+ font:600 13px/1.2 system-ui,sans-serif;
+}
+#game > .event.event-active:has(.school-map-c-scene) .career-event-effects img {
+ width:21px;
+ height:21px;
+ object-fit:contain;
+ mix-blend-mode:multiply;
+}
+#game > .event.event-active:has(.school-map-c-scene) .career-event-effects strong {
+ margin-left:auto;
+ white-space:nowrap;
+ color:#24421d;
+}
+#game .school-map-c-result .career-event-effects {margin:0 0 4px}
+#game > .event.event-active:has(.school-map-c-scene) .career-event-option {
+ border-color:#a85627;
+}
+#game > .event.event-active:has(.school-map-c-scene) .career-event-option:has(> small):has(> .career-event-effects) {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(116px,41%);
+ gap:4px;
+}
+#game > .event.event-active:has(.school-map-c-scene) .career-event-option > .school-map-c-button {grid-column:1 / -1}
+#game > .event.event-active:has(.school-map-c-scene) .career-event-option:has(> small) > .career-event-effects {
+ align-content:center;
+ margin:0;
+}
+#game > .event.event-active:has(.school-map-c-scene) .career-event-option:has(> small) > .career-event-effects > div {
+ flex-basis:100%;
+}
+#game > .event.event-active:has(.school-map-c-scene) .career-event-option:not(:has(> small)):has(> .career-event-effects) {
+ display:flex;
+ flex-direction:column-reverse;
+ gap:4px;
+}
+#game > .event.event-active:has(.school-map-c-scene) .career-event-option:not(:has(> small)) > .career-event-effects {margin:0}

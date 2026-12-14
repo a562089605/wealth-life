@@ -60,6 +60,7 @@
   const paper=p.content.parentElement;
   const frame=stage(paper,id,size);
   p.section.classList.add('skill-confirmed-overview');
+  if (id==='teacher') p.section.classList.add('school-skilled-overview');
   const header=heading.querySelector('header'),button=header.querySelector('button');
   const dateText=header.querySelector('time')?.textContent||header.lastElementChild?.textContent;
   button.textContent=origin==='career'?'← 返回我的职业':'← 返回学习';

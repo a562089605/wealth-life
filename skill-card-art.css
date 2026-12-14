@@ -107,3 +107,8 @@
 .hobby-art-cooking-underline {
  background:url("assets/hobby-cards-confirmed/cooking-row-underline.webp") center / 100% 100% no-repeat;
 }
+
+.career-overlay.school-skilled-overview > .career-paper {
+ border:7px double #4d642f;
+ border-radius:23px;
+}
