@@ -403,7 +403,15 @@
 #game #eventData .etf-reviewed-lot-card-total-market .etf-reviewed-lot-list-multiple .etf-reviewed-lot-choice {
  min-height:0 !important;
  height:100%;
+ font-size:4.6cqw;
+ line-height:1;
  scroll-snap-align:start;
+}
+#game #eventData .etf-reviewed-lot-card-total-market .etf-reviewed-lot-list-multiple .etf-reviewed-lot-choice > span:nth-child(2) {
+ gap:.2cqw;
+}
+#game #eventData .etf-reviewed-lot-card-total-market .etf-reviewed-lot-list-multiple .etf-reviewed-lot-choice small {
+ font-size:2.8cqw;
 }
 #game #eventData .etf-lot-scroll-hint {
  position:absolute;
