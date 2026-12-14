@@ -271,3 +271,14 @@
  border-radius:50%;
 }
 .school-degree-certificate .education-panel {text-align:center}
+
+.education-overlay.doctor-degree{display:grid;place-items:center;background:#f8eed5;font-family:system-ui,sans-serif}
+.doctor-degree-card{position:relative;width:min(100%,460px,66.66dvh);text-align:center}
+.doctor-degree-card img{display:none}
+.doctor-degree-card.ready img{display:block;width:100%;height:auto}
+.doctor-degree-card.ready :is(h2,p){position:absolute;inset:0;margin:0;clip-path:inset(50%);pointer-events:none}
+.doctor-degree-card.ready button.education-primary{
+ position:absolute;left:12%;top:88.3%;width:76%;height:9.2%;min-height:0;
+ border:0;border-radius:999px;margin:0;padding:0;box-shadow:none;background:transparent;color:transparent;text-shadow:none;
+}
+.doctor-degree-card.ready button:focus-visible{outline:3px solid #214629;outline-offset:2px}

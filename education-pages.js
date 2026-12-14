@@ -37,9 +37,30 @@
   return details;
  }
  function show(mode,graduate,routeChoice){close();clearModals();window.RelationshipPages?.close();window.hideRoom?.();const owner=state,chosen=slot,month=state.month,st=state.study,id=st?.id,revision=st?.revision;let pace=st?.pending?.pace||st?.pace||'slow';
- const target=mode==='graduation'?graduate.target:st?.route||st?.target||routeChoice||EDU[state.education]?.next,r=st&&!E.current(st)?E.legacyRoutes[target]:E.routes[target];
+ const doctor=mode==='enroll'&&!st&&window.HospitalCareers?.roleFor(state.job)==='doctor';
+ const target=doctor?null:mode==='graduation'?graduate.target:st?.route||st?.target||routeChoice||EDU[state.education]?.next,r=st&&!E.current(st)?E.legacyRoutes[target]:E.routes[target];
  const valid=()=>state===owner&&slot===chosen&&state.month===month&&overlay===section&&(!st? !state.study:state.study?.id===id&&state.study?.revision===revision);
  const section=node('section',null,'education-overlay');overlay=section;section.setAttribute('role','dialog');section.setAttribute('aria-modal','true');section.setAttribute('aria-label',({enroll:'学历学习',progress:'学习进度',pace:'更改学习安排',pause:'暂停学习',resume:'恢复学习',withdraw:'退出学习',refund:'撤销本月报名',graduation:'毕业完成'})[mode]);document.body.append(section);document.body.classList.add('education-open');
+ if(doctor){
+  section.classList.add('doctor-degree');
+  const card=node('div',null,'doctor-degree-card'),art=node('img');
+  const degree=node('h2',HospitalCareers.byId('doctor').degreeLabel);
+  const message=node('p','你已达到游戏中的最高学历等级，无需继续升学。');
+  const back=node('button','返回房屋','education-primary');
+  back.type='button';
+  back.onclick=()=>{if(valid())returnRoom();};
+  section.onkeydown=e=>{
+   if(e.key==='Tab'||e.key==='Escape')e.preventDefault();
+   if(e.key==='Escape')back.click();
+  };
+  art.alt='';
+  art.onload=()=>card.classList.add('ready');
+  art.src='assets/career/hospital/doctor/degree.webp';
+  card.append(art,degree,message,back);
+  section.append(card);
+  back.focus({preventScroll:true});
+  return;
+ }
  const paper=node('div',null,'education-paper'),scene=node('div',null,'education-scene'),img=node('img');
  const progress=mode==='progress',enrolling=mode==='enroll'&&!!r;
  const room=document.querySelector('#roomView .room-canvas>img')?.getAttribute('src');
@@ -230,6 +251,8 @@
  const beforeShow=showEvent;showEvent=function(){close();return beforeShow.apply(this,arguments);};
  const beforeRoom=openRoom;openRoom=function(){close();return beforeRoom.apply(this,arguments);};
  const beforeHome=home;home=function(){close();return beforeHome.apply(this,arguments);};
- const beforeRender=render;render=function(){const result=beforeRender();if(E.modern(state?.study)){$('studyInfo').textContent=names[state.study.target]+' · '+(state.study.paused?'已暂停':'预计还需 '+E.projection(state.study,state.study.pace)+' 个月');$('studyBtn').textContent='查看学习进度';}return result;};
+ const beforeRender=render;render=function(){const result=beforeRender();
+ if(window.HospitalCareers?.roleFor(state?.job)==='doctor')$('studyBtn').disabled=false;
+ if(E.modern(state?.study)){$('studyInfo').textContent=names[state.study.target]+' · '+(state.study.paused?'已暂停':'预计还需 '+E.projection(state.study,state.study.pace)+' 个月');$('studyBtn').textContent='查看学习进度';}return result;};
  window.EducationPages={open:()=>openEducation(),route:target=>show('enroll',null,target),close};
 })();

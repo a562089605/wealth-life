@@ -34,6 +34,7 @@
   const roomArt=elRoomArtwork();
   const p=panel('学习','learning-banner',room);
   p.section.classList.add('career-study-story');
+  if(window.HospitalCareers?.roleFor(state.job)==='doctor')p.section.classList.add('doctor-study-menu');
   if(window.SchoolCareer?.role(state.job))p.section.classList.add('school-study-menu');
   if(roomArt)p.section.style.setProperty('--learning-room-art','url("'+roomArt+'")');
   const scene=p.section.querySelector('.career-scene');

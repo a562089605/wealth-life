@@ -2320,3 +2320,11 @@ body:has(#roomView:not([hidden])) .cafe-equity-purchase.career-overlay.career-fi
 .career-content .school-improvement-art .school-improvement-hit:hover {
  background:transparent;
 }
+
+.career-study-story.doctor-study-menu .career-paper {
+ background-image:url("./assets/career/hospital/doctor/study-menu.webp");
+}
+.doctor-study-menu .career-study-date {inset:10% 37% auto}
+.doctor-study-menu .career-study-education {top:42%;height:14.5%}
+.doctor-study-menu .career-study-skills {top:57%;height:15%}
+.doctor-study-menu .career-study-hobbies {top:72.5%;height:16.8%}
