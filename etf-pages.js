@@ -272,15 +272,15 @@
   window.modalReturn=back;
   const data=$('eventData');
   data.closest('.event').classList.add('finance-original','finance-approved-tall');
-  data.innerHTML='<img class="finance-original-art etf-reviewed-etf-summary-art" src="assets/etf/'+artwork+'" width="1024" height="1536" alt="">'+
+  data.innerHTML='<img class="finance-original-art etf-reviewed-etf-summary-art etf-reviewed-'+item.id+'-summary-art" src="assets/etf/'+artwork+'" width="1024" height="1536" alt="">'+
    '<span class="sp500-reader-label">'+batchEscape(item.name)+'</span><dl class="etf-reviewed-etf-summary-values">'+
-   [[label,value],...rows].map(([key,amount])=>'<div><dt class="sp500-reader-label">'+key+'</dt><dd>'+amount+'</dd></div>').join('')+'</dl>';
+   [[label,value],...rows].map(([key,amount])=>'<div><dt class="sp500-reader-label">'+key+'</dt><dd style="--etf-receipt-length:'+amount.length+'">'+amount+'</dd></div>').join('')+'</dl>';
   data.style.display='block';
  }
 
  function showBuyReceipt(item,amount,price,back){
   const reviewed=item.id==='us500'||item.id==='ustotal'||item.id==='international';
-  const renderReceipt=reviewed?(viewShares,returnToDetail)=>{
+  const renderReceipt=(reviewed||item.id==='world')?(viewShares,returnToDetail)=>{
    const formatShares=shares=>shares.toLocaleString('en-US',{maximumFractionDigits:6})+' 份';
    const held=position(item.id).lots.reduce((sum,lot)=>lot.shares>0?sum+lot.shares:sum,0);
    showReviewedEtfSummary({
