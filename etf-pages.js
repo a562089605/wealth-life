@@ -326,6 +326,10 @@
    choice.disabled=lot.value<.01;
    if(reviewed){
     choice.innerHTML=`<strong>${shares}</strong><span><small>当前市值</small><strong>${value}</strong></span><span aria-hidden="true">›</span>`;
+    if(totalMarket){
+     choice.style.setProperty('--etf-share-length',shares.length);
+     choice.style.setProperty('--etf-value-length',value.length);
+    }
     if(!totalMarket&&lots.length===1&&!choice.disabled&&shares==='0.287848 份'&&value==='$200.00'){
      list.classList.add('etf-reviewed-lot-list-sample');
     }
