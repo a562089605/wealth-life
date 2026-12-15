@@ -249,7 +249,7 @@ function showTownMarketPurchaseReceipt(dealId,deal,quantity,unitPrice,paid){
  data.replaceChildren(frame);
  data.style.display='block';
 }
-function openTownMarketTrade(move,dealId,quote=null){
+function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
  if(townOpportunityMove()!==move)return;
  const deal=TOWN_MARKET_DEALS[dealId];
  const selling=!!quote;
@@ -264,7 +264,7 @@ function openTownMarketTrade(move,dealId,quote=null){
  const alreadyOwned=!selling&&!deal.unit&&townMarketHoldings().some(item=>item.deal===dealId);
  const cashPrice=selling?quote.price:deal.term?deal.price:(offer?.unitPrice??deal.down??deal.price);
  const limit=deal.unit?(selling?holding.quantity:deal.limit):1;
- let quantity=deal.unit?Math.min(limit,selling?limit:Math.max(1,Math.floor(state.cash/cashPrice)),deal.defaultQuantity??(deal.unit==='股'?20:10)):1;
+ let quantity=selectedQuantity??(deal.unit?Math.min(limit,selling?limit:Math.max(1,Math.floor(state.cash/cashPrice)),deal.defaultQuantity??(deal.unit==='股'?20:10)):1);
  const amount=()=>roundCash(cashPrice*quantity-(holding?.debt??0));
  const profit=()=>roundCash(selling?(quote.price-holding.unitCost)*quantity:0);
  const buyLabel=deal.term?'认购':deal.share?'入股':'买',accept=selling?'卖':buyLabel,decline=selling?'不卖':'不'+buyLabel;
@@ -421,6 +421,14 @@ function openTownMarketTrade(move,dealId,quote=null){
  }
  function updateAvailability(){
   acceptButton.disabled=selling?amount()<0&&state.cash< -amount():alreadyOwned||state.cash<amount();
+  if(purchaseFunding){
+   const show=quantity===1&&acceptButton.disabled;
+   purchaseFunding.hidden=!show;
+   if(show){
+    purchaseFunding.firstElementChild.textContent='现金不足，还差 '+priceText(amount()-state.cash);
+    acceptButton.setAttribute('aria-describedby',purchaseFunding.firstElementChild.id);
+   }else acceptButton.removeAttribute('aria-describedby');
+  }
  }
  function quantityControl(){
   const control=document.createElement('span');
@@ -441,8 +449,54 @@ function openTownMarketTrade(move,dealId,quote=null){
   }
   return control;
  }
+ function fundingButton(){
+  const button=document.createElement('button');
+  button.type='button';
+  button.textContent='申请贷款';
+  button.onclick=()=>{
+   if(!valid()||quantity!==1)return;
+   const gap=roundCash(amount()-state.cash);
+   const reopen=()=>{if(valid())openTownMarketTrade(move,dealId,null,1);};
+   if(gap>0)openBankLoan(gap,{returnDirect:true,after:reopen});
+   else reopen();
+  };
+  return button;
+ }
+ const purchaseFunding=!selling&&!deal.share&&!alreadyOwned?document.createElement('section'):null;
+ if(purchaseFunding){
+  purchaseFunding.className='town-purchase-funding';
+  const notice=document.createElement('p');
+  notice.id='town-purchase-shortfall';
+  purchaseFunding.append(notice,fundingButton());
+ }
  update();
+ const shortfall=roundCash(amount()-state.cash);
+ if(!selling&&deal.share&&!alreadyOwned&&shortfall>0){
+  const funding=document.createElement('section');
+  funding.className='town-equity-funding';
+  const notice=document.createElement('p');
+  notice.id='town-equity-shortfall';
+  notice.textContent='现金不足，还差 '+priceText(shortfall);
+  acceptButton.setAttribute('aria-describedby',notice.id);
+  const choices=document.createElement('div');
+  choices.className='town-equity-funding-choices';
+  for(const button of buttons){
+   button.removeAttribute('style');
+   button.classList.remove('reviewed-opportunity-action');
+  }
+  choices.append(fundingButton(),...buttons);
+  funding.append(choices);
+  if(frame){
+   frame.dataset.equityFunding=dealId;
+   frame.append(funding);
+   data.append(notice);
+  }else{
+   funding.prepend(notice);
+   data.append(funding);
+  }
+ }
  if(!reviewed&&!selling&&TOWN_BIG_CARD_LAYOUTS[dealId])applyTownBigCard(dealId,deal.name,list);
+ if(purchaseFunding)data.append(purchaseFunding);
  if(!reviewed&&selling&&!deal.unit){
   const reminder=document.createElement('p');
   reminder.textContent=deal.share?'卖出后，不再领取这家花店的分成。':'确认卖出后，本'+(deal.type==='商铺'?'商铺':'房屋')+'不再产生被动收入。';
