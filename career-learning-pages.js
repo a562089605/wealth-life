@@ -129,11 +129,14 @@
    ['进度跟踪','记录功能变化，并和患者及团队回顾康复目标。']
   ]
  };
- function doctorSkillCard(id,back,notice=''){
+ function doctorSkillCard(id,back,earnedXP){
   const hospital=window.HospitalCareers,{doctorSkillMaxXP,doctorSkillXPPerLevel,doctorSkillPracticeXP,doctorEarlyReviewMonths}=hospital;
   const skill=hospital.doctorSkills[id],xp=hospital.doctorSkillXP(state,id),level=hospital.doctorSkillLevel(xp);
   const context=()=>({free:currentCareerTime().free-necessaryPetCareHours(),recovery:isRecoveryMonth(state)});
   const blocked=hospital.doctorPracticeBlock(state,id,context());
+  const gain=earnedXP??Math.min(doctorSkillPracticeXP,doctorSkillMaxXP-xp);
+  const effect=gain>0?'+'+gain+' XP':'已满级';
+  const notice=earnedXP==null?'':skill.lesson+'已记录，'+skill.name+' '+effect+'。';
   const descriptions={
    coordination:'向患者解释随访安排，请对方复述确认。',
    teamwork:'和护士、同事一起交接病例，核对待办和分工。'
@@ -163,15 +166,16 @@
    stats:[
     ['自由时间','−'+skill.hours+' 小时','assets/approved-skills/crayon-b/time.webp'],
     ['能量','−'+skill.energy,'assets/approved-skills/crayon-b/energy.webp'],
-    [skill.name,'+'+doctorSkillPracticeXP+' XP','assets/approved-skills/crayon-b/xp-management.webp']
+    [skill.name,effect,'assets/approved-skills/crayon-b/xp-management.webp']
    ],
    note:notes,notice:[notice,blocked].filter(Boolean).join(' '),action:'完成'+skill.lesson,disabled:!!blocked,
    confirm(){
     const reason=hospital.doctorPracticeBlock(state,id,context());
     if(reason)return reason;
+    const beforeXP=hospital.doctorSkillXP(state,id);
     const result=R.atomic(state,()=>hospital.practiceDoctorSkill(state,id,context())?{}:false,save);
     if(!result.ok)return result.reason;
-    render();doctorSkillCard(id,back,skill.lesson+'已记录，'+skill.name+' +'+doctorSkillPracticeXP+' XP。');
+    render();doctorSkillCard(id,back,hospital.doctorSkillXP(state,id)-beforeXP);
    }
   });
   detail.content.closest('.hobby-overlay').classList.add('clinical-judgment-over-home');

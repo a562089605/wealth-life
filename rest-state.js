@@ -46,7 +46,7 @@ function applyPriorityRest(s){
 function openMonthLeave(){
  const owner=state,chosenSlot=slot,month=owner.month;
  const scheduled=owner.monthLeave?.month===month+1,active=isMonthOnLeave(owner);
- const hours=active?(owner.monthLeave.hours??scheduledCareerWeeklyHours(owner,month)*4):scheduledCareerWeeklyHours(owner,month+1)*4;
+ const hours=active?activeLeaveHours(owner,scheduledCareerWeeklyHours(owner,month)*4):scheduledCareerWeeklyHours(owner,month+1)*4;
  const title=active?'本月正在请假':scheduled?'已安排请假':'请假一个月';
  const actions=scheduled||active?[]:[['确认请假',()=>{
   if(state!==owner||slot!==chosenSlot||state.month!==month||state.monthLeave?.month>=month)return;
