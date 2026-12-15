@@ -2,5 +2,14 @@ const assert=require('node:assert/strict'),{recordForcedEventTime:record,allocat
 let s={};let r=record(s,{id:'schedule-follow',month:11,hours:8,available:3});assert.equal(r.debt,5);assert.equal(r.used,3);assert.equal(r.returnRequired,true);assert.equal(record(s,{id:'schedule-follow',month:11,hours:8,available:3}),r);
 s=JSON.parse(JSON.stringify(s));let m=allocate(s,{month:12,baseHours:100,recovery:true});assert.equal(m.applied,0);assert.equal(m.remainingHours,0);assert.equal(s.eventTimeLedger.events['11:schedule-follow'].remaining,5);allocate(s,{month:13,baseHours:100,recovery:true});m=allocate(s,{month:14,baseHours:100,recovery:false});assert.equal(m.applied,5);assert.equal(m.remainingHours,95);s=JSON.parse(JSON.stringify(s));assert.equal(allocate(s,{month:14,baseHours:100,recovery:false}).applied,5);assert.equal(allocate(s,{month:15,baseHours:100,recovery:false}).applied,0);
 assert.equal(record({}, {id:'exact',month:0,hours:8,available:8}).returnRequired,true);assert.equal(record({}, {id:'enough',month:0,hours:8,available:9}).returnRequired,false);
-s={};record(s,{id:'large',month:0,hours:108,available:3});const before=JSON.stringify(s);assert.equal(allocate(s,{month:1,baseHours:100,recovery:false}).blocked,true);assert.equal(JSON.stringify(s),before);
-console.log('PASS: forced-time conservation, event deduplication, exact zero, two recovery months, year boundary, reload and one-time normal-month deduction; extreme debt rejected without mutation. Not yet connected to UI.');
+s={};
+const oldest=record(s,{id:'large',month:0,hours:108,available:3});
+const later=record(s,{id:'smaller',month:1,hours:9,available:5});
+assert.deepEqual(allocate(s,{month:2,baseHours:100,recovery:false}),{month:2,recovery:false,baseHours:100,applied:100,remainingHours:0});
+assert.equal(oldest.remaining,5);assert.equal(later.remaining,4);
+assert.equal(allocate(s,{month:2,baseHours:100,recovery:false}).applied,100);
+assert.equal(allocate(s,{month:3,baseHours:100,recovery:true}).applied,0);
+assert.equal(allocate(s,{month:4,baseHours:100,recovery:false}).remainingHours,91);
+assert.equal(oldest.remaining,0);assert.equal(later.remaining,0);
+assert.equal(allocate(s,{month:5,baseHours:100,recovery:false}).remainingHours,100);
+console.log('PASS: forced-time conservation, exact exhaustion, recovery skips, reload and oldest-first partial repayment.');

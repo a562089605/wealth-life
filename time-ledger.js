@@ -10,12 +10,20 @@ function recordForcedEventTime(s,{id,month,hours,available}){
 function allocateEventTimeDebt(s,{month,baseHours,recovery}){
  if(!Number.isInteger(month)||month<0||!Number.isFinite(baseHours)||baseHours<0||typeof recovery!=='boolean')throw Error('Invalid month time allocation');
  const l=eventTimeLedger(s),prior=l.months[month];if(prior)return prior;
- let capacity=baseHours,applied=0;
+ let capacity=recovery?0:baseHours;
+ let applied=0;
  if(!recovery){
- // Reject atomically if debt exceeds the normal month; policy is not confirmed.
- const due=Object.values(l.events).filter(e=>e.month<month).reduce((n,e)=>n+e.remaining,0);
- if(due>capacity)return {month,blocked:true,reason:'debt-exceeds-normal-month',due,baseHours};
- for(const e of Object.values(l.events).sort((a,b)=>a.month-b.month||a.id.localeCompare(b.id))){if(e.month>=month||!e.remaining)continue;const n=e.remaining;e.remaining=0;e.allocations.push({month,hours:n});applied+=n;capacity-=n;}}
- return l.months[month]={month,recovery,baseHours,applied,remainingHours:recovery?0:capacity};
+  // Pay the oldest debt first, leaving any balance for subsequent months.
+  for(const entry of Object.values(l.events).sort((a,b)=>a.month-b.month||a.id.localeCompare(b.id))){
+   if(capacity<=0)break;
+   if(entry.month>=month||!entry.remaining)continue;
+   const hours=Math.min(capacity,entry.remaining);
+   entry.remaining-=hours;
+   entry.allocations.push({month,hours});
+   applied+=hours;
+   capacity-=hours;
+  }
+ }
+ return l.months[month]={month,recovery,baseHours,applied,remainingHours:capacity};
 }
 if(typeof module!=='undefined')module.exports={recordForcedEventTime,allocateEventTimeDebt};

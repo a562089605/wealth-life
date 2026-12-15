@@ -6,7 +6,7 @@ currentCareerTime=function(){const t=timeBudgetBefore();if(!state)return t;
  if(state.health<30&&!recovery)return {...t,free:0,recoveryPending:true};
  if(!state.eventTimeLedger&&!recovery)return t;
  const a=allocateEventTimeDebt(state,{month:state.month,baseHours:t.baseFree,recovery:!!recovery});
- return {...t,free:a.blocked||recovery?0:Math.max(0,t.baseFree-t.workHoursDelta-(t.courseHours||0)-a.applied),timeDebtApplied:a.applied||0,timeDebtBlocked:!!a.blocked};};
+ return {...t,free:recovery?0:Math.max(0,t.free-a.applied),timeDebtApplied:a.applied};};
 
 const timeBeforeOpportunity=currentCareerTime;
 currentCareerTime=function(){
@@ -32,7 +32,11 @@ function markExplorationReturn(){if(!explorationStarted()||unfinishedCareerGroup
 }
 function openForcedTimeReturn(){if(!timeReturnPending())return false;
  const r=shiftRecord();if(r?.follow&&!r.follow.settled){openShiftFollow();return true;}
- const {debt}=state.forcedTimeReturn;
+ // Some older saves and map events only recorded the excess in the time ledger.
+ const recordedDebt=Object.values(state.eventTimeLedger?.events||{})
+  .filter(entry=>entry.month===state.month)
+  .reduce((total,entry)=>total+(entry.remaining||0),0);
+ const debt=Math.max(state.forcedTimeReturn.debt||0,recordedDebt);
  const reasons=state.forcedTimeReturn.reasons||['强制事件耗尽自由时间'];
  townVisible=false;save();showEvent('本月探索结束','返回房屋结算','当前事件已完成，本月探索结束。',[],[['返回房屋，结算本月',()=>{
  if(!timeReturnPending())return;
