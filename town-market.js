@@ -650,6 +650,30 @@ function showSchoolFlatLeaseReceipt(deal,earlyExit){
  data.replaceChildren(frame);
  data.style.display='block';
 }
+function showStationRenewalResult(deal,accepted,charge){
+ const title=accepted?'续租成功':'不续租';
+ const note=accepted?'新租约从现有租约到期后开始。':'原租约照常到期。';
+ showEvent('地图专用',title,'',[],[['继续',finish,true]]);
+ const data=$('eventData');
+ const art=accepted?'station-shop-renewed':'station-shop-renewal-declined';
+ const frame=reviewedFrame('reviewed/'+art+'.webp',deal.name+' · '+title+'。'+note);
+ frame.classList.add('reviewed-floating-card','town-market-floating','school-flat-quote');
+ const date=$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · ');
+ reviewedValue(frame,date,accepted?[35,12.6,35,4.2]:[32,14.7,36,4]).classList.add('school-flat-quote-date');
+ const values=accepted?[
+  ['实际支付',priceText(charge)],
+  ['新租约',deal.lease.term+'个月'],
+  ['续租月租金',priceText(deal.lease.rent)],
+  ['续租后月净租金',priceText(deal.lease.net)]
+ ]:[['本次支付',priceText(charge)],['空置每月支出',priceText(deal.lease.vacancy)]];
+ for(const [index,[label,value]] of values.entries()){
+  const field=reviewedValue(frame,value,accepted?[70,61.1+index*4.84,20.3,4.45]:[68,67.4+index*5.65,22,5]);
+  field.setAttribute('aria-label',label+' '+value);
+ }
+ placeReviewedAction(frame,$('actions').querySelector('button'),accepted?[30,86.6,40,9.6]:[26.5,86,47,10.3]);
+ data.replaceChildren(frame);
+ data.style.display='block';
+}
 function openTownLeaseOffer(move,holding){
  const deal=TOWN_MARKET_DEALS[holding.deal],lease=deal.lease;
  const earlyExit=townLeaseEarlyExit(holding);
@@ -688,6 +712,7 @@ function openTownLeaseOffer(move,holding){
   },save);
   if(result.ok){
    if(accepted&&holding.deal==='school-flat')showSchoolFlatLeaseReceipt(deal,earlyExit);
+   else if(renewing&&!renovate)showStationRenewalResult(deal,accepted,accepted?charge:0);
    else finish();
   }
   else{
@@ -714,6 +739,27 @@ function openTownLeaseOffer(move,holding){
    rows.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+
    '</dl><p>'+note+'</p></div>';
   $('eventData').style.display='block';
+  if(art.endsWith('/station-shop-renovation.webp')){
+   const data=$('eventData');
+   const original=data.firstElementChild;
+   const buttons=[...$('actions').querySelectorAll('button')];
+   const frame=reviewedFrame('reviewed/station-shop-renovation.webp',[title,deal.name,description,note].join('。'));
+   frame.classList.add('reviewed-floating-card','town-market-floating','school-flat-quote');
+   reviewedValue(frame,$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · '),[34,11.5,32,3.1]).classList.add('school-flat-quote-date');
+   for(const [index,[label,value]] of rows.entries()){
+    const field=reviewedValue(frame,value,[73,58.1+index*4.21,19,3.95]);
+    field.setAttribute('aria-label',label+' '+value);
+   }
+   const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
+   close.onclick=()=>$('eventClose').click();
+   placeReviewedAction(frame,close,[85.8,3.2,8,5.5]);
+   frame.querySelector('img').addEventListener('load',()=>{
+    if(data.firstElementChild!==original||!$('actions').contains(buttons[0]))return;
+    placeReviewedAction(frame,buttons[0],[5.5,85.6,44,10.1]);
+    placeReviewedAction(frame,buttons[1],[50.6,85.6,44,10.1]);
+    data.replaceChildren(frame);
+   },{once:true});
+  }
  }
  const actions=[[approve,()=>choose(true),true,state.cash<cost],[decline,()=>choose(false),false]];
  const renewalNote='新租约从现有租约到期后开始。';
