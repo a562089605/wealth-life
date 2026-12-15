@@ -789,7 +789,7 @@ const path=require('node:path');
  await A.click();
  a.deepEqual(await p.evaluate(()=>teachingStats()),[0,100,0,0,0,1,100,unchanged[0]+800,100]);
  a.equal(await p.locator('#eventTitle').textContent(),'返回房屋结算');
- for(const override of [{job:'科室负责人'},{retired:true},{unemployedMonths:1}]){
+ for(const override of [{job:'咖啡师 Barista'},{retired:true},{unemployedMonths:1}]){
   a.equal(await p.evaluate(override=>{
    newResident();Object.assign(state,{job:'资深医生'},override);
    return DoctorMapCards.open(state.town.movement);
@@ -992,5 +992,225 @@ const path=require('node:path');
   return [move.type,DoctorMapCards.open(move),state.residentDraw??null];
  }),['life',false,null]);
  console.log('PASS doctor event overflow, thresholds, cross-skill carry, reload, rollback and duplicate click');
+ await p.evaluate(()=>{
+  window.startDirector=(xp=0,hours=10,energy=70,roll=.84,pick=0)=>{
+   newResident();state.job='科室负责人';state.energy=energy;state.happiness=50;state.stress=40;
+   state.doctorCoordination={xp};state.doctorTeamwork={xp};
+   Object.assign(state.town.movement,{to:3,tile:'lifeWork',type:'career'});
+   state.town.position=3;
+   state.doctorMapTime={month:state.month,hours:currentCareerTime().free-hours};
+   state.doctorClinicalJudgment={xp};
+   drawLanding([roll,pick]);
+  };
+  window.directorStats=()=>[state.energy,state.stress,currentCareerTime().free,state.doctorCoordination.xp,state.doctorTeamwork.xp,state.happiness];
+  startDirector();
+ });
+ a.equal(await card.getAttribute('aria-label'),'科室负责人 · 门诊预约爆满');
+ await checkAttendingLayout([[undefined,.48],['A',.5],['A',.74],[undefined,.76],['B',.78],['B',.97]]);
+ await p.evaluate(()=>{state=load(slot);drawLanding([.99,0]);window.stale=document.querySelector('[data-choice=A]')});
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>{stale.click();state=load(slot);return directorStats()}),[64,43,6,10,10,50]);
+ await p.evaluate(()=>{nextLanding(2,2);drawLanding([0,0])});
+ a.equal(await card.count(),0);
+ await p.evaluate(()=>startDirector(0,3));
+ a.equal(await A.isEnabled(),false);
+ await B.click();
+ a.deepEqual(await p.evaluate(()=>directorStats()),[67,40,1,10,0,50]);
+ for(const [button,happy] of [[A,54],[B,52]]){
+  await p.evaluate(()=>startDirector(100));
+  await button.click();
+  a.equal(await p.evaluate(()=>state.happiness),happy);
+ }
+ for(const args of [[0,1],[0,10,1],[0,10,70,.85]]){
+  await p.evaluate(args=>startDirector(...args),args);
+  a.equal(await card.count(),0);
+ }
+ console.log('PASS director backlog, both choices, monthly limits, reload, costs and overflow');
+ await p.evaluate(()=>startDirector(0,10,70,.84,.375));
+ a.equal(await card.getAttribute('aria-label'),'科室负责人 · 医疗安全事件复盘');
+ await checkAttendingLayout([[undefined,.48],['A',.5],['A',.74],[undefined,.76],['B',.78],['B',.97]]);
+ await p.evaluate(()=>{state=load(slot);drawLanding([0,0]);window.stale=document.querySelector('[data-choice=A]');save=()=>false});
+ a.equal(await card.getAttribute('data-card'),'safety-review');
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>{save=oldSave;return directorStats()}),[70,40,10,0,0,50]);
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>{
+  stale.click();state=load(slot);
+  return [...directorStats(),state.doctorClinicalJudgment.xp,state.town.history.at(-1).offerId];
+ }),[64,44,6,0,15,50,10,'director-safety-review']);
+ await p.evaluate(()=>{nextLanding(2,2);drawLanding([0,0])});
+ a.equal(await card.count(),0);
+ await p.evaluate(()=>startDirector(0,3,70,.84,.375));
+ a.equal(await A.isEnabled(),false);
+ await B.click();
+ a.deepEqual(await p.evaluate(()=>[...directorStats(),state.doctorClinicalJudgment.xp]),[67,42,1,10,0,50,0]);
+ for(const [button,happy] of [[A,55],[B,52]]){
+  await p.evaluate(()=>startDirector(100,10,70,.84,.375));
+  await button.click();
+  a.equal(await p.evaluate(()=>state.happiness),happy);
+ }
+ console.log('PASS director safety review, both choices, limits, reload, rollback, duplicate click and overflow');
+ const directorCash=await p.evaluate(()=>{startDirector(0,10,70,.84,.55);return state.cash});
+ a.equal(await card.getAttribute('aria-label'),'科室负责人 · 优秀医师挽留');
+ await checkAttendingLayout([[undefined,.48],['A',.5],['A',.74],[undefined,.76],['B',.78],['B',.97]]);
+ await p.evaluate(()=>{state=load(slot);drawLanding([0,0]);window.stale=document.querySelector('[data-choice=A]');save=()=>false});
+ a.equal(await card.getAttribute('data-card'),'physician-retention');
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>{save=oldSave;return directorStats()}),[70,40,10,0,0,50]);
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>{
+  stale.click();state=load(slot);
+  return [...directorStats(),state.cash,state.town.history.at(-1).offerId];
+ }),[64,44,5,15,10,50,directorCash,'director-physician-retention']);
+ await p.evaluate(()=>{nextLanding(2,2);drawLanding([0,0])});
+ a.equal(await card.count(),0);
+ await p.evaluate(()=>startDirector(0,4,70,.84,.55));
+ a.equal(await A.isEnabled(),false);
+ await B.click();
+ a.deepEqual(await p.evaluate(()=>[...directorStats(),state.cash]),[68,42,2,0,10,50,directorCash]);
+ for(const [button,happy] of [[A,55],[B,52]]){
+  await p.evaluate(()=>startDirector(100,10,70,.84,.55));
+  await button.click();
+  a.equal(await p.evaluate(()=>state.happiness),happy);
+ }
+ await p.evaluate(()=>{startDirector(0,10,2,.84,0);state.town.explorationMonth=state.month;townVisible=true});
+ a.equal(await card.getAttribute('data-card'),'physician-retention');
+ a.equal(await A.isEnabled(),false);
+ await B.click();
+ a.equal(await p.locator('#eventTitle').textContent(),'返回房屋结算');
+ console.log('PASS director retention, both choices, no cash change, limits, reload, rollback, duplicate click, overflow and return');
+ await p.evaluate(()=>startDirector(0,10,70,.84,.77));
+ a.equal(await card.getAttribute('aria-label'),'科室负责人 · 医院预算削减');
+ await checkAttendingLayout([[undefined,.48],['A',.5],['A',.74],[undefined,.76],['B',.78],['B',.97]]);
+ await p.evaluate(()=>{state=load(slot);drawLanding([0,0]);window.stale=document.querySelector('[data-choice=A]');save=()=>false});
+ a.equal(await card.getAttribute('data-card'),'budget-cuts');
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>{save=oldSave;return directorStats()}),[70,40,10,0,0,50]);
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>{
+  stale.click();state=load(slot);
+  return [...directorStats(),state.cash,state.town.history.at(-1).offerId];
+ }),[62,45,4,15,15,50,directorCash,'director-budget-cuts']);
+ await p.evaluate(()=>{nextLanding(2,2);drawLanding([0,0])});
+ a.equal(await card.count(),0);
+ await p.evaluate(()=>startDirector(0,5,70,.84,.77));
+ a.equal(await A.isEnabled(),false);
+ await B.click();
+ a.deepEqual(await p.evaluate(()=>[...directorStats(),state.cash]),[67,43,3,10,0,50,directorCash]);
+ for(const [button,happy] of [[A,56],[B,52]]){
+  await p.evaluate(()=>startDirector(100,10,70,.84,.77));
+  await button.click();
+  a.equal(await p.evaluate(()=>state.happiness),happy);
+ }
+ await p.evaluate(()=>{startDirector(0,10,7,.84,.77);state.town.explorationMonth=state.month;townVisible=true});
+ a.equal(await A.isEnabled(),false);
+ await B.click();
+ a.equal(await p.locator('#eventTitle').textContent(),'返回房屋结算');
+ console.log('PASS director budget cuts, costs and both choices, cash, monthly gate, reload, rollback, duplicate, overflow and return');
+ // Department recognition is independent of the attending's personal award.
+ await p.evaluate(()=>{
+  window.directorAwardStart=(months,previousJob=false)=>{
+   newResident();state.job='科室负责人';state.month=14;
+   state.town.movement.month=state.month;
+   Object.assign(state.town.movement,{to:3,tile:'lifeWork',type:'career'});
+   state.town.position=3;state.doctorAwardYear=2;
+   state.hospitalService={job:previousJob?'资深医生':state.job,months};
+   state.happiness=65;state.stress=40;state.energy=70;
+  };
+  directorAwardStart(60,true);drawLanding([0,.94]);
+ });
+ a.equal(await card.getAttribute('data-card'),'budget-cuts');
+ await B.click();
+ await p.evaluate(()=>{directorAwardStart(11);drawLanding([0,.94])});
+ a.equal(await card.getAttribute('data-card'),'budget-cuts');
+ await B.click();
+ const awardFree=await p.evaluate(()=>{
+  directorAwardStart(11);HospitalCareers.recordWorkMonth(state);
+  save();state=load(slot);drawLanding([.84,.94]);return currentCareerTime().free;
+ });
+ a.equal(await card.getAttribute('aria-label'),'科室负责人 · 科室荣获表彰');
+ a.equal(await card.locator('button').count(),1);
+ await checkAttendingLayout([[undefined,.84],['accept',.86],['accept',.95],[undefined,.97]]);
+ await p.evaluate(()=>{state=load(slot);drawLanding([0,0]);save=()=>false});
+ a.equal(await card.getAttribute('data-card'),'department-award');
+ await accept.click();
+ a.deepEqual(await p.evaluate(()=>[state.cash,state.happiness,state.stress,state.doctorDepartmentAwardYear]),[directorCash,65,40,undefined]);
+ await p.evaluate(()=>{save=oldSave;window.stale=document.querySelector('[data-choice=accept]')});
+ await accept.click();
+ a.deepEqual(await p.evaluate(()=>{
+  stale.click();state=load(slot);
+  return [state.cash,state.happiness,state.stress,state.energy,currentCareerTime().free,state.doctorDepartmentAwardYear,state.doctorAwardYear,state.town.history.at(-1).offerId];
+ }),[directorCash+3000,75,32,70,awardFree,2,2,'director-department-award']);
+ await p.evaluate(()=>{nextLanding(14,2);drawLanding([0,.94])});
+ a.equal(await card.count(),0);
+ await p.evaluate(()=>{nextLanding(23,3);drawLanding([0,.94])});
+ a.equal(await card.getAttribute('data-card'),'budget-cuts');
+ await B.click();
+ await p.evaluate(()=>{state=load(slot);nextLanding(24,4);state.happiness=99;state.stress=3;drawLanding([0,.94])});
+ a.equal(await card.getAttribute('data-card'),'department-award');
+ await accept.click();
+ a.deepEqual(await p.evaluate(()=>{state=load(slot);return [state.doctorDepartmentAwardYear,state.cash,state.happiness,state.stress]}),[3,directorCash+6000,100,0]);
+ console.log('PASS director award, tenure, independent yearly gate, layout, reload, rollback, duplicate, payment and caps');
+ // A mandatory downtime event must be affordable, including reserved pet hours.
+ for(const [hours,energy] of [[4,70],[5,9]]){
+  await p.evaluate(([h,e])=>startDirector(0,h,e,.84,.99),[hours,energy]);
+  a.equal(await card.getAttribute('data-card'),'budget-cuts');
+  await B.click();
+ }
+ await p.evaluate(()=>{directorAwardStart(12);state.doctorDepartmentAwardYear=2;drawLanding([0,.99])});
+ a.equal(await card.getAttribute('aria-label'),'科室负责人 · 医院系统瘫痪');
+ a.equal(await card.locator('button').count(),1);
+ await checkAttendingLayout([[undefined,.84],['accept',.86],['accept',.95],[undefined,.97]]);
+ await p.evaluate(()=>{state=load(slot);drawLanding([0,0]);save=()=>false});
+ a.equal(await card.getAttribute('data-card'),'ehr-downtime');
+ await accept.click();
+ a.deepEqual(await p.evaluate(()=>[state.energy,state.stress,state.happiness,currentCareerTime().free,state.doctorDowntimeYear]),[70,40,65,awardFree,undefined]);
+ await p.evaluate(()=>{save=oldSave;window.stale=document.querySelector('[data-choice=accept]')});
+ await accept.click();
+ a.deepEqual(await p.evaluate(()=>{
+  stale.click();state=load(slot);
+  return [state.energy,state.stress,state.happiness,currentCareerTime().free,state.cash,state.doctorDowntimeYear,state.doctorDepartmentAwardYear,state.town.history.at(-1).offerId];
+ }),[60,52,60,awardFree-5,directorCash,2,2,'director-ehr-downtime']);
+ await p.evaluate(()=>{nextLanding(14,2);drawLanding([0,.99])});
+ a.equal(await card.count(),0);
+ await p.evaluate(()=>{nextLanding(23,3);drawLanding([0,.99])});
+ a.equal(await card.getAttribute('data-card'),'budget-cuts');
+ await B.click();
+ await p.evaluate(()=>{state=load(slot);nextLanding(24,4);state.happiness=3;state.stress=95;drawLanding([0,.99])});
+ a.equal(await card.getAttribute('data-card'),'ehr-downtime');
+ await accept.click();
+ a.deepEqual(await p.evaluate(()=>{state=load(slot);return [state.doctorDowntimeYear,state.happiness,state.stress]}),[3,0,100]);
+ await p.evaluate(()=>{startDirector(0,5,10,.84,.99);state.town.explorationMonth=state.month;townVisible=true});
+ a.equal(await card.getAttribute('data-card'),'ehr-downtime');
+ await accept.click();
+ a.deepEqual(await p.evaluate(()=>[state.energy,currentCareerTime().free]),[0,0]);
+ a.equal(await p.locator('#eventTitle').textContent(),'返回房屋结算');
+ console.log('PASS director downtime, eligibility, independent year, reload, retry, duplicate, caps and forced return');
+ // Check both annual slots, each separate slot, and an award-only pool.
+ for(const [hours,months,roll,expected] of [
+  [10,12,.919999,'budget-cuts'],[10,12,.92,'department-award'],
+  [10,12,.969999,'department-award'],[10,12,.97,'ehr-downtime'],
+  [10,11,.969999,'budget-cuts'],[10,11,.97,'ehr-downtime'],
+  [2,12,.949999,'budget-cuts'],[2,12,.95,'department-award'],
+  [1,12,.95,'department-award'],[1,12,.949999,null]
+ ]){
+  await p.evaluate(([hours,months,roll])=>{
+   directorAwardStart(months);
+   state.doctorMapTime={month:state.month,hours:currentCareerTime().free-hours};
+   drawLanding([.849999,roll]);
+  },[hours,months,roll]);
+  if(expected){
+   a.equal(await card.getAttribute('data-card'),expected);
+   await (expected==='budget-cuts'?B:accept).click();
+  }else{
+   a.equal(await card.count(),0);
+   a.deepEqual(await p.evaluate(()=>{
+    state=load(slot);nextLanding(14,2);drawLanding([0,.99]);
+    return [state.residentDraw.status,state.residentDraw.eventId,state.cash];
+   }),['none',null,directorCash]);
+   a.equal(await card.count(),0);
+  }
+ }
+ console.log('PASS director 5% award, 3% downtime, one-hour miss persisted and no reroll');
  a.deepEqual(report.errors,[]);console.log("PASS resident handoff");
  }finally{console.log(report.errors);await browser?.close()}})()

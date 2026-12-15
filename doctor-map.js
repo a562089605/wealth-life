@@ -109,6 +109,45 @@
   story:'一位由你长期负责治疗的患者因病情恶化离世。尽管你已经尽了全力，多年来建立的医患感情仍让你久久难以释怀。',
   accept:'整理心情，继续工作，能量 −5，压力 +8，幸福度 −8'
  };
+ const backlog={
+  id:'director-clinic-backlog',title:'门诊预约爆满',art:'clinic-backlog',
+  hours:4,energyCost:6,bCost:{hours:2,energyCost:3},
+  story:'近期门诊预约量激增，新患者已经需要等待六周才能就诊。运营主管找到你，希望尽快缩短患者的等待时间。',
+  A:'协调团队增开晚间门诊，自由时间 −4 小时，能量 −6，沟通协调 +10 XP，团队协作 +10 XP，压力 +3',
+  B:'重新调整门诊预约安排，自由时间 −2 小时，能量 −3，沟通协调 +10 XP'
+ };
+ const safetyReview={
+  id:'director-safety-review',title:'医疗安全事件复盘',art:'safety-review',
+  hours:4,energyCost:6,bCost:{hours:2,energyCost:3},
+  story:'一位患者的异常检查结果未被及时跟进，幸好被同事发现，患者未受到伤害。作为科室负责人，你需要组织调查并改进流程。',
+  A:'组织全科室复盘，完善跟进流程，自由时间 −4 小时，能量 −6，临床判断 +10 XP，团队协作 +15 XP，压力 +4',
+  B:'与相关人员单独复盘，落实整改，自由时间 −2 小时，能量 −3，沟通协调 +10 XP，压力 +2'
+ };
+ const retention={
+  id:'director-physician-retention',title:'优秀医师挽留',art:'physician-retention',
+  hours:5,energyCost:6,bCost:{hours:2,energyCost:2},
+  story:'科室里一位表现出色的医师收到了其他医院的高薪邀请，正在考虑离职。作为科室负责人，你希望留住这位骨干。',
+  A:'向医院争取加薪和晋升机会，自由时间 −5 小时，能量 −6，沟通协调 +15 XP，团队协作 +10 XP，压力 +4',
+  B:'尊重对方选择，提前安排交接，自由时间 −2 小时，能量 −2，团队协作 +10 XP，压力 +2'
+ };
+ const budgetCuts={
+  id:'director-budget-cuts',title:'医院预算削减',art:'budget-cuts',
+  hours:6,energyCost:8,bCost:{hours:2,energyCost:3},
+  story:'医院面临财务压力，要求各科室削减运营开支。你需要在控制成本的同时，尽量保障医疗质量和团队利益。',
+  A:'重新评估科室开支，争取保留人员配置，自由时间 −6 小时，能量 −8，沟通协调 +15 XP，团队协作 +15 XP，压力 +5',
+  B:'暂缓非紧急设备更新计划，自由时间 −2 小时，能量 −3，沟通协调 +10 XP，压力 +3'
+ };
+ const departmentAward={
+  id:'director-department-award',title:'科室荣获表彰',art:'department-award',requiredMonths:12,
+  story:'在你的带领下，科室的患者满意度和医疗质量显著提升，荣获医院年度优秀科室奖。院方在表彰大会上对你的管理能力给予了高度肯定。',
+  accept:'与团队分享这份荣誉，幸福度 +10，压力 −8，绩效奖金 +$3,000'
+ };
+ const downtime={
+  id:'director-ehr-downtime',title:'医院系统瘫痪',art:'ehr-downtime',hours:5,energyCost:10,
+  story:'医院的电子病历系统突然瘫痪，门诊工作陷入混乱。作为科室负责人，你不得不紧急协调团队启用纸质病历，并在系统恢复后组织核对和补录工作。',
+  accept:'启动应急预案，协调恢复工作，自由时间 −5 小时，能量 −10，压力 +12，幸福度 −5'
+ };
+ const directors=[backlog,safetyReview,retention,budgetCuts,departmentAward,downtime];
  const seniors=[invitedTalk,disagreement,peerReview,complexReferral,studentGratitude,patientLoss];
  const residents=[handoff,rounds,family,overtime,letter,dispute];
  const attendings=[mentoring,consultation,insuranceReview,extraShift,annualAward,lawsuit];
@@ -147,6 +186,7 @@
   if(state.job===JOBS.doctor[0])return residents;
   if(state.job==='独立执业医生')return attendings;
   if(state.job==='资深医生')return seniors;
+  if(state.job==='科室负责人')return directors;
   return null;
  }
  const before=currentCareerTime;
@@ -159,6 +199,9 @@
  }
  const gameYear=(month=state.month)=>Math.floor(month/12)+1;
  function playable(card){
+  if(card===downtime&&state.doctorDowntimeYear===gameYear())return false;
+  if(card===departmentAward)return state.hospitalService?.job===state.job&&
+   state.hospitalService.months>=card.requiredMonths&&state.doctorDepartmentAwardYear!==gameYear();
   if(card===annualAward)return state.hospitalService?.job===state.job&&
    state.hospitalService.months>=card.requiredMonths&&state.doctorAwardYear!==gameYear();
   if(card===lawsuit){
@@ -204,6 +247,15 @@
    state.doctorLawsuitYear=gameYear();
    state.stress=Math.min(100,state.stress+10);
    state.happiness=Math.max(0,state.happiness-5);
+  }else if(card===downtime){
+   state.doctorDowntimeYear=gameYear();
+   state.stress=Math.min(100,state.stress+12);
+   state.happiness=Math.max(0,state.happiness-5);
+  }else if(card===departmentAward){
+   state.doctorDepartmentAwardYear=gameYear();
+   state.cash+=3000;
+   state.happiness=Math.min(100,state.happiness+10);
+   state.stress=Math.max(0,state.stress-8);
   }else if(card===annualAward){
    state.doctorAwardYear=gameYear();
    state.cash+=1000;
@@ -252,6 +304,26 @@
     state.energy=Math.min(100,state.energy+3);
     state.stress=Math.max(0,state.stress-2);
    }
+  }else if(card===budgetCuts){
+   state.stress=Math.min(100,state.stress+(choice==='A'?5:3));
+   gainXP('coordination',choice==='A'?15:10);
+   if(choice==='A')gainXP('teamwork',15);
+  }else if(card===retention){
+   state.stress=Math.min(100,state.stress+(choice==='A'?4:2));
+   if(choice==='A')gainXP('coordination',15);
+   gainXP('teamwork',10);
+  }else if(card===safetyReview){
+   state.stress=Math.min(100,state.stress+(choice==='A'?4:2));
+   if(choice==='A'){
+    gainXP('clinicalJudgment',10);
+    gainXP('teamwork',15);
+   }else gainXP('coordination',10);
+  }else if(card===backlog){
+   gainXP('coordination',10);
+   if(choice==='A'){
+    gainXP('teamwork',10);
+    state.stress=Math.min(100,state.stress+3);
+   }
   }else if(card===disagreement){
    if(choice==='A'){
     gainXP('clinicalJudgment',10);
@@ -292,13 +364,17 @@
   const pool=cards.filter(playable);
   if(!pool.length)return null;
   const roll=Math.random();
-  if(cards!==attendings)return pool[Math.floor(roll*pool.length)].id;
-  const lawsuitPct=pool.includes(lawsuit)?3:0;
-  const awardPct=pool.includes(annualAward)?5:0;
-  const ordinaryPct=100-lawsuitPct-awardPct;
-  if(roll>=(100-lawsuitPct)/100)return lawsuit.id;
-  if(roll>=ordinaryPct/100)return annualAward.id;
-  const ordinary=pool.filter(card=>card!==lawsuit&&card!==annualAward);
+  if(cards!==attendings&&cards!==directors)return pool[Math.floor(roll*pool.length)].id;
+  const negative=cards===directors?downtime:lawsuit;
+  const award=cards===directors?departmentAward:annualAward;
+  const negativePct=pool.includes(negative)?3:0;
+  const awardPct=pool.includes(award)?5:0;
+  const ordinaryPct=100-negativePct-awardPct;
+  if(roll>=(100-negativePct)/100)return negative.id;
+  if(roll>=ordinaryPct/100)return award.id;
+  const ordinary=pool.filter(card=>card!==negative&&card!==award);
+  // An award alone must not absorb the probability of unaffordable choices.
+  if(!ordinary.length)return null;
   return ordinary[Math.floor(roll/(ordinaryPct/100)*ordinary.length)].id;
  }
  const unsavedDraws=new WeakMap();

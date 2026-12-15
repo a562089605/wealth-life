@@ -45,3 +45,7 @@ dialog.resident-handoff.text-only {aspect-ratio:auto;padding:12px;box-sizing:bor
 .resident-handoff[data-card="complex-referral"] [data-choice=A] {top:48.9%;height:21.4%}
 .resident-handoff[data-card="complex-referral"] [data-choice=B] {top:71.4%;height:27.3%}
 .resident-handoff:not(.text-only):is([data-card="student-gratitude"],[data-card="patient-loss"]) button[data-choice=accept] {left:4%;width:92%;top:85.6%;height:10.1%}
+
+.resident-handoff:is([data-card="clinic-backlog"],[data-card="safety-review"],[data-card="physician-retention"],[data-card="budget-cuts"]) [data-choice=A] {top:49%;height:26.5%}
+.resident-handoff:is([data-card="clinic-backlog"],[data-card="safety-review"],[data-card="physician-retention"],[data-card="budget-cuts"]) [data-choice=B] {top:76.6%;height:22.2%}
+.resident-handoff:not(.text-only):is([data-card="department-award"],[data-card="ehr-downtime"]) button[data-choice=accept] {top:85.3%;height:10.5%}
