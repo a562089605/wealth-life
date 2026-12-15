@@ -76,3 +76,29 @@ body #game:has(> .event.event-active .forced-return-content) #eventBackdrop {
 #game > .event:has(.forced-return-content) #actions {
  background:transparent;
 }
+
+body #game > .event.event-active:has(.forced-return-time-card) {
+ background-color:#f9e5b4 !important;
+ border-color:#c9a263 !important;
+ box-shadow:inset 0 0 0 3px #ffefc0,0 9px 23px #30241540;
+}
+.forced-return-time-card img {
+ max-height:min(34dvh,250px);
+ aspect-ratio:5/3;
+ mix-blend-mode:multiply;
+ mask-image:radial-gradient(ellipse 72% 72%,#000 55%,transparent 100%);
+}
+.forced-return-time-card dl {
+ display:grid;
+ grid-template-columns:minmax(0,3fr) minmax(0,2fr);
+ align-items:center;
+ margin:8px 0 5px;
+}
+.forced-return-time-card dl > div {padding:3px 4px}
+.forced-return-time-card dl > div + div {border-left:1px solid #d8bd7d}
+.forced-return-time-card dt {font-size:clamp(11px,3.3vw,15px)}
+.forced-return-time-card dd {font-size:clamp(15px,4.45vw,22px)}
+#game > .event:has(.forced-return-time-card) #actions > button {
+ background:#304d21 !important;
+ box-shadow:inset 0 0 0 2px #9f9b53;
+}
