@@ -499,3 +499,8 @@
  font-family:system-ui,sans-serif;
  font-variant-numeric:tabular-nums;
 }
+
+#game > .card.event.finance-approved-tall:has(.etf-reviewed-international-detail-art) #eventMonth { top:7.85%; }
+#eventData:has(.etf-reviewed-international-detail-art) .etf-reviewed-detail-values .sp500-price dd { top:29.65%; font-size:7cqw; }
+#eventData:has(.etf-reviewed-international-detail-art) .etf-reviewed-detail-values .sp500-change dd { top:33.45%; }
+#eventData:has(.etf-reviewed-international-detail-art) .sp500-chart { top:41%; height:20.2%; }

@@ -105,7 +105,7 @@
 
  function renderIllustratedDetail(id,q,held,cumulative,dividend,openingNote,openShares){
   const event=$('eventTitle').closest('.event');
-  const reviewed=id==='ustotal';
+  const reviewed=id==='ustotal'||id==='international';
   if(reviewed)event.classList.add('finance-original','finance-approved-tall');
   else{
    event.classList.add('finance-sp500');
@@ -118,7 +118,7 @@
    ['shares','持有份额',held.shares.toFixed(6)],['cumulative','累计分红',priceText(cumulative)],
    ['dividend','预估下期分红',priceText(dividend)]
   ];
-  const artwork=reviewed?'<img class="finance-original-art etf-reviewed-detail-art" src="assets/etf/ustotal-detail-reviewed-v2.webp" width="1024" height="1536" alt="">':'';
+  const artwork=reviewed?'<img class="finance-original-art etf-reviewed-detail-art etf-reviewed-'+id+'-detail-art" src="assets/etf/'+(id==='ustotal'?'ustotal-detail-reviewed-v2.webp':'international-detail-reviewed.webp')+'" width="1024" height="1536" alt="">':'';
   data.innerHTML=artwork+'<dl class="'+(reviewed?'etf-reviewed-detail-values':'sp500-values')+'">'+metrics.map(([key,label,value])=>
    '<div class="sp500-'+key+'"><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'+
    '<button type="button" class="etf-share-link" aria-label="查看份额与买入明细，当前持有 '+held.shares.toFixed(6)+' 份">›</button>'+
