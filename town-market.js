@@ -555,25 +555,26 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
   reminder.textContent=deal.share?'卖出后，不再领取这家花店的分成。':'确认卖出后，本'+(deal.type==='商铺'?'商铺':'房屋')+'不再产生被动收入。';
   data.querySelector('.town-market-card').append(reminder);
  }
- if(selling&&dealId==='school-flat'&&!holding.debt){
-  const quoteCard=reviewedFrame('reviewed/school-flat-buyer.webp',title+' · '+deal.name+'。确认卖出后，本房屋不再产生被动收入。');
+ const stationBuyer=dealId==='station-shop';
+ if(selling&&(stationBuyer||dealId==='school-flat')&&!holding.debt){
+  const quoteCard=reviewedFrame('reviewed/'+dealId+'-buyer.webp',title+' · '+deal.name+'。确认卖出后，本'+(stationBuyer?'商铺':'房屋')+'不再产生被动收入。');
   quoteCard.classList.add('reviewed-floating-card','town-market-floating','school-flat-quote');
   const saleProfit=profit();
   const profitLabel=saleProfit<0?'本次净亏':saleProfit>0?'本次净赚':'本次盈亏';
-  reviewedValue(quoteCard,$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · '),[32,10.25,36,3.4]).classList.add('school-flat-quote-date');
-  reviewedValue(quoteCard,profitLabel,[7.8,75.6,22,4]).classList.add('school-flat-quote-label');
+  reviewedValue(quoteCard,$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · '),stationBuyer?[33,10.25,34,3.4]:[32,10.25,36,3.4]).classList.add('school-flat-quote-date');
+  reviewedValue(quoteCard,profitLabel,stationBuyer?[7.8,74.75,25,4.2]:[7.8,75.6,22,4]).classList.add('school-flat-quote-label');
   const totals=[['买家出价',cashPrice],['一共到账',amount()],[profitLabel,Math.abs(saleProfit)]];
   totals.forEach(([label,value],index)=>{
-   const field=reviewedValue(quoteCard,priceText(value),[65,64+index*5.8,28,4]);
+   const field=reviewedValue(quoteCard,priceText(value),stationBuyer?[64,62.9+index*5.93,29,4.2]:[65,64+index*5.8,28,4]);
    field.setAttribute('aria-label',label+' '+priceText(value));
   });
   const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
   close.onclick=()=>$('eventClose').click();
-  placeReviewedAction(quoteCard,close,[88,2.6,8,5]);
+  placeReviewedAction(quoteCard,close,stationBuyer?[88.5,3.25,6.5,4.25]:[88,2.6,8,5]);
   quoteCard.querySelector('img').addEventListener('load',()=>{
    if(!valid()||!action.contains(buttons[0]))return;
-   placeReviewedAction(quoteCard,buttons[0],[6.3,87.6,43,8.5]);
-   placeReviewedAction(quoteCard,buttons[1],[51,87.6,43,8.5]);
+   placeReviewedAction(quoteCard,buttons[0],stationBuyer?[6.1,86.5,43,8.6]:[6.3,87.6,43,8.5]);
+   placeReviewedAction(quoteCard,buttons[1],stationBuyer?[50.8,86.5,43,8.6]:[51,87.6,43,8.5]);
    data.replaceChildren(quoteCard);
   },{once:true});
  }
