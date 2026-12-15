@@ -1772,75 +1772,106 @@
 
 /* CD purchase confirmation, shared by all available terms. */
 #game > .event.event-active:has(.cd-confirm-total) {
-  background: radial-gradient(#b3875520 .55px, transparent .85px) 0 0 / 4px 5px, #fff6e0;
-  border: 2px solid #bd945c;
-  border-radius: 22px 19px 24px 20px;
-  color: #28452e;
+ background:#fff1d4 url('assets/finance/paper.webp') center !important;
+ border:4px double #83834b;
+ border-radius:23px 21px 24px 21px;
+ color:#39441f;
 }
-.event:has(.cd-confirm-total) #eventType {
-  background: #dce4ad;
-  color: #28452e;
-  padding: 3px 11px;
-  border-radius: 14px;
+.event:has(.cd-confirm-total) #eventType { display:none; }
+.event:has(.cd-confirm-total) #eventMonth {
+ display:block;
+ margin-inline:auto;
+ color:#53562c;
+ font-family:WealthHand,KaiTi,serif;
 }
 .event:has(.cd-confirm-total) #eventTitle {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  margin-block: 5px 9px;
-  color: #28452e;
-  font: clamp(26px, 6vw, 38px)/1.15 WealthHand, KaiTi, serif;
+ margin:4px 0 5px;
+ text-align:center;
+ color:#354321;
+ font: clamp(29px, 7vw, 42px)/1.15 WealthHand,KaiTi,serif;
 }
 .event:has(.cd-confirm-total) #eventTitle::after {
-  content: "";
-  display: block;
-  width: clamp(84px, 30vw, 150px);
-  margin-left: auto;
-  flex-shrink: 0;
-  aspect-ratio: 365 / 192;
-  background: url('assets/finance/cd-confirm-crayon.webp') center / contain no-repeat;
-  mix-blend-mode: multiply;
-  mask-image: radial-gradient(ellipse farthest-side, #000 77%, transparent 100%);
+ content:"";
+ display:block;
+ margin-top:8px;
+ aspect-ratio:954/373;
+ background:url('assets/finance/cd-buy-scene.webp') center / cover no-repeat;
+ border-radius:15px;
 }
 .event:has(.cd-confirm-total) #eventDesc {
-  padding: 9px 12px;
-  color: #3c5134;
-  background: #f8e8c6;
-  border-radius: 12px;
-  line-height: 1.5;
+ padding:5px 1px 8px;
+ margin:0;
+ color:#454a2a;
+ background:none;
+ text-align:center;
+ font:600 clamp(13px,3.6vw,16px)/1.5 Georgia,"Noto Serif CJK SC",serif;
 }
 .event:has(.cd-confirm-total) #eventData {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:0;
+ border-top:1px solid #bb985c;
 }
 .event:has(.cd-confirm-total) #eventData > .stat {
-  min-width: 0;
-  padding: 9px 10px;
-  border: 1px solid #c2aa6e;
-  border-radius: 14px 12px 15px 12px;
-  background: #eaf0cc;
+ position:relative;
+ min-width:0;
+ margin:0;
+ padding:7px 4px 7px clamp(30px,9vw,45px);
+ border:0;
+ border-bottom:1px solid #bb985c;
+ border-radius:0;
+ background:none;
 }
-.event:has(.cd-confirm-total) #eventData > .stat:is(:nth-child(2), :nth-child(3)) {
-  background: #f9e4d1;
+.event:has(.cd-confirm-total) #eventData > .stat:nth-child(odd):not(.cd-confirm-total) {
+ border-right:1px solid #bb985c;
 }
-.event:has(.cd-confirm-total) #eventData .stat.cd-confirm-total {
-  grid-column: 1 / -1;
-  background: #ffe7a5;
+.event:has(.cd-confirm-total) #eventData > .stat:not(.cd-confirm-total)::before {
+ content:"";
+ position:absolute;
+ inset:0 auto 0 2px;
+ width:clamp(25px,8vw,37px);
+ background:var(--cd-icon) left center / contain no-repeat;
+ mix-blend-mode:multiply;
 }
-.event:has(.cd-confirm-total) #eventData :is(.label, .value) { color: #28452e; }
+.event:has(.cd-confirm-total) .stat:nth-child(1) {--cd-icon:url('assets/finance/cd-buy-principal.webp')}
+.event:has(.cd-confirm-total) .stat:nth-child(2) {--cd-icon:url('assets/finance/cd-buy-rate.webp')}
+.event:has(.cd-confirm-total) .stat:nth-child(3) {--cd-icon:url('assets/finance/cd-buy-maturity.webp')}
+.event:has(.cd-confirm-total) .stat:nth-child(4) {--cd-icon:url('assets/finance/cd-buy-interest.webp')}
+.event:has(.cd-confirm-total) #eventData .cd-confirm-total {
+ grid-column:1/-1;
+ display:flex;
+ justify-content:center;
+ align-items:baseline;
+ gap:10px;
+ padding:8px 3px;
+}
+.event:has(.cd-confirm-total) #eventData :is(.label,.value) {color:#39441f}
 .event:has(.cd-confirm-total) #eventData .value {
-  font-size: clamp(15px, 4.3vw, 21px);
-  overflow-wrap: anywhere;
+ font:700 clamp(13px,4vw,20px)/1.22 Georgia,"Noto Serif CJK SC",serif;
+ font-variant-numeric:tabular-nums;
+ overflow-wrap:normal;
 }
-.event:has(.cd-confirm-total) #eventData .cd-confirm-total .value { font-size: clamp(21px, 5.5vw, 28px); }
-.event:has(.cd-confirm-total) #actions > button {
-  border: 1px solid #c29a56;
-  border-radius: 13px;
-  color: #28452e;
-  background: #fff4d8;
+.event:has(.cd-confirm-total) #eventData > :nth-child(3) .value {font-size:clamp(10px,3.25vw,16px)}
+.event:has(.cd-confirm-total) #eventData .cd-confirm-total .value {font-size:clamp(23px,6.8vw,34px)}
+#game > .event:has(.cd-confirm-total) #actions {
+ display:grid;
+ grid-template-columns:minmax(0,2fr) minmax(0,1fr);
+ gap:7px;
+ background:transparent;
 }
-.event:has(.cd-confirm-total) #actions > button.primary { background: #f4cd56; font-weight: 700; }
+#game > .event:has(.cd-confirm-total) #actions > button {
+ min-width:0;
+ border:1px solid #7f804a;
+ border-radius:999px;
+ color:#39441f;
+ background:#fff4d8;
+ font-size:clamp(12px,3.8vw,16px);
+}
+#game > .event:has(.cd-confirm-total) #actions > button.primary {
+ color:#fff5d6;
+ background:#70743b;
+ font-weight:700;
+}
 
 /* Gold uses the same painted frame and section positions as the stock detail. */
 #game > .event.event-active:has(:is(#goldAmount,.gold-overview-art,:is(.confirmed-finance-illustration[src$="finance-gold-sale-preview.webp"],.gold-sale-receipt-art))) {
@@ -3822,4 +3853,15 @@
 .asset-ledger .asset-ledger-manage:focus-visible {outline:2px solid #557443}
 #game > .event .asset-ledger .asset-ledger-manage {
  min-height:28px !important;background:transparent !important;
+}
+
+#game > .event.event-active:has(.cd-confirm-total) {
+ border:4px double #83834b !important;
+}
+.event:has(.cd-confirm-total) #eventData > .stat:not(.cd-confirm-total)::before {
+ mask-image:radial-gradient(ellipse closest-side,#000 72%,transparent 100%);
+}
+#game > .event:has(.cd-confirm-total) #actions > button:first-child:not(:disabled) {
+ color:#fff5d6 !important;
+ background:#70743b !important;
 }
