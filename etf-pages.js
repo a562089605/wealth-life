@@ -301,11 +301,11 @@
   if($('eventTitle').textContent!==item.name)return;
   const data=$('eventData');
   const international=item.id==='international';
-  const world=item.id==='world';
-  const inlineLots=item.id==='ustotal'||international||world;
+  const columnLots=['world','smallcap'].includes(item.id);
+  const inlineLots=item.id==='ustotal'||international||columnLots;
   const reviewed=item.id==='us500'||inlineLots;
   data.innerHTML=reviewed
-   ?'<section class="etf-reviewed-lot-card'+(inlineLots?' etf-reviewed-lot-card-inline':'')+(world?' etf-reviewed-lot-card-world':'')+'"><img class="finance-original-art" width="1024" height="1536" src="assets/etf/'+item.id+'-sell-lots-reviewed.webp" alt="选择卖出持仓"><div id="etfSellLots" aria-label="选择要卖出的一笔持仓"></div></section>'
+   ?'<section class="etf-reviewed-lot-card'+(inlineLots?' etf-reviewed-lot-card-inline':'')+(columnLots?' etf-reviewed-lot-card-columns':'')+'"><img class="finance-original-art" width="1024" height="1536" src="assets/etf/'+item.id+'-sell-lots-reviewed.webp" alt="选择卖出持仓"><div id="etfSellLots" aria-label="选择要卖出的一笔持仓"></div></section>'
    :art('detail')+'<div class="etf-paper" id="etfSellLots"></div>';
   if(reviewed){
    window.modalReturn=back;
@@ -314,7 +314,7 @@
   }
   const list=$('etfSellLots');
   list.classList.toggle('etf-reviewed-lot-list',reviewed);
-  if(reviewed&&(lots.length!==1||international||world))list.classList.add('etf-reviewed-lot-list-multiple');
+  if(reviewed&&(lots.length!==1||international||columnLots))list.classList.add('etf-reviewed-lot-list-multiple');
   if(inlineLots&&lots.length>2){
    list.tabIndex=0;
    list.setAttribute('role','region');

@@ -538,7 +538,7 @@
 #eventData:has(:is(.etf-reviewed-world-summary-art,.etf-reviewed-smallcap-summary-art)) .etf-reviewed-etf-summary-values > div:nth-child(3) dd { top:72.4%; }
 #eventData:has(:is(.etf-reviewed-world-summary-art,.etf-reviewed-smallcap-summary-art)) .etf-reviewed-etf-summary-values > div:nth-child(4) dd { top:79.6%; }
 
-#game > .card.event.finance-approved-tall:has(.etf-reviewed-lot-card-world) #eventMonth {
+#game > .card.event.finance-approved-tall:has(.etf-reviewed-lot-card-columns) #eventMonth {
  display:block;
  inset:22.2% 24% auto;
  width:auto;
@@ -548,14 +548,14 @@
  font:700 4.6cqw/1 system-ui,sans-serif;
  text-align:center;
 }
-#game .etf-reviewed-lot-card-world .etf-reviewed-lot-list {
+#game .etf-reviewed-lot-card-columns .etf-reviewed-lot-list {
  inset:63.6% 6.8% auto;
  height:26.6cqw;
  grid-auto-rows:13.3cqw;
  gap:0;
  background:none;
 }
-#game #eventData .etf-reviewed-lot-card-world .etf-reviewed-lot-choice {
+#game #eventData .etf-reviewed-lot-card-columns .etf-reviewed-lot-choice {
  position:relative;
  grid-template-columns:minmax(0,1fr) minmax(0,1fr) 4cqw;
  padding:0 2.4cqw;
@@ -564,7 +564,7 @@
  border-radius:0;
  background:none;
 }
-#game #eventData .etf-reviewed-lot-card-world .etf-reviewed-lot-choice > span:nth-child(2) {
+#game #eventData .etf-reviewed-lot-card-columns .etf-reviewed-lot-choice > span:nth-child(2) {
  position:absolute;
  inset:0 14% 0 52%;
  display:flex;
@@ -573,23 +573,23 @@
  border:0;
  padding:0;
 }
-#game #eventData .etf-reviewed-lot-card-world .etf-reviewed-lot-choice small {
+#game #eventData .etf-reviewed-lot-card-columns .etf-reviewed-lot-choice small {
  position:absolute;
  clip-path:inset(50%);
 }
-#game #eventData .etf-reviewed-lot-card-world .etf-reviewed-lot-choice > strong {
+#game #eventData .etf-reviewed-lot-card-columns .etf-reviewed-lot-choice > strong {
  font-size:min(6.1cqw,calc(68cqw / var(--etf-share-length))) !important;
 }
-#game #eventData .etf-reviewed-lot-card-world .etf-reviewed-lot-choice > span strong {
+#game #eventData .etf-reviewed-lot-card-columns .etf-reviewed-lot-choice > span strong {
  font-size:min(6.1cqw,calc(55cqw / var(--etf-value-length))) !important;
 }
-#game #eventData .etf-reviewed-lot-card-world .etf-lot-scroll-hint { top:82%; }
-#game > .card.event:has(.etf-reviewed-lot-card-world) #actions > button {
+#game #eventData .etf-reviewed-lot-card-columns .etf-lot-scroll-hint { top:82%; }
+#game > .card.event:has(.etf-reviewed-lot-card-columns) #actions > button {
  inset:86.6% auto auto 10.8%;
  width:78.2%;
  height:9%;
 }
-#game #eventData .etf-reviewed-lot-card-world .etf-reviewed-lot-choice > span:last-child {
+#game #eventData .etf-reviewed-lot-card-columns .etf-reviewed-lot-choice > span:last-child {
  position:absolute;
  right:5%;
 }
