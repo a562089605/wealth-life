@@ -428,3 +428,13 @@ body.town-map.event-open #game:has(> .card.event-active[data-town-opportunity] #
 .town-market-floating:has(> img:is([src$="/bluestone-bookshop-buy-receipt.webp"], [src$="/bluestone-bookshop-sale-receipt.webp"])) .reviewed-opportunity-value {
  font-size: clamp(.72rem, 5.8cqw, 1.55rem);
 }
+
+.town-market-floating:has(> img[src$="/town-dividend-buy.webp"]):not(.reviewed-image-unavailable) {
+ clip-path: inset(.7% .85% .6% round 5% / 3.3%);
+}
+
+#game #eventData .town-market-floating:has(> img[src$="/town-dividend-buy.webp"]) .town-market-quantity button {
+ width: 7cqw;
+ height: 7cqw;
+ flex-basis: 7cqw;
+}
