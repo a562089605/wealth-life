@@ -301,19 +301,19 @@ function openTownMarketTrade(move,dealId,quote=null){
   }
   finish();
  }
- const cornerShopBuy=!selling&&dealId==='corner-shop';
- const floating=cornerShopBuy||['town-dividend','library-bond','valley-stock','steady-fund','river-stock','river-fund','flower-equity','town-water','bluestone-bookshop'].includes(dealId);
+ const cornerShopCard=dealId==='corner-shop'&&(!selling||!holding.debt);
+ const floating=cornerShopCard||['town-dividend','library-bond','valley-stock','steady-fund','river-stock','river-fund','flower-equity','town-water','bluestone-bookshop'].includes(dealId);
  showEvent('地图专用',title,selling&&deal.unit&&!floating?'有买家想按当前报价收购你持有的'+deal.name+'。':'',[],[[accept,()=>settle(true),true],[decline,()=>settle(false),false]]);
  const data=$('eventData');
  const valleyBuyer=selling&&dealId==='valley-stock';
- const reviewed=cornerShopBuy?{buttons:[[3.5,87,46,10],[50.4,87,46,10]]}:REVIEWED_MARKET_LAYOUT[dealId];
+ const reviewed=cornerShopCard?{buttons:[[3.5,87,46,10],[50.4,87,46,10]]}:REVIEWED_MARKET_LAYOUT[dealId];
  const action=$('actions');
  const buttons=[...action.querySelectorAll('button')];
  const acceptButton=buttons[0];
  let list,frame,fields=[];
  if(reviewed){
   const stage=selling?'buyer':'buy';
-  frame=reviewedFrame('reviewed/'+dealId+'-'+stage+'.webp',deal.name+' · '+title);
+  frame=reviewedFrame('reviewed/'+dealId+'-'+stage+'.webp',deal.name+' · '+title+(cornerShopCard&&selling?'。卖出后停止领取铺面租金。':''));
   if(floating)frame.classList.add('reviewed-floating-card','town-market-floating');
   const positions=(!selling&&reviewed.buyButtons)||reviewed.buttons;
   buttons.forEach((button,index)=>placeReviewedAction(frame,button,positions[index]));
@@ -336,11 +336,19 @@ function openTownMarketTrade(move,dealId,quote=null){
    fields.forEach(field=>field.remove());
    fields=[];
    const layout=reviewed[selling?'buyer':'buy'];
-   if(cornerShopBuy){
-    const details=[['一次性支付',amount()],['每月租金',deal.rent],['每月净租金',deal.net]];
-    fields=details.map(([label,amount],index)=>{
-     const value=priceText(amount);
-     const field=reviewedValue(frame,value,[49,62.6+index*7.2,47,7.2]);
+   if(cornerShopCard){
+    const details=selling?[
+     ['买家出价',priceText(cashPrice)],
+     ['预计到账',priceText(amount())],
+     ['预计盈亏',(profit()>0?'+':'')+priceText(profit())]
+    ]:[
+     ['一次性支付',priceText(amount())],
+     ['每月租金',priceText(deal.rent)],
+     ['每月净租金',priceText(deal.net)]
+    ];
+    fields=details.map(([label,value],index)=>{
+     const position=selling?[47,58.4+index*7,49,7]:[49,62.6+index*7.2,47,7.2];
+     const field=reviewedValue(frame,value,position);
      field.setAttribute('aria-label',label+' '+value);
      return field;
     });
