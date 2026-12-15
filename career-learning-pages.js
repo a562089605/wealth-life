@@ -591,6 +591,10 @@
    if(CafeEquity.eligible(state)&&!CafeEquity.current(state)?.shares&&!CafeEquity.current(state)?.trade)p.button('门店股权购买',CafeEquityPages.invitation,{parent:work}).classList.add('career-equity-entry');
    if(position.length)p.button('我的股份',()=>CafeEquityPages.holdings(),{parent:work});
   }
+  if(k){
+   p.section.classList.add('career-approved-profile');
+   p.section.querySelector('.career-scene img').src='assets/career-crayon/profile-reviewed/'+k+'.webp';
+  }
   const growth=p.box('职业成长'),list=node('div',null,'career-skill-list');growth.classList.add('career-growth-options');growth.append(list);
   const serviceLevel=R.skillLevel(state,'service'),serviceXP=Math.floor(state.coffee.skills.service.xp);
   const serviceProgress=serviceLevel===5?serviceXP+' XP · 已满级':serviceXP+' / '+(serviceLevel*100)+' XP';
@@ -604,7 +608,7 @@
   for(const [name,level,experience,art,open] of entries){
    const entry=p.button('',open,{parent:list});entry.classList.add('career-skill-entry');
    const illustration=node('img',null,'career-skill-illustration');
-   illustration.src='assets/career-crayon/'+art+'.webp';illustration.alt='';
+   illustration.src='assets/career-crayon/'+(k?'profile-reviewed/':'')+art+'.webp';illustration.alt='';
    const summary=node('span',null,'career-skill-summary');
    summary.append(node('strong',name),node('small',experience));
    const rank=node('span','Lv. '+level,'career-skill-level');
@@ -614,13 +618,8 @@
   if(R.next(state))p.button('查看晋升条件',promotion,{parent:growth});const other=p.box('其他选择');p.button('查看其他工作机会',()=>{close();openCareerMarket();},{parent:other});p.button(state.pendingResignation?'已安排下个月离职':'申请辞职',resignation,{parent:other,disabled:!state.job});p.button('返回房屋',room).classList.add('career-back');
   window.showRoomBehindPanel?.();
   p.section.classList.add('career-story-profile');
-  if(k==='barista')p.section.classList.add('career-approved-profile');
-  if(['shiftLead','manager','partner'].includes(k)){
-   p.section.classList.add('career-crayon-cards','career-crayon-profile');
-   p.section.querySelector('.career-scene img').src='assets/promotion-crayon/'+k+'-scene.webp';
-  }
   compactCareer(p);
-  if(k==='barista')p.section.querySelector('.career-paper').append(p.content.querySelector('.career-back'));
+  if(k)p.section.querySelector('.career-paper').append(p.content.querySelector('.career-back'));
  }
  function serviceSkill(level,experience){
   return HobbyPages.skill({id:'service',title:'顾客服务',back:career,backLabel:'返回我的职业',
