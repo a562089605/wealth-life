@@ -459,9 +459,9 @@
    '<div role="radiogroup" aria-label="分红去向，适用于所有 ETF">'+
    '<label class="etf-settings-choice"><input type="radio" name="etfDividend" value="reinvest"><span class="sp500-reader-label">自动再投资</span></label>'+
    '<label class="etf-settings-choice"><input type="radio" name="etfDividend" value="cash"><span class="sp500-reader-label">留在现金</span></label></div>');
-  if(id==='us500'){
+  if(id==='us500'||id==='ustotal'){
    data.closest('.event').classList.add('finance-original','finance-approved-tall');
-   data.insertAdjacentHTML('afterbegin','<img class="finance-original-art etf-reviewed-settings-art" src="assets/etf/us500-settings-reviewed.webp" width="1024" height="1536" alt="">'+
+   data.insertAdjacentHTML('afterbegin','<img class="finance-original-art etf-reviewed-settings-art" src="assets/etf/'+id+'-settings-reviewed.webp" width="1024" height="1536" alt="">'+
     '<span class="sp500-reader-label">月末结算后现金充足才买入。现金不足跳过当月，填 0 停止。现金分红逐笔列入收支账单。</span>');
   }else renderTradeScene(data,item,'settings');
   const choices = data.querySelectorAll('input[name="etfDividend"]');
