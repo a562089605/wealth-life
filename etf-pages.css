@@ -494,3 +494,8 @@
 #game #eventData .etf-reviewed-lot-card-total-market .etf-reviewed-lot-list:not(.etf-reviewed-lot-list-multiple) .etf-reviewed-lot-choice > span strong {
  font-size:min(6.2cqw,calc(45cqw / var(--etf-value-length)));
 }
+
+#eventData:has(.etf-reviewed-receipt-art.etf-reviewed-ustotal-art) .etf-reviewed-receipt-values dd {
+ font-family:system-ui,sans-serif;
+ font-variant-numeric:tabular-nums;
+}
