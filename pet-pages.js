@@ -393,17 +393,17 @@
    art.style.backgroundImage='url("'+(illustrated?cleanArt(m):asset('clean-'+id))+'")';
    const body=textNode('span',null,'pet-coupon-body');
    body.append(textNode('strong',label(m)));
-   if(m==='coupon')body.append(textNode('span','剩余 '+count+' 次'+(count?' · 使用后剩余 '+(count-1)+' 次':'')));
-   body.append(textNode('b',priceText(amount(m))+' · '+hours(m)+'小时'),
-    textNode('span',rules[(m==='self'?'self':'pro')+'Months']+'个月后再护理'));
-   b.append(mark,art,body);
+   if(m==='coupon')body.append(textNode('span','剩余 '+count+' 次'+(count?' · 使用后剩余 '+(count-1)+' 次':''),'pet-cleaning-count'));
+   body.append(textNode('span',rules[(m==='self'?'self':'pro')+'Months']+'个月后再护理','pet-cleaning-interval'));
+   b.append(art,body,textNode('b',priceText(amount(m))+' · '+hours(m)+'小时','pet-cleaning-price'),mark);
    b.type='button';
+   b.dataset.method=m;
    b.disabled=m==='self'&&recovery||m==='coupon'&&count<1;
    b.onclick=()=>{if(validPet(ctx,p,index)){selected=m;update();}};
    buttons.push({m,b,mark});
    options.append(b);
   }
-  const helper=textNode('p',needsVet(p)?'需要先就医，治疗后再安排护理':ready?'完成护理：健康+20（上限100）':'尚未到期，仅可预览，不提前使用护理券','pet-coupon-helper');options.append(helper);
+  const helper=textNode('p',needsVet(p)?'需要先就医，治疗后再安排护理':ready?'完成护理：健康+20（上限100）':'尚未到期，仅可预览，不提前使用护理券','pet-coupon-helper');paper.append(helper);
   const confirm=action(ctx,paper,'确认选择',()=>{if(validPet(ctx,p,index))openCareConfirm(index,'Clean',selected);},!ready||needsVet(p));
   const navigation=textNode('div',null,'pet-coupon-navigation');
   action(ctx,navigation,'返回宠物资料',()=>openDetail(index));
