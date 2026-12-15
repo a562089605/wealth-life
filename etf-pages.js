@@ -299,10 +299,11 @@
   showEvent('ETF卖出', item.name, '', [], [['返回详情', back, false]]);
   if($('eventTitle').textContent!==item.name)return;
   const data=$('eventData');
-  const totalMarket=item.id==='ustotal';
-  const reviewed=item.id==='us500'||totalMarket;
+  const international=item.id==='international';
+  const inlineLots=item.id==='ustotal'||international;
+  const reviewed=item.id==='us500'||inlineLots;
   data.innerHTML=reviewed
-   ?'<section class="etf-reviewed-lot-card'+(totalMarket?' etf-reviewed-lot-card-total-market':'')+'"><img class="finance-original-art" width="1024" height="1536" src="assets/etf/'+item.id+'-sell-lots-reviewed.webp" alt="选择卖出持仓"><div id="etfSellLots" aria-label="选择要卖出的一笔持仓"></div></section>'
+   ?'<section class="etf-reviewed-lot-card'+(inlineLots?' etf-reviewed-lot-card-inline':'')+'"><img class="finance-original-art" width="1024" height="1536" src="assets/etf/'+item.id+'-sell-lots-reviewed.webp" alt="选择卖出持仓"><div id="etfSellLots" aria-label="选择要卖出的一笔持仓"></div></section>'
    :art('detail')+'<div class="etf-paper" id="etfSellLots"></div>';
   if(reviewed){
    window.modalReturn=back;
@@ -311,8 +312,8 @@
   }
   const list=$('etfSellLots');
   list.classList.toggle('etf-reviewed-lot-list',reviewed);
-  if(reviewed&&lots.length!==1)list.classList.add('etf-reviewed-lot-list-multiple');
-  if(totalMarket&&lots.length>2){
+  if(reviewed&&(lots.length!==1||international))list.classList.add('etf-reviewed-lot-list-multiple');
+  if(inlineLots&&lots.length>2){
    list.tabIndex=0;
    list.setAttribute('role','region');
    list.setAttribute('aria-describedby','etfSellLotsScrollHint');
@@ -327,11 +328,11 @@
    choice.disabled=lot.value<.01;
    if(reviewed){
     choice.innerHTML=`<strong>${shares}</strong><span><small>当前市值</small><strong>${value}</strong></span><span aria-hidden="true">›</span>`;
-    if(totalMarket){
+    if(inlineLots){
      choice.style.setProperty('--etf-share-length',shares.length);
      choice.style.setProperty('--etf-value-length',value.length);
     }
-    if(!totalMarket&&lots.length===1&&!choice.disabled&&shares==='0.287848 份'&&value==='$200.00'){
+    if(!inlineLots&&lots.length===1&&!choice.disabled&&shares==='0.287848 份'&&value==='$200.00'){
      list.classList.add('etf-reviewed-lot-list-sample');
     }
    }else choice.textContent=shares+' · 当前市值 '+value;
