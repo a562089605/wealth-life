@@ -3681,7 +3681,7 @@
  font:700 clamp(11px,3.8vw,18px)/1.1 system-ui,sans-serif;
 }
 .finance-etf .asset-ledger-footer,.finance-approved-emergency-overview .asset-ledger-footer,
-.retirement-home-painted .asset-ledger-footer,.stock-market-art .asset-ledger-footer,
+.retirement-home-painted .asset-ledger-footer,
 .fund-redraw .asset-ledger-footer {
  position:absolute;width:auto;padding:3px;background:#fff0d0 url("assets/finance/paper.webp") center;border-radius:10px;
 }
@@ -3690,7 +3690,6 @@
 .retirement-home-painted .asset-ledger-footer {inset:85.6% 4.8% auto 4.8%;gap:2px 6px}
 .retirement-home-painted .asset-ledger-planning {grid-column:1/-1}
 #game .retirement-home-painted .asset-ledger-footer > button {min-height:23px;font-size:clamp(10px,3.3vw,15px)}
-.stock-market-art .asset-ledger-footer {inset:81% 10% 4%;align-items:center}
 .fund-redraw .asset-ledger-footer {inset:82% 7% 2.4%;align-items:center}
 #game > .event:has(.gold-overview-art) #actions > .asset-ledger-footer {grid-column:1/-1}
 #v242RE .asset-ledger-footer {margin-top:12px}
