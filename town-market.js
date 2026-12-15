@@ -555,17 +555,23 @@ function townLeaseCandidate(move){
 function townLeaseEarlyExit(holding){
  return holding.deal==='school-flat'&&holding.leaseEnd-state.month===3&&holding.earlyExitOfferedFor!==holding.leaseEnd;
 }
-function showSchoolFlatLeaseReceipt(deal){
- showEvent('地图专用','签约成功','',[],[['继续',finish,true]]);
+function showSchoolFlatLeaseReceipt(deal,earlyExit){
+ const title=earlyExit?'退租已确认':'签约成功';
+ const note=earlyExit?'本月租金照常在月底结算。':'首次收租：本月月底。';
+ showEvent('地图专用',title,'',[],[['继续',finish,true]]);
  const data=$('eventData');
- const frame=reviewedFrame('reviewed/school-flat-lease-receipt.webp',deal.name+' · 签约成功。首次收租：本月月底。');
+ const frame=reviewedFrame(earlyExit?'reviewed/school-flat-early-exit-receipt.webp':'reviewed/school-flat-lease-receipt.webp',deal.name+' · '+title+'。'+note);
  frame.classList.add('reviewed-floating-card','town-market-floating');
- const rows=[['租客','小学老师'],['租期',deal.lease.term+'个月'],['每月租金',priceText(deal.rent)],['每月净租金',priceText(deal.net)]];
+ const rows=earlyExit?[
+  ['解约补偿已到账',priceText(deal.rent)],
+  ['本月净租金',priceText(deal.net)],
+  ['下月起空置支出',priceText(deal.lease.vacancy)+'／月']
+ ]:[['租客','小学老师'],['租期',deal.lease.term+'个月'],['每月租金',priceText(deal.rent)],['每月净租金',priceText(deal.net)]];
  for(const [index,[label,value]] of rows.entries()){
-  const field=reviewedValue(frame,value,[47,55.3+index*6.05,48,6.05]);
+  const field=reviewedValue(frame,value,earlyExit?[53,53.4+index*7.45,42,7.45]:[47,55.3+index*6.05,48,6.05]);
   field.setAttribute('aria-label',label+' '+value);
  }
- placeReviewedAction(frame,$('actions').querySelector('button'),[18.6,86.5,62,10.4]);
+ placeReviewedAction(frame,$('actions').querySelector('button'),earlyExit?[19,85,62,10.5]:[18.6,86.5,62,10.4]);
  data.replaceChildren(frame);
  data.style.display='block';
 }
@@ -606,7 +612,7 @@ function openTownLeaseOffer(move,holding){
    return {};
   },save);
   if(result.ok){
-   if(accepted&&!earlyExit&&holding.deal==='school-flat')showSchoolFlatLeaseReceipt(deal);
+   if(accepted&&holding.deal==='school-flat')showSchoolFlatLeaseReceipt(deal,earlyExit);
    else finish();
   }
   else{
