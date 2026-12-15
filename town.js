@@ -1,6 +1,6 @@
 // V28 candidate: town navigation shares the existing state, ledger and settlement.
 const TOWN_LEGACY_TYPES=['payday','opportunity','life','community','market','career','payday','growth','opportunity','life','career','opportunity','payday','community','market','growth','opportunity','life','payday','career','community','opportunity','market','growth'];
-const TOWN_TYPES=['payday','opportunity','life','life','opportunity','career','payday','opportunity','opportunity','life','career','opportunity','payday','life','opportunity','life','opportunity','opportunity','payday','career','life','opportunity','opportunity','life'];
+const TOWN_TYPES=['payday','opportunity','opportunity','lifeWork','opportunity','lifeWork','payday','opportunity','opportunity','lifeWork','opportunity','opportunity','payday','lifeWork','opportunity','lifeWork','opportunity','opportunity','payday','lifeWork','lifeWork','opportunity','opportunity','lifeWork'];
 function townMoveType(move){return move.type || TOWN_LEGACY_TYPES[move.to];}
 const TOWN_ART='assets/career/town-stepping-stones/';
 let townAnimating=false;
@@ -105,6 +105,13 @@ function renderTown(){
  ${townPending()&&!townAnimating?'<button type="button" data-town="resume">继续处理当前事件</button>':''}`;
 
 }
+function canDrawTownCareer(){
+ return !!state.job&&!isMonthOnLeave(state)&&!state.retired&&!state.unemployedMonths;
+}
+function townLandingType(tile,random=Math.random){
+ if(tile!=='lifeWork')return tile;
+ return canDrawTownCareer()&&random()<.25?'career':'life';
+}
 function rollTown(){
  if(!townEnabled()||townAnimating||townPending()||document.querySelector('.event-active')||state.gameOver?.final)return;
  if(state.requiredIncident)return openRequiredIncident();
@@ -113,8 +120,9 @@ function rollTown(){
  const t=townState(),die=townDie(),from=t.position,fast=onFastBoard();
  const length=fast?FAST_BOARD_STONES.length:TOWN_TYPES.length;
  const path=Array.from({length:die},(_,i)=>(from+i+1)%length);
- const prior=t.movement,to=path.at(-1),type=fast?FAST_BOARD_STONES[to][2]:TOWN_TYPES[to];
- const move={id:++t.rolls,die,from,to,path,type,dreamCrossed:fast&&path.some(i=>FAST_BOARD_TYPES[i]==='fastDream'),month:state.month,payExpected:type==='payday'?state.month+1:null,payDone:false,resolved:false};
+ const prior=t.movement,to=path.at(-1),tile=fast?FAST_BOARD_STONES[to][2]:TOWN_TYPES[to];
+ const type=townLandingType(tile);
+ const move={id:++t.rolls,die,from,to,path,type,...(tile==='lifeWork'?{tile}:{}),dreamCrossed:fast&&path.some(i=>FAST_BOARD_TYPES[i]==='fastDream'),month:state.month,payExpected:type==='payday'?state.month+1:null,payDone:false,resolved:false};
  t.position=to;t.movement=move;
  if(save()===false){t.rolls--;t.position=from;t.movement=prior;return;}
  townAnimating=true;
@@ -408,7 +416,14 @@ function openTownLanding(){
  if(type==='opportunity')return openTownOpportunity();
  if(type==='market'&&!move.type){if(openBuyerOffer())return;resolveTownMove();return}
  if(type==='growth'){showEvent('学习成长','投资自己','',[],[['查看学历计划',openEducation,true],['练习兴趣技能',()=>$('hobbyBtn').click(),false],['本次不安排',finish,false]]);$('eventData').innerHTML=learningCareerCard();$('eventData').style.display='block';return}
- if(type==='career'){if(!isMonthOnLeave(state)&&state.job&&!state.retired&&!state.unemployedMonths&&(window.SchoolMapCards?.open(move)||window.DoctorMapCards?.open(move)||workplaceEvent()))return;resolveTownMove();return}
+ if(type==='career'){
+  if(canDrawTownCareer()&&(window.SchoolMapCards?.open(move)||window.DoctorMapCards?.open(move)||workplaceEvent()))return;
+  if(move.tile==='lifeWork'){
+   move.type='life';move.opened=false;save();
+   return openTownLanding();
+  }
+  resolveTownMove();return;
+ }
  if(type==='life'){if(typeof openMapLife==='function')return openMapLife(move);$('lifestyleBtn').click();return}
  if(type==='community'){$('networkBtn').click();return}
  if(type==='risk'){requireIncident(state.carOwned?'车辆必要维修':'家用电器损坏',state.carOwned?420:180);return}
