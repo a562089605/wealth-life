@@ -103,3 +103,30 @@
  background:#f7edcf;
  backdrop-filter:none;
 }
+
+/* Replace the printed month inside the painted frame, keeping its outline and leaves. */
+.pet-policy-original.pet-policy-custom-date > .pet-policy-date {
+ top:calc(var(--policy-date) + var(--policy-date-center, 1.25%));
+ transform:translate(-50%,-50%);
+ display:grid;
+ place-items:center;
+ width:26%;
+ min-width:0;
+ height:var(--policy-date-height, 3.05%);
+ padding:0;
+ border:0;
+ border-radius:0;
+ box-shadow:none;
+ white-space:nowrap;
+ font-size:clamp(10px,3.5vw,15px);
+ line-height:1;
+ background:linear-gradient(90deg,transparent 0%,var(--policy-date-paper,#fbefd4) 8% 92%,transparent 100%);
+}
+.pet-policy-original.pet-policy-stop { --policy-date-center:1.45%; --policy-date-paper:#f5e5a5; }
+.pet-policy-original.pet-policy-held { --policy-date-center:1.5%; }
+.pet-policy-original[data-policy-species="dog"] { --policy-date-center:.83%; --policy-date-height:2.6%; }
+.pet-policy-original.pet-policy-stop[data-policy-species="dog"] { --policy-date-center:.85%; --policy-date-paper:#fbefd4; }
+.pet-policy-original.pet-policy-custom-date:not([data-policy-species="dog"]) > .pet-policy-date {
+ width:32%;
+ background:linear-gradient(90deg,transparent 0%,var(--policy-date-paper,#fbefd4) 3% 97%,transparent 100%);
+}

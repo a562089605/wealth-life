@@ -183,6 +183,7 @@
   const first=['cat','tortoise','chameleon'].includes(q.species);
   const frame=q.species==='dog'?{offer:'dogOffer',held:'dogHeld',stop:'dogStop'}[mode]:mode==='offer'?(first?'offerFirst':'offerSecond'):mode;
   const [width,height,date,name,primary,primaryHeight,back,backHeight]=approvedPolicyFrames[frame];
+  paper.dataset.policySpecies=q.species;
   const image=new Image(width,height);
   image.className='pet-policy-approved-frame';image.alt='';
   image.onload=()=>{
