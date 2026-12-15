@@ -85,7 +85,7 @@ function renderTown(){
  const pawnArt=restaurantRole?'restaurant-'+restaurantRole.art+'.webp'
   : hospitalRole?'hospital-'+hospitalRole+'.webp'
   : globalThis.SchoolCareer?.role(state.job) ? 'teacher.webp'
-  : coffeeSalaryRole(state.job)==='barista' ? 'barista.webp' : null;
+  : 'barista.webp';
  const customFastPawn=hospitalRole||restaurantRole;
  const fastPawn=customFastPawn?'<img src="'+TOWN_ART+pawnArt+'" alt="">':'●';
  if(onFastBoard()){
@@ -102,7 +102,7 @@ function renderTown(){
  }
  box.innerHTML=`<div class="town-toolbar"><b><img class="town-approved-title" src="assets/confirmed-20261128/town-title.webp?v=20261208-town-title1" alt="起步小镇"></b><details class="town-return-details"><summary>回家条件</summary><p class="town-return-rules">自由时间用完、幸福或能量低于 20、压力达到 80 或以上。<span>现金不足时，部分付费选项不可用。</span></p></details></div>
  <div class="town-map-scene town-stepping-board"><img src="assets/confirmed-20261128/town-board-no-pawn.webp" alt="沿碎石路环绕喷泉的二十四块手绘汀步石">
- <span class="town-pawn" data-town-pawn style="left:${pos.x}%;top:${pos.y}%" aria-label="玩家当前位置第${t.position+1}格">${pawnArt?`<img src="${TOWN_ART}${pawnArt}" alt="">`:'●'}</span>
+ <span class="town-pawn" data-town-pawn style="left:${pos.x}%;top:${pos.y}%" aria-label="玩家当前位置第${t.position+1}格"><img src="${TOWN_ART}${pawnArt}" alt=""></span>
  <img class="town-flight-die" data-town-flight alt="" hidden>
  <button class="town-map-assets-corner" type="button" data-town="holdings" ${locked?'disabled':''}>地图资产</button></div>
  <div class="town-roll-controls"><button type="button" class="town-crystal-button" data-town="roll" aria-label="掷骰子" ${locked?'disabled':''}><img src="${TOWN_ART}crystal-die-${die}.webp" alt="">掷骰子</button><button type="button" class="town-return-button" data-town="home" aria-label="返回房屋" ${locked?'disabled':''}><img src="assets/finance/bill-house.webp" alt="">回家</button></div>
