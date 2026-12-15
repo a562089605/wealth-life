@@ -411,10 +411,10 @@ body.town-map.event-open #game:has(> .card.event-active[data-town-opportunity] #
  backdrop-filter: none !important;
 }
 
-.town-market-floating:has(> img[src$="/town-water-sale-receipt.webp"]):not(.reviewed-image-unavailable) {
+.town-market-floating:has(> img:is([src$="/town-water-sale-receipt.webp"], [src$="/town-water-buy-receipt.webp"])):not(.reviewed-image-unavailable) {
  clip-path: inset(.2% .2% .35% round 7% / 4.5%);
 }
-.town-market-floating:has(> img[src$="/town-water-sale-receipt.webp"]) .reviewed-opportunity-value {
+.town-market-floating:has(> img:is([src$="/town-water-sale-receipt.webp"], [src$="/town-water-buy-receipt.webp"])) .reviewed-opportunity-value {
  font-size: clamp(.72rem, 5.3cqw, 1.35rem);
 }
 
