@@ -644,10 +644,27 @@ function openTownLeaseOffer(move,holding){
     ['原价续租',()=>choose(true),false,state.cash<cost]],
  'assets/confirmed-20261128/station-shop-renovation.webp',renewalNote,
  '租客拿来一张门面草图。他想换掉褪色的遮阳棚，也愿意在新租约里多付一些租金。'),false]);
- const scene=earlyExit?['school-flat-early-exit.webp','租客因工作调动，希望月底搬走。']:
-  renewing?['station-shop-renewal.webp','便利店的租客想继续做车站的生意。他愿意再签一年，希望你补贴一笔店面整理费。']:
+ if(earlyExit){
+  const description='租客因工作调动，希望月底搬走。';
+  const note='本月租金照常结算。';
+  showEvent('地图专用',title,'',[],actions);
+  const data=$('eventData');
+  const frame=reviewedFrame('reviewed/school-flat-early-exit.webp',[deal.name,title,description,note].join('。'));
+  frame.classList.add('reviewed-floating-card','town-market-floating');
+  for(const [index,[label,value]] of rows.entries()){
+   const field=reviewedValue(frame,value,[47,55.1+index*6.1,47,6.1]);
+   field.setAttribute('aria-label',label+' '+value);
+  }
+  const buttons=$('actions').querySelectorAll('button');
+  placeReviewedAction(frame,buttons[0],[3.9,88.1,45.4,9]);
+  placeReviewedAction(frame,buttons[1],[50.4,88.1,45.4,9]);
+  data.replaceChildren(frame);
+  data.style.display='block';
+  return;
+ }
+ const scene=renewing?['station-shop-renewal.webp','便利店的租客想继续做车站的生意。他愿意再签一年，希望你补贴一笔店面整理费。']:
   station?['station-shop-application.webp','一位曾在站前摆摊的店主看中了空出来的铺面。他想把生意搬进室内，开一家便利店。']:
   ['school-flat-lease-application.webp','附近小学的一位老师来看房。她想找个步行就能上班的住处，愿意先签一年。'];
  renderLeaseCard(title,rows,actions,'assets/confirmed-20261128/'+scene[0],
-  earlyExit?'本月租金照常结算。':renewing?renewalNote:'签约后，从本月月底开始收租。',scene[1]);
+  renewing?renewalNote:'签约后，从本月月底开始收租。',scene[1]);
 }

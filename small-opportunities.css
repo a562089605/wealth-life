@@ -546,3 +546,10 @@ body.town-map.event-open #game:has(> .card.event-active[data-town-opportunity] #
  background:#69577c;
  font-weight:700;
 }
+
+.town-market-floating:has(> img[src$="/school-flat-early-exit.webp"]):not(.reviewed-image-unavailable) {
+ clip-path: inset(.2% .2% .35% round 6.6% / 4.7%);
+}
+.town-market-floating:has(> img[src$="/school-flat-early-exit.webp"]) .reviewed-opportunity-value {
+ font-size: clamp(.65rem, 4.25cqw, 1.2rem);
+}
