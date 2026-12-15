@@ -132,7 +132,7 @@
 }
 
 /* Use the paid-status strip position for the live premium action before payment. */
-.pet-pages-overlay .pet-policy-original[data-policy-species="dog"] > .pet-policy-pay-premium {
+.pet-pages-overlay .pet-policy-original.pet-policy-premium-due > .pet-policy-pay-premium {
  top:78.8%;
  left:18%;
  width:64%;
@@ -159,3 +159,44 @@
  mix-blend-mode:multiply;
 }
 .pet-policy-original > .pet-policy-pay-premium::after {transform:scaleX(-1)}
+
+/* Share the approved card chrome across species while awaiting a regular premium. */
+.pet-policy-original.pet-policy-corgi-layout {
+ --policy-date-center:.83%;
+ --policy-date-height:2.6%;
+}
+.pet-policy-original.pet-policy-corgi-layout.pet-policy-custom-date > .pet-policy-date {
+ width:26%;
+}
+.pet-policy-original.pet-policy-corgi-layout > .pet-policy-hero {
+ inset:13.05% 0 auto;
+ width:100%;
+ height:23.8%;
+ clip-path:none;
+ mask-image:linear-gradient(transparent,#000 4% 95%,transparent);
+}
+.pet-policy-corgi-layout .pet-policy-art {
+ display:block;
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ mask-image:none;
+}
+.pet-policy-original.pet-policy-corgi-layout > .pet-policy-name {
+ inset:37.05% auto auto 50%;
+ min-width:40%;
+ max-width:48%;
+}
+.pet-policy-original.pet-policy-corgi-layout > .pet-policy-layout-fee {
+ inset:50.9% 8.7% auto auto;
+ width:28%;
+ height:3.9%;
+ display:grid;
+ align-items:center;
+ clip-path:none;
+ text-align:right;
+ white-space:nowrap;
+ color:#172815;
+ font:650 clamp(15px,4.8vw,23px)/1 system-ui,sans-serif;
+ background:linear-gradient(90deg,transparent,#fcf0cb 14%);
+}

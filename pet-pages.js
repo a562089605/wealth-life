@@ -178,15 +178,19 @@
   held:[586,887,10,40.8,79,7.6,87.2,7.6],
   stop:[586,887,11.9,50,72.3,11,84,11]
  };
- function showApprovedPolicyFrame(ctx,paper,q,mode,eligible,onMount){
+ function showApprovedPolicyFrame(ctx,paper,q,mode,eligible,onMount,useCorgiLayout=false){
   if(!eligible)return;
   const first=['cat','tortoise','chameleon'].includes(q.species);
-  const frame=q.species==='dog'?{offer:'dogOffer',held:'dogHeld',stop:'dogStop'}[mode]:mode==='offer'?(first?'offerFirst':'offerSecond'):mode;
+  const frame=q.species==='dog'||useCorgiLayout?{offer:'dogOffer',held:'dogHeld',stop:'dogStop'}[mode]:mode==='offer'?(first?'offerFirst':'offerSecond'):mode;
   const [width,height,date,name,primary,primaryHeight,back,backHeight]=approvedPolicyFrames[frame];
   paper.dataset.policySpecies=q.species;
   const image=new Image(width,height);
   image.className='pet-policy-approved-frame';image.alt='';
-  image.onload=()=>{
+  image.onload=async()=>{
+   if(useCorgiLayout){
+    try{await paper.querySelector('.pet-policy-art').decode();}
+    catch{return;}
+   }
    if(!ctx.valid()||paper.querySelector('.pet-message:not(:empty)'))return;
    for(const [key,value] of Object.entries({date,name,primary,'primary-height':primaryHeight,back,'back-height':backHeight})){
     paper.style.setProperty('--policy-'+key,value+'%');
@@ -195,7 +199,7 @@
    paper.classList.add('pet-policy-original');
    onMount?.();
   };
-  image.src='assets/pets/insurance-original-layout/'+q.species+'-'+mode+'.webp';
+  image.src='assets/pets/insurance-original-layout/'+(useCorgiLayout?'dog':q.species)+'-'+mode+'.webp';
  }
  function openPetInsurance(index){
   const p=state.pets?.[index],q=PetInsurance.quote(state,index);
@@ -244,15 +248,22 @@
   if(petName(p)!==approvedPolicyNames[q.species])paper.classList.add('pet-policy-custom-name');
   if(state.month!==0)paper.classList.add('pet-policy-custom-date');
   const matchFee=q.monthly===q.baseMonthly;
-  const dogPremium=held&&q.species==='dog'&&premiumButton;
+  const useCorgiLayout=!!premiumButton&&q.species!=='dog';
   const canUseFrame=held
-   ?matchFee&&q.coverage===1&&petInsuranceStatus(p)==='已投保'&&(dogPremium||details.querySelector('.pet-policy-paid'))&&!status.textContent
+   ?matchFee&&q.coverage===1&&petInsuranceStatus(p)==='已投保'&&(premiumButton||details.querySelector('.pet-policy-paid'))&&!status.textContent
    :matchFee&&q.due===q.monthly&&state.cash>=q.due;
   showApprovedPolicyFrame(ctx,paper,q,held?'held':'offer',canUseFrame,()=>{
-   if(!dogPremium)return;
+   if(!premiumButton)return;
+   paper.classList.add('pet-policy-premium-due');
    premiumButton.classList.add('pet-policy-pay-premium');
    paper.insertBefore(premiumButton,button);
-  });
+   if(useCorgiLayout){
+    paper.classList.add('pet-policy-corgi-layout','pet-policy-custom-name');
+    const fee=textNode('span',priceText(q.monthly),'pet-policy-layout-fee');
+    fee.setAttribute('aria-hidden','true');
+    paper.append(fee);
+   }
+  },useCorgiLayout);
   focusFirst(ctx);
  }
  function insuranceSave(){backup();const k=key(slot),raw=localStorage.getItem(k),bk=k+'_before_pet_insurance_20261106';if(raw&&!localStorage.getItem(bk))localStorage.setItem(bk,raw);return save();}
