@@ -102,7 +102,15 @@
   const kind=state.housing,selected=livingBillQuote().selected,move=state.pendingHousingMove;
   const options=Object.entries(housingTitles).filter(([key])=>key!==kind);
   const ownerLabel=state.pendingHomePurchase?'查看自住房入住预约':'查看自住房';
-  return '<article class="housing-move-card"><h1>'+(selected?'更换住房':'选择住房')+'</h1>'+
+  if(!selected){
+   return '<article class="housing-move-card housing-first-choice"><h1>选择住房</h1>'+
+    options.map(([key,name])=>'<button type="button" class="housing-first-row housing-first-'+key+'" data-painted="housing-'+key+'" aria-label="查看'+esc(name)+'详情">'+
+     (key==='family'?'<span aria-hidden="true">'+esc(name)+'</span>':'')+'</button>').join('')+
+    '<div class="housing-move-buttons">'+
+    (window.OwnerHousing?moveButton('owner-home',ownerLabel):'')+
+    moveButton('life','返回生活')+'</div></article>';
+  }
+  return '<article class="housing-move-card"><h1>更换住房</h1>'+
    (move?'<section class="housing-move-booked">'+moveImage('booked')+
     '<h2>已预约下月入住</h2><p>'+esc(move.key==='rent1'?'小公寓':move.name)+' · 预约未扣款</p>'+
     moveButton('cancel-move','取消预约')+'</section>':'')+

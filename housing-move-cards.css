@@ -121,3 +121,54 @@ body #game > .event.event-active:has(.housing-move-illustration) {
 }
 .housing-move-illustration.compact {height:clamp(84px,16dvh,139px);object-fit:contain}
 .housing-move-illustration.handover {height:clamp(110px,24dvh,194px)}
+
+/* Reuse the approved change-housing row artwork for the first selection. */
+.housing-first-choice {
+ --housing-first-art:url("assets/pages/housing-change-approved-20261214.webp");
+ container-type:inline-size;
+ padding:14px 0;
+}
+.housing-first-choice > h1 {
+ margin:0 0 10px;
+ font:800 clamp(24px,8cqw,35px)/1.2 system-ui,sans-serif;
+}
+.housing-first-choice > .housing-first-row {
+ position:relative;
+ display:block;
+ width:100%;
+ min-height:44px;
+ aspect-ratio:887 / 335;
+ margin:0;
+ padding:0;
+ border:0;
+ border-radius:0;
+ box-shadow:none;
+ background:var(--housing-first-art) center var(--row-position) / 100% auto no-repeat;
+}
+.housing-first-shared,.housing-first-family {--row-position:27.94%}
+.housing-first-studio {--row-position:51.22%}
+.housing-first-rent1 {--row-position:74.50%}
+.housing-first-family::before {
+ content:"";
+ position:absolute;
+ inset:8.6% 44.5% 7.4% 5.5%;
+ border-radius:8px;
+ background:url("assets/pages/current-housing-20261213/family.webp") center 35.75% / 115% auto no-repeat #fdf5e1;
+}
+.housing-first-family > span {
+ position:absolute;
+ inset:19% 7% 53% 57%;
+ display:grid;
+ place-items:center start;
+ background:#fdf5e1;
+ color:#12432d;
+ font:800 5.3cqw/1.15 system-ui,sans-serif;
+}
+.housing-first-choice > .housing-move-buttons {display:grid;grid-template-columns:1fr;margin:8px 19% 0}
+.housing-first-choice > .housing-move-buttons > button {
+ border-color:#3c6548;
+ background:#fcf4df !important;
+ color:#12432d !important;
+ font:750 clamp(14px,5cqw,20px)/1.2 system-ui,sans-serif;
+}
+.housing-first-choice button:focus-visible {outline:2px solid #315f45;outline-offset:-3px}
