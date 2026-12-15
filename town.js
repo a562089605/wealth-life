@@ -113,10 +113,6 @@ function renderTown(){
 function canDrawTownCareer(){
  return !!state.job&&!isMonthOnLeave(state)&&!state.retired&&!state.unemployedMonths;
 }
-function townLandingType(tile,random=Math.random){
- if(tile!=='lifeWork')return tile;
- return canDrawTownCareer()&&random()<.25?'career':'life';
-}
 function rollTown(){
  if(!townEnabled()||townAnimating||townPending()||document.querySelector('.event-active')||state.gameOver?.final)return;
  if(state.requiredIncident)return openRequiredIncident();
@@ -126,8 +122,8 @@ function rollTown(){
  const length=fast?FAST_BOARD_STONES.length:TOWN_TYPES.length;
  const path=Array.from({length:die},(_,i)=>(from+i+1)%length);
  const prior=t.movement,to=path.at(-1),tile=fast?FAST_BOARD_STONES[to][2]:TOWN_TYPES[to];
- const type=townLandingType(tile);
- const move={id:++t.rolls,die,from,to,path,type,...(tile==='lifeWork'?{tile}:{}),dreamCrossed:fast&&path.some(i=>FAST_BOARD_TYPES[i]==='fastDream'),month:state.month,payExpected:type==='payday'?state.month+1:null,payDone:false,resolved:false};
+ const type=tile==='lifeWork'?'life':tile;
+ const move={id:++t.rolls,die,from,to,path,type,...(tile==='lifeWork'?{tile,fiveCategoryDraw:true}:{}),dreamCrossed:fast&&path.some(i=>FAST_BOARD_TYPES[i]==='fastDream'),month:state.month,payExpected:type==='payday'?state.month+1:null,payDone:false,resolved:false};
  t.position=to;t.movement=move;
  if(save()===false){t.rolls--;t.position=from;t.movement=prior;return;}
  townAnimating=true;
@@ -428,7 +424,16 @@ function openTownLanding(){
  if(type==='career'){
   if(canDrawTownCareer()&&(window.SchoolMapCards?.open(move)||window.DoctorMapCards?.open(move)||workplaceEvent()))return;
   if(move.tile==='lifeWork'){
-   move.type='life';move.opened=false;save();
+   move.type='life';
+   move.opened=false;
+   move.careerDrawExhausted=true;
+   if(save()===false){
+    move.type='career';
+    move.opened=true;
+    delete move.careerDrawExhausted;
+    showEvent('职业事件','暂未保存','请重试。',[],[['重新打开',()=>{clearModals();resumeTownMove();},true]]);
+    return;
+   }
    return openTownLanding();
   }
   resolveTownMove();return;

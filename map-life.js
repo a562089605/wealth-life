@@ -83,17 +83,28 @@
 
   const availableCards = () => mainCards.filter(id => state.mapLife?.seen?.[id] !== state.month && eligible(id));
 
-  function createRecord(move, appointmentOnly) {
-    const store = data();
-    const available = availableCards();
-    const id = appointmentOnly ? null : pick(available);
-    if (!id && !due(move)) return false;
+  const pendingDraws = new WeakMap();
+  function pendingDraw(move) {
+    const draw = pendingDraws.get(state);
+    return move && draw?.moveId === move.id && draw.month === state.month ? draw : null;
+  }
+
+  function drawCard(move, appointmentOnly) {
+    const id = appointmentOnly ? null : pick(availableCards());
+    if (!id && !due(move)) return null;
     const person = id === 'stoodUp' ? pick(people()) : id === 'cake' ? pick(friends()) : null;
-    move.mapLife = {id, stage:id || 'booking', step:0, personId:person?.id};
+    return {moveId:move.id, month:state.month, record:{id, stage:id || 'booking', step:0, personId:person?.id}};
+  }
+
+  function createRecord(move, record) {
+    const store = data();
+    move.mapLife = {...record};
     move.opened = true;
-    if (id) store.seen[id] = state.month;
-    if (id === 'stoodUp') person.relation = clamp((person.relation || 0) - 1);
-    return true;
+    if (record.id) store.seen[record.id] = state.month;
+    if (record.id === 'stoodUp') {
+      const person = people().find(person => person.id === record.personId);
+      if (person) person.relation = clamp((person.relation || 0) - 1);
+    }
   }
 
   function addContact(kind, move) {
@@ -384,12 +395,21 @@
 
   window.mapLifeAppointmentDue = move => !!move && !move.resolved && !!state.mapLife?.appointment && due(move);
   window.hasMapLifeCard = () => availableCards().length > 0;
+  window.hasPendingMapLifeDraw = move => !!pendingDraw(move);
   window.openMapLife = function (move, appointmentOnly = false) {
     if (!move.mapLife) {
-      const hasCard = availableCards().length > 0;
-      if (!hasCard && !due(move)) return resolveTownMove();
-      const ok = PetMapEvents.atomic(state, () => createRecord(move, appointmentOnly), persist);
-      if (!ok) return showEvent('生活事件', '暂未保存', '请重试。', [], [['重试', () => window.openMapLife(movement(), appointmentOnly), true]]);
+      const owner = state;
+      const draw = pendingDraw(move) || drawCard(move, appointmentOnly);
+      if (!draw) return resolveTownMove();
+      pendingDraws.set(owner, draw);
+      const ok = PetMapEvents.atomic(owner, () => createRecord(move, draw.record), persist);
+      if (!ok) return showEvent('生活事件', '暂未保存', '请重试。', [], [['重试', () => {
+        const current = movement();
+        if (state === owner && current && !current.resolved && pendingDraw(current) === draw) {
+          window.openMapLife(current, appointmentOnly);
+        }
+      }, true]]);
+      pendingDraws.delete(owner);
     }
     openCard(move);
     return true;

@@ -166,7 +166,7 @@
   if(!townEnabled()||!move||move.resolved||townMoveType(move)!=='life')return landingBefore();
   if(move.relationshipLifeCard)return window.RelationshipLifePages.open();
   if(move.sharedInterestCard)return window.SharedInterestPages.open();
-  if(move.mapLife)return window.openMapLife(move);
+  if(move.mapLife||window.hasPendingMapLifeDraw?.(move))return window.openMapLife(move);
   const existing=record();
   if(existing?.status==='pending')return show();
   if(window.mapLifeAppointmentDue?.(move))return window.openMapLife(move,true);
@@ -197,8 +197,15 @@
    [interests.groups(state).length,()=>{const {card,personId}=interests.choose(state);return saveSelection(
     ()=>window.SharedInterestCards.saveCard(state,card.id,personId,move.id,{save}).ok,
     ()=>window.SharedInterestPages.open());}]
-  ].filter(([available])=>available);
-  if(!categories.length)return resolveTownMove();
+  ];
+  if(move.fiveCategoryDraw&&!move.careerDrawExhausted)categories.push([canDrawTownCareer(),()=>saveSelection(()=>{
+   move.type='career';
+   if(persist())return true;
+   move.type='life';
+   return false;
+  },landingBefore)]);
+  const eligibleCategories=categories.filter(([available])=>available);
+  if(!eligibleCategories.length)return resolveTownMove();
   const owner=state;
   function saveSelection(prepare,open){
    if(state!==owner||current()?.id!==move.id||current().opened||current().resolved)return;
@@ -212,7 +219,7 @@
     target.opened=true;
    },persist),show);
   }
-  return pick(categories)[1]();
+  return pick(eligibleCategories)[1]();
  };
  // Resolve a drawn mandatory medical/property event before a zero-time return or another finish action.
  const waitingForcedPet=()=>{const r=record(),m=current();return townEnabled()&&!state.gameOver?.final&&!state.financialCrisis?.finalConfirmed&&!isRecoveryMonth(state)&&!(state.crisis&&state.crisis.ackMonth!==state.month)&&m&&!m.resolved&&r?.status==='pending'&&r.forced&&r.month===state.month&&!state.requiredIncident&&!unfinishedTreatment()&&!healthTreatmentKind(state.health);};
