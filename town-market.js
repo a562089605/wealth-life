@@ -501,6 +501,20 @@ function townLeaseCandidate(move){
 function townLeaseEarlyExit(holding){
  return holding.deal==='school-flat'&&holding.leaseEnd-state.month===3&&holding.earlyExitOfferedFor!==holding.leaseEnd;
 }
+function showSchoolFlatLeaseReceipt(deal){
+ showEvent('地图专用','签约成功','',[],[['继续',finish,true]]);
+ const data=$('eventData');
+ const frame=reviewedFrame('reviewed/school-flat-lease-receipt.webp',deal.name+' · 签约成功。首次收租：本月月底。');
+ frame.classList.add('reviewed-floating-card','town-market-floating');
+ const rows=[['租客','小学老师'],['租期',deal.lease.term+'个月'],['每月租金',priceText(deal.rent)],['每月净租金',priceText(deal.net)]];
+ for(const [index,[label,value]] of rows.entries()){
+  const field=reviewedValue(frame,value,[47,55.3+index*6.05,48,6.05]);
+  field.setAttribute('aria-label',label+' '+value);
+ }
+ placeReviewedAction(frame,$('actions').querySelector('button'),[18.6,86.5,62,10.4]);
+ data.replaceChildren(frame);
+ data.style.display='block';
+}
 function openTownLeaseOffer(move,holding){
  const deal=TOWN_MARKET_DEALS[holding.deal],lease=deal.lease;
  const earlyExit=townLeaseEarlyExit(holding);
@@ -537,7 +551,10 @@ function openTownLeaseOffer(move,holding){
    townState().history.push({id:move.id,die:move.die,to:move.to,month:state.month,type:townMoveType(move),offerId:holding.deal,outcome:move.offers.resolved});
    return {};
   },save);
-  if(result.ok)finish();
+  if(result.ok){
+   if(accepted&&!earlyExit&&holding.deal==='school-flat')showSchoolFlatLeaseReceipt(deal);
+   else finish();
+  }
   else{
    openTownOpportunity(result.reason);
    $('eventDesc').textContent=result.reason;
