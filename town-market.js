@@ -171,7 +171,8 @@ function showLibraryBondReceipt(deal,quantity,paid,maturity){
 function showTownMarketSaleReceipt(dealId,deal,{quantity,unitPrice,proceeds,gain,remaining}){
  showEvent('地图专用','卖出成功','',[],[['继续',finish,true]]);
  const data=$('eventData');
- const equity=dealId==='flower-equity';
+ const bookshop=dealId==='bluestone-bookshop';
+ const equity=!!deal.share;
  const bond=dealId==='library-bond';
  const rowTops={
   'steady-fund':[51.35,58.05,64.65,71.15,77.75],
@@ -195,11 +196,11 @@ function showTownMarketSaleReceipt(dealId,deal,{quantity,unitPrice,proceeds,gain
   ['剩余持有',remaining+' '+deal.unit]
  ];
  for(const [index,[label,value]] of values.entries()){
-  const position=equity?[46.6,61.65+index*6.7,49,6.7]:bond?[48.4,52.85+index*5.82,45.8,5.82]:[46.8,rowTops[index],48.2,dealId==='valley-stock'?6.2:6.6];
+  const position=bookshop?[49.7,60+index*6.6,46,6.6]:equity?[46.6,61.65+index*6.7,49,6.7]:bond?[48.4,52.85+index*5.82,45.8,5.82]:[46.8,rowTops[index],48.2,dealId==='valley-stock'?6.2:6.6];
   const field=reviewedValue(frame,value,position);
   field.setAttribute('aria-label',label+' '+value);
  }
- placeReviewedAction(frame,$('actions').querySelector('button'),equity?[20.2,88.65,59.2,9.3]:bond?[21,87.1,57,9.1]:dealId==='town-water'?[20.7,86,58.2,10]:[21,87.5,57.5,9.1]);
+ placeReviewedAction(frame,$('actions').querySelector('button'),bookshop?[19.2,86.2,61,10.4]:equity?[20.2,88.65,59.2,9.3]:bond?[21,87.1,57,9.1]:dealId==='town-water'?[20.7,86,58.2,10]:[21,87.5,57.5,9.1]);
  data.replaceChildren(frame);
  data.style.display='block';
 }
@@ -281,7 +282,7 @@ function openTownMarketTrade(move,dealId,quote=null){
    showTownMarketPurchaseReceipt(dealId,deal,quantity,cashPrice,amount());
    return;
   }
-  if(acceptTrade&&selling&&['library-bond','valley-stock','steady-fund','river-stock','river-fund','flower-equity','town-water'].includes(dealId)){
+  if(acceptTrade&&selling&&['library-bond','valley-stock','steady-fund','river-stock','river-fund','flower-equity','town-water','bluestone-bookshop'].includes(dealId)){
    showTownMarketSaleReceipt(dealId,deal,{
     quantity,unitPrice:cashPrice,proceeds:amount(),gain:profit(),remaining:holding.quantity
    });
