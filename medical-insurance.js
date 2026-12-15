@@ -12,6 +12,7 @@ function confirmMedicalPlan(plan,reopen=openMedicalInsurance,onSaved=reopen){
  syncFinance();
  const old=state.insurance.health;
  const previous=structuredClone(state);
+ let paid;
  if(old?.active&&plan!==old.plan){
   state.pendingMedicalPolicy={plan,effectiveMonth:state.month+1};
  }else if(old?.active||plan===null){
@@ -27,6 +28,7 @@ function confirmMedicalPlan(plan,reopen=openMedicalInsurance,onSaved=reopen){
    return false;
   }
   state.insurance.health={...selected,plan,active:true,effectiveMonth:state.month};
+  paid=due;
  }
  try{
   syncFinance();
@@ -36,8 +38,16 @@ function confirmMedicalPlan(plan,reopen=openMedicalInsurance,onSaved=reopen){
   showEvent('医疗保险','保险变更未保存','现金、保费和保单已恢复，可以返回重试。',[],[['返回医疗保障选择',reopen,true]]);
   return false;
  }
- onSaved();
+ onSaved(paid);
  return true;
+}
+function showMedicalEnrollmentSuccess(plan,paid,reopen){
+ const selected=MEDICAL_PLANS[plan];
+ showEvent('医疗保险',selected.name+'投保成功','保障已生效',[
+  ['本次已付',priceText(paid)],
+  ['赔付比例',Math.round(selected.coverage*100)+'%']
+ ],[['返回医疗保障选择',reopen,true]]);
+ window.modalReturn=reopen;
 }
 function previewMedicalPlan(plan,reopen){
  const current=state.insurance.health;
@@ -52,7 +62,10 @@ function previewMedicalPlan(plan,reopen){
   ['方案月保费',priceText(selected.monthly)],
   ['本次应付',priceText(due)],
   ['生效时间',effective]
- ],[[action,()=>confirmMedicalPlan(plan,reopen),true],['返回医疗保障选择',reopen,false]]);
+ ],[[action,()=>confirmMedicalPlan(plan,reopen,paid=>{
+  if(paid===undefined)reopen();
+  else showMedicalEnrollmentSuccess(plan,paid,reopen);
+ }),true],['返回医疗保障选择',reopen,false]]);
  window.modalReturn=reopen;
 }
 function showMedicalStopScheduled(){
@@ -74,7 +87,7 @@ function openMedicalInsurance(back=finish){const reopen=()=>openMedicalInsurance
   option.name+' · '+priceText(option.monthly)+'/月 · 赔付'+Math.round(option.coverage*100)+'%'+(p?.active&&p.plan===plan?' · 当前方案':''),
   ()=>previewMedicalPlan(plan,reopen),!p?.active||p.plan!==plan,p?.active&&p.plan===plan&&!x
  ]),...(p?.active?[x?.plan===null?['已安排下月停保',null,false,true]:['下月停保',()=>previewMedicalStop(reopen),false]]:[]),[back===finish?'返回':'返回保险与保障',back,false]]);
- if(globalThis.showRedrawnEventArt?.('医疗保障选择','medical')){
+ if(!globalThis.renderMedicalCardArt && globalThis.showRedrawnEventArt?.('医疗保障选择','medical')){
   Object.keys(MEDICAL_PLANS).forEach((plan,index)=>{
    const button=$('actions').children[index];
    const illustration=document.createElement('img');illustration.alt='';

@@ -71,8 +71,13 @@
   restore?.();restore=null;
   const result=previous.call(this,type,title,...args);
   const kind=eventKind(type,title);
-  if(!kind||$('eventTitle').textContent!==title)return result;
+  if($('eventTitle').textContent!==title)return result;
   const card=$('eventTitle').closest('.event');
+  if(type==='医疗保险'){
+   restore=globalThis.renderMedicalCardArt?.(card,title,args[1],args[2]);
+   if(restore)return result;
+  }
+  if(!kind)return result;
   if(type==='车险'&&title==='汽车保险投保预览'&&window.FinancePages?.illustratedAutoQuote)return result;
   if((type==='房险'&&title==='确认投保')||(type==='车险'&&title==='汽车保险投保预览')){
    restore=enrollmentLayout(card);
