@@ -59,16 +59,41 @@ window.NurseUI=(()=>{
    render();nav.career();
   };
   if(lead){
-   label(degree(),76,19.4,19,4.6);
-   label('当班组长任职时间　'+worked+' / '+required+' 个月',6,44,88,8,'rn-bold');
-   label('',4,52,92,36);
-   const bar=label('',9,53,82,3,'rn-bar');
-   bar.style.setProperty('--progress',Math.min(100,100*worked/required)+'%');
-   label(status,6,57,88,7,'rn-bold');
-   label('本科 24 个月　硕士 18 个月　博士 12 个月',5,65,90,7);
-   label('学历减免 '+bonus+' 个月 · '+(bonus===12?'已达最短期限':hint),5,72,90,6);
-   label('最短 12 个月 · 博士任护士长次月起加薪 10%',5,79,90,7);
-   action('申请竞聘',promote,10,89,80,10,'rn-cta').disabled=!eligible;
+   // Align variable values with the 1024 × 1536 illustration. Keep the original frames and icons.
+   const field=(value,x,y,w,h,cls)=>label(value,x*100/1024,y*100/1536,w*100/1024,h*100/1536,'rl-field '+cls);
+   field(degree(),783,311,182,55,'rl-degree');
+   const qualified=['bachelor','professional','master','doctorate'].includes(state.education);
+   for(const [ok,y,text] of [[state.licenses?.includes('RN'),525,'未取得'],[qualified,605,'未满足']]){
+    if(!ok){
+     field('□',107,y,77,62,'rl-check');
+     field(text,707,y,177,62,'rl-missing');
+    }
+   }
+   const months=field(worked+' / '+required,564,705,302,75,'rl-months');
+   months.setAttribute('aria-label','当班组长任职 '+worked+' 个月，要求 '+required+' 个月');
+   const bar=field('',79,805,868,45,'rl-track');
+   const percent=Math.min(100,100*worked/required);
+   bar.style.setProperty('--done',percent+'%');
+   bar.setAttribute('role','progressbar');
+   bar.setAttribute('aria-label','任职进度');
+   bar.setAttribute('aria-valuenow',Math.floor(percent));
+   field(remaining?'再任职 '+remaining+' 个月即可申请':eligible?'已符合竞聘条件':'暂不可申请',154,876,720,58,'rl-status');
+   const total=bonus+cut;
+   const heading=cut?(bonus?'学历与技能加成已生效':'技能加成已生效'):bonus?degree()+'加成已生效':'护士长竞聘年限';
+   field(heading,326,1012,478,70,'rl-heading');
+   field(total?'任职要求从 24 个月缩短到 '+required+' 个月':'本科需担任当班组长 24 个月',56,1106,644,57,'rl-summary');
+   field(total?'提前 '+total+' 个月':'基础年限',716,1108,240,53,'rl-saving');
+   // Show comparable requirements at the player's current coordination level.
+   const active=bonus/6;
+   if(active!==1||full)['本科','硕士','博士'].forEach((name,i)=>{
+    const x=[51,354,671][i],width=[303,317,302][i];
+    const style='rl-cell rl-col-'+i+(active===i?' rl-current':'');
+    field(name+(active===i?'（当前）':''),x,1182,width,71,style);
+    field(Math.max(12,24-i*6-(full?6:0))+'个月',x,1255,width,74,style+' rl-count');
+   });
+   const note=full?'协调满级已计入':bonus===12?'已达最短年限':'协调满级减6个月';
+   field(note+' · 最短12个月 · 博士任护士长次月+10%',135,934,754,42,'rl-note');
+   action('申请竞聘',promote,11.5,89.8,76.8,8.3,'rn-cta rl-apply').disabled=!eligible;
    return;
   }
   label(state.job,74,9.3,22,3.1);
@@ -130,23 +155,46 @@ window.NurseUI=(()=>{
     label(manager?'已担任护士长，无需竞聘':master?'当班协调满级 · 硕士毕业后任职满 12 个月可竞聘':'已达最短任职要求 12 个月',5,master?65:58,90,master?17:13);
    }
   }else{
-   label(title+'在读 · '+(st.pace==='fast'?'加快进修':'轻松进修'),52,15.4,44,6);
+   // Coordinates follow the 1024 × 1536 original. Keep its frames, labels and icons visible.
+   const field=(value,x,y,w,h,style='',name='')=>{
+    const el=label(value,x*100/1024,y*100/1536,w*100/1024,h*100/1536,'rp-value '+style);
+    if(name)el.setAttribute('aria-label',name+' '+value);
+    return el;
+   };
    const percent=Math.min(100,Math.floor(st.completedUnits/st.requiredUnits*100));
-   label('',3,24,94,44);
-   label('课程完成　'+percent+'%',6,25,88,5,'rn-bold');
-   const bar=label('',9,30,82,3,'rn-bar');
-   bar.style.setProperty('--progress',percent+'%');
-   label('已学习 '+st.elapsedMonths+' 个月　预计还需 '+E.projection(st,st.pace)+' 个月',6,34,88,5);
-   label('学习预留 '+E.reserved(state)+' 小时　剩余自由时间 '+currentCareerTime().free+' 小时',5,40,90,6,'rn-now');
-   label('学费　含书籍费 '+money(st.receipt.books),6,47,88,5);
-   [['课程总费用',st.receipt.tuition],['已缴',st.paidCents/100],['剩余',E.balance(st)],['本期应缴',E.due(st)]].forEach(([k,v],i)=>{
-    label(k,6,52+i*4,44,4);
-    label(money(v),50,52+i*4,43,4,'rn-end');
+   field(title+'在读',560,244,198,51,'rp-tag');
+   field(st.pace==='fast'?'加快进修':'轻松进修',791,244,167,51,'rp-tag');
+   field(percent+'%',627,380,238,73,'rp-percent','课程完成');
+   const bar=field('',109,465,804,41,'rp-track');
+   bar.style.setProperty('--done',percent+'%');
+   bar.setAttribute('role','progressbar');
+   bar.setAttribute('aria-label','课程完成');
+   bar.setAttribute('aria-valuenow',percent);
+   field('已学习 '+st.elapsedMonths+' 个月',145,510,310,46,'rp-months');
+   field('预计还需 '+E.projection(st,st.pace)+' 个月',554,510,359,46,'rp-months');
+   field(E.reserved(state)+'小时',302,668,167,52,'rp-time','学习预留');
+   field(currentCareerTime().free+'小时',830,668,155,52,'rp-time','剩余自由时间');
+   field(money(st.receipt.books).replace(/\.00$/,''),828,760,133,44,'rp-books','含书籍费');
+   const due=E.due(st);
+   [st.receipt.tuition,st.paidCents/100,E.balance(st),due].forEach((amount,i)=>{
+    field(money(amount),607,[821,874,925,979][i],351,i===3?57:45,
+     'rp-money'+(i===3?' rp-due':''),['课程总费用','已缴','剩余','本期应缴'][i]);
    });
-   if(!master||manager||full)label(manager?(master?'已担任护士长':'博士毕业次月起加薪 10%'):master?'硕士毕业后任职满 12 个月可竞聘':'博士毕业后任职满 12 个月可竞聘，任护士长次月起加薪 10%',6,69,88,14);
-   put(buttons[0],9,84,82,8.5,'rn-cta');
-   put(buttons[1],10,93,40,6,'rn-hit');
-   put(buttons[2],51,93,39,6,'rn-hit');
+   if(!master)field('博士毕业后',351,1077,330,47,'rp-heading');
+   if(manager||full||!master){
+    const benefit=manager?(master?'已担任护士长':'护士长博士津贴 +10%'):master?'24个月 → 12个月':'18个月 → 12个月';
+    if(manager)field('当前岗位',303,1127,585,41,'rp-note');
+    field(benefit,302,1179,449,51,'rp-benefit');
+    field(manager?(master?'无需竞聘':'次月生效'):master?'合计减12个月':'提前6个月',786,1178,178,50,'rp-badge');
+    field(manager?(master?'可继续攻读博士学位':'博士毕业次月起发放津贴'):master?'已计入当班协调满级加成，最短12个月':'任护士长并取得博士学位后，次月起加薪10%',293,1238,667,36,'rp-note');
+   }
+   // Keep the original payment handler, disabled state and accessible name.
+   const pay=put(buttons[0],10.8,84.2,77.9,8,'rp-pay');
+   const caption=document.createElement('span');
+   caption.textContent=due?'缴清本期学费 '+money(due):'本月学费已缴清';
+   pay.replaceChildren(caption);
+   put(buttons[1],11.8,93.3,38.2,5.3,'rn-hit');
+   put(buttons[2],51,93.3,36.5,5.3,'rn-hit');
   }
   put(message,4,72,92,10,'rn-message');
  }

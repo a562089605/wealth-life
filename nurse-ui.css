@@ -38,3 +38,66 @@ body .rn-card .rn-options button *{font-size:3.4cqw!important;line-height:1.19!i
 body .rn-card .rn-options button strong{font-size:4.1cqw!important}
 body .rn-card .rn-options .education-enrollment-facts{gap:1.1cqw!important;display:grid!important}
 body .rn-card .rn-options .education-enrollment-facts>span{display:flex!important;justify-content:space-between!important}
+
+/* Only replace sample values within the painted nurse study progress sheet. */
+body .rn-progress .rp-value {
+ border-radius:0;white-space:nowrap;color:#092408;font-weight:900;
+ font-variant-numeric:tabular-nums;background:var(--paper,#ffefdc);
+ box-shadow:0 0 .55cqw .15cqw var(--paper,#ffefdc);
+}
+body .rn-progress .rp-tag{--paper:#e6e89f;border-radius:3cqw;font-size:3.55cqw}
+body .rn-progress .rp-percent{--paper:#e9ebae;font-size:7cqw;border-radius:3cqw}
+body .rn-progress .rp-track {
+ border:.26cqw solid #60430f;border-radius:4cqw;box-shadow:inset 0 0 .4cqw #7a49034d;
+ background:linear-gradient(to right,#6eaa04 var(--done),#f7dfb6 var(--done));
+}
+body .rn-progress .rp-months{font-size:3.35cqw;color:#1b1306}
+body .rn-progress .rp-time{--paper:#faf4db;font-size:3.65cqw;letter-spacing:-.14cqw}
+body .rn-progress .rp-books{--paper:#fceacf;font-size:3cqw;color:#19140b}
+body .rn-progress .rp-money{--paper:#fcf2e5;justify-content:flex-end;padding-right:1.5cqw;font-size:4.1cqw;box-shadow:none}
+body .rn-progress .rp-due{--paper:#fff090;font-size:4.8cqw}
+body .rn-progress .rp-heading{--paper:#476900;color:white;font-size:3.9cqw}
+body .rn-progress .rp-note{--paper:#f2f1c7;font-size:2.75cqw}
+body .rn-progress .rp-benefit{--paper:#fff29e;font-size:4.2cqw}
+body .rn-progress .rp-badge{--paper:#ffda0f;font-size:2.85cqw;letter-spacing:-.12cqw}
+body .rn-progress .rp-pay{
+ background:transparent;border-radius:9cqw;justify-content:flex-start;
+ color:#1f1300;white-space:nowrap;font-size:4.15cqw;font-weight:900;
+}
+body .rn-progress .rp-pay span{
+ position:absolute;inset:20% 5% 22% 21%;display:flex;align-items:center;justify-content:center;
+ background:#ffca08;line-height:1;
+ box-shadow:0 0 .75cqw .4cqw #ffca08;border-radius:1.5cqw
+}
+body .rn-progress .rp-pay:disabled{opacity:1;backdrop-filter:grayscale(1);color:#493e2e}
+body .rn-progress .rp-pay:disabled span{background:#d8d8d8;box-shadow:0 0 .75cqw .4cqw #d8d8d8}
+
+/* Nurse manager eligibility. Keep the hand-painted checklist, badge and lock. */
+body .rn-leadership .rl-field{
+ background:var(--tint,#fff0dd);color:#233d07;white-space:nowrap;
+ font-weight:900;line-height:1.05;border-radius:0;box-shadow:0 0 .65cqw .2cqw var(--tint,#fff0dd)
+}
+body .rn-leadership .rl-degree{justify-content:flex-start;padding-left:1cqw;color:#191308;font-size:3.8cqw}
+body .rn-leadership .rl-months{justify-content:flex-end;font-size:5.65cqw;font-variant-numeric:tabular-nums}
+body .rn-leadership .rl-check{font-size:6cqw}
+body .rn-leadership .rl-missing{color:#904113;font-size:4cqw}
+body .rn-leadership .rl-track{
+ background:linear-gradient(90deg,#758a0c var(--done),#ffe2ba var(--done));border-radius:4cqw;box-shadow:none
+}
+body .rn-leadership .rl-status{font-size:4.9cqw}
+body .rn-leadership .rl-heading{
+ --tint:#fff1d9;font-size:4.65cqw;letter-spacing:-.09cqw
+}
+body .rn-leadership .rl-summary{--tint:#fff0d6;font-size:3.65cqw;color:#181108}
+body .rn-leadership .rl-saving{--tint:#ffdb36;font-size:3.8cqw;border-radius:3cqw}
+body .rn-leadership .rl-cell{box-shadow:none;font-size:4.05cqw;color:#181108}
+body .rn-leadership .rl-current{background:#4a6908;color:white}
+body .rn-leadership .rl-count{font-size:4.5cqw}
+body .rn-leadership .rl-col-0{border-top-left-radius:2.7cqw}
+body .rn-leadership .rl-col-2{border-top-right-radius:2.7cqw}
+body .rn-leadership .rl-col-0.rl-count{border-radius:0 0 0 2.7cqw}
+body .rn-leadership .rl-col-2.rl-count{border-radius:0 0 2.7cqw}
+body .rn-leadership .rl-note{font-size:2.76cqw;letter-spacing:-.08cqw}
+body .rn-leadership .rl-apply{font-size:5.3cqw}
+body .rn-leadership .rl-apply[data-confirm]{font-size:4.2cqw}
+body .rn-leadership .rl-apply:disabled{background:transparent;border:0;color:transparent}
