@@ -56,9 +56,8 @@ function renderForcedReturn(reasons,debt){
  };
  const artwork=reasons.length>1?'multiple':illustrations[reasons[0]]||'event';
  const data=$('eventData');
- const timeCard=artwork==='time';
- data.innerHTML=`<section class="forced-return-content${timeCard?' forced-return-time-card':''}">
-  <img src="assets/forced-return/${timeCard?'time-redraw':artwork}.webp" width="450" height="280" alt="">
+ data.innerHTML=`<section class="forced-return-content">
+  <img src="assets/forced-return/${artwork==='time'?'time-payday':artwork}.webp" width="450" height="280" alt="">
   <dl>
    <div><dt>返回原因</dt><dd>${reasons.map(reason=>'<span>'+batchEscape(reason)+'</span>').join('')}</dd></div>
    <div><dt>待扣自由时间</dt><dd>${batchEscape(String(debt))}h</dd></div>

@@ -1,104 +1,91 @@
 body #game > .event.event-active:has(.forced-return-content) {
  width:min(420px,calc(100% - 34px));
  max-height:calc(100dvh - 34px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) !important;
- overflow-y:auto;
- padding:clamp(14px,4vw,21px) !important;
+ overflow-y:auto !important;
+ padding:clamp(12px,3.8vw,18px) !important;
  border-radius:20px !important;
- border:1px solid #af935b !important;
- box-shadow:inset 0 0 0 3px #fff6d8,0 9px 23px #30241540;
- background:#fff0c9 url("assets/finance/paper.webp") center/cover !important;
- color:#294626;
+ border:2px solid #d28c35 !important;
+ box-shadow:0 0 0 3px #fff5da,0 9px 23px #30241540;
+ background:#fff1cf url("assets/finance/paper.webp") center/cover !important;
+ color:#34471e;
 }
 body #game:has(> .event.event-active .forced-return-content) #eventBackdrop {
- background:transparent !important;
+ background:#26312355 !important;
  backdrop-filter:none !important;
 }
 #game > .event:has(.forced-return-content) .row:has(> #eventMonth) {
- justify-content:center;
+ justify-content:space-between;
+ gap:5px;
  padding-right:0 !important;
 }
-#game > .event:has(.forced-return-content) :is(#eventType,#eventDesc) {
- display:none;
-}
-#game > .event:has(.forced-return-content) :is(#eventTitle,#eventMonth) {
- color:#294626;
+#game > .event:has(.forced-return-content) #eventDesc {display:none}
+#game > .event:has(.forced-return-content) :is(#eventTitle,#eventMonth,#eventType) {
+ color:#3a4a22;
  text-align:center;
  font-family:"Finance Ink",serif;
 }
 #game > .event:has(.forced-return-content) #eventTitle {
- font-size:clamp(25px,8vw,39px);
- margin:4px 0 7px;
+ font-size:clamp(24px,7.8vw,37px);
+ line-height:1.2;
+ margin:6px 0 9px;
+}
+#game > .event:has(.forced-return-content) :is(#eventMonth,#eventType) {
+ font-size:clamp(13px,4.2vw,18px);
+ line-height:1.2;
+ border-radius:999px;
+ padding:3px 8px;
 }
 #game > .event:has(.forced-return-content) #eventMonth {
- font-size:clamp(15px,4.3vw,21px);
- margin-inline:auto;
+ border:1px solid #cb8536;
+ background:#fff3d7;
+ white-space:nowrap;
 }
-.forced-return-content {text-align:center}
+#game > .event:has(.forced-return-content) #eventType {
+ border:0;
+ background:#dfe5ad;
+}
 .forced-return-content img {
  display:block;
  width:100%;
- max-height:clamp(125px,31dvh,228px);
+ height:auto;
+ max-height:clamp(128px,32dvh,250px);
+ aspect-ratio:1.9;
  object-fit:cover;
- border-radius:9px;
- mask-image:radial-gradient(ellipse 82% 83%,#000 55%,transparent 97%);
+ border-radius:14px;
 }
-.forced-return-content dl {margin:5px 0}
-.forced-return-content dl > div {padding:4px 0}
-.forced-return-content dt {color:#556340;font-weight:600;font-size:14px}
-.forced-return-content dd {
- margin:3px 0 0;
- color:#294626;
- font:clamp(17px,5vw,23px)/1.26 "Finance Ink",serif;
+.forced-return-content dl {
+ margin:9px 0 3px;
+ padding:0 8px;
+ border:1.5px solid #cf8d3c;
+ border-radius:13px;
 }
-.forced-return-content dd span {display:block;overflow-wrap:anywhere}
+.forced-return-content dl > div {
+ display:grid;
+ grid-template-columns:minmax(0,2fr) minmax(0,3fr);
+ gap:6px;
+ align-items:center;
+ padding:8px 1px;
+}
+.forced-return-content dl > div + div {border-top:1px solid #dfb272}
+.forced-return-content :is(dt,dd) {
+ margin:0;
+ color:#41502c;
+ font:clamp(13px,4.15vw,19px)/1.25 "Finance Ink",serif;
+ overflow-wrap:anywhere;
+}
+.forced-return-content dd {text-align:right}
+.forced-return-content dd span {display:block}
+#game > .event:has(.forced-return-content) #actions {
+ background:transparent;
+}
 #game > .event:has(.forced-return-content) #actions > button {
  width:100%;
  min-height:44px;
  padding:6px 7px;
- border:1px solid #4b5b2c;
+ border:1px solid #b27b23;
  border-radius:999px;
- background:#3d5927 !important;
- color:#fff2cb !important;
- box-shadow:inset 0 0 0 2px #a99d52;
+ background:linear-gradient(#ffde68,#f1bd39) !important;
+ color:#39491f !important;
+ box-shadow:inset 0 0 0 2px #fbe49a;
  font:clamp(17px,5vw,22px)/1.2 "Finance Ink",serif;
-}
-#game > .event:has(.forced-return-content) #eventMonth::before,
-#game > .event:has(.forced-return-content) #eventMonth::after {
- content:"";
- display:inline-block;
- width:20px;
- height:15px;
- margin-inline:4px;
- vertical-align:middle;
- background:url("assets/finance/fund-approved/leaf.webp") center/contain no-repeat;
-}
-#game > .event:has(.forced-return-content) #eventMonth::after {transform:scaleX(-1)}
-#game > .event:has(.forced-return-content) #actions {
- background:transparent;
-}
-
-body #game > .event.event-active:has(.forced-return-time-card) {
- background-color:#f9e5b4 !important;
- border-color:#c9a263 !important;
- box-shadow:inset 0 0 0 3px #ffefc0,0 9px 23px #30241540;
-}
-.forced-return-time-card img {
- max-height:min(34dvh,250px);
- aspect-ratio:5/3;
- mix-blend-mode:multiply;
- mask-image:radial-gradient(ellipse 72% 72%,#000 55%,transparent 100%);
-}
-.forced-return-time-card dl {
- display:grid;
- grid-template-columns:minmax(0,3fr) minmax(0,2fr);
- align-items:center;
- margin:8px 0 5px;
-}
-.forced-return-time-card dl > div {padding:3px 4px}
-.forced-return-time-card dl > div + div {border-left:1px solid #d8bd7d}
-.forced-return-time-card dt {font-size:clamp(11px,3.3vw,15px)}
-.forced-return-time-card dd {font-size:clamp(15px,4.45vw,22px)}
-#game > .event:has(.forced-return-time-card) #actions > button {
- background:#304d21 !important;
- box-shadow:inset 0 0 0 2px #9f9b53;
 }
