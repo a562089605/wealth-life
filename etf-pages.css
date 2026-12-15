@@ -343,7 +343,7 @@
  font-variant-numeric:tabular-nums;
  white-space:nowrap;
 }
-.etf-reviewed-detail-values .sp500-price dd { top:29.75%; right:22%; font-size:6.1cqw; }
+.etf-reviewed-detail-values .sp500-price dd { top:29.75%; right:22%; --etf-price-font-size:6.1cqw; }
 .etf-reviewed-detail-values .sp500-change dd { top:32.9%; left:50%; transform:translate(-50%,-50%); }
 .etf-reviewed-detail-values .sp500-value dd { top:69%; right:54.5%; }
 .etf-reviewed-detail-values .sp500-shares dd { top:72.55%; right:55.9%; }
@@ -501,7 +501,7 @@
 }
 
 #game > .card.event.finance-approved-tall:has(.etf-reviewed-international-detail-art) #eventMonth { top:7.85%; }
-#eventData:has(.etf-reviewed-international-detail-art) .etf-reviewed-detail-values .sp500-price dd { top:29.65%; font-size:7cqw; }
+#eventData:has(.etf-reviewed-international-detail-art) .etf-reviewed-detail-values .sp500-price dd { top:29.65%; --etf-price-font-size:7cqw; }
 #eventData:has(.etf-reviewed-international-detail-art) .etf-reviewed-detail-values .sp500-change dd { top:33.45%; }
 #eventData:has(.etf-reviewed-international-detail-art) .sp500-chart { top:41%; height:20.2%; }
 
@@ -606,3 +606,90 @@
 #eventData:has(.etf-reviewed-receipt-art.etf-reviewed-world-art) .etf-reviewed-receipt-values > div:nth-child(1) dd { top:58.8%; }
 #eventData:has(.etf-reviewed-receipt-art.etf-reviewed-world-art) .etf-reviewed-receipt-values > div:nth-child(2) dd { top:65.75%; }
 #eventData:has(.etf-reviewed-receipt-art.etf-reviewed-world-art) .etf-reviewed-receipt-values > div:nth-child(3) dd { top:72.5%; }
+
+/* Keep live amounts inside the inset artwork columns at every card width. */
+.finance-sp500[data-etf-detail] .sp500-values > :is(.sp500-value,.sp500-shares,.sp500-cumulative,.sp500-dividend) {
+ grid-template-columns:minmax(0,1fr);
+}
+.finance-sp500[data-etf-detail] .sp500-values > :is(.sp500-value,.sp500-shares,.sp500-cumulative,.sp500-dividend) dd {
+ max-width:100%;
+ text-align:right;
+ font-size:min(calc(var(--sp500-frame) * .034),calc(var(--sp500-frame) * .20 / var(--etf-number-length)));
+ font-variant-numeric:tabular-nums;
+}
+.finance-sp500[data-etf-detail] .sp500-values > .sp500-shares {right:57%}
+#game .finance-sp500[data-etf-detail] .etf-share-link {width:30.6%;padding-right:.5%}
+.etf-reviewed-detail-values > :is(.sp500-value,.sp500-shares,.sp500-cumulative,.sp500-dividend) dd {
+ max-width:22%;
+ text-align:right;
+ font-size:min(4cqw,calc(30cqw / var(--etf-number-length)));
+}
+.finance-sp500[data-etf-detail] .sp500-values > :is(.sp500-price,.sp500-change) {
+ grid-template-columns:minmax(0,1fr);
+}
+.finance-sp500[data-etf-detail] .sp500-price dd {
+ font-size:min(calc(var(--sp500-frame) * .074),calc(var(--sp500-frame) * .39 / var(--etf-number-length)));
+}
+.finance-sp500[data-etf-detail] .sp500-change dd {
+ font-size:min(calc(var(--sp500-frame) * .035),calc(var(--sp500-frame) * .25 / var(--etf-number-length)));
+}
+.etf-reviewed-detail-values .sp500-price dd {
+ font-size:min(var(--etf-price-font-size),calc(38cqw / var(--etf-number-length)));
+}
+.etf-reviewed-detail-values .sp500-change dd {
+ font-size:min(4cqw,calc(31cqw / var(--etf-number-length)));
+}
+
+/* The approved artwork supplies the frame and labels. Live fields cover its examples. */
+#game > .finance-etf-history-art #eventClose {
+ inset:2.1% 2.7% auto auto;
+ width:9%;
+ height:6%;
+}
+#game > .finance-etf-history-art #actions > button {
+ inset:85% auto auto 22%;
+ width:56%;
+ height:9%;
+}
+#game .finance-etf-history-art .etf-share-summary {
+ inset:38.1% 5% auto 51%;
+ height:19.1%;
+ grid-template-rows:repeat(3,minmax(0,1fr));
+}
+#game .finance-etf-history-art .etf-share-summary dd {
+ box-sizing:border-box;
+ margin:0;
+ min-width:0;
+ display:grid;
+ align-content:center;
+ min-height:calc(var(--etf-history-width) * .072);
+ padding:0 2px;
+ text-align:right;
+ font:700 calc(var(--etf-history-width) * .047)/1.08 Georgia,serif;
+ overflow-wrap:anywhere;
+ background:#f9e9c7;
+}
+#game .finance-etf-history-art .etf-share-buys,
+#game .finance-etf-history-art .etf-share-empty {
+ inset:68.1% 4.9% 19.9%;
+ background:#f9e9c7;
+}
+#game .finance-etf-history-art .etf-share-buys li {
+ display:grid;
+ align-items:center;
+ min-height:100%;
+ grid-template-columns:minmax(0,37%) minmax(0,1fr);
+}
+.etf-share-record { margin:0; min-width:0; }
+.etf-share-record > div {
+ display:grid;
+ grid-template-columns:auto minmax(0,1fr);
+ gap:4px;
+ align-items:center;
+}
+.etf-share-record > div + div { border-top:1px solid #bf943f; }
+.etf-share-record dt,.etf-share-record dd {
+ margin:0;
+ font:700 clamp(9px,3.1vw,15px)/1.2 system-ui,sans-serif;
+}
+.etf-share-record dd { text-align:right; overflow-wrap:anywhere; }

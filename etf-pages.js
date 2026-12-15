@@ -80,7 +80,7 @@
   const divisions=Math.round((ceiling-floor)/step);
   const grid=Array.from({length:divisions+1},(_,index)=>{
    const value=floor+index*step, height=y(value);
-   const label=value>=1?'$'+Number(value.toFixed(2)).toLocaleString('en-US'):priceText(value);
+   const label=value>=1000?'$'+value.toLocaleString('en-US',{notation:'compact',maximumFractionDigits:1}):value>=1?'$'+Number(value.toFixed(2)).toLocaleString('en-US'):priceText(value);
    return '<path d="M74 '+height+'H649" class="sp500-grid-line"/>'+
     '<text x="66" y="'+(height+7)+'" text-anchor="end">'+label+'</text>';
   }).join('');
@@ -120,7 +120,7 @@
   ];
   const artwork=reviewed?'<img class="finance-original-art etf-reviewed-detail-art etf-reviewed-'+id+'-detail-art" src="assets/etf/'+(id==='ustotal'?'ustotal-detail-reviewed-v2.webp':'international-detail-reviewed.webp')+'" width="1024" height="1536" alt="">':'';
   data.innerHTML=artwork+'<dl class="'+(reviewed?'etf-reviewed-detail-values':'sp500-values')+'">'+metrics.map(([key,label,value])=>
-   '<div class="sp500-'+key+'"><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'+
+   '<div class="sp500-'+key+'"><dt>'+label+'</dt><dd style="--etf-number-length:'+value.length+'">'+value+'</dd></div>').join('')+'</dl>'+
    '<button type="button" class="etf-share-link" aria-label="查看份额与买入明细，当前持有 '+held.shares.toFixed(6)+' 份">›</button>'+
    sp500Chart(q.history,q.price,state.month)+
    '<p class="sp500-reader-label">'+batchEscape(openingNote)+'。买入成本 '+priceText(held.cost)+
@@ -172,11 +172,12 @@
    '<h3 class="etf-share-heading">全部买入记录</h3>'+
    (buys.length?'<ol class="etf-share-buys" tabindex="0" aria-label="全部买入记录">'+buys.map(row=>{
     const date='第'+(Math.floor(row.month/12)+1)+'年 · 第'+(row.month%12+1)+'月';
-    const units=Number.isFinite(row.price)&&row.price>0?(row.amount/row.price).toFixed(6)+' 份':'份额无记录';
+    const units=Number.isFinite(row.price)&&row.price>0?(row.amount/row.price).toFixed(6):'—';
     return '<li><div><strong>'+sources[row.kind]+'</strong><span>'+date+'</span></div>'+
-     '<div><strong>'+units+'</strong><span>'+priceText(row.amount)+'</span></div></li>';
+     '<dl class="etf-share-record"><div><dt>买入金额</dt><dd>'+priceText(row.amount)+'</dd></div>'+
+     '<div><dt>买入份额</dt><dd>'+(units==='—'?units:'+'+units)+'</dd></div></dl></li>';
    }).join('')+'</ol>':'<p class="etf-share-empty">暂无买入记录。定投成交后会显示在这里。</p>');
-  if(illustratedCards.some(([id])=>id===item.id&&id!=='us500')){
+  if(illustratedCards.some(([id])=>id===item.id)){
    const scene='assets/etf/purchase-history/'+item.id+'.webp';
    const image=new Image();
    image.onload=()=>{
