@@ -571,3 +571,7 @@ body.town-map.event-open #game:has(> .card.event-active[data-town-opportunity] #
  justify-content: center;
  font-size: 3.9cqw;
 }
+
+.station-shop-buy .station-shop-payment {
+ font-size: 5.65cqw;
+}

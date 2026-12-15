@@ -2,7 +2,7 @@ const TOWN_MARKET_DEALS={
  'valley-stock':{name:'山谷食品公司',type:'股票',unit:'股',price:6,limit:50},
  'steady-fund':{name:'小镇稳健基金',type:'基金',unit:'份',price:25,limit:20,defaultQuantity:8},
  'school-flat':{name:'学校旁小公寓',type:'出租房',price:22000,rent:360,net:160,bids:[20000,21500,24000,26000],lease:{term:12,vacancy:200}},
- 'station-shop':{name:'车站便利店铺面',type:'商铺',price:55000,down:11000,rent:850,net:330,bids:[49000,53000,59000,64000],lease:{initial:2,term:12,rent:800,net:280,subsidy:300,vacancy:520,renovation:{cost:600,net:360}}},
+ 'station-shop':{name:'车站便利店铺面',type:'商铺',price:55000,rent:850,net:330,bids:[49000,53000,59000,64000],lease:{initial:2,term:12,rent:800,net:280,subsidy:300,vacancy:520,renovation:{cost:600,net:360}}},
  'river-stock':{name:'河畔运输公司',type:'股票',unit:'股',price:10,limit:50},
  'river-fund':{name:'河畔综合基金',type:'基金',unit:'份',price:20,limit:25},
  'river-home':{name:'河畔一居室',type:'出租房',price:30000,rent:450,net:180,bids:[27000,29000,34000,37000]},
@@ -13,7 +13,7 @@ const TOWN_MARKET_DEALS={
  'town-dividend':{name:'小镇红利基金',type:'基金',unit:'份',price:30,limit:15,marketExposure:.55,reinvestedMonthlyYield:.002},
  'library-bond':{name:'小镇图书馆建设债券',type:'债券',unit:'张',price:100,limit:10,coupon:.5,term:6}
 };
-const TOWN_MARKET_CARDS=Object.entries(TOWN_MARKET_DEALS).map(([id,deal])=>({id,cost:deal.down??(deal.unit?deal.price*deal.limit:deal.price)}));
+const TOWN_MARKET_CARDS=Object.entries(TOWN_MARKET_DEALS).map(([id,deal])=>({id,cost:deal.unit?deal.price*deal.limit:deal.price}));
 function townMarketHoldings(s=state){return s.townHoldings??=[];}
 function townBusinessAssets(s=state){return s.townBusinessAssets??=[];}
 function migrateTownBusinessAssets(s){
@@ -278,7 +278,7 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
    selling&&move.marketQuote===quote&&!move.offers);
  if(!valid())return;
  const alreadyOwned=!selling&&!deal.unit&&townMarketHoldings().some(item=>item.deal===dealId);
- const cashPrice=selling?quote.price:deal.term?deal.price:(offer?.unitPrice??deal.down??deal.price);
+ const cashPrice=selling?quote.price:(deal.term||dealId==='station-shop')?deal.price:(offer?.unitPrice??deal.price);
  const limit=deal.unit?(selling?holding.quantity:deal.limit):1;
  let quantity=selectedQuantity??(deal.unit?Math.min(limit,selling?limit:Math.max(1,Math.floor(state.cash/cashPrice)),deal.defaultQuantity??(deal.unit==='股'?20:10)):1);
  const amount=()=>roundCash(cashPrice*quantity-(holding?.debt??0));
@@ -296,7 +296,7 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
      if(!holding.quantity)state.townHoldings=townMarketHoldings().filter(item=>item!==holding);
     }else{
      if(!spendConfirmed('opportunity',amount(),{offer:dealId}))return false;
-     townMarketHoldings().push({id:move.id,moveId:move.id,deal:dealId,unitCost:deal.unit?cashPrice:deal.price,quantity,debt:deal.price-(deal.down??deal.price),
+     townMarketHoldings().push({id:move.id,moveId:move.id,deal:dealId,unitCost:deal.unit?cashPrice:deal.price,quantity,debt:0,
       ...(deal.term?{incomeStart:state.month+1,maturesAt:state.month+deal.term}:deal.incomeDelay?{incomeStart:state.month+deal.incomeDelay}:{}),
       ...(deal.lease?{leaseEnd:state.month+(deal.lease.initial||0)}:{})});
     }
@@ -333,12 +333,13 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
  const cornerShopCard=dealId==='corner-shop'&&(!selling||!holding.debt);
  const riverHome=dealId==='river-home';
  const schoolFlatBuy=dealId==='school-flat'&&!selling;
- const propertyCard=schoolFlatBuy||cornerShopCard||(riverHome&&(!selling||!holding.debt));
+ const stationShopBuy=dealId==='station-shop'&&!selling;
+ const propertyCard=stationShopBuy||schoolFlatBuy||cornerShopCard||(riverHome&&(!selling||!holding.debt));
  const floating=propertyCard||['town-dividend','library-bond','valley-stock','steady-fund','river-stock','river-fund','flower-equity','town-water','bluestone-bookshop'].includes(dealId);
  showEvent('地图专用',title,selling&&deal.unit&&!floating?'有买家想按当前报价收购你持有的'+deal.name+'。':'',[],[[accept,()=>settle(true),true],[decline,()=>settle(false),false]]);
  const data=$('eventData');
  const valleyBuyer=selling&&dealId==='valley-stock';
- const reviewed=propertyCard?{buttons:[[3.5,87,46,10],[50.4,87,46,10]]}:REVIEWED_MARKET_LAYOUT[dealId];
+ const reviewed=stationShopBuy?{buttons:[[8.3,85.3,40,10.2],[50.4,85.3,41,10.2]]}:propertyCard?{buttons:[[3.5,87,46,10],[50.4,87,46,10]]}:REVIEWED_MARKET_LAYOUT[dealId];
  const action=$('actions');
  const buttons=[...action.querySelectorAll('button')];
  const acceptButton=buttons[0];
@@ -347,6 +348,12 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
   const stage=selling?'buyer':'buy';
   frame=reviewedFrame('reviewed/'+dealId+'-'+stage+'.webp',deal.name+' · '+title+(propertyCard&&selling?(riverHome?'。卖出后停止领取房屋租金。':'。卖出后停止领取铺面租金。'):''));
   if(floating)frame.classList.add('reviewed-floating-card','town-market-floating');
+  if(stationShopBuy){
+   frame.classList.add('school-flat-quote','station-shop-buy');
+   const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
+   close.onclick=()=>$('eventClose').click();
+   placeReviewedAction(frame,close,[86,4.5,6.3,4.6]);
+  }
   const positions=(!selling&&reviewed.buyButtons)||reviewed.buttons;
   buttons.forEach((button,index)=>placeReviewedAction(frame,button,positions[index]));
   data.replaceChildren(frame);
@@ -368,7 +375,22 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
    fields.forEach(field=>field.remove());
    fields=[];
    const layout=reviewed[selling?'buyer':'buy'];
-   if(propertyCard){
+   if(stationShopBuy){
+    const details=[
+     ['日期',$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · '),[36,13.7,28,4]],
+     ['一次性支付',priceText(amount()),[49.5,57.2,31,5.6]],
+     ['每月租金',priceText(deal.rent),[70,65.3,19.1,4.7]],
+     ['每月净租金',priceText(deal.net),[70,71.35,19.1,4.7]],
+     ['剩余租期',deal.lease.initial+'个月',[70,77.45,19.1,4.7]]
+    ];
+    fields=details.map(([label,value,position],index)=>{
+     const field=reviewedValue(frame,value,position);
+     if(index===0)field.classList.add('school-flat-quote-date');
+     if(index===1)field.classList.add('school-flat-quote-label','station-shop-payment');
+     field.setAttribute('aria-label',label+' '+value);
+     return field;
+    });
+   }else if(propertyCard){
     const details=selling?[
      ['买家出价',priceText(cashPrice)],
      ['预计到账',priceText(amount())],
@@ -421,7 +443,7 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
   }else if(deal.share){
    row('入股金额',priceText(deal.price));row('持有份额',deal.share+'%');row('预计月分成','$0–$'+deal.maximum);
   }else{
-   row(deal.type==='出租房'?'房屋总价':'商铺总价',priceText(deal.price));row('本次首付',priceText(deal.down));
+   row(deal.type==='出租房'?'房屋总价':'商铺总价',priceText(deal.price));row('一次性支付',priceText(amount()));
    if(deal.lease&&!deal.lease.initial){
     row('当前状态','空置');row('空置每月支出',priceText(deal.lease.vacancy));row('出租后月净租金',priceText(deal.net));
    }else{
