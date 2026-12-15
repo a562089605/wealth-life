@@ -281,7 +281,7 @@
 
  function showBuyReceipt(item,amount,price,back){
   const reviewed=['us500','ustotal','international','world','smallcap'].includes(item.id);
-  const renderReceipt=reviewed?(viewShares,returnToDetail)=>{
+  const renderReceipt=(reviewed||item.id==='emerging')?(viewShares,returnToDetail)=>{
    const formatShares=shares=>shares.toLocaleString('en-US',{maximumFractionDigits:6})+' 份';
    const held=position(item.id).lots.reduce((sum,lot)=>lot.shares>0?sum+lot.shares:sum,0);
    showReviewedEtfSummary({

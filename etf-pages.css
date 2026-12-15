@@ -518,7 +518,7 @@
 #eventData:has(.etf-reviewed-receipt-art.etf-reviewed-international-art) .etf-reviewed-receipt-values > div:nth-child(2) dd { top:63.9%; }
 #eventData:has(.etf-reviewed-receipt-art.etf-reviewed-international-art) .etf-reviewed-receipt-values > div:nth-child(3) dd { top:71.1%; }
 
-#game > .card.event.finance-approved-tall:has(:is(.etf-reviewed-world-summary-art,.etf-reviewed-smallcap-summary-art)) #eventMonth {
+#game > .card.event.finance-approved-tall:has(:is(.etf-reviewed-world-summary-art,.etf-reviewed-smallcap-summary-art,.etf-reviewed-emerging-summary-art)) #eventMonth {
  display:block;
  inset:22.2% 24% auto;
  width:auto;
@@ -528,15 +528,15 @@
  font:700 4.6cqw/1 system-ui,sans-serif;
  text-align:center;
 }
-#eventData:has(:is(.etf-reviewed-world-summary-art,.etf-reviewed-smallcap-summary-art)) .etf-reviewed-etf-summary-values dd {
+#eventData:has(:is(.etf-reviewed-world-summary-art,.etf-reviewed-smallcap-summary-art,.etf-reviewed-emerging-summary-art)) .etf-reviewed-etf-summary-values dd {
  right:7.6%;
  max-width:46%;
  font-size:min(6cqw,calc(76cqw / var(--etf-receipt-length)));
 }
-#eventData:has(:is(.etf-reviewed-world-summary-art,.etf-reviewed-smallcap-summary-art)) .etf-reviewed-etf-summary-values > div:nth-child(1) dd { top:58.7%; }
-#eventData:has(:is(.etf-reviewed-world-summary-art,.etf-reviewed-smallcap-summary-art)) .etf-reviewed-etf-summary-values > div:nth-child(2) dd { top:65.6%; }
-#eventData:has(:is(.etf-reviewed-world-summary-art,.etf-reviewed-smallcap-summary-art)) .etf-reviewed-etf-summary-values > div:nth-child(3) dd { top:72.4%; }
-#eventData:has(:is(.etf-reviewed-world-summary-art,.etf-reviewed-smallcap-summary-art)) .etf-reviewed-etf-summary-values > div:nth-child(4) dd { top:79.6%; }
+#eventData:has(:is(.etf-reviewed-world-summary-art,.etf-reviewed-smallcap-summary-art,.etf-reviewed-emerging-summary-art)) .etf-reviewed-etf-summary-values > div:nth-child(1) dd { top:58.7%; }
+#eventData:has(:is(.etf-reviewed-world-summary-art,.etf-reviewed-smallcap-summary-art,.etf-reviewed-emerging-summary-art)) .etf-reviewed-etf-summary-values > div:nth-child(2) dd { top:65.6%; }
+#eventData:has(:is(.etf-reviewed-world-summary-art,.etf-reviewed-smallcap-summary-art,.etf-reviewed-emerging-summary-art)) .etf-reviewed-etf-summary-values > div:nth-child(3) dd { top:72.4%; }
+#eventData:has(:is(.etf-reviewed-world-summary-art,.etf-reviewed-smallcap-summary-art,.etf-reviewed-emerging-summary-art)) .etf-reviewed-etf-summary-values > div:nth-child(4) dd { top:79.6%; }
 
 #game > .card.event.finance-approved-tall:has(.etf-reviewed-lot-card-columns) #eventMonth {
  display:block;
