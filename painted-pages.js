@@ -228,9 +228,11 @@
    : teacherRest
    ? '<img class="painted-image" src="assets/school-career/teacher-rest.webp" width="868" height="1742" alt="休息安排：小学教师在橄榄绿沙发上休息，柯基睡在旁边">'
    : image(page==='life'?'life-monthly-bill':page);
-  if(page==='rest'&&window.HospitalCareers?.roleFor(state.job)==='doctor'){
+  const restRole=page==='rest'&&window.HospitalCareers?.roleFor(state.job);
+  if(restRole==='doctor'||restRole==='nurse'){
    // Cover just the illustration above the shared status panel and controls.
-   html+='<img class="doctor-rest-scene" src="assets/career/hospital/doctor/rest.webp" alt="" style="position:absolute;left:0;top:0;width:100%;height:46.8%;pointer-events:none">';
+   const scene=restRole==='nurse'?'nurse/rest.png':'doctor/rest.webp';
+   html+='<img class="'+restRole+'-rest-scene" src="assets/career/hospital/'+scene+'" alt="" style="position:absolute;left:0;top:0;width:100%;height:46.8%;pointer-events:none">';
   }
   const approvedScene=page==='life'?'life-overview':null;
   if(approvedScene){

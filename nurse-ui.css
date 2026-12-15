@@ -1,0 +1,40 @@
+body .rn-layer:is(.career-overlay,.education-overlay){
+ position:fixed;inset:0;display:flex;flex-flow:column;align-items:center;overflow:auto;
+ padding:5px;background:#302714c9;overscroll-behavior:contain
+}
+.rn-card{
+ flex:none;position:relative;container-type:inline-size;margin:auto;overflow:hidden;
+ width:min(100%,max(330px,63dvh),550px);border-radius:16px;background:#fff3db;
+ font:700 16px/1.24 "Noto Sans CJK SC","Microsoft YaHei",sans-serif;color:#2b1e0d
+}
+.rn-card.rn-profile{width:min(100%,max(330px,52dvh),510px)}
+.rn-card>img{display:block;width:100%;height:auto;pointer-events:none}
+body .rn-card .rn-item,.rn-card .rn-options button,.rn-card .rn-confirm{
+ position:absolute;box-sizing:border-box;display:flex;align-items:center;justify-content:center;
+ padding:0;margin:0;min-height:0;border:0;box-shadow:none;color:inherit;background:#fff2da;
+ font:700 3.6cqw/1.22 "Noto Sans CJK SC","Microsoft YaHei",sans-serif;text-align:center;border-radius:2cqw
+}
+body .rn-card .rn-hit{color:transparent;background:transparent}
+body .rn-card .rn-label{pointer-events:none}
+body .rn-card .rn-end{justify-content:end}
+body .rn-card .rn-bold{font-size:4.7cqw;color:#415518}
+body .rn-card .rn-level{color:#275315}
+body .rn-card .rn-now{background:#ffdc66}
+body .rn-card .rn-bar{border:1px solid #8b652b;background:linear-gradient(to right,#7eaa24 var(--progress),#f2deae var(--progress))}
+body .rn-card .rn-cta,body .rn-card .rn-enroll{background:linear-gradient(#ffe67e,#ffbf08);border:1px solid #bd7210;border-radius:8cqw;font-size:4.6cqw}
+body .rn-card .rn-cta:disabled{opacity:1;background:#e0dace;border-color:#827965;color:#615748}
+body .rn-card .rn-options{gap:2%;background:#fff3db}
+body .rn-card .rn-options button{position:relative;flex:1;flex-direction:column;height:100%;gap:1cqw;border:1px solid #b6854f;font-size:3.4cqw}
+body .rn-card .rn-options strong{font-size:4.4cqw}
+body .rn-card .rn-options button[aria-checked=true]{background:#fff9ca;border:2px solid #548028;color:#3e591b}
+.rn-options [aria-checked=true] strong:before{content:"✓ "}
+.rn-options .education-enrollment-facts{display:grid;width:95%;gap:1cqw}
+.rn-options .education-enrollment-facts>span{display:flex;justify-content:space-between}
+body .rn-card .rn-enroll .rn-confirm{inset:0;background:transparent;flex-direction:column;font-size:4.6cqw;width:100%;height:100%}
+body .rn-card .rn-message{background:#fff2ca;color:#972a09}
+body .rn-card .rn-message:empty,.rn-card [hidden]{display:none!important}
+.doctor-study-menu .rn-degree{position:absolute;inset:50.8% 13% 45.6% 48%;background:#fff1d2;pointer-events:none;font-weight:700;z-index:4}
+body .rn-card .rn-options button *{font-size:3.4cqw!important;line-height:1.19!important;margin:0!important;padding:0!important}
+body .rn-card .rn-options button strong{font-size:4.1cqw!important}
+body .rn-card .rn-options .education-enrollment-facts{gap:1.1cqw!important;display:grid!important}
+body .rn-card .rn-options .education-enrollment-facts>span{display:flex!important;justify-content:space-between!important}

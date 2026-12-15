@@ -122,7 +122,42 @@ window.HospitalCareers=(()=>{
   return stage.current.terms?.weeklyHours??
    (stage.current!==stage.stages[0]&&s.doctorTermsJob?s.workHoursPerWeek:undefined);
  }
+ const nurseStages=tracks.nurse;
+ const nurseSalaries=[null,null,96000,125000];
+ const nurseSkills=['observation','handoff','coordination'];
+ function nursePlan(s){
+  const stage=stageFor(s);
+  if(stage?.id!=='nurse')return null;
+  const index=nurseStages.indexOf(stage.current), skill=nurseSkills[index];
+  const degree= index===2 ? ({master:6,doctorate:12}[s.education]||0) : 0;
+  const full=!!skill&&s.nurseSkills?.[skill]?.xp>=100;
+  const cut=full?Math.min(6,12-degree):0;
+  const required=stage.next?stage.current.months-degree-cut:0;
+  const eligible=eligibleForNextStage(s,stage,required)&&s.licenses?.includes('RN')&&
+    ['bachelor','master','professional','doctorate'].includes(s.education);
+  return {index,skill,degree,full,cut,required,eligible,base:nurseSalaries[index],hours:index===3?40:36};
+ }
+ function syncNurse(s,promoted=false){
+  const plan=nursePlan(s);
+  if(!plan||s.retired||s.unemployedMonths){delete s.nurseDoctorateStart;return;}
+  s.licenses??=[];
+  if(!s.licenses.includes('RN'))s.licenses.push('RN');
+  if(plan.index===3&&s.education==='doctorate')s.nurseDoctorateStart??=s.month+1;
+  else delete s.nurseDoctorateStart;
+  // Keep existing pay adjustments. Apply each appointment and allowance just once.
+  if(promoted&&plan.base){
+   s.annualSalary=plan.base;
+   s.salary=Math.round(plan.base*100/12)/100;
+  }
+  if(s.nurseDoctorateStart<=s.month&&s.nurseAllowanceApplied!==s.nurseDoctorateStart){
+   s.annualSalary=137500;
+   s.salary=Math.round(s.annualSalary*100/12)/100;
+   s.nurseAllowanceApplied=s.nurseDoctorateStart;
+  }
+  s.workHoursPerWeek=plan.hours;
+ }
  function syncService(s){
+  syncNurse(s);
   const stage=stageFor(s);
   if(s.job!==tracks.doctor[2].job||s.hospitalService?.job!==s.job)delete s.doctorLeadershipApplication;
   if(s.job!==tracks.doctor[1].job||s.hospitalService?.job!==s.job)delete s.doctorEarlyReview;
@@ -217,13 +252,14 @@ window.HospitalCareers=(()=>{
  function advance(s,expected){
   const stage=stageFor(s);
   if(!stage?.next||stage.next.job!==expected)return false;
-  if(!eligibleForNextStage(s,stage)&&doctorEarlyReviewStatus(s)!=='approved')return false;
+  if(stage.id==='nurse'?!nursePlan(s).eligible:(!eligibleForNextStage(s,stage)&&doctorEarlyReviewStatus(s)!=='approved'))return false;
   if(stage.id==='doctor'&&stage.leadership){
    if(doctorLeadershipStatus(s)!=='offered')return false;
    delete s.doctorLeadershipApplication;
   }
   delete s.doctorEarlyReview;
   s.job=stage.next.job;
+  if(stage.id==='nurse')syncNurse(s,true);
   syncDoctorCredentials(s);
   syncDoctorTerms(s);
   s.careerStartedAt=s.month;
@@ -257,5 +293,5 @@ window.HospitalCareers=(()=>{
     width:hitWidth/room.width*100+'%',height:height/room.height*100+'%'});
   });
  }
- return {byId,roleFor,path,roomFor,positionRoom,stageFor,syncService,recordWorkMonth,advance,sameTrack,syncDoctorCredentials,syncDoctorTerms,doctorWeeklyHours,doctorLeadershipStatus,applyForDoctorLeadership,declineDoctorLeadership,doctorSkills,doctorSkillMaxXP,doctorSkillXPPerLevel,doctorSkillPracticeXP,doctorEarlyReviewMonths,doctorSkillXP,doctorSkillLevel,doctorPracticeHours,doctorSkillBenefitLevel,grantDoctorSkillXP,doctorPracticeBlock,practiceDoctorSkill,doctorEarlyReviewStatus,requestDoctorEarlyReview};
+ return {nursePlan,syncNurse,byId,roleFor,path,roomFor,positionRoom,stageFor,syncService,recordWorkMonth,advance,sameTrack,syncDoctorCredentials,syncDoctorTerms,doctorWeeklyHours,doctorLeadershipStatus,applyForDoctorLeadership,declineDoctorLeadership,doctorSkills,doctorSkillMaxXP,doctorSkillXPPerLevel,doctorSkillPracticeXP,doctorEarlyReviewMonths,doctorSkillXP,doctorSkillLevel,doctorPracticeHours,doctorSkillBenefitLevel,grantDoctorSkillXP,doctorPracticeBlock,practiceDoctorSkill,doctorEarlyReviewStatus,requestDoctorEarlyReview};
 })();

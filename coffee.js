@@ -42,11 +42,11 @@ function scheduledCareerWeeklyHours(s,cycle=s.month){
  const fixedSchedule=hospitalId==='doctor'||hospitalId==='nurse';
  const c=CAREERS.find(c=>c.name===(fixedSchedule?JOBS[hospitalId][0]:s.job));
  if(isCoffeeRole(s.job))return COFFEE_CONFIG.weeklyHours;
- return fixedSchedule?(window.HospitalCareers?.doctorWeeklyHours?.(s)??c.weeklyHours):(s.workHoursPerWeek??c?.weeklyHours??40);
+ return fixedSchedule?(window.HospitalCareers?.nursePlan?.(s)?.hours??window.HospitalCareers?.doctorWeeklyHours?.(s)??c.weeklyHours):(s.workHoursPerWeek??c?.weeklyHours??40);
 }
 function activeLeaveHours(s,scheduledHours){
  // Doctor promotions can change the schedule after leave has started.
- return window.HospitalCareers?.roleFor(s.job)==='doctor'?scheduledHours:(s.monthLeave.hours??scheduledHours);
+ return ['doctor','nurse'].includes(window.HospitalCareers?.roleFor(s.job))?scheduledHours:(s.monthLeave.hours??scheduledHours);
 }
 function currentCareerTime(){
  if(!state?.job||state.retired||state.unemployedMonths)return careerTimeBudget(0);

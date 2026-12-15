@@ -35,6 +35,7 @@
   const p=panel('学习','learning-banner',room);
   p.section.classList.add('career-study-story');
   if(window.HospitalCareers?.roleFor(state.job)==='doctor')p.section.classList.add('doctor-study-menu');
+  if(window.HospitalCareers?.roleFor(state.job)==='nurse')NurseUI.study(p);
   if(window.SchoolCareer?.role(state.job))p.section.classList.add('school-study-menu');
   if(roomArt)p.section.style.setProperty('--learning-room-art','url("'+roomArt+'")');
   const scene=p.section.querySelector('.career-scene');
@@ -118,11 +119,6 @@
   if(role)SkillCardArt.hobbyOverview(p,role,heading,list,cooking,cookingLevel);
  }
  const hospitalSkillTopics={
-  nurse:[
-   ['病情观察','监测生命体征，识别变化并及时汇报。'],
-   ['护理交接','交代患者状态、护理计划和待办事项。'],
-   ['当班协调','安排护理任务，配合团队完成本班工作。']
-  ],
   'rehab-therapist':[
    ['功能评估','了解患者的活动能力、功能限制和康复目标。'],
    ['康复训练','根据评估安排训练，并随患者表现调整计划。'],
@@ -181,6 +177,7 @@
   detail.content.closest('.hobby-overlay').classList.add('clinical-judgment-over-home');
  }
  function hospitalSkills(id,back,origin){
+  if(id==='nurse')return NurseSkills.overview(back);
   const hospital=window.HospitalCareers,role=hospital.byId(id);
   if(id==='doctor'){
    const entries=Object.entries(hospital.doctorSkills).map(([key,skill])=>{
@@ -266,6 +263,7 @@
    }});
  }
  function hospitalCareer(id){
+  if(id==='nurse')return NurseUI.profile({career,room,opportunities,resignation,close});
   const role=window.HospitalCareers.byId(id),p=panel('我的职业','career',room,state.month,true);
   p.section.classList.remove('career-cafe-home');
   p.section.querySelector('.career-scene img').src=window.HospitalCareers.path(id,'portrait');
@@ -1098,7 +1096,7 @@
   return result;
  };
  const generalCareerMarket=openCareerMarket;
- function opportunities(){close();const offers=window.CafeEquity?.hasDelegatedControl(state)?CAREERS:CAREERS.filter(c=>c.acceptsGeneralDegree||window.HospitalCareers.roleFor(state.job)&&window.HospitalCareers.roleFor(c.name));return generalCareerMarket(offers,career);}
+ function opportunities(){close();const offers=window.CafeEquity?.hasDelegatedControl(state)?CAREERS:CAREERS.filter(c=>degreeOpening(c)||c.acceptsGeneralDegree||window.HospitalCareers.roleFor(state.job)&&window.HospitalCareers.roleFor(c.name));return generalCareerMarket(offers,career);}
  function adjustment(){return resignation();}
  function resignation(){const job=state.job,scheduled=state.pendingResignation,p=panel('辞职确认','resignation',career);p.content.append(node('p',job||'未就业'),node('h2','确定离开当前工作吗？'),node('p','本月仍正常结算应得工资，辞职从下个月开始生效。'),p.message);
   const keepsShares=window.CafeEquity?.position(state).some(a=>a.managing&&a.shares>0&&a.trade?.target!==0||a.trade?.buy&&a.trade.from===0);
