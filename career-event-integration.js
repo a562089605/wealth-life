@@ -6,7 +6,14 @@
  for(const [name,def]of Object.entries(SHIFT_EVENTS)){const d=D['shift-'+name];if(!d)continue;if(name!=='praise')def.choices=d.options.map(o=>({label:o.label,desc:o.description,effects:copy(o.effects),...(o.follow?{follow:o.follow}:{})}));else def.reward=copy(d.options[0].effects);}
  function context(){return {...coffeeQuoteContext(),calendarMonth:coffeeCalendar().month};}
  function failedRecord(){return {cycle:state.month,status:'blocked',saveFailed:true};}
- let mapDrawDepth=0;function mapLanding(){const m=state?.town?.movement;return !!(townEnabled()&&m&&!m.resolved&&m.month===state.month&&TOWN_TYPES[m.to]==='career');}
+ let mapDrawDepth=0;
+ function mapLanding(){
+  const m=state?.town?.movement;
+  if(!townEnabled()||!m)return false;
+  const role=CareerLearningRules.role(state.job);
+  if(role==='barista'||role==='shiftLead')return isTownCareerLanding(m);
+  return !m.resolved&&m.month===state.month&&TOWN_TYPES[m.to]==='career';
+ }
  function noDrawRecord(){return {cycle:state.month,eventId:null,status:'none'};}
  function prepareQuotes(r,id){if(r.status!=='pending'||r.quotes)return r;const result=E.transaction(state,()=>{const q={...context(),...r.quoteContext,calendarMonth:r.calendarMonth||r.quoteContext?.month||coffeeCalendar().month};const definitions=id==='barista-cut'&&!r.cutFlowVersion?COFFEE_EVENTS.cut.choices.map((c,i)=>({label:c.label,effects:{hours:c.hours,paidHours:c.hours,tipFormula:'cut',energy:c.energy,stress:c.stress}})):D[id].options;r.quotes=definitions.map(o=>{const e=E.quote(state,o.effects,q);if(id.startsWith('barista-')&&!r.serviceXpAtMonthEnd&&e.service)e.service*=2;return {...e,label:o.label};});return {};},save);return result.ok?r:failedRecord();}
  const unsavedCoffeeDraws=new WeakMap();

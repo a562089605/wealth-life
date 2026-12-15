@@ -23,7 +23,7 @@ function explorationReturnReasons(){const reasons=[];
 }
 function explorationStarted(){return townEnabled()&&state.town?.explorationMonth===state.month}
 function unfinishedCareerGroup(){const r=shiftRecord();if(r?.status==='followup'&&!r.follow?.settled)return true;
- const move=state.town?.movement,active=move&&!move.resolved&&move.opened&&typeof TOWN_TYPES!=='undefined'&&TOWN_TYPES[move.to]==='career';
+ const move=state.town?.movement,active=move?.opened&&typeof isTownCareerLanding==='function'&&isTownCareerLanding(move);
  const b=typeof coffeeRecord==='function'?coffeeRecord():null;return !!active&&(r?.status==='pending'||b?.status==='pending');}
 function markExplorationReturn(){if(!explorationStarted()||unfinishedCareerGroup())return false;
  const reasons=explorationReturnReasons();if(!reasons.length)return timeReturnPending();

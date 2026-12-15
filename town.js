@@ -2,6 +2,11 @@
 const TOWN_LEGACY_TYPES=['payday','opportunity','life','community','market','career','payday','growth','opportunity','life','career','opportunity','payday','community','market','growth','opportunity','life','payday','career','community','opportunity','market','growth'];
 const TOWN_TYPES=['payday','opportunity','opportunity','lifeWork','opportunity','lifeWork','payday','opportunity','opportunity','lifeWork','opportunity','opportunity','payday','lifeWork','opportunity','lifeWork','opportunity','opportunity','payday','lifeWork','lifeWork','opportunity','opportunity','lifeWork'];
 function townMoveType(move){return move.type || TOWN_LEGACY_TYPES[move.to];}
+// Use the branch saved when rolling. Legacy saves used fixed career tiles.
+function isTownCareerLanding(move){
+ if(!move||move.resolved||move.month!==state.month||townMoveType(move)!=='career')return false;
+ return move.tile==='lifeWork'?TOWN_TYPES[move.to]==='lifeWork':TOWN_LEGACY_TYPES[move.to]==='career';
+}
 const TOWN_ART='assets/career/town-stepping-stones/';
 let townAnimating=false;
 const TOWN_LABELS={payday:'发薪日',opportunity:'投资机会',market:'市场',life:'生活',growth:'学习成长',career:'职业',risk:'风险事件',community:'关系／社区'};
