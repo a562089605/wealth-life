@@ -215,10 +215,15 @@ function prepareSmallOpportunityMonth(s,settlement){
   if(contract.misses>=3)contract.cancelled=true;
   else if(!smallOpportunityPauseReason(s,rules)){
    smallOpportunityEffects(s,{hours:rules.workHours,energy:rules.workEnergy,stress:rules.workStress});
+   const previousMisses=contract.misses||0;
    contract.misses=0;
    contract.fulfilled=s.month;
    // Monthly turnover is simulated once and persisted before settlement or reload.
    if(rules.salesFee)contract.sales=1000+100*Math.floor(Math.random()*21);
+   if(previousMisses>0){
+    const expectedIncome=rules.salesFee?roundCash(roundCash(contract.sales*rules.salesFee)-rules.venueRent):rules.monthly;
+    (settlement.smallOpportunityNotices??=[]).push({id:contract.id,stage:'resume',month:s.month,previousMisses,expectedIncome});
+   }
    continue;
   }else{
    contract.misses=(contract.misses||0)+1;
@@ -257,11 +262,43 @@ function reviewedSettlementCard(notice){
  };
  return {title:title+' · 本月暂停',values:values[notice.id],rows:[['原因',notice.reason||'履约条件不足'],['连续暂停',count]]};
 }
+function showSmallOpportunityResume(notice,after){
+ const rules=SMALL_OPPORTUNITY_RULES[notice.id];
+ const name=SMALL_OPPORTUNITY_CARDS[notice.id].main.title;
+ const title=name+' · 本月恢复履约';
+ const count=notice.previousMisses+' → 0 个月';
+ const effort=[rules.workHours+' 小时',rules.workEnergy?rules.workEnergy+' 能量':'',
+  rules.workStress?'+'+rules.workStress+' 压力':''].filter(Boolean).join(' · ');
+ const expected=priceText(notice.expectedIncome);
+ if(notice.id==='photo'){
+  smallOpportunityDisplay('机会结算',{title,reviewed:{
+   art:'resume/photo.webp',floating:true,buttons:[[28,87,44,10]]
+  },values:[[effort,[43,68.15,50,4.2],'resume-field'],
+   [count,[43,73.65,50,4.3],'resume-field'],[expected,[43,79.15,50,4.3],'resume-field']]},[['继续',after,true]]);
+  return;
+ }
+ showEvent('小机会结果',title,'',[],[['继续',after,true]]);
+ if($('eventTitle').textContent!==title)return;
+ $('eventData').innerHTML='<article class="opportunity-resume-card">'+
+  '<p class="opportunity-resume-tag">小机会结果</p><h3>'+batchEscape(name)+'</h3>'+
+  '<p class="opportunity-resume-status">本月恢复履约</p>'+
+  '<img src="'+SMALL_ART+'resume/'+notice.id+'.webp" alt="">'+
+  '<p class="opportunity-resume-note">项目已恢复，收入将在本月月末结算。</p>'+
+  '<dl><div><dt>本月投入</dt><dd>'+effort+'</dd></div>'+
+  '<div><dt>连续暂停月数</dt><dd>'+count+'</dd></div>'+
+  '<div><dt>'+(rules.salesFee?'本月预计净收入':'本月预计收入')+'</dt><dd>'+expected+'</dd></div></dl></article>';
+ $('eventData').style.display='block';
+}
+
 function showSmallOpportunityNotices(settlement,after){
  const notices=settlement.smallOpportunityNotices||[];
  function next(index){
   const notice=notices[index];
   if(!notice){after();return;}
+  if(notice.stage==='resume'){
+   showSmallOpportunityResume(notice,()=>next(index+1));
+   return;
+  }
   if(notice.stage==='market-maturity'){
    showNotice(townMarketMaturityCard(notice),notice,index);
    return;
@@ -352,6 +389,7 @@ function showReviewedOpportunity(card,message){
  data.replaceChildren(frame);
  for(const [value,position,kind] of card.values??[]){
   const field=reviewedValue(frame,value,position);
+  if(kind==='resume-field')field.classList.add('reviewed-resume-field');
   if(kind==='reason')field.classList.add('reviewed-opportunity-reason');
  }
  if(card.chance){
