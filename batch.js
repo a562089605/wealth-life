@@ -56,6 +56,60 @@ function payLoanInstallment(key,after,backLabel){
  try{if(save()===false)throw Error('save failed')}catch(error){state=previous;console.error('Loan payment save failed',error);openLoanPayments(after,backLabel);$('eventDesc').textContent='还款未能存档，请重试。';return}
  openLoanPayments(after,backLabel);
 }
+function earlyLoanMonths(loan,balance){
+ let months=0;
+ while(balance>0&&months<loan.monthsLeft){
+  balance=roundCash(balance+roundCash(balance*loan.apr/12)-loan.payment);
+  months++;
+ }
+ return months;
+}
+function openEarlyLoanPayment(key,after,backLabel){
+ const back=()=>openLoanPayments(after,backLabel);
+ const row=currentLoanCycle().items.find(item=>item.key===key);
+ const target=loanTargets().find(item=>item.key===key);
+ if(row?.status!=='paid'||!target)return back();
+ const month=state.month,owner=state,initialBalance=target.balance;
+ const title=loanDisplayName(key,target.name);
+ const read=()=>Number($('earlyLoanAmount').value);
+ const valid=amount=>Number.isFinite(amount)&&amount>0&&roundCash(amount)===amount&&amount<=initialBalance&&amount<=state.cash;
+ const confirm=()=>{
+  const amount=read();
+  const live=loanTargets().find(item=>item.key===key);
+  if(state!==owner||state.month!==month||live?.balance!==initialBalance||!valid(amount))return back();
+  const previous=JSON.parse(JSON.stringify(state));
+  const remaining=roundCash(live.balance-amount);
+  if(!spendConfirmed('loanInstallment',amount,{loan:row.name,loanId:key,principal:amount,interest:0,early:true}))return;
+  live.set(remaining);
+  live.l.monthsLeft=earlyLoanMonths(live.l,remaining);
+  try{if(save()===false)throw Error('save failed')}catch(error){
+   state=previous;console.error('Early loan payment save failed',error);
+   openEarlyLoanPayment(key,after,backLabel);
+   $('earlyLoanError').textContent='提前还款未能存档，请重试。';
+   return;
+  }
+  back();
+ };
+ showEvent('银行','提前还款',title,[
+  ['剩余本金',priceText(initialBalance)],['可用现金',priceText(state.cash)]
+ ],[['确认提前还款',confirm,true],['返回本月贷款还款',back,false]]);
+ if($('eventTitle').textContent!=='提前还款')return;
+ window.modalReturn=back;
+ const form=document.createElement('div');
+ form.className='wl-loan-form wl-early-loan-form';
+ form.innerHTML='<label for="earlyLoanAmount">提前偿还本金</label><div class="wl-input-money"><span>$</span><input id="earlyLoanAmount" type="number" inputmode="decimal" min="0.01" step="0.01"></div><button type="button" id="earlyLoanFull">全部结清</button><p id="earlyLoanPreview" aria-live="polite"></p><p id="earlyLoanError" role="alert"></p>';
+ $('eventData').append(form);
+ const update=()=>{
+  const amount=read(),ok=valid(amount),remaining=roundCash(initialBalance-amount);
+  $('actions').firstElementChild.disabled=!ok;
+  $('earlyLoanError').textContent=amount>state.cash?'可用现金不足。':amount>initialBalance?'还款金额不能超过剩余本金。':'';
+  $('earlyLoanPreview').textContent=!ok?'请输入还款金额。提前还款无手续费。':remaining===0?'确认后贷款结清，之后停止计息和扣月供。':'还款后剩余本金 '+priceText(remaining)+'，预计还剩 '+earlyLoanMonths(target.l,remaining)+' 期。原利率及月供保留，末期按剩余应付款结清。';
+ };
+ $('earlyLoanAmount').oninput=update;
+ $('earlyLoanFull').disabled=initialBalance>state.cash;
+ $('earlyLoanFull').onclick=()=>{$('earlyLoanAmount').value=initialBalance.toFixed(2);update()};
+ update();
+}
 function openLoanPayments(after=window.openRoom||finish,backLabel='返回房屋'){
  if(typeof after!=='function')after=window.openRoom||finish;
  syncFinance();
@@ -69,7 +123,8 @@ function openLoanPayments(after=window.openRoom||finish,backLabel='返回房屋'
  if(state.requiredIncident?.status==='unpaid')return;
  if(backLabel!=='返回房屋')window.modalReturn=after;
  const cards=rows.map(row=>{
-  const loan=targets.find(target=>target.key===row.key)?.l||state.loans.find(loan=>loan.id===row.key);
+  const target=targets.find(target=>target.key===row.key);
+  const loan=target?.l||state.loans.find(loan=>loan.id===row.key);
   const title=loanDisplayName(row.key,row.name);
   const paid=row.status==='paid';
   const short=roundCash(Math.max(0,row.due-state.cash));
@@ -80,6 +135,7 @@ function openLoanPayments(after=window.openRoom||finish,backLabel='返回房屋'
    ' · 本金 '+priceText(row.principal)+' · 利息 '+priceText(row.interest)+'</p>'+
    '<button data-batch="payLoan"'+(paid?' class="wl-loan-paid"':'')+' data-key="'+batchEscape(row.key)+'" '+(paid||short?'disabled':'')+'>'+
    (paid?'本月已付 '+priceText(row.due):'支付本期 '+priceText(row.due))+'</button>'+
+   (target?'<button type="button" data-batch="earlyLoan" data-key="'+batchEscape(row.key)+'" '+(!paid?'disabled':'')+'>'+ (paid?'提前还款':'付清本期后可提前还款')+'</button>':'')+
    (!paid&&short?'<small>现金不足，还差 '+priceText(short)+'</small>':'')+'</div>';
  }).join('');
  const scroller=$('eventData');
@@ -89,6 +145,9 @@ function openLoanPayments(after=window.openRoom||finish,backLabel='返回房屋'
  scroller.scrollTop=0;
  for(const button of scroller.querySelectorAll('[data-batch="payLoan"]')){
   button.onclick=event=>{event.stopPropagation();payLoanInstallment(button.dataset.key,after,backLabel)};
+ }
+ for(const button of scroller.querySelectorAll('[data-batch="earlyLoan"]')){
+  button.onclick=event=>{event.stopPropagation();openEarlyLoanPayment(button.dataset.key,after,backLabel)};
  }
  if($('eventTitle').textContent==='本月贷款还款')window.ApprovedBankCards?.repayment(state.cash,remaining);
 

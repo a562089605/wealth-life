@@ -213,7 +213,7 @@
   font:500 3.25cqw/1.16 WealthHand,KaiTi,serif;
   font-variant-numeric:tabular-nums;
 }
-#game > .event[data-bank-approved="repayment"] .wl-bank-card button[data-batch="payLoan"] {
+#game > .event[data-bank-approved="repayment"] .wl-bank-card button:is([data-batch="payLoan"],[data-batch="earlyLoan"]) {
   display:block;
   width:min(82%,300px);
   min-height:max(24px,6.4cqw);
@@ -228,7 +228,7 @@
   font:700 3.7cqw/1.1 WealthHand,KaiTi,serif;
   font-variant-numeric:tabular-nums;
 }
-#game > .event[data-bank-approved="repayment"] .wl-bank-card button[data-batch="payLoan"]:disabled {
+#game > .event[data-bank-approved="repayment"] .wl-bank-card button:is([data-batch="payLoan"],[data-batch="earlyLoan"]):disabled {
   background:#e8dfaf !important;
   border-color:#b8a76a;
   color:#595a32 !important;
@@ -323,4 +323,29 @@
 }
 [data-bank-approved="form"] .wl-bank-results b {
  z-index:1;
+}
+
+[data-bank-approved="repayment"] .wl-bank-card:has([data-batch="earlyLoan"]) {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ column-gap:6px;
+}
+[data-bank-approved="repayment"] .wl-bank-card :is(h3,p,small) {
+ grid-column:1/-1;
+}
+#game > .event[data-bank-approved="repayment"] .wl-bank-card:has([data-batch="earlyLoan"]) button:is([data-batch="payLoan"],[data-batch="earlyLoan"]) {
+ width:100%;
+ font-size:3.35cqw;
+ padding-inline:3px;
+}
+.wl-loan-form.wl-early-loan-form {
+ grid-template-columns:minmax(0,1fr) auto;
+}
+.wl-early-loan-form > :is(label,p) {grid-column:1/-1}
+.event #eventData > .wl-early-loan-form {
+ grid-column:1/-1;
+ width:100%;
+}
+#game > .event[data-bank-approved="repayment"] #actions button.bank-repayment-alternate.bank-approved-slot {
+ color:#fff2cb !important;
 }
