@@ -422,10 +422,10 @@ body.town-map.event-open #game:has(> .card.event-active[data-town-opportunity] #
  clip-path: inset(.7% .85% .6% round 5% / 3.3%);
 }
 
-.town-market-floating:has(> img:is([src$="/bluestone-bookshop-buy-receipt.webp"], [src$="/bluestone-bookshop-sale-receipt.webp"], [src$="/town-dividend-buy-receipt.webp"], [src$="/town-dividend-sale-receipt.webp"], [src$="/corner-shop-buy-receipt.webp"], [src$="/river-home-buy-receipt.webp"], [src$="/corner-shop-sale-receipt.webp"], [src$="/river-home-sale-receipt.webp"])):not(.reviewed-image-unavailable) {
+.town-market-floating:has(> img:is([src$="/bluestone-bookshop-buy-receipt.webp"], [src$="/bluestone-bookshop-sale-receipt.webp"], [src$="/town-dividend-buy-receipt.webp"], [src$="/town-dividend-sale-receipt.webp"], [src$="/corner-shop-buy-receipt.webp"], [src$="/river-home-buy-receipt.webp"], [src$="/school-flat-buy-receipt.webp"], [src$="/corner-shop-sale-receipt.webp"], [src$="/river-home-sale-receipt.webp"])):not(.reviewed-image-unavailable) {
  clip-path: inset(.2% .2% .35% round 8% / 5%);
 }
-.town-market-floating:has(> img:is([src$="/bluestone-bookshop-buy-receipt.webp"], [src$="/bluestone-bookshop-sale-receipt.webp"], [src$="/town-dividend-buy-receipt.webp"], [src$="/town-dividend-sale-receipt.webp"], [src$="/corner-shop-buy-receipt.webp"], [src$="/river-home-buy-receipt.webp"], [src$="/corner-shop-sale-receipt.webp"], [src$="/river-home-sale-receipt.webp"])) .reviewed-opportunity-value {
+.town-market-floating:has(> img:is([src$="/bluestone-bookshop-buy-receipt.webp"], [src$="/bluestone-bookshop-sale-receipt.webp"], [src$="/town-dividend-buy-receipt.webp"], [src$="/town-dividend-sale-receipt.webp"], [src$="/corner-shop-buy-receipt.webp"], [src$="/river-home-buy-receipt.webp"], [src$="/school-flat-buy-receipt.webp"], [src$="/corner-shop-sale-receipt.webp"], [src$="/river-home-sale-receipt.webp"])) .reviewed-opportunity-value {
  font-size: clamp(.72rem, 5.8cqw, 1.55rem);
 }
 
