@@ -239,7 +239,17 @@ function showTownMarketPurchaseReceipt(dealId,deal,quantity,unitPrice,paid){
  const data=$('eventData');
  const frame=reviewedFrame('reviewed/'+dealId+'-buy-receipt.webp',deal.name+' · '+title);
  frame.classList.add('reviewed-floating-card','town-market-floating');
- const values=schoolFlat?[
+ const stationShop=dealId==='station-shop';
+ if(stationShop){
+  frame.classList.add('school-flat-quote');
+  reviewedValue(frame,$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · '),[32,16,36,3.4]).classList.add('school-flat-quote-date');
+ }
+ const values=stationShop?[
+  ['实际支付',priceText(paid)],
+  ['每月租金',priceText(deal.rent)],
+  ['每月净租金',priceText(deal.net)],
+  ['剩余租期',deal.lease.initial+'个月']
+ ]:schoolFlat?[
   ['实际支出',priceText(paid)],
   ['当前状态','空置'],
   ['空置每月支出',priceText(deal.lease.vacancy)],
@@ -258,10 +268,10 @@ function showTownMarketPurchaseReceipt(dealId,deal,quantity,unitPrice,paid){
   ['实际支出',priceText(paid)]
  ];
  for(const [index,[label,value]] of values.entries()){
-  const field=reviewedValue(frame,value,water?[46.5,59.05+index*7.9,48.5,7.9]:schoolFlat?[50.6,60.3+index*5.97,44.5,5.97]:property?[47.5,62.3+index*6.35,48,6.35]:dividend?[50.2,59.8+index*7.1,46,7.1]:bookshop?[49.7,60+index*6.6,46,6.6]:equity?[46.6,62+index*7.3,48.6,7.3]:[46.3,59.05+index*8,48,8]);
+  const field=reviewedValue(frame,value,stationShop?[59,65.5+index*5.13,29.5,4.7]:water?[46.5,59.05+index*7.9,48.5,7.9]:schoolFlat?[50.6,60.3+index*5.97,44.5,5.97]:property?[47.5,62.3+index*6.35,48,6.35]:dividend?[50.2,59.8+index*7.1,46,7.1]:bookshop?[49.7,60+index*6.6,46,6.6]:equity?[46.6,62+index*7.3,48.6,7.3]:[46.3,59.05+index*8,48,8]);
   field.setAttribute('aria-label',label+' '+value);
  }
- placeReviewedAction(frame,$('actions').querySelector('button'),water?[20.5,86,59,10.5]:schoolFlat?[19.4,86.6,61,10.5]:(dividend||property)?[19.3,85,61,10.5]:bookshop?[19.2,86.2,61,10.4]:equity?[20.5,87,58.7,9.7]:[21.4,86,57,10]);
+ placeReviewedAction(frame,$('actions').querySelector('button'),stationShop?[25,87.8,50,8.2]:water?[20.5,86,59,10.5]:schoolFlat?[19.4,86.6,61,10.5]:(dividend||property)?[19.3,85,61,10.5]:bookshop?[19.2,86.2,61,10.4]:equity?[20.5,87,58.7,9.7]:[21.4,86,57,10]);
  data.replaceChildren(frame);
  data.style.display='block';
 }
@@ -314,7 +324,7 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
    $('eventDesc').textContent=result.reason;
    return;
   }
-  if(acceptTrade&&!selling&&['valley-stock','steady-fund','river-stock','river-fund','flower-equity','bluestone-bookshop','town-dividend','corner-shop','river-home','school-flat','town-water'].includes(dealId)){
+  if(acceptTrade&&!selling&&['valley-stock','steady-fund','river-stock','river-fund','flower-equity','bluestone-bookshop','town-dividend','corner-shop','river-home','school-flat','town-water','station-shop'].includes(dealId)){
    showTownMarketPurchaseReceipt(dealId,deal,quantity,cashPrice,amount());
    return;
   }
