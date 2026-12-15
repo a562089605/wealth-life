@@ -269,6 +269,15 @@
   const q=A.quote(state,id);if(!q)return selection();
   const ctx=panel('取名与费用'),e=textNode('div','','pet-illustrated pet-adoption-redraw');
   ctx.node.append(e);
+  e.dataset.species=id;
+  if(state.month===1)e.classList.add('pet-adoption-printed-date');
+  if(state.cash===131.91)e.classList.add('pet-adoption-printed-cash');
+  if(!q.owned&&state.cash<q.total)e.classList.add('pet-adoption-short');
+  if(q.owned)e.classList.add('pet-adoption-owned');
+  const face=textNode('img','','pet-adoption-face');
+  face.src='assets/pets/adoption-approved/crocodile.png';
+  face.alt='';
+  e.append(face);
   const header=textNode('div','','pet-adoption-header');
   const back=action(ctx,header,'←',()=>selection(id));
   back.classList.add('pet-adoption-back');
@@ -276,12 +285,16 @@
   const cash=textNode('div','','pet-adoption-balance');
   cash.append(textNode('span','可用现金'),textNode('strong',money(state.cash)));
   header.append(cash);
-  const title=textNode('h1','领养'+q.name,'pet-adoption-title');
+  const title=textNode('h1','领养新伙伴','pet-adoption-title');
   const date=textNode('p',calendar(state.month),'pet-adoption-date');
+  const portrait=textNode('figure','','pet-adoption-portrait');
   const art=textNode('img','','pet-page-art');
-  art.src='assets/pets/adoption-a/'+id+'.webp';
-  art.alt=q.name;
-  e.append(header,title,date,art);
+  if(id!=='crocodile')art.src='assets/pets/adoption-a/'+id+'.webp';
+  art.alt='';
+  const frame=textNode('div','','pet-adoption-portrait-frame');
+  if(id!=='crocodile')frame.append(art);
+  portrait.append(frame,textNode('figcaption',q.name));
+  e.append(header,title,date,portrait);
   const form=textNode('div','','pet-adoption-form');
   const label=textNode('label','给它取个名字');label.htmlFor='petNameInput';
   const input=textNode('input','');input.id='petNameInput';input.required=true;input.maxLength=24;
@@ -297,18 +310,24 @@
   for(const [title,amount,note,style] of rows){
    const row=textNode('div','','pet-adoption-row '+style);
    const label=textNode('dt',title);
-   const value=textNode('dd',priceText(amount));
+   const value=textNode('dd','');
+   value.append(textNode('strong',priceText(amount)));
    if(note)value.append(textNode('small',note));
    row.append(label,value);
    bill.append(row);
   }
-  form.append(label,input,bill);e.append(form);
+  const fees=textNode('section','','pet-adoption-fees');
+  fees.append(textNode('h2','本次领养费用'),bill);
+  form.append(label,input,fees);e.append(form);
   const status=message(form);
-  action(ctx,form,'确认领养'+q.name,b=>{const name=input.value.trim().slice(0,24);if(!name){status.textContent='请先给它取个名字。';input.setAttribute('aria-invalid','true');input.focus();return;}input.removeAttribute('aria-invalid');status.textContent='';const fresh=A.quote(state,id);if(!fresh||fresh.owned||state.cash<fresh.total||fresh.total!==q.total)return;b.disabled=true;
+  status.classList.add('pet-adoption-status');
+  const confirm=action(ctx,form,'确认领养'+q.name,b=>{const name=input.value.trim().slice(0,24);if(!name){status.textContent='请先给它取个名字。';input.setAttribute('aria-invalid','true');input.focus();return;}input.removeAttribute('aria-invalid');status.textContent='';const fresh=A.quote(state,id);if(!fresh||fresh.owned||state.cash<fresh.total||fresh.total!==q.total)return;b.disabled=true;
    const result=A.confirm(state,id,()=>{ensurePetCare(state);backup();const k=key(slot),raw=localStorage.getItem(k),bk=k+'_before_pet_entry_20261104';if(raw&&!localStorage.getItem(bk))localStorage.setItem(bk,raw);return save();},name);
    if(!result.ok){b.disabled=false;status.textContent='暂未保存，领养和费用均未结算，请重试。';return;}
    openSuccess(state.pets.length-1,result.quote);
   },q.owned||state.cash<q.total);
+  confirm.classList.add('pet-adoption-confirm');
+  confirm.replaceChildren(textNode('span','确认领养'+q.name));
   input.addEventListener('input',()=>{if(input.value.trim()&&input.hasAttribute('aria-invalid')){status.textContent='';input.removeAttribute('aria-invalid');}});
   if(q.owned)status.textContent='已拥有该种宠物，同种不可重复领养。';else if(state.cash<q.total)status.textContent='现金不足，尚未扣款。';
   action(ctx,form,'暂不领养，返回选择',()=>selection(id)).classList.add('pet-adoption-cancel');focusFirst(ctx);
