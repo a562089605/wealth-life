@@ -553,3 +553,21 @@ body.town-map.event-open #game:has(> .card.event-active[data-town-opportunity] #
 .town-market-floating:has(> img[src$="/school-flat-early-exit.webp"]) .reviewed-opportunity-value {
  font-size: clamp(.65rem, 4.25cqw, 1.2rem);
 }
+
+.town-market-floating.school-flat-quote:not(.reviewed-image-unavailable) {
+ clip-path: none;
+}
+.school-flat-quote .reviewed-opportunity-value {
+ justify-content: flex-end;
+ color: #34411c;
+ background: none;
+ border: 0;
+ font: 700 4.7cqw/1 system-ui, sans-serif;
+}
+.school-flat-quote .school-flat-quote-label {
+ justify-content: flex-start;
+}
+.school-flat-quote .school-flat-quote-date {
+ justify-content: center;
+ font-size: 3.9cqw;
+}
