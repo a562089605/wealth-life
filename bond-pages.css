@@ -190,16 +190,6 @@
   opacity: 1;
 }
 
-.bond-market-art::after {
- content:"";
- position:absolute;
- inset:16% 15% auto;
- height:13%;
- border-radius:8px;
- background:url("assets/confirmed-20261128/bond-banner.webp") center / cover no-repeat;
- pointer-events:none;
-}
-
 /* The quote and controls align with the same slots on all four originals. */
 #game > .event.event-active:has(.bond-buy-artwork) {
   display: block;
