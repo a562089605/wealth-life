@@ -711,4 +711,26 @@ function openTownLeaseOffer(move,holding){
   ['school-flat-lease-application.webp','附近小学的一位老师来看房。她想找个步行就能上班的住处，愿意先签一年。'];
  renderLeaseCard(title,rows,actions,'assets/confirmed-20261128/'+scene[0],
   renewing?renewalNote:'签约后，从本月月底开始收租。',scene[1]);
+ if(holding.deal==='school-flat'){
+  const data=$('eventData');
+  const original=data.firstElementChild;
+  const buttons=[...$('actions').querySelectorAll('button')];
+  const frame=reviewedFrame('reviewed/school-flat-lease-application.webp',[title,deal.name,scene[1],'签约后，从本月月底开始收租。'].join('。'));
+  frame.classList.add('reviewed-floating-card','town-market-floating','school-flat-quote');
+  reviewedValue(frame,$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · '),[32.5,11.4,35,3.3]).classList.add('school-flat-quote-date');
+  for(const [index,[label,value]] of rows.entries()){
+   const field=reviewedValue(frame,value,[46.3,62.5+index*4.45,44,3.85]);
+   field.classList.add('school-flat-quote-label');
+   field.setAttribute('aria-label',label+' '+value);
+  }
+  const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
+  close.onclick=()=>$('eventClose').click();
+  placeReviewedAction(frame,close,[87.5,2.7,7.2,4.7]);
+  frame.querySelector('img').addEventListener('load',()=>{
+   if(data.firstElementChild!==original||!$('actions').contains(buttons[0]))return;
+   placeReviewedAction(frame,buttons[0],[13,87.8,37,8]);
+   placeReviewedAction(frame,buttons[1],[52.5,87.8,36.3,8]);
+   data.replaceChildren(frame);
+  },{once:true});
+ }
 }
