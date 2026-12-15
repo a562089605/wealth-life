@@ -178,7 +178,7 @@
   held:[586,887,10,40.8,79,7.6,87.2,7.6],
   stop:[586,887,11.9,50,72.3,11,84,11]
  };
- function showApprovedPolicyFrame(ctx,paper,q,mode,eligible){
+ function showApprovedPolicyFrame(ctx,paper,q,mode,eligible,onMount){
   if(!eligible)return;
   const first=['cat','tortoise','chameleon'].includes(q.species);
   const frame=q.species==='dog'?{offer:'dogOffer',held:'dogHeld',stop:'dogStop'}[mode]:mode==='offer'?(first?'offerFirst':'offerSecond'):mode;
@@ -193,6 +193,7 @@
    }
    paper.prepend(image);
    paper.classList.add('pet-policy-original');
+   onMount?.();
   };
   image.src='assets/pets/insurance-original-layout/'+q.species+'-'+mode+'.webp';
  }
@@ -219,10 +220,11 @@
   if(held?.stopMonth!==undefined)status.textContent='本月保障保留，'+calendar(held.stopMonth)+'起停止续保和保障。';
   if(!held&&state.cash<q.due)status.textContent='现金不足，尚未投保。';
   if(held&&Number.isInteger(held.startMonth)&&held.startMonth>state.month)status.textContent='生效时间：'+calendar(held.startMonth);
+  let premiumButton;
   if(held&&window.HomeInsurance){
    const bill=HomeInsurance.premiumBill();
    const reopen=()=>{if(state===ctx.owner&&slot===ctx.chosenSlot&&state.month===ctx.month)openPetInsurance(index);};
-   if(bill.total>0)action(ctx,details,'缴纳保费',()=>{close();HomeInsurance.openPremiumPayment(reopen);});
+   if(bill.total>0)premiumButton=action(ctx,details,'缴纳保费',()=>{close();HomeInsurance.openPremiumPayment(reopen);});
    else details.append(textNode('p','✓ 本月保费已缴','pet-policy-paid'));
   }
   const label=held?(held.stopMonth!==undefined?'已安排下月停保':'下月停保'):'确认投保';
@@ -242,10 +244,15 @@
   if(petName(p)!==approvedPolicyNames[q.species])paper.classList.add('pet-policy-custom-name');
   if(state.month!==0)paper.classList.add('pet-policy-custom-date');
   const matchFee=q.monthly===q.baseMonthly;
+  const dogPremium=held&&q.species==='dog'&&premiumButton;
   const canUseFrame=held
-   ?matchFee&&q.coverage===1&&petInsuranceStatus(p)==='已投保'&&!!details.querySelector('.pet-policy-paid')&&!status.textContent
+   ?matchFee&&q.coverage===1&&petInsuranceStatus(p)==='已投保'&&(dogPremium||details.querySelector('.pet-policy-paid'))&&!status.textContent
    :matchFee&&q.due===q.monthly&&state.cash>=q.due;
-  showApprovedPolicyFrame(ctx,paper,q,held?'held':'offer',canUseFrame);
+  showApprovedPolicyFrame(ctx,paper,q,held?'held':'offer',canUseFrame,()=>{
+   if(!dogPremium)return;
+   premiumButton.classList.add('pet-policy-pay-premium');
+   paper.insertBefore(premiumButton,button);
+  });
   focusFirst(ctx);
  }
  function insuranceSave(){backup();const k=key(slot),raw=localStorage.getItem(k),bk=k+'_before_pet_insurance_20261106';if(raw&&!localStorage.getItem(bk))localStorage.setItem(bk,raw);return save();}
