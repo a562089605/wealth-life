@@ -54,3 +54,14 @@
 }
 .medical-card-extra p { margin: 0 0 5px; }
 .medical-card-extra .medical-visible-action { min-height: 42px !important; padding: 6px 20px !important; }
+
+/* The shared event theme paints buttons, including the card's hit areas. */
+#game > .event.medical-art-event .medical-card-art button.medical-art-action:not(.medical-visible-action) {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#game > .event.medical-art-event .medical-card-art button.medical-visible-action {
+  background: #f5cb60 !important;
+  color: #344818 !important;
+}
