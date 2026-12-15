@@ -439,9 +439,9 @@ body.town-map.event-open #game:has(> .card.event-active[data-town-opportunity] #
  flex-basis: 7cqw;
 }
 
-.town-market-floating:has(> img:is([src$="/corner-shop-buy.webp"], [src$="/corner-shop-buyer.webp"], [src$="/river-home-buy.webp"], [src$="/river-home-buyer.webp"])):not(.reviewed-image-unavailable) {
+.town-market-floating:has(> img:is([src$="/corner-shop-buy.webp"], [src$="/corner-shop-buyer.webp"], [src$="/river-home-buy.webp"], [src$="/river-home-buyer.webp"], [src$="/school-flat-buy.webp"])):not(.reviewed-image-unavailable) {
  clip-path: inset(.15% .2% .25% round 6.6% / 4.7%);
 }
-.town-market-floating:has(> img:is([src$="/corner-shop-buy.webp"], [src$="/corner-shop-buyer.webp"], [src$="/river-home-buy.webp"], [src$="/river-home-buyer.webp"])) .reviewed-opportunity-value {
+.town-market-floating:has(> img:is([src$="/corner-shop-buy.webp"], [src$="/corner-shop-buyer.webp"], [src$="/river-home-buy.webp"], [src$="/river-home-buyer.webp"], [src$="/school-flat-buy.webp"])) .reviewed-opportunity-value {
  font-size: clamp(.72rem, 5.3cqw, 1.5rem);
 }

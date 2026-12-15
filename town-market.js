@@ -1,7 +1,7 @@
 const TOWN_MARKET_DEALS={
  'valley-stock':{name:'山谷食品公司',type:'股票',unit:'股',price:6,limit:50},
  'steady-fund':{name:'小镇稳健基金',type:'基金',unit:'份',price:25,limit:20,defaultQuantity:8},
- 'school-flat':{name:'学校旁小公寓',type:'出租房',price:22000,down:4400,rent:360,net:160,bids:[20000,21500,24000,26000],lease:{term:12,vacancy:200}},
+ 'school-flat':{name:'学校旁小公寓',type:'出租房',price:22000,rent:360,net:160,bids:[20000,21500,24000,26000],lease:{term:12,vacancy:200}},
  'station-shop':{name:'车站便利店铺面',type:'商铺',price:55000,down:11000,rent:850,net:330,bids:[49000,53000,59000,64000],lease:{initial:2,term:12,rent:800,net:280,subsidy:300,vacancy:520,renovation:{cost:600,net:360}}},
  'river-stock':{name:'河畔运输公司',type:'股票',unit:'股',price:10,limit:50},
  'river-fund':{name:'河畔综合基金',type:'基金',unit:'份',price:20,limit:25},
@@ -309,7 +309,8 @@ function openTownMarketTrade(move,dealId,quote=null){
  }
  const cornerShopCard=dealId==='corner-shop'&&(!selling||!holding.debt);
  const riverHome=dealId==='river-home';
- const propertyCard=cornerShopCard||(riverHome&&(!selling||!holding.debt));
+ const schoolFlatBuy=dealId==='school-flat'&&!selling;
+ const propertyCard=schoolFlatBuy||cornerShopCard||(riverHome&&(!selling||!holding.debt));
  const floating=propertyCard||['town-dividend','library-bond','valley-stock','steady-fund','river-stock','river-fund','flower-equity','town-water','bluestone-bookshop'].includes(dealId);
  showEvent('地图专用',title,selling&&deal.unit&&!floating?'有买家想按当前报价收购你持有的'+deal.name+'。':'',[],[[accept,()=>settle(true),true],[decline,()=>settle(false),false]]);
  const data=$('eventData');
@@ -349,13 +350,18 @@ function openTownMarketTrade(move,dealId,quote=null){
      ['买家出价',priceText(cashPrice)],
      ['预计到账',priceText(amount())],
      ['预计盈亏',(profit()>0?'+':'')+priceText(profit())]
+    ]:schoolFlatBuy?[
+     ['一次性支付',priceText(amount())],
+     ['当前状态','空置'],
+     ['空置每月支出',priceText(deal.lease.vacancy)],
+     ['出租后月净租金',priceText(deal.net)]
     ]:[
      ['一次性支付',priceText(amount())],
      ['每月租金',priceText(deal.rent)],
      ['每月净租金',priceText(deal.net)]
     ];
     fields=details.map(([label,value],index)=>{
-     const position=selling?[47,(riverHome?61:58.4)+index*(riverHome?6.65:7),49,7]:[49,62.6+index*7.2,47,7.2];
+     const position=schoolFlatBuy?[53,[59.8,66.65,73,79.1][index],43,6.3]:selling?[47,(riverHome?61:58.4)+index*(riverHome?6.65:7),49,7]:[49,62.6+index*7.2,47,7.2];
      const field=reviewedValue(frame,value,position);
      field.setAttribute('aria-label',label+' '+value);
      return field;
