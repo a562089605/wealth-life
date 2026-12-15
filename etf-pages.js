@@ -118,13 +118,14 @@
    ['shares','持有份额',held.shares.toFixed(6)],['cumulative','累计分红',priceText(cumulative)],
    ['dividend','预估下期分红',priceText(dividend)]
   ];
-  const artwork=reviewed?'<img class="finance-original-art etf-reviewed-detail-art" src="assets/etf/ustotal-detail-reviewed.webp" width="1024" height="1536" alt="">':'';
+  const artwork=reviewed?'<img class="finance-original-art etf-reviewed-detail-art" src="assets/etf/ustotal-detail-reviewed-v2.webp" width="1024" height="1536" alt="">':'';
   data.innerHTML=artwork+'<dl class="'+(reviewed?'etf-reviewed-detail-values':'sp500-values')+'">'+metrics.map(([key,label,value])=>
    '<div class="sp500-'+key+'"><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+'</dl>'+
    '<button type="button" class="etf-share-link" aria-label="查看份额与买入明细，当前持有 '+held.shares.toFixed(6)+' 份">›</button>'+
    sp500Chart(q.history,q.price,state.month)+
    '<p class="sp500-reader-label">'+batchEscape(openingNote)+'。买入成本 '+priceText(held.cost)+
    '，浮动盈亏 '+priceText(held.value-held.cost)+'。分红预估会随价格和持仓变化。</p>';
+  if(reviewed)data.querySelector('.sp500-chart').setAttribute('preserveAspectRatio','none');
   data.querySelector('.etf-share-link').onclick=openShares;
   data.style.display='block';
  }
