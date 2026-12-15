@@ -21,6 +21,8 @@
   }
   delete card.dataset.bankApproved;
   delete card.dataset.bankFunding;
+  delete card.dataset.bankEarly;
+  card.querySelector('.bank-early-scene')?.remove();
   card.querySelector('.bank-repayment-summary')?.remove();
   card.querySelector('.bank-approved-frame')?.remove();
   return previous.apply(this,args);
@@ -55,8 +57,21 @@
    action(0,15,80.9,70,8.5);
    action(1,20,90.6,60,7.4);
   },
+  earlyPayment(){
+   card.dataset.bankEarly='confirm';
+   const scene=document.createElement('img');
+   scene.className='bank-early-scene';
+   scene.src=art+'early-confirm-scene.webp';
+   scene.alt='';
+   $('eventData').prepend(scene);
+  },
   repayment(cash,remaining){
    frame('repayment','repayment-20261209.png');
+   const scene=document.createElement('img');
+   scene.className='bank-early-scene';
+   scene.src=art+'early-detail-scene.webp';
+   scene.alt='';
+   card.append(scene);
    const data=$('eventData');
    data.querySelector('.bank-repayment-fallback-summary')?.remove();
    data.tabIndex=0;

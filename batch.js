@@ -109,6 +109,7 @@ function openEarlyLoanPayment(key,after,backLabel){
  $('earlyLoanFull').disabled=initialBalance>state.cash;
  $('earlyLoanFull').onclick=()=>{$('earlyLoanAmount').value=initialBalance.toFixed(2);update()};
  update();
+ window.ApprovedBankCards?.earlyPayment();
 }
 function openLoanPayments(after=window.openRoom||finish,backLabel='返回房屋'){
  if(typeof after!=='function')after=window.openRoom||finish;

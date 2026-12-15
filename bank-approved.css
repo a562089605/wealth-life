@@ -349,3 +349,71 @@
 #game > .event[data-bank-approved="repayment"] #actions button.bank-repayment-alternate.bank-approved-slot {
  color:#fff2cb !important;
 }
+
+[data-bank-approved="repayment"] > .bank-early-scene {
+ position:absolute;
+ inset:13.35% 3.7% auto;
+ width:92.6%;
+ height:20.8%;
+ object-fit:fill;
+ pointer-events:none;
+}
+#game > .event[data-bank-early="confirm"] {
+ color:#45471b;
+ background:#fff1ce url("./assets/finance/paper.webp") center !important;
+ border:3px double #ab642b !important;
+ border-radius:18px !important;
+}
+[data-bank-early="confirm"] .bank-early-scene {
+ display:block;
+ width:100%;
+ margin:0 0 8px;
+ border-radius:14px;
+}
+[data-bank-early="confirm"] :is(#eventTitle,#eventDesc,#eventMonth) {
+ color:#505622;
+ font-family:WealthHand,KaiTi,serif;
+}
+[data-bank-early="confirm"] #eventData {
+ display:block;
+}
+[data-bank-early="confirm"] #eventData .stat {
+ display:inline-grid;
+ width:calc(50% - 4px);
+ margin:0 2px 8px;
+ padding:7px 9px;
+ box-sizing:border-box;
+ text-align:center;
+ background:transparent;
+ border:1px solid #ce9b57;
+ border-radius:12px;
+}
+[data-bank-early="confirm"] :is(#earlyLoanFull,.wl-input-money) {
+ border:1px solid #bd9354;
+ border-radius:12px;
+ background:#fff5d9;
+}
+[data-bank-early="confirm"] #earlyLoanPreview {
+ color:#505622;
+ padding:6px 0;
+}
+#game > .event[data-bank-early="confirm"] #actions > button:first-child {
+ background:#727231 !important;
+ color:#fff6d5 !important;
+}
+
+[data-bank-early="confirm"] #eventTitle {
+ text-align:center;
+ font-size:clamp(26px,7vw,38px);
+}
+[data-bank-early="confirm"] #eventDesc {
+ text-align:center;
+ margin-block:5px;
+}
+[data-bank-early="confirm"] #eventType {display:none}
+[data-bank-early="confirm"] #actions {
+ background:transparent !important;
+}
+[data-bank-early="confirm"] #actions > button {
+ border-radius:999px;
+}
