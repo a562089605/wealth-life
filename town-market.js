@@ -5,7 +5,7 @@ const TOWN_MARKET_DEALS={
  'station-shop':{name:'车站便利店铺面',type:'商铺',price:55000,down:11000,rent:850,net:330,bids:[49000,53000,59000,64000],lease:{initial:2,term:12,rent:800,net:280,subsidy:300,vacancy:520,renovation:{cost:600,net:360}}},
  'river-stock':{name:'河畔运输公司',type:'股票',unit:'股',price:10,limit:50},
  'river-fund':{name:'河畔综合基金',type:'基金',unit:'份',price:20,limit:25},
- 'river-home':{name:'河畔一居室',type:'出租房',price:30000,down:6000,rent:450,net:180,bids:[27000,29000,34000,37000]},
+ 'river-home':{name:'河畔一居室',type:'出租房',price:30000,rent:450,net:180,bids:[27000,29000,34000,37000]},
  'corner-shop':{name:'街角花店铺面',type:'商铺',price:45000,rent:680,net:260,bids:[41000,44000,51000,55000]},
  'flower-equity':{name:'街角花店',type:'花店份额',price:2000,share:10,maximum:120,bids:[1500,1800,2300,2600]},
  'town-water':{name:'小镇水务公司',type:'股票',unit:'股',price:12,limit:20,marketExposure:.65},
@@ -307,11 +307,13 @@ function openTownMarketTrade(move,dealId,quote=null){
   finish();
  }
  const cornerShopCard=dealId==='corner-shop'&&(!selling||!holding.debt);
- const floating=cornerShopCard||['town-dividend','library-bond','valley-stock','steady-fund','river-stock','river-fund','flower-equity','town-water','bluestone-bookshop'].includes(dealId);
+ const riverHomeBuy=dealId==='river-home'&&!selling;
+ const propertyCard=cornerShopCard||riverHomeBuy;
+ const floating=propertyCard||['town-dividend','library-bond','valley-stock','steady-fund','river-stock','river-fund','flower-equity','town-water','bluestone-bookshop'].includes(dealId);
  showEvent('地图专用',title,selling&&deal.unit&&!floating?'有买家想按当前报价收购你持有的'+deal.name+'。':'',[],[[accept,()=>settle(true),true],[decline,()=>settle(false),false]]);
  const data=$('eventData');
  const valleyBuyer=selling&&dealId==='valley-stock';
- const reviewed=cornerShopCard?{buttons:[[3.5,87,46,10],[50.4,87,46,10]]}:REVIEWED_MARKET_LAYOUT[dealId];
+ const reviewed=propertyCard?{buttons:[[3.5,87,46,10],[50.4,87,46,10]]}:REVIEWED_MARKET_LAYOUT[dealId];
  const action=$('actions');
  const buttons=[...action.querySelectorAll('button')];
  const acceptButton=buttons[0];
@@ -341,7 +343,7 @@ function openTownMarketTrade(move,dealId,quote=null){
    fields.forEach(field=>field.remove());
    fields=[];
    const layout=reviewed[selling?'buyer':'buy'];
-   if(cornerShopCard){
+   if(propertyCard){
     const details=selling?[
      ['买家出价',priceText(cashPrice)],
      ['预计到账',priceText(amount())],
