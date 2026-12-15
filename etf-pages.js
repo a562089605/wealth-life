@@ -301,7 +301,7 @@
   if($('eventTitle').textContent!==item.name)return;
   const data=$('eventData');
   const international=item.id==='international';
-  const columnLots=['world','smallcap'].includes(item.id);
+  const columnLots=['world','smallcap','emerging'].includes(item.id);
   const inlineLots=item.id==='ustotal'||international||columnLots;
   const reviewed=item.id==='us500'||inlineLots;
   data.innerHTML=reviewed
