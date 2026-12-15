@@ -82,3 +82,55 @@ body #game:has(> .event.event-active .investment-receipt-content) #eventBackdrop
 }
 .investment-receipt-name::before {right:calc(100% + 3px)}
 .investment-receipt-name::after {left:calc(100% + 3px);transform:scaleX(-1)}
+
+body #game > .event.event-active:has([data-cd-face]) {
+ background:#fff1d4 url("assets/finance/paper.webp") center/cover !important;
+ border:4px double #83834b !important;
+}
+#game > .event:has([data-cd-face="success"]) #eventMonth {
+ display:block;
+ text-align:center;
+}
+[data-cd-face] .investment-receipt-art {
+ height:auto;
+ aspect-ratio:2.5;
+ object-fit:cover;
+ mask-image:none;
+ mix-blend-mode:normal;
+ border-radius:13px;
+}
+[data-cd-face] .investment-receipt-name {
+ background:none;
+ padding:4px 2px;
+}
+[data-cd-face] .investment-receipt-total {
+ border-top:1px solid #bb985c;
+ padding-top:8px;
+}
+[data-cd-face] :is(strong,dd) {
+ font-family:Georgia,"Noto Serif CJK SC",serif;
+ font-variant-numeric:tabular-nums;
+}
+[data-cd-face="success"] dl {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ border-bottom:1px solid #a5995960;
+}
+[data-cd-face="success"] dl > div {
+ display:block;
+ text-align:center;
+}
+[data-cd-face="success"] dl > div:nth-child(odd) {border-right:1px solid #a5995960}
+[data-cd-face="success"] dl > div:last-child {border-bottom:0}
+[data-cd-face="success"] dl dd {text-align:center}
+#game > .event:has([data-cd-face]) #actions {
+ grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);
+}
+#game > .event:has([data-cd-face]) #actions > button {
+ border-radius:999px;
+}
+#game > .event:has([data-cd-face]) #actions > button:last-child {
+ background:#fff4d8 !important;
+ color:#39441f !important;
+ box-shadow:none;
+}

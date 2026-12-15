@@ -10,8 +10,11 @@
   if($('eventTitle').textContent!==title)return;
   window.modalReturn=back;
   const data=$('eventData');
-  data.innerHTML=`<section class="investment-receipt-content">
-   <img class="investment-receipt-art" src="assets/finance/${art[kind]}" alt="">
+  const cdFace=kind==='CD'&&title==='CD 存入成功'?'success':
+   kind==='CD'&&title==='定期存款详情'?'details':'';
+  const scene=cdFace?'cd-'+cdFace+'-scene.webp':art[kind];
+  data.innerHTML=`<section class="investment-receipt-content"${cdFace?` data-cd-face="${cdFace}"`:''}>
+   <img class="investment-receipt-art" src="assets/finance/${scene}" alt="">
    <p class="investment-receipt-name">${batchEscape(name)}</p>
    <p class="investment-receipt-total">${batchEscape(label)} <strong>${batchEscape(value)}</strong></p>
    <dl>${rows.map(([key,amount])=>`<div><dt>${batchEscape(key)}</dt><dd>${batchEscape(amount)}</dd></div>`).join('')}</dl>
