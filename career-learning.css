@@ -1445,11 +1445,13 @@ body:has(.career-skills-over-home,.clinical-judgment-over-home) #roomView.room-h
   color: #6d6045;
  }
 }
-.career-crayon-promotion.career-fixed .career-panel:nth-child(2) .career-row:nth-of-type(-n+2) {
+.career-crayon-promotion.career-fixed:not(.career-barista-promotion) .career-panel:nth-child(2) .career-row:nth-of-type(-n+2),
+.career-barista-promotion.career-fixed .career-panel:nth-child(2) .career-row.career-promotion-annual {
  background-color: #f3d48e;
 }
-.career-crayon-promotion.career-fixed .career-panel:nth-child(2) .career-row:nth-of-type(-n+2) > span:last-child {
- font-size: clamp(15px, 4.7vw, 20px);
+.career-crayon-promotion.career-fixed:not(.career-barista-promotion) .career-panel:nth-child(2) .career-row:nth-of-type(-n+2) > span:last-child,
+.career-barista-promotion.career-fixed .career-panel:nth-child(2) .career-promotion-annual > span:last-child {
+ font-size: clamp(16px, 5vw, 23px);
  color: #65502c;
 }
 .career-crayon-profile.career-fixed .career-job-summary > button {
@@ -1466,10 +1468,10 @@ body:has(.career-skills-over-home,.clinical-judgment-over-home) #roomView.room-h
  min-height: 60px;
  padding-inline: 5px;
 }
-.career-crayon-promotion.career-fixed:not(.career-manager-promotion) .career-panel:nth-child(2) .career-row:nth-of-type(-n+2) {
- grid-column: span 3;
+.career-barista-promotion.career-fixed .career-panel:nth-child(2) .career-row.career-promotion-annual {
+ grid-column: 1 / -1;
 }
-.career-crayon-promotion.career-fixed:not(.career-manager-promotion) .career-panel:nth-child(2) .career-row:nth-of-type(n+3) > span:first-child {
+.career-barista-promotion.career-fixed .career-panel:nth-child(2) .career-row:not(.career-promotion-annual) > span:first-child {
  font-size: clamp(10px, 3vw, 12px);
 }
 .career-crayon-promotion.career-fixed .career-panel:nth-child(2) .career-row:nth-of-type(-n+3) > span:first-child::before {
@@ -2328,3 +2330,70 @@ body:has(#roomView:not([hidden])) .cafe-equity-purchase.career-overlay.career-fi
 .doctor-study-menu .career-study-education {top:42%;height:14.5%}
 .doctor-study-menu .career-study-skills {top:57%;height:15%}
 .doctor-study-menu .career-study-hobbies {top:72.5%;height:16.8%}
+
+.career-barista-promotion.career-fixed .career-scroll-body > .career-promotion-locked:disabled {
+ position: relative;
+ display: flex;
+ gap: 10px;
+ align-items: center;
+ justify-content: center;
+ width: 88%;
+ min-height: 45px;
+ margin: 7px auto 0;
+ border: 0;
+ border-radius: 0;
+ background: #dbc08d;
+ color: #625437;
+ clip-path: polygon(0 16%, 8% 16%, 8% 0, 92% 0, 92% 16%, 100% 16%, 96% 50%, 100% 84%, 92% 84%, 92% 100%, 8% 100%, 8% 84%, 0 84%, 4% 50%);
+ isolation: isolate;
+}
+.career-promotion-locked::before {
+ content: "";
+ position: absolute;
+ inset: 2px 8% 2px;
+ z-index: -1;
+ background: #f5e5bf url("assets/finance/paper.webp") center;
+ border: 1px solid #b79b68;
+ border-radius: 4px;
+}
+.career-promotion-lock {
+ position: relative;
+ width: 14px;
+ height: 11px;
+ margin-top: 4px;
+ border: 2px solid #856638;
+ border-radius: 3px;
+ background: #d4ac64;
+}
+.career-promotion-lock::before {
+ content: "";
+ position: absolute;
+ width: 8px;
+ height: 8px;
+ left: 1px;
+ bottom: 7px;
+ border: 2px solid #856638;
+ border-bottom: 0;
+ border-radius: 7px 7px 0 0;
+}
+.career-barista-promotion.career-fixed .career-scroll-body > .career-back {
+ display: block;
+ width: 65%;
+ min-height: 44px;
+ margin: 7px auto 0;
+ align-self: center;
+ justify-self: center;
+ position: relative;
+}
+.career-barista-promotion.career-fixed .career-scroll-body > .career-back::before,
+.career-barista-promotion.career-fixed .career-scroll-body > .career-back::after {
+ content: "";
+ position: absolute;
+ width: min(11vw, 40px);
+ height: 100%;
+ top: 0;
+ background: url("assets/finance/fund-approved/leaf.webp") center / contain no-repeat;
+ pointer-events: none;
+}
+.career-barista-promotion.career-fixed .career-scroll-body > .career-back::before { right: 104%; }
+.career-barista-promotion.career-fixed .career-scroll-body > .career-back::after { left: 104%; transform: scaleX(-1); }

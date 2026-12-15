@@ -1070,8 +1070,20 @@
    requirement(r.id,r.label,value,r.value>=r.target);
   }
   if(baristaPromotion)box.append(node('p','全部条件满足后可确认晋升，下个月生效。','career-note'));
-  const cfg=R.roles[next],pay=p.box('晋升后待遇');p.row(pay,'岗位基础年薪',money(cfg.base));p.row(pay,'晋升后预计年薪',money(R.promotionAnnual(state,next)));const calendarMonth=coffeeCalendar().month,tips=next==='manager'?coffeeSeason(calendarMonth).tips*1.5:shiftBaseTips(calendarMonth);p.row(pay,'本季基础小费',money(tips)+'/月');if(next==='manager'){p.row(pay,'固定奖金',money(500)+'/月');pay.append(node('p','当月有缺席则无固定奖金，加班不能补回。','career-note'));}p.row(pay,'每周工作',cfg.weekly+'小时');p.row(pay,'基础自由时间',(260-R.monthlyHours(cfg.weekly))+'小时/月');
-  p.content.append(p.message);p.message.textContent=notice||'';const miss=R.missing(state);p.button(pending?'已确认，下个月生效':miss.length?'条件尚未满足':'确认晋升，下个月生效',b=>{b.disabled=true;const r=R.promote(state,token,save);if(!r.ok){p.message.textContent=r.reason;b.disabled=false;return;}render();promotion('晋升安排已保存，下个月生效。');},{primary:true,disabled:!!pending||!!miss.length});p.button('返回我的职业',career).classList.add('career-back');compactCareer(p,true);
+  const cfg=R.roles[next],pay=p.box('晋升后待遇');
+  if(!baristaPromotion)p.row(pay,'岗位基础年薪',money(cfg.base));
+  p.row(pay,'晋升后预计年薪',money(R.promotionAnnual(state,next)));
+  if(baristaPromotion)pay.lastElementChild.classList.add('career-promotion-annual');
+  const calendarMonth=coffeeCalendar().month,tips=next==='manager'?coffeeSeason(calendarMonth).tips*1.5:shiftBaseTips(calendarMonth);p.row(pay,'本季基础小费',money(tips)+'/月');if(next==='manager'){p.row(pay,'固定奖金',money(500)+'/月');pay.append(node('p','当月有缺席则无固定奖金，加班不能补回。','career-note'));}p.row(pay,'每周工作',cfg.weekly+'小时');p.row(pay,'基础自由时间',(260-R.monthlyHours(cfg.weekly))+'小时/月');
+  p.content.append(p.message);p.message.textContent=notice||'';const miss=R.missing(state);const confirm=p.button(pending?'已确认，下个月生效':miss.length?'条件尚未满足':'确认晋升，下个月生效',b=>{b.disabled=true;const r=R.promote(state,token,save);if(!r.ok){p.message.textContent=r.reason;b.disabled=false;return;}render();promotion('晋升安排已保存，下个月生效。');},{primary:true,disabled:!!pending||!!miss.length});
+  if(baristaPromotion&&!pending&&miss.length){
+   confirm.classList.add('career-promotion-locked');
+   const lock=node('span',null,'career-promotion-lock');
+   lock.setAttribute('aria-hidden','true');
+   confirm.prepend(lock);
+  }
+  p.button('返回我的职业',career).classList.add('career-back');
+  compactCareer(p,true);
  }
  const showCareerResult=showEvent;
  showEvent=function(type,title,...args){
