@@ -134,21 +134,29 @@
    action('housing-list','更换住房',kind==='family'?'housing-primary':'')+
    (kind==='own'&&window.OwnerHousing?action('owner-home','管理自住房'):'')+action('life','返回生活');
  }
+ const housingEntryArt={
+  family:'assets/pages/family-20261101.webp',
+  shared:'assets/pages/housing-entry-approved/shared.png',
+  studio:'assets/pages/housing-entry-approved/studio.png',
+  rent1:'assets/pages/housing-entry-approved/rent1.png'
+ };
  function housingDetailCard(){
   const choice=housingChoices().find(option=>option[3]===detailKey),q=housingQuote(choice);
   const booked=state.pendingHousingMove?.key===detailKey,short=state.cash<q.total;
+  const family=detailKey==='family';
   const total=q.first?q.total:q.monthly+q.deposit;
-  const name=detailKey==='shared'?'2B2B 合租':housingTitles[detailKey];
   const label=booked?'已预约下月入住':q.scheduled?'预约下月入住':'确认入住';
-  const rows=[[detailKey==='family'?'每月家用':'每月房租',q.monthly],['押金',q.deposit],['搬入时合计',total]];
-  return '<article class="housing-move-card"><h1>'+esc(name)+'</h1>'+moveImage(detailKey)+
+  const rows=[[family?'每月家用':'每月房租',q.monthly],['押金',q.deposit],['搬入时合计',total]];
+  return '<article class="housing-entry-card housing-entry-'+detailKey+'" aria-label="'+esc(housingTitles[detailKey]+'入住详情')+'">'+
+   '<div class="housing-entry-art"><img src="'+housingEntryArt[detailKey]+'" alt="'+esc(housingTitles[detailKey])+'">'+
+   button('housing','返回住房选择','left:3%;top:1%;width:37%;height:44px')+'</div>'+
+   '<div class="housing-entry-info"><h2>住房费用</h2>'+
    '<dl>'+rows.map(([title,value])=>'<div><dt>'+esc(title)+'</dt><dd>'+esc(money(value))+'</dd></div>').join('')+'</dl>'+
    (booked?'<p>已预约下月入住 · 预约未扣款</p>':q.scheduled?'<p>下月搬入 · 预约不扣款</p>':'')+
-   (short?'<p role="status">可用现金不足，尚需 '+esc(money(q.total-state.cash))+'</p>':'')+
-   '<div class="housing-move-buttons">'+
-   (booked?moveButton('cancel-move','取消预约'):moveButton('detail-confirm',label,short))+
-   moveButton('housing','返回住房选择')+
-   (short?moveButton('funding','筹措住房资金'):'')+'</div></article>';
+   (short&&!booked?'<p role="status">可用现金不足，尚需 '+esc(money(q.total-state.cash))+'</p>':'')+
+   '<div class="housing-entry-actions">'+
+   (booked?moveButton('cancel-move','取消预约'):short?moveButton('funding','筹措住房资金'):moveButton('detail-confirm',label))+
+   moveButton('housing','返回住房选择')+'</div></div></article>';
  }
  function draw(){
   const active=!!page&&!!state&&!el('game').classList.contains('hidden');
