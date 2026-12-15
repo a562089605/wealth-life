@@ -386,7 +386,7 @@
     showEvent('ETF卖出','卖出成功','已记入持仓和收支账单。',receipt,[['返回详情',detail,true]]);
     if($('eventTitle').textContent!=='卖出成功')return;
     window.modalReturn=detail;
-    if(['us500','ustotal','international','world'].includes(item.id)){
+    if(['us500','ustotal','international','world','smallcap'].includes(item.id)){
      const receiptData=$('eventData');
      receiptData.closest('.event').classList.add('finance-original','finance-approved-tall');
      receiptData.innerHTML='<img class="finance-original-art etf-reviewed-receipt-art etf-reviewed-'+item.id+'-art" src="assets/etf/'+item.id+'-sell-receipt-reviewed.webp" width="1024" height="1536" alt="">'+

@@ -594,18 +594,18 @@
  right:5%;
 }
 
-#game > .card.event.finance-approved-tall:has(.etf-reviewed-receipt-art.etf-reviewed-world-art) #eventMonth {
+#game > .card.event.finance-approved-tall:has(.etf-reviewed-receipt-art:is(.etf-reviewed-world-art,.etf-reviewed-smallcap-art)) #eventMonth {
  top:20.65%;
  font:700 4.65cqw/1.1 system-ui,sans-serif;
  text-align:center;
 }
-#eventData:has(.etf-reviewed-receipt-art.etf-reviewed-world-art) .etf-reviewed-receipt-values dd {
+#eventData:has(.etf-reviewed-receipt-art:is(.etf-reviewed-world-art,.etf-reviewed-smallcap-art)) .etf-reviewed-receipt-values dd {
  font:700 min(6cqw,calc(76cqw / var(--etf-receipt-length)))/1 system-ui,sans-serif;
  font-variant-numeric:tabular-nums;
 }
-#eventData:has(.etf-reviewed-receipt-art.etf-reviewed-world-art) .etf-reviewed-receipt-values > div:nth-child(1) dd { top:58.8%; }
-#eventData:has(.etf-reviewed-receipt-art.etf-reviewed-world-art) .etf-reviewed-receipt-values > div:nth-child(2) dd { top:65.75%; }
-#eventData:has(.etf-reviewed-receipt-art.etf-reviewed-world-art) .etf-reviewed-receipt-values > div:nth-child(3) dd { top:72.5%; }
+#eventData:has(.etf-reviewed-receipt-art:is(.etf-reviewed-world-art,.etf-reviewed-smallcap-art)) .etf-reviewed-receipt-values > div:nth-child(1) dd { top:58.8%; }
+#eventData:has(.etf-reviewed-receipt-art:is(.etf-reviewed-world-art,.etf-reviewed-smallcap-art)) .etf-reviewed-receipt-values > div:nth-child(2) dd { top:65.75%; }
+#eventData:has(.etf-reviewed-receipt-art:is(.etf-reviewed-world-art,.etf-reviewed-smallcap-art)) .etf-reviewed-receipt-values > div:nth-child(3) dd { top:72.5%; }
 
 /* Keep live amounts inside the inset artwork columns at every card width. */
 .finance-sp500[data-etf-detail] .sp500-values > :is(.sp500-value,.sp500-shares,.sp500-cumulative,.sp500-dividend) {
