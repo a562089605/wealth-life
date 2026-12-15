@@ -224,3 +224,44 @@ body #game > .event.event-active:has(.housing-move-illustration) {
 }
 .housing-entry-actions > button:first-child {border-color:#9b7129;background:#f6cc59}
 .housing-entry-card button:focus-visible {outline:2px solid #315f45;outline-offset:-3px}
+
+.housing-booking-card {
+ position:relative;
+ container-type:inline-size;
+ flex:none;
+ width:min(100%,440px);
+ margin:0 auto;
+ color:#304620;
+}
+.housing-booking-card img {display:block;width:100%;height:auto}
+.housing-booking-card .painted-hotspot {
+ position:absolute;
+ display:block;
+ min-height:44px;
+ margin:0;
+ padding:0;
+ border:0;
+ background:transparent !important;
+ color:transparent !important;
+ box-shadow:none;
+ font-size:0;
+}
+.housing-booking-card .painted-hotspot:focus-visible {outline:2px solid #315f45;outline-offset:-2px}
+.housing-booking-date {
+ position:absolute;
+ inset:76.25% 9% 20.6% auto;
+ width:46%;
+ display:grid;
+ place-items:center end;
+ background:#faf3dc;
+ font:750 4.4cqw/1 system-ui,sans-serif;
+ white-space:nowrap;
+}
+.housing-booking-date-printed,.housing-booking-status {
+ position:absolute;
+ clip-path:inset(50%);
+ width:1px;
+ height:1px;
+ overflow:hidden;
+ white-space:nowrap;
+}

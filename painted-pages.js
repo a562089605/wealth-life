@@ -113,7 +113,7 @@
   return '<article class="housing-move-card"><h1>更换住房</h1>'+
    (move?'<section class="housing-move-booked">'+moveImage('booked')+
     '<h2>已预约下月入住</h2><p>'+esc(move.key==='rent1'?'小公寓':move.name)+' · 预约未扣款</p>'+
-    moveButton('cancel-move','取消预约')+'</section>':'')+
+    moveButton('booking-receipt','查看预约回执')+moveButton('cancel-move','取消预约')+'</section>':'')+
    '<div class="housing-move-options">'+options.map(([key,name])=>
     '<button type="button" data-painted="housing-'+key+'" aria-label="查看'+esc(name)+'详情">'+
     moveImage(key)+'<strong>'+esc(key==='shared'?'2B2B 合租':name)+'</strong><span aria-hidden="true">›</span></button>').join('')+'</div>'+
@@ -158,17 +158,40 @@
    (booked?moveButton('cancel-move','取消预约'):short?moveButton('funding','筹措住房资金'):moveButton('detail-confirm',label))+
    moveButton('housing','返回住房选择')+'</div></div></article>';
  }
+ function bookingReceipt(){
+  const move=state.pendingHousingMove,month=move.effectiveMonth;
+  const date='第'+(Math.floor(month/12)+1)+'年 · 第'+(month%12+1)+'月';
+  return '<article class="housing-booking-card" aria-label="已预约下月入住">'+
+   '<img src="assets/pages/housing-booking-approved/'+move.key+'.png" alt="预约房型：'+esc(housingTitles[move.key])+'">'+
+   '<time class="housing-booking-date'+(month===1?' housing-booking-date-printed':'')+'">'+esc(date)+'</time>'+
+   '<span class="housing-booking-status">预约未扣款</span>'+
+   button('housing','返回更换住房','left:3%;top:1.6%;width:30%;height:3.4%')+
+   button('current-home','返回当前住房','left:8%;top:86.5%;width:84%;height:5.2%')+
+   button('cancel-move','取消预约','left:8%;top:92.5%;width:84%;height:5.2%')+'</article>';
+ }
+ function openBookingReceipt(){
+  if(housingHandoverDue())return openHousingHandover();
+  return state.pendingHousingMove&&Object.hasOwn(housingTitles,state.pendingHousingMove.key)
+   ?open('booking'):openHousingSelection();
+ }
  function draw(){
   const active=!!page&&!!state&&!el('game').classList.contains('hidden');
   document.body.classList.toggle('painted-screen',active);
   let box=el('paintedView');if(!active){if(box)box.hidden=true;return;}
   if(!box){box=document.createElement('section');box.id='paintedView';el('game').append(box);}
-  const labels={rest:'休息安排',life:'生活安排',housing:'住房选择',detail:'住房详情'};
+  if(page==='booking'&&(!state.pendingHousingMove||!Object.hasOwn(housingTitles,state.pendingHousingMove.key)||housingHandoverDue()))page='housing';
+  const labels={booking:'住房预约回执',rest:'休息安排',life:'生活安排',housing:'住房选择',detail:'住房详情'};
   box.hidden=false;box.classList.remove('painted-funded-scroll');box.setAttribute('aria-label',labels[page]);
   const roomArt=['life','rest','current'].includes(page)?window.roomArtworkForHousing?.(state.housing):null;
   if(roomArt)box.style.setProperty('--painted-room-art','url("'+roomArt+'")');
   else box.style.removeProperty('--painted-room-art');
   box.classList.toggle('painted-room-backdrop',!!roomArt);
+  if(page==='booking'){
+   box.innerHTML=bookingReceipt();
+   box.classList.add('painted-funded-scroll');
+   box.scrollTop=0;
+   return;
+  }
   if(page==='housing'||page==='detail'){
    box.innerHTML=page==='housing'?housingChangeCard():housingDetailCard();
    box.classList.add('painted-funded-scroll');
@@ -273,7 +296,7 @@
  // Native handover retains its atomic ledger and refund logic; return to the new life bill afterward.
  const handoverBefore=confirmHousingHandover;confirmHousingHandover=function(){const r=handoverBefore();if(r===true)openLifeOverview();return r;};
  const actions={'owner-home':()=>window.OwnerHousing.show(),room:()=>openRoom(),life:()=>openLifeOverview(),rest:()=>openExtraRest(),housing:()=>openHousingSelection(),'housing-list':()=>openHousingSelection(),living:()=>openTownLiving(),health:()=>openHealthTreatment(),activities:()=>el('lifestyleBtn').click(),
-  'cancel-move':()=>{cancelHousingMove();draw();},'life-confirm':confirmLife,'current-home':openCurrentHome,'rent-pay':confirmRent,'detail-confirm':()=>{const key=detailKey;if(confirmHousing(key)!==false){if(state.housing===key)openCurrentHome();else openHousingSelection();}else draw();},
+  'booking-receipt':openBookingReceipt,'cancel-move':()=>{cancelHousingMove();draw();},'life-confirm':confirmLife,'current-home':openCurrentHome,'rent-pay':confirmRent,'detail-confirm':()=>{const key=detailKey;if(confirmHousing(key)!==false){if(state.housing===key)openCurrentHome();else if(state.pendingHousingMove?.key===key)openBookingReceipt();else openHousingSelection();}else draw();},
   'rest-schedule':()=>{if(schedulePriorityRest())draw();else el('paintedView').querySelector('.priority-rest-message').textContent='未能安排休息，请重试。';},
   'rest-confirm':()=>{const quote=restQuote;const result=confirmExtraRest(quote.cycle,quote.count);draw();return result;},
   funding:()=>{const h=housingChoices().find(x=>x[3]===detailKey);showFundingOptions(housingQuote(h).total,()=>openDetail(detailKey),{housing:true});}
