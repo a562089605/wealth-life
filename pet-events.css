@@ -38,3 +38,5 @@
  white-space:nowrap;
 }
 .pet-map-approved-exact[data-card="cat-accident"] {background:transparent !important}
+
+.pet-map-approved-exact[data-card="cat-accident"] .pet-map-painted-copay{color:#173521}

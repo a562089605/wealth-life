@@ -87,11 +87,11 @@
   // Preserve reviewed face geometry when only the quoted copay differs.
   const covered=medical&&q.gross>q.cost;
   const originalMedical=art?.kind==='unwell';
-  const illustratedCopay=originalMedical?medicalCopays[art.species]:art?.id==='cat-accident'?[38.4,68.8,5.1]:null;
+  const illustratedCopay=originalMedical?medicalCopays[art.species]:art?.id==='cat-accident'?[35.1,70.3,5.7]:null;
   const matchingFace=paint&&q.title===art.title&&q.button===art.button&&
    ['hours','energy','happiness','stress'].every(field=>(q[field]??0)===(art[field]??0))&&
    (art.kind!=='social'||q.contact&&(q.contact.relation??10)===10);
-  const replaceCopay=matchingFace&&(originalMedical||covered)&&illustratedCopay;
+  const replaceCopay=matchingFace&&illustratedCopay;
   const fullFace=matchingFace&&(replaceCopay||!covered&&(q.cost??0)===(art.cost??0));
   if(art)card.dataset.card=art.id;
   if(paint){
@@ -100,9 +100,7 @@
    if(fullFace){
     card.classList.add('pet-map-approved-exact');
     if(originalMedical)picture.src='assets/pets/approved-medical/'+art.id+'.webp';
-    else if(art.id==='cat-accident')picture.src='assets/pets/silver-events/accident'+(replaceCopay?'-insured':'')+'-cutout.webp';
-    else if(art.id==='cat-social')
-     picture.src='assets/pets/silver-events/'+art.kind+'-cutout.webp';
+    else picture.src='assets/pets/confirmed-map/'+art.id+'.webp';
     card.append(picture);
     if(replaceCopay){
      const copay=el('span',priceText(q.cost),'pet-map-painted-copay');
@@ -144,7 +142,7 @@
   const status=el('p','','pet-message');status.setAttribute('role','status');
   const pay=el('button',q.button,'pet-solid-button pet-map-pay');pay.type='button';card.append(pay);
   if(fullFace){
-   for(const [index,property] of ['left','top','width','height'].entries())pay.style[property]=(originalMedical?art.buttonBox:paint.button)[index]+'%';
+   for(const [index,property] of ['left','top','width','height'].entries())pay.style[property]=(originalMedical?art.buttonBox:art.id==='cat-accident'?[5,87.5,90,9]:[12,88,76,10])[index]+'%';
   }
   function refresh(){const now=record()?.quote;pay.disabled=!valid()||!now||state.cash<now.cost||!r.forced&&currentCareerTime().free<now.hours;}
   pay.onclick=()=>{if(!valid()||pay.disabled)return;pay.disabled=true;const free=currentCareerTime().free;
