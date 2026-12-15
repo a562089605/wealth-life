@@ -6,7 +6,7 @@ const TOWN_MARKET_DEALS={
  'river-stock':{name:'河畔运输公司',type:'股票',unit:'股',price:10,limit:50},
  'river-fund':{name:'河畔综合基金',type:'基金',unit:'份',price:20,limit:25},
  'river-home':{name:'河畔一居室',type:'出租房',price:30000,down:6000,rent:450,net:180,bids:[27000,29000,34000,37000]},
- 'corner-shop':{name:'街角花店铺面',type:'商铺',price:45000,down:9000,rent:680,net:260,bids:[41000,44000,51000,55000]},
+ 'corner-shop':{name:'街角花店铺面',type:'商铺',price:45000,rent:680,net:260,bids:[41000,44000,51000,55000]},
  'flower-equity':{name:'街角花店',type:'花店份额',price:2000,share:10,maximum:120,bids:[1500,1800,2300,2600]},
  'town-water':{name:'小镇水务公司',type:'股票',unit:'股',price:12,limit:20,marketExposure:.65},
  'bluestone-bookshop':{name:'青石书店',type:'书店份额',price:1500,share:10,maximum:90,bids:[1100,1350,1650,1900],incomeDelay:1},
@@ -296,11 +296,12 @@ function openTownMarketTrade(move,dealId,quote=null){
   }
   finish();
  }
- const floating=['town-dividend','library-bond','valley-stock','steady-fund','river-stock','river-fund','flower-equity','town-water','bluestone-bookshop'].includes(dealId);
+ const cornerShopBuy=!selling&&dealId==='corner-shop';
+ const floating=cornerShopBuy||['town-dividend','library-bond','valley-stock','steady-fund','river-stock','river-fund','flower-equity','town-water','bluestone-bookshop'].includes(dealId);
  showEvent('地图专用',title,selling&&deal.unit&&!floating?'有买家想按当前报价收购你持有的'+deal.name+'。':'',[],[[accept,()=>settle(true),true],[decline,()=>settle(false),false]]);
  const data=$('eventData');
  const valleyBuyer=selling&&dealId==='valley-stock';
- const reviewed=REVIEWED_MARKET_LAYOUT[dealId];
+ const reviewed=cornerShopBuy?{buttons:[[3.5,87,46,10],[50.4,87,46,10]]}:REVIEWED_MARKET_LAYOUT[dealId];
  const action=$('actions');
  const buttons=[...action.querySelectorAll('button')];
  const acceptButton=buttons[0];
@@ -330,7 +331,15 @@ function openTownMarketTrade(move,dealId,quote=null){
    fields.forEach(field=>field.remove());
    fields=[];
    const layout=reviewed[selling?'buyer':'buy'];
-   if(layout){
+   if(cornerShopBuy){
+    const details=[['一次性支付',amount()],['每月租金',deal.rent],['每月净租金',deal.net]];
+    fields=details.map(([label,amount],index)=>{
+     const value=priceText(amount);
+     const field=reviewedValue(frame,value,[49,62.6+index*7.2,47,7.2]);
+     field.setAttribute('aria-label',label+' '+value);
+     return field;
+    });
+   }else if(layout){
     const [left,top,width,height]=layout;
     const values=selling?(deal.term?[priceText(quote.price)]:[priceText(holding.unitCost),priceText(quote.price)]):[priceText(cashPrice)];
     if(deal.unit)values.push(quantityControl());
@@ -399,7 +408,7 @@ function openTownMarketTrade(move,dealId,quote=null){
   return control;
  }
  update();
- if(!selling&&TOWN_BIG_CARD_LAYOUTS[dealId])applyTownBigCard(dealId,deal.name,list);
+ if(!reviewed&&!selling&&TOWN_BIG_CARD_LAYOUTS[dealId])applyTownBigCard(dealId,deal.name,list);
  if(!reviewed&&selling&&!deal.unit){
   const reminder=document.createElement('p');
   reminder.textContent=deal.share?'卖出后，不再领取这家花店的分成。':'确认卖出后，本'+(deal.type==='商铺'?'商铺':'房屋')+'不再产生被动收入。';
