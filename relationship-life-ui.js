@@ -95,80 +95,6 @@
  }
  function close(){active?.remove();active=null;document.body.classList.remove('relationship-card-open');}
  const canOpen=()=>!!state&&!state.requiredIncident&&!state.gameOver?.final&&!unfinishedTreatment()&&!healthTreatmentKind(state.health)&&!isRecoveryMonth(state);
- const repairCost=250,repairMonths=12;
- function repairQuote(){
-  const premiums=Object.values(state.insurance||{}).reduce((sum,policy)=>sum+(policy.active?policy.monthly||0:0),0);
-  const basics=roundCash(livingBaseAmount()+(state.housingCost||0)+petMonthly()+premiums+(state.carRunningCost||0));
-  const emergency=state.cash<basics;
-  const available=roundCash(Math.max(0,state.emergencyFund||0));
-  const used=emergency?Math.min(available,repairCost):0;
-  const cash=emergency?0:Math.min(repairCost,Math.max(0,state.cash));
-  const principal=roundCash(repairCost-used-cash);
-  const apr=currentBankAPR();
-  const installment=paymentFor(principal,apr,repairMonths);
-  let balance=principal,total=0;
-  for(let month=1;month<=repairMonths&&balance>0;month++){
-   const interest=roundCash(balance*apr/12);
-   const due=month===repairMonths?roundCash(balance+interest):roundCash(Math.min(installment,balance+interest));
-   balance=roundCash(balance-(due-interest));
-   total=roundCash(total+due);
-  }
-  return {basics,emergency,available,used,cash,principal,apr,installment,total,interest:roundCash(total-principal)};
- }
- function payRepair(q,id){
-  state.cash=roundCash(state.cash-q.cash);
-  state.emergencyFund=roundCash(q.available-q.used);
-  if(q.principal){
-   let number=state.nextLoanId||0;
-   while(state.loans.some(loan=>loan.id==='bank-'+(number+1)))number++;
-   state.nextLoanId=number+1;
-   state.loans.push({id:'bank-'+(number+1),type:'银行贷款',originMonth:state.month,principal:q.principal,balance:q.principal,apr:q.apr,monthsLeft:repairMonths,payment:q.installment,latePolicy:'fee5cap35',lateFeeCap:roundCash(35*(state.cpiIndex||100)/100)});
-  }
-  (state.financeLedger??=[]).push({kind:'relationshipExpense',source:'relationshipLife',eventId:id,month:state.month,instant:true,amount:q.cash,emergencyFund:q.used,financed:q.principal});
-  return {cost:repairCost,cash:q.cash,emergencyFund:q.used,principal:q.principal,interest:q.interest,total:q.total};
- }
- function showRepair(wrap,valid,id){
-  if(!valid()||window.townHousingBlocked?.())return;
-  const q=repairQuote(),shownCash=state.cash;
-  const panel=el('div',null,'relationship-aircon-payment');
-  const art=el('div',null,'aircon-payment-art');
-  art.setAttribute('aria-hidden','true');
-  const pair=(label,value,cls)=>{const row=el('div',null,cls);row.append(el('span',label),el('strong',priceText(value)));return row;};
-  const back=el('button','返回事件','aircon-payment-back');
-  back.onclick=()=>{if(valid())open();};
-  const confirm=el('button',q.principal?'确认借款并支付':q.emergency?'确认使用应急金':'确认支付','aircon-payment-confirm');
-  const action=el('div',null,'aircon-payment-loan');
-  const msg=el('p',null,'aircon-payment-error');msg.setAttribute('role','status');
-  const context=el('div',null,'aircon-payment-cash');
-  context.append(pair('当前现金',shownCash),pair('每月基本开支',q.basics));
-  panel.append(art,el('h2','空调维修付款'),pair('维修费',repairCost,'aircon-payment-price'),context);
-  if(q.emergency){
-   const fund=el('div',null,'aircon-payment-fund aircon-payment-grid');
-   fund.append(pair('应急金可用',q.available),pair('本次使用',q.used));
-   panel.append(el('p','现金低于每月基本开支，留作日常开销。'),fund);
-  }
-  if(q.principal){
-   const heading=el('div',null,'aircon-payment-loan-title');
-   heading.append(el('strong','借款明细'),el('span',repairMonths+' 期 · 固定年利率 '+(q.apr*100).toFixed(2)+'%'));
-   const details=el('div',null,'aircon-payment-grid');
-   details.append(pair('借款本金',q.principal),pair('利息',q.interest),pair('应还总额',q.total));
-   action.append(heading,details);
-  }
-  confirm.onclick=()=>{
-   if(!valid()||window.townHousingBlocked?.())return;
-   const fresh=repairQuote();
-   if(state.cash!==shownCash||JSON.stringify(fresh)!==JSON.stringify(q)){showRepair(wrap,valid,id);return;}
-   confirm.disabled=true;
-   const result=C.confirmFollowup(state,id,{save,payAirconRepair:()=>payRepair(q,id)},1);
-   if(!result.ok){msg.textContent='本次未保存，请重试。';confirm.disabled=false;return;}
-   close();render();finish();
-  };
-  action.append(confirm);
-  panel.append(action,back,msg);
-  wrap.replaceChildren(panel);
-  active.scrollTop=0;
-  confirm.focus({preventScroll:true});
- }
  function open(){const r=current();if(!waiting()||!canOpen())return false;
   if(window.townHousingBlocked?.())return true;
   close();clearModals();window.PetPages?.close();window.RelationshipPages?.close();const owner=state,chosen=slot,id=r.id,phase=r.status,def=C.cards[r.kind];if(!def)return false;
@@ -184,14 +110,19 @@
    return option.label===approved.label&&managerEffects.every(key=>
     (key==='cash'&&def.payMode)||(option[key]||0)===(approved[key]||0));
   });
-  const illustratedBoxes=coworkerBoxes||petfriendBoxes||regularBoxes||(useManagerArt&&managerBoxes);
+  const mealOption=options[0];
+  const useConfirmedMeal=f?.key==='moving-meal'&&options.length===1&&
+   mealOption.label==='那我就不客气啦！'&&mealOption.energy===4&&mealOption.intimacy===2&&
+   mealOption.happiness===3&&mealOption.stress===-2&&!mealOption.hours&&!mealOption.cash;
+  const illustratedBoxes=(useConfirmedMeal&&[[2.4,61,95.2,35.5]])||
+   coworkerBoxes||petfriendBoxes||regularBoxes||(useManagerArt&&managerBoxes);
   const mentorScene=r.schoolMentor&&mentorStories[redrawKey];
   const teacherStory=mentorScene||(f?.key==='teacher-manager-offer'
    ? '当月按原岗位结算，下月到新店担任店长。小费和奖金按店长原规则计算。'
    : !f&&teacherStories[r.kind]);
   const redraw=!illustratedBoxes&&((!f&&r.story)||redraws[redrawKey]);
   const cardArtFolder='assets/relationships/cards/';
-  const art=useManagerArt?cardArtFolder+r.kind+'-archived.webp':illustratedBoxes?cardArtFolder+r.kind+(regularBoxes?'-confirmed.webp':petfriendBoxes?'-style-a.webp':'-style-c.webp'):f?f.art:def.introduction?def.art:r.art;
+  const art=useConfirmedMeal?cardArtFolder+'coworker-moving-meal-confirmed.webp':useManagerArt?cardArtFolder+r.kind+'-archived.webp':illustratedBoxes?cardArtFolder+r.kind+(regularBoxes?'-confirmed.webp':petfriendBoxes?'-style-a.webp':'-style-c.webp'):f?f.art:def.introduction?def.art:r.art;
   const outcomeArt={
    [cardArtFolder+'success-20261113.webp']:{file:'success-20261113-art.webp',bottom:56.5},
    [cardArtFolder+'failure-20261113.webp']:{file:'failure-20261113-art.webp',bottom:54.5}
@@ -239,6 +170,7 @@
   }
   if(!['房东','同事','经理','宠友','同学','熟客','教师'].includes(def.role))wrap.append(el('p',(r.role||def.role)+'：'+r.personName,'relationship-life-person'));
   if(def.role==='同学')wrap.classList.add('relationship-classmate-card');
+  if(f?.key==='classmate')wrap.classList.add('relationship-new-classmate-card');
   wrap.append(canvas);
   if(!f&&options[0]?.studyMonths&&EducationPlans.current(state.study))wrap.append(el('p','接受帮助前，需先付清剩余学费 '+EducationPlans.balance(state.study).toLocaleString('en-US',{style:'currency',currency:'USD'})+'；结清与帮助效果一并保存。','relationship-life-person'));
   const msg=el('p',null,'relationship-life-message');msg.setAttribute('role','status');
@@ -254,11 +186,6 @@
    const next=el('button','继续','relationship-redraw-option');next.type='button';next.onclick=()=>{close();finish();};
    panel.append(el('h2',title),el('p',result.receipt.resultText,'relationship-redraw-story'),next);resultCard.append(panel);document.body.append(resultCard);document.body.classList.add('relationship-card-open');next.focus();
   }else finish();};canvas.append(b);});
-  if(r.kind==='landlord-aircon'&&f?.key==='failure'){
-   const repair=el('button','自费维修','aircon-payment-entry');
-   repair.onclick=()=>showRepair(wrap,valid,id);
-   wrap.append(repair);
-  }
   wrap.append(msg);node.append(wrap);
   node.onkeydown=e=>{if(e.key==='Tab'){const buttons=[...wrap.querySelectorAll('button:not(:disabled)')];const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}};wrap.querySelector('button')?.focus({preventScroll:true});return true;
  }
