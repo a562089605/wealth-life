@@ -134,3 +134,95 @@ body #game > .event.event-active:has([data-cd-face]) {
  color:#39441f !important;
  box-shadow:none;
 }
+
+body #game > .event.event-active:has([data-cd-face]) {
+ display:flex;
+ flex-direction:column;
+ border-radius:17px !important;
+ background:url("assets/finance/cd-sprig.webp") 5px 6px/62px auto no-repeat,
+  #fff1d4 url("assets/finance/paper.webp") center/cover !important;
+}
+#game > .event:has([data-cd-face]) #eventTitle {
+ order:-2;
+ color:#363819;
+ padding:4px 16px 0;
+ margin:7px 0 4px;
+ font:700 clamp(23px,7vw,34px)/1.12 "Noto Serif CJK SC","Songti SC",serif !important;
+}
+#game > .event:has([data-cd-face]) #eventMonth {
+ order:-1;
+ display:block;
+ text-align:center;
+ margin:0 auto 7px;
+ color:#514520;
+ font:700 14px/1.2 "Noto Serif CJK SC","Songti SC",serif;
+}
+#game > .event:has([data-cd-face]) #eventMonth::before,
+#game > .event:has([data-cd-face]) #eventMonth::after {
+ content:"";
+ display:inline-block;
+ width:16px;
+ margin:0 7px 4px;
+ border-top:1px solid #a08847;
+}
+#game > .event:has([data-cd-face]) #eventClose {
+ background:none !important;
+ box-shadow:none;
+ border:0 !important;
+}
+[data-cd-face] .investment-receipt-art {
+ aspect-ratio:auto;
+ height:auto;
+ margin-bottom:6px;
+}
+[data-cd-face] .investment-receipt-name,
+[data-cd-face] dt,
+.cd-description {
+ font-family:"Noto Serif CJK SC","Songti SC",serif;
+}
+[data-cd-face] .investment-receipt-content,
+[data-cd-face] dd {overflow-wrap:anywhere}
+[data-cd-face="success"] dl {
+ border:1px solid #c4a36a;
+ border-radius:7px;
+}
+[data-cd-face="success"] dl > div:nth-child(-n+2) {border-top:0}
+[data-cd-face="success"] dd {font-size:clamp(15px,4.8vw,22px)}
+.cd-description {margin:8px 0 11px;text-align:start}
+[data-cd-face="maturity"] dl,
+[data-cd-face="withdrawal"] dl {
+ padding:0 7px 7px;
+ border:1px solid #9f984f;
+ border-radius:12px;
+}
+[data-cd-face="maturity"] dl > div:first-child,
+[data-cd-face="withdrawal"] dl > div:first-child {border-top:0}
+[data-cd-face="maturity"] dl > div:last-child,
+[data-cd-face="withdrawal"] dl > div:last-child {
+ border:1px solid #a5a058;
+ border-radius:8px;
+ padding-inline:7px;
+ background:#eaebbb;
+ font-weight:700;
+}
+#game > .event:has([data-cd-face="maturity"],[data-cd-face="holdings"]) #actions {
+ grid-template-columns:minmax(0,1fr);
+}
+#game > .event:has([data-cd-face="maturity"],[data-cd-face="holdings"]) #actions > button:last-child {
+ background:#536328 !important;
+ color:#fff4d6 !important;
+}
+[data-cd-face="holdings"] .cd-ledger-summary {margin-top:6px;background:#eaebbb}
+[data-cd-face="holdings"] .cd-ledger-row {
+ background:#fff1d4;
+ border:1px solid #9f984f;
+ border-radius:11px;
+}
+[data-cd-face="holdings"] .cd-ledger-row-link {text-align:end}
+[data-cd-face="holdings"] .cd-ledger-row-meta {flex-wrap:wrap}
+[data-cd-face="holdings"] .cd-ledger-empty {
+ margin:0;
+ padding:12px 6px;
+ border:1px solid #9f984f;
+ border-radius:11px;
+}

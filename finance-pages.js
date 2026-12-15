@@ -591,7 +591,8 @@
     values.map(([label,value],i)=>'<div class="emergency-live-value emergency-live-'+i+'" aria-label="'+label+'">'+batchEscape(value)+'</div>').join('')+
     '<p class="emergency-housing-note">'+(housingPending?'住房待选，参考金额暂未计入住房费。':'')+'</p>',
     [[53,1245,454,110],[522,1245,458,110],[256,1373,512,125]]);
-   assetFooter($('actions'),$('actions').lastElementChild,'应急金',emergency);
+   const footer=assetFooter($('actions'),$('actions').lastElementChild,'应急金',emergency);
+   for(const button of footer.children)button.setAttribute('aria-label',button.textContent);
   }
 
   function emergencyTransfer(deposit){

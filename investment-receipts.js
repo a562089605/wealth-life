@@ -5,18 +5,20 @@
  };
  const quantity = (shares,unit) => shares.toLocaleString('en-US',{maximumFractionDigits:6})+' '+unit;
 
- function show({kind,title,name,label,value,rows,actions,back}){
+ function show({kind,title,name,label,value,rows,actions,back,face,description,date}){
   showEvent(kind,title,'',[],actions);
   if($('eventTitle').textContent!==title)return;
   window.modalReturn=back;
   const data=$('eventData');
-  const cdFace=kind==='CD'&&title==='CD 存入成功'?'success':
-   kind==='CD'&&title==='定期存款详情'?'details':'';
+  const cdFace=face|| (kind==='CD'&&title==='CD 存入成功'?'success':
+   kind==='CD'&&title==='定期存款详情'?'details':'');
   const scene=cdFace?'cd-'+cdFace+'-scene.webp':art[kind];
+  if(date)$('eventMonth').textContent=date;
   data.innerHTML=`<section class="investment-receipt-content"${cdFace?` data-cd-face="${cdFace}"`:''}>
    <img class="investment-receipt-art" src="assets/finance/${scene}" alt="">
-   <p class="investment-receipt-name">${batchEscape(name)}</p>
-   <p class="investment-receipt-total">${batchEscape(label)} <strong>${batchEscape(value)}</strong></p>
+   ${description?`<p class="cd-description">${batchEscape(description)}</p>`:''}
+   ${name?`<p class="investment-receipt-name">${batchEscape(name)}</p>`:''}
+   ${label?`<p class="investment-receipt-total">${batchEscape(label)} <strong>${batchEscape(value)}</strong></p>`:''}
    <dl>${rows.map(([key,amount])=>`<div><dt>${batchEscape(key)}</dt><dd>${batchEscape(amount)}</dd></div>`).join('')}</dl>
   </section>`;
   data.style.display='block';

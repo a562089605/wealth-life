@@ -2607,7 +2607,7 @@
 .emergency-live-4 { top:59.1%; }
 .emergency-live-5 { top:65.6%; left:54%; font-size:3.25cqw; }
 .emergency-housing-note { top:76%; left:4%; justify-content:flex-start; font-size:3.2cqw; font-weight:500; }
-#game > .event.finance-approved-emergency-overview #actions button:nth-child(2):not(:disabled) {
+#game > .event.finance-approved-emergency-overview #actions > button:nth-child(2):not(:disabled) {
  background:#e7ba55 !important;
  color:#263918;
  font:700 5cqw/1 WealthHand,serif;
@@ -3864,4 +3864,24 @@
 #game > .event:has(.cd-confirm-total) #actions > button:first-child:not(:disabled) {
  color:#fff5d6 !important;
  background:#70743b !important;
+}
+
+#game .finance-approved-emergency-overview .asset-ledger-footer {
+ inset:88.54% 1.76% 1.63%;
+ padding:0 5.5%;
+ gap:1.2%;
+ background:url("assets/finance/emergency-footer-approved.webp") center/100% 100% no-repeat;
+ border-radius:0;
+}
+#game .finance-approved-emergency-overview .asset-ledger-footer > button {
+ min-height:0;
+ background:none !important;
+ color:transparent !important;
+ border:0 !important;
+ box-shadow:none !important;
+ border-radius:999px;
+}
+#game .finance-approved-emergency-overview .asset-ledger-footer > button:focus-visible {
+ outline:2px solid #584319;
+ outline-offset:-3px;
 }

@@ -82,9 +82,10 @@ function openCDHoldings(back){
  if($('eventTitle').textContent!==title)return;
  window.modalReturn=back;
  const ledger=document.createElement('section');
- ledger.className='cd-ledger';
+ ledger.className='cd-ledger investment-receipt-content';
+ ledger.dataset.cdFace='holdings';
  const principal=holdings.reduce((sum,asset)=>sum+asset.cost,0);
- ledger.innerHTML='<div class="cd-ledger-summary"><span>持有 '+holdings.length+' 笔</span><strong>总本金 '+priceText(principal)+'</strong></div><h3 class="asset-ledger-holdings-title"><span>当前持仓</span></h3>';
+ ledger.innerHTML='<img class="investment-receipt-art" src="assets/finance/cd-holdings-scene.webp" alt=""><div class="cd-ledger-summary"><span>持有 '+holdings.length+' 笔</span><strong>总本金 '+priceText(principal)+'</strong></div><h3 class="asset-ledger-holdings-title"><span>当前持仓</span></h3>';
  if(!holdings.length)ledger.insertAdjacentHTML('beforeend','<p class="cd-ledger-empty">暂无定期存款</p>');
  holdings.forEach((asset,index)=>{
   const button=document.createElement('button');
@@ -97,7 +98,8 @@ function openCDHoldings(back){
   button.onclick=()=>previewCDWithdrawal(asset,reopen);
   ledger.append(button);
  });
- FinancePages.mountAssetLedger(ledger,title);
+ $('eventData').replaceChildren(ledger);
+ $('eventData').style.display='block';
 }
 function previewCD(months,back){
  const rate=cdRate(months);
@@ -115,8 +117,8 @@ function previewCD(months,back){
    if(!spendConfirmed('cdPurchase',CD_PRINCIPAL,{choice:title}))return previewCD(months,back);
    state.assets.push({id:assetId(),name:title,kind:'cd',cost:CD_PRINCIPAL,cf:0,rate,maturesAt,interestAccrued:0});
    const deposit=state.assets.at(-1);
-   const details=()=>InvestmentReceipts.show({kind:'CD',title:'定期存款详情',name:deposit.name,
-    label:'存款本金',value:priceText(deposit.cost),
+   const details=()=>InvestmentReceipts.show({kind:'CD',title:'定期存款详情',name:months+' 个月定期存款',
+    label:'存入本金',value:priceText(deposit.cost),
     rows:[['固定年利率',(deposit.rate*100).toFixed(2)+'%'],
      ['已累积利息',priceText(deposit.interestAccrued)],['到期时间',cdMaturityLabel(deposit.maturesAt)]],
     actions:[['管理定期存款',back,true],['返回',receipt,false]],back:receipt});
@@ -143,10 +145,11 @@ function cdWithdrawalQuote(asset){
 function previewCDWithdrawal(asset,back=finish){
  const title='提前支取定期存款';
  const quote=cdWithdrawalQuote(asset);
- showEvent('出售预览',title,'支取后这笔存款结束。本金全额回到现金，罚息只从已累积利息中扣除。',[
+ InvestmentReceipts.show({kind:'CD',title,face:'withdrawal',back,
+  description:'支取后这笔存款结束。本金全额退回，罚息只从已累积利息中扣除。',rows:[
   ['到期时间',cdMaturityLabel(asset.maturesAt)],['存款本金',priceText(asset.cost)],
   ['已累积利息',priceText(quote.accrued)],['扣除利息',priceText(quote.penalty)],['实际到账',priceText(quote.payout)]
- ],[
+ ],actions:[
   ['确认提前支取',()=>{
    const index=state.assets.indexOf(asset);
    if(index<0)return back();
@@ -165,8 +168,7 @@ function previewCDWithdrawal(asset,back=finish){
    });
   },true],
   ['取消',back,false]
- ]);
- if($('eventTitle').textContent===title)window.modalReturn=back;
+ ]});
 }
 function commitCD(previous,back,retry){
  try{if(save()===false)throw Error('save failed')}catch(error){
@@ -241,3 +243,22 @@ window.v26Choices=function(key,api){const content=careerLearningChoices(key,api)
 const educationPreviewBeforeRaise=openEducation;
 openEducation=function(){educationPreviewBeforeRaise();const target=state.study?.target||EDU[state.education]?.next;if(!target)return;const rate=educationRaiseRate(target),note=document.createElement('p');note.className='wl-note';note.textContent='完成'+EDU[target].name+'后，当前税前薪资提高 '+Math.round(rate*100)+'%，从毕业后的下个月起结算。报名或贷款不会立刻加薪；未就业时没有工资可增加。';$('eventData').append(note);$('eventData').style.display='block'};
 
+
+function showCDMaturityNotices(settlement,after){
+ const notices=settlement.cdMaturities||[];
+ function next(index){
+  const notice=notices[index];
+  if(!notice)return after();
+  const dismiss=()=>{
+   clearModals();
+   next(index+1);
+  };
+  InvestmentReceipts.show({kind:'CD',title:'定期存款到期到账',face:'maturity',
+   date:cdMaturityLabel(notice.month+1),
+   description:'这笔定期存款已到期，本金和利息已自动转入现金。',
+   rows:[['返还本金',priceText(notice.principal)],['到期利息',priceText(notice.interest)],
+    ['到账总额',priceText(notice.payout)]],
+   actions:[['知道了',dismiss,true]],back:dismiss});
+ }
+ next(0);
+}
