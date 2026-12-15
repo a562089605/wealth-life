@@ -298,3 +298,29 @@
  color:#913f2b;
  font-size:3.45cqw;
 }
+
+/* The form illustration owns the quote rows and separators. */
+[data-bank-approved="form"] .wl-bank-results b {
+ justify-items:end;
+ padding-inline:0 2.4cqw;
+ border:0;
+ border-radius:0;
+ background:none;
+ color:#45471b;
+ font:700 4.05cqw/1.1 Georgia,"Noto Serif CJK SC",serif;
+ font-variant-numeric:lining-nums tabular-nums;
+ white-space:nowrap;
+ pointer-events:none;
+ isolation:isolate;
+}
+/* Draw the restored quote block as one piece of artwork. */
+[data-bank-approved="form"] .wl-bank-results::before {
+ content:"";
+ position:absolute;
+ inset:60.35% 0 20.75%;
+ background:url("./assets/bank-loans/form-quote-paper.png") center 74.7% / 100% auto no-repeat;
+ pointer-events:none;
+}
+[data-bank-approved="form"] .wl-bank-results b {
+ z-index:1;
+}
