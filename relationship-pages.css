@@ -1642,3 +1642,12 @@
 .relationship-life-canvas:not(.relationship-redraw) > img:first-child[src$="/coworker-moving-meal-confirmed.webp"] {
  border-radius:0;
 }
+
+.school-coworker-card .relationship-redraw-story{white-space:pre-line}
+.school-coworker-card .relationship-redraw-option{background:#ffe5a0}
+.school-coworker-card .relationship-redraw-option+.relationship-redraw-option{background:#d8f1df;border-color:#79aa85}
+.school-coworker-card [data-choice] .relationship-redraw-label::before{
+ content:attr(data-choice);display:inline-grid;place-items:center;min-width:1.5em;min-height:1.5em;
+ margin-right:.4em;border-radius:50%;background:#9b470e;color:white
+}
+.school-coworker-card [data-choice="B"] .relationship-redraw-label::before{background:#216a9a}

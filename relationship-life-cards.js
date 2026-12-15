@@ -6,6 +6,12 @@
  const spec={...cards['manager-experience'],art:'assets/relationships/manager-experience-20261110.webp',monthlyLimit:1}; // v1 frozen-record compatibility
  const role=p=>root.RelationshipHomeRules?root.RelationshipHomeRules.role(p):p.relationshipRole==='manager'?'经理':p.relationshipRole==='landlord'?'房东':p.origin==='pet-social'?'宠友':p.status;
  function data(s){const d=s.relationshipLife??={version:2,hours:{},receipts:[],used:[],courses:{}};d.hours??={};d.receipts??=[];d.used??=[];d.courses??={};return d;}
+ const schoolColleague=(s,p)=>root.SchoolCareer?.working(s)&&
+  ['小学教师','资深小学教师'].includes(s.job)&&!!root.SchoolCareer.role(p.sourceJob||p.job)&&p.origin==='work';
+ function commuteSaving(s){
+  const saving=s.relationshipLife?.schoolCarpool;
+  return saving&&s.month>=saving.startMonth?saving.amount:0;
+ }
  const project=s=>s.study&&(s.study.id||s.study.receipt?.id);
  const coffeeRole=s=>['咖啡师 Barista','咖啡师','Barista','值班主管 Shift Lead','值班主管','Shift Lead','店长','店长 Store Manager','Store Manager','在店管理合伙人','管理合伙人','Managing Partner'].includes(s.job);
  const bossLabel=s=>/店长|Store Manager|合伙人|Partner/i.test(s.job||'')?'老板':'经理';
@@ -74,6 +80,8 @@
  }
  function eligible(s,p,c,opts={}){
   if(!p||!c||role(p)!==c.role||!Number.isFinite(p.relation)||p.relation<c.minIntimacy||used(s,p.id,c.id))return false;
+  if(c.schoolCoworker&&(!schoolColleague(s,p)||(c.id==='school-coworker-carpool'&&
+    (s.relationshipLife?.schoolCarpool||s.relationshipLife?.used?.some(r=>r.kind===c.id)))))return false;
   if(c.id==='regular-oat-taste'&&!workingInCoffee(s))return false;
   if(c.id==='manager-extra-shifts'&&showedCut(s))return false;
   if(c.regular&&(c.regularMeet||p.id!==regularId(c.regular)))return false;
@@ -159,6 +167,8 @@
     return {ok:true};
    },opts.save)||{ok:false,reason:'save'};
   }
+  if(def?.schoolCoworker&&!schoolColleague(s,p))return {ok:false,reason:'job'};
+  if(q.commuteSaving&&s.relationshipLife?.schoolCarpool)return {ok:false,reason:'stale'};
   if(def?.strictResources&&opts.free<q.hours)return {ok:false,reason:'time'};
   if(s.energy+q.energy<0)return {ok:false,reason:'energy'};
   if(r.kind==='regular-oat-taste'&&!workingInCoffee(s))return {ok:false,reason:'job'};
@@ -175,6 +185,12 @@
     s.people.push(contact);
    }
    if(def?.introduction){if(!r.newIndustryContact||s.people.some(p=>p.id===r.newIndustryContact.id))throw Error('contact');s.people.push(copy(r.newIndustryContact));}apply(s,p,q);d.hours[s.month]=(d.hours[s.month]||0)+usedHours;
+   if(q.instruction){
+    const school=s.schoolCareer??={};
+    const before=root.SchoolCareer.xp(s,'instruction');
+    (school.skills??={}).instruction=Math.min(root.SchoolCareer.thresholds.at(-1),before+q.instruction);
+   }
+   if(q.commuteSaving)d.schoolCarpool={amount:q.commuteSaving,startMonth:s.month+1};
    if(q.studyMonths){if(root.EducationPlans?.current(s.study)&&!root.EducationPlans.settleHelp(s))throw Error('funds');if(!s.study||!Number.isFinite(s.study.total)||!Number.isFinite(s.study.progress)||s.study.total<=s.study.progress)throw Error('study');if(root.EducationPlans?.modern(s.study)){if(!root.EducationPlans?.help(s,q.studyMonths))throw Error('study');}else s.study.total=Math.max(s.study.progress,s.study.total-q.studyMonths);if(s.study.progress>=s.study.total){if(!opts.graduate)throw Error('missing graduation adapter');opts.graduate(s);}}
    if(q.cash)(s.financeLedger??=[]).push({id:r.id,kind:q.cash>0?'relationshipReward':'relationshipExpense',source:'relationshipLife',incomeKind:def?.payMode||def?.incomeKind||'relationship',wages:q.wages||0,tips:q.tips||0,instant:true,eventId:r.id,month:s.month,amount:Math.abs(q.cash),personId:p.id});
    r.choice=index;r.receipt={...copy(q),used:usedHours,time,appliedIntimacy:p.relation-prior};d.receipts.push({id:r.id,kind:r.kind,personId:p.id,month:s.month,choice:index,...r.receipt});
@@ -202,5 +218,5 @@
   if(r.kind==='landlord-aircon'&&r.followup.key==='failure'&&index!==0)return {ok:false,reason:'invalid'};
   return atomic(s,()=>{if(r.followup.key==='classmate'){if(!r.newClassmate||s.people.some(p=>p.id===r.newClassmate.id))throw Error('contact');s.people.push(copy(r.newClassmate));}else apply(s,p,r.followup.options[0]);r.followupReceipt={key:r.followup.key,month:s.month,newPersonId:r.newClassmate?.id};finishMove(s,m,r);return {ok:true};},opts.save)||{ok:false,reason:'save'};
  }
- const api={cards,spec,data,eligible,used,create,saveCard,mapCandidates,regularCandidates,drawRegular,showedExtraShifts,confirm,confirmFollowup,enroll,makeStudent,reserveLegacy,payQuote,coffeeRole,bossLabel};root.RelationshipLifeCards=api;if(typeof module!=='undefined')module.exports=api;
+ const api={cards,spec,data,commuteSaving,eligible,used,create,saveCard,mapCandidates,regularCandidates,drawRegular,showedExtraShifts,confirm,confirmFollowup,enroll,makeStudent,reserveLegacy,payQuote,coffeeRole,bossLabel};root.RelationshipLifeCards=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
