@@ -311,7 +311,11 @@ function drawTownOpportunity(move,deck){
  if(move.offers.pool==='map-market'&&TOWN_MARKET_DEALS[project.id].unit){
   const holding=townMarketHoldings().find(item=>item.deal===project.id&&item.quantity>0);
   if(holding)move.offers.buyerQuote={holdingId:holding.id,price:townSecurityPrice(project.id,move,'sell',holding)};
-  else move.offers.unitPrice=townSecurityPrice(project.id,move,'buy');
+  else {
+   const deal=TOWN_MARKET_DEALS[project.id];
+   move.offers.unitPrice=townSecurityPrice(project.id,move,'buy');
+   if(deal.legacyPrice)move.offers.referencePrice=deal.price;
+  }
  }
  if(save()===false){
   const pending=townOpportunityMove();

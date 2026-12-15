@@ -1,16 +1,16 @@
 const TOWN_MARKET_DEALS={
- 'valley-stock':{name:'山谷食品公司',type:'股票',unit:'股',price:6,limit:50},
- 'steady-fund':{name:'小镇稳健基金',type:'基金',unit:'份',price:25,limit:20,defaultQuantity:8},
+ 'valley-stock':{name:'山谷食品公司',type:'股票',unit:'股',price:30,legacyPrice:6,limit:50},
+ 'steady-fund':{name:'小镇稳健基金',type:'基金',unit:'份',price:75,legacyPrice:25,limit:20,defaultQuantity:8},
  'school-flat':{name:'学校旁小公寓',type:'出租房',price:22000,rent:360,net:160,bids:[20000,21500,24000,26000],lease:{term:12,vacancy:200}},
  'station-shop':{name:'车站便利店铺面',type:'商铺',price:55000,rent:850,net:330,bids:[49000,53000,59000,64000],lease:{initial:2,term:12,rent:800,net:280,subsidy:300,vacancy:520,renovation:{cost:600,net:360}}},
- 'river-stock':{name:'河畔运输公司',type:'股票',unit:'股',price:10,limit:50},
- 'river-fund':{name:'河畔综合基金',type:'基金',unit:'份',price:20,limit:25},
+ 'river-stock':{name:'河畔运输公司',type:'股票',unit:'股',price:50,legacyPrice:10,limit:50},
+ 'river-fund':{name:'河畔综合基金',type:'基金',unit:'份',price:80,legacyPrice:20,limit:25},
  'river-home':{name:'河畔一居室',type:'出租房',price:30000,rent:450,net:180,bids:[27000,29000,34000,37000]},
  'corner-shop':{name:'街角花店铺面',type:'商铺',price:45000,rent:680,net:260,bids:[41000,44000,51000,55000]},
  'flower-equity':{name:'街角花店',type:'花店份额',price:2000,share:10,maximum:120,bids:[1500,1800,2300,2600]},
- 'town-water':{name:'小镇水务公司',type:'股票',unit:'股',price:12,limit:20,marketExposure:.65},
+ 'town-water':{name:'小镇水务公司',type:'股票',unit:'股',price:60,legacyPrice:12,limit:20,marketExposure:.65},
  'bluestone-bookshop':{name:'青石书店',type:'书店份额',price:1500,share:10,maximum:90,bids:[1100,1350,1650,1900],incomeDelay:1},
- 'town-dividend':{name:'小镇红利基金',type:'基金',unit:'份',price:30,limit:15,marketExposure:.55,reinvestedMonthlyYield:.002},
+ 'town-dividend':{name:'小镇红利基金',type:'基金',unit:'份',price:90,legacyPrice:30,limit:15,marketExposure:.55,reinvestedMonthlyYield:.002},
  'library-bond':{name:'小镇图书馆建设债券',type:'债券',unit:'张',price:100,limit:10,coupon:.5,term:6}
 };
 const TOWN_MARKET_CARDS=Object.entries(TOWN_MARKET_DEALS).map(([id,deal])=>({id,cost:deal.unit?deal.price*deal.limit:deal.price}));
@@ -106,16 +106,18 @@ function townSecurityPrice(dealId,move,side,holding=null){
  }
  const exposure=deal.marketExposure??{'valley-stock':.95,'river-stock':1.2,'steady-fund':.35,'river-fund':.7}[dealId];
  const reinvestment=Math.pow(1+(deal.reinvestedMonthlyYield??0),Math.max(0,state.month));
- const base=deal.price*Math.pow(market,exposure)*inflation*reinvestment;
+ const referencePrice=side==='sell'?holding?.referencePrice??deal.legacyPrice??deal.price:deal.price;
+ const sameBasis=entry=>(entry.referencePrice??deal.legacyPrice??deal.price)===referencePrice;
+ const base=referencePrice*Math.pow(market,exposure)*inflation*reinvestment;
  // Individual share offers vary more than diversified fund quotes.
  const spread=stock?.08:.015;
  const local=(Math.floor(roll/17)%2001)/1000-1;
- const lastSale=townState().history.findLast(entry=>entry.offerId===dealId&&entry.outcome==='卖'&&entry.unitPrice>0);
+ const lastSale=townState().history.findLast(entry=>entry.offerId===dealId&&entry.outcome==='卖'&&entry.unitPrice>0&&sameBasis(entry));
  const saleSignal=lastSale?Math.max(-.03,Math.min(.03,(lastSale.unitPrice/base-1)*.15)):0;
  const sellerDiscount=side==='sell'?(stock?.02:.005):0;
  let price=Math.max(.01,roundCash(base*(1+local*spread+saleSignal-sellerDiscount)));
  if(side==='buy'){
-  const lastOffer=townState().history.findLast(entry=>entry.offerId===dealId&&(entry.outcome==='买'||entry.outcome==='不买'));
+  const lastOffer=townState().history.findLast(entry=>entry.offerId===dealId&&(entry.outcome==='买'||entry.outcome==='不买')&&sameBasis(entry));
   if(price===(lastOffer?.unitPrice??(lastOffer?deal.price:null)))price=roundCash(price+(local<0&&price>.01?-.01:.01));
  }
  return price;
@@ -288,7 +290,9 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
    selling&&move.marketQuote===quote&&!move.offers);
  if(!valid())return;
  const alreadyOwned=!selling&&!deal.unit&&townMarketHoldings().some(item=>item.deal===dealId);
- const cashPrice=selling?quote.price:(deal.term||dealId==='station-shop')?deal.price:(offer?.unitPrice??deal.price);
+ const referencePrice=selling?holding.referencePrice:offer?.referencePrice;
+ const cashPrice=selling?quote.price:(deal.term||dealId==='station-shop')?deal.price:
+  (offer?.unitPrice??referencePrice??deal.legacyPrice??deal.price);
  const limit=deal.unit?(selling?holding.quantity:deal.limit):1;
  let quantity=selectedQuantity??(deal.unit?Math.min(limit,selling?limit:Math.max(1,Math.floor(state.cash/cashPrice)),deal.defaultQuantity??(deal.unit==='股'?20:10)):1);
  const amount=()=>roundCash(cashPrice*quantity-(holding?.debt??0));
@@ -307,6 +311,7 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
     }else{
      if(!spendConfirmed('opportunity',amount(),{offer:dealId}))return false;
      townMarketHoldings().push({id:move.id,moveId:move.id,deal:dealId,unitCost:deal.unit?cashPrice:deal.price,quantity,debt:0,
+      ...(referencePrice?{referencePrice}:{}),
       ...(deal.term?{incomeStart:state.month+1,maturesAt:state.month+deal.term}:deal.incomeDelay?{incomeStart:state.month+deal.incomeDelay}:{}),
       ...(deal.lease?{leaseEnd:state.month+(deal.lease.initial||0)}:{})});
     }
@@ -316,7 +321,7 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
    move.resolved=true;
    move.completedMonth=state.month;
    townState().history.push({id:move.id,die:move.die,to:move.to,month:state.month,type:townMoveType(move),offerId:dealId,outcome:move.offers.resolved,
-    ...(deal.unit&&(!selling||acceptTrade)?{unitPrice:cashPrice}:{})});
+    ...(deal.unit&&(!selling||acceptTrade)?{unitPrice:cashPrice,...(referencePrice?{referencePrice}:{})}:{})});
    return {};
   },save);
   if(!result.ok){
