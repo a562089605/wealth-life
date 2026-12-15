@@ -171,6 +171,22 @@ function showLibraryBondReceipt(deal,quantity,paid,maturity){
 function showTownMarketSaleReceipt(dealId,deal,{quantity,unitPrice,proceeds,gain,remaining}){
  showEvent('地图专用','卖出成功','',[],[['继续',finish,true]]);
  const data=$('eventData');
+ if(dealId==='school-flat'){
+  const frame=reviewedFrame('reviewed/school-flat-sale-receipt.webp',deal.name+' · 卖出成功。房屋已移出持仓，不再产生被动收入。');
+  frame.classList.add('reviewed-floating-card','town-market-floating','school-flat-quote');
+  reviewedValue(frame,$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · '),[31,13.7,38,3.8]).classList.add('school-flat-quote-date');
+  const profitLabel=gain<0?'本次净亏':gain>0?'本次净赚':'本次盈亏';
+  reviewedValue(frame,profitLabel,[10.4,74.5,28,5.2]).classList.add('school-flat-quote-label');
+  const rows=[['实际到账',priceText(proceeds)],[profitLabel,priceText(Math.abs(gain))]];
+  for(const [index,[label,value]] of rows.entries()){
+   const field=reviewedValue(frame,value,[58,68.1+index*6.4,32.5,5.2]);
+   field.setAttribute('aria-label',label+' '+value);
+  }
+  placeReviewedAction(frame,$('actions').querySelector('button'),[15,88,70,9]);
+  data.replaceChildren(frame);
+  data.style.display='block';
+  return;
+ }
  const bookshop=dealId==='bluestone-bookshop';
  const equity=!!deal.share;
  const dividend=dealId==='town-dividend';
@@ -302,7 +318,7 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
    showTownMarketPurchaseReceipt(dealId,deal,quantity,cashPrice,amount());
    return;
   }
-  if(acceptTrade&&selling&&['library-bond','valley-stock','steady-fund','river-stock','river-fund','flower-equity','town-water','bluestone-bookshop','town-dividend','corner-shop','river-home'].includes(dealId)){
+  if(acceptTrade&&selling&&['library-bond','valley-stock','steady-fund','river-stock','river-fund','flower-equity','town-water','bluestone-bookshop','town-dividend','corner-shop','river-home','school-flat'].includes(dealId)){
    showTownMarketSaleReceipt(dealId,deal,{
     quantity,unitPrice:cashPrice,proceeds:amount(),gain:profit(),remaining:holding.quantity
    });
