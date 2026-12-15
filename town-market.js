@@ -307,8 +307,8 @@ function openTownMarketTrade(move,dealId,quote=null){
   finish();
  }
  const cornerShopCard=dealId==='corner-shop'&&(!selling||!holding.debt);
- const riverHomeBuy=dealId==='river-home'&&!selling;
- const propertyCard=cornerShopCard||riverHomeBuy;
+ const riverHome=dealId==='river-home';
+ const propertyCard=cornerShopCard||(riverHome&&(!selling||!holding.debt));
  const floating=propertyCard||['town-dividend','library-bond','valley-stock','steady-fund','river-stock','river-fund','flower-equity','town-water','bluestone-bookshop'].includes(dealId);
  showEvent('地图专用',title,selling&&deal.unit&&!floating?'有买家想按当前报价收购你持有的'+deal.name+'。':'',[],[[accept,()=>settle(true),true],[decline,()=>settle(false),false]]);
  const data=$('eventData');
@@ -320,7 +320,7 @@ function openTownMarketTrade(move,dealId,quote=null){
  let list,frame,fields=[];
  if(reviewed){
   const stage=selling?'buyer':'buy';
-  frame=reviewedFrame('reviewed/'+dealId+'-'+stage+'.webp',deal.name+' · '+title+(cornerShopCard&&selling?'。卖出后停止领取铺面租金。':''));
+  frame=reviewedFrame('reviewed/'+dealId+'-'+stage+'.webp',deal.name+' · '+title+(propertyCard&&selling?(riverHome?'。卖出后停止领取房屋租金。':'。卖出后停止领取铺面租金。'):''));
   if(floating)frame.classList.add('reviewed-floating-card','town-market-floating');
   const positions=(!selling&&reviewed.buyButtons)||reviewed.buttons;
   buttons.forEach((button,index)=>placeReviewedAction(frame,button,positions[index]));
@@ -354,7 +354,7 @@ function openTownMarketTrade(move,dealId,quote=null){
      ['每月净租金',priceText(deal.net)]
     ];
     fields=details.map(([label,value],index)=>{
-     const position=selling?[47,58.4+index*7,49,7]:[49,62.6+index*7.2,47,7.2];
+     const position=selling?[47,(riverHome?61:58.4)+index*(riverHome?6.65:7),49,7]:[49,62.6+index*7.2,47,7.2];
      const field=reviewedValue(frame,value,position);
      field.setAttribute('aria-label',label+' '+value);
      return field;
