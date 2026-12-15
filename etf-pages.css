@@ -504,3 +504,16 @@
 #eventData:has(.etf-reviewed-international-detail-art) .etf-reviewed-detail-values .sp500-price dd { top:29.65%; font-size:7cqw; }
 #eventData:has(.etf-reviewed-international-detail-art) .etf-reviewed-detail-values .sp500-change dd { top:33.45%; }
 #eventData:has(.etf-reviewed-international-detail-art) .sp500-chart { top:41%; height:20.2%; }
+
+#game > .card.event.finance-approved-tall:has(.etf-reviewed-receipt-art.etf-reviewed-international-art) #eventMonth {
+ top:20.5%;
+ font:700 4.6cqw/1.1 system-ui,sans-serif;
+}
+#eventData:has(.etf-reviewed-receipt-art.etf-reviewed-international-art) .etf-reviewed-receipt-values dd {
+ right:7.4%;
+ font:700 6cqw/1 system-ui,sans-serif;
+ font-variant-numeric:tabular-nums;
+}
+#eventData:has(.etf-reviewed-receipt-art.etf-reviewed-international-art) .etf-reviewed-receipt-values > div:nth-child(1) dd { top:56.8%; }
+#eventData:has(.etf-reviewed-receipt-art.etf-reviewed-international-art) .etf-reviewed-receipt-values > div:nth-child(2) dd { top:63.9%; }
+#eventData:has(.etf-reviewed-receipt-art.etf-reviewed-international-art) .etf-reviewed-receipt-values > div:nth-child(3) dd { top:71.1%; }
