@@ -12,6 +12,15 @@
   'manager-extra-shifts':'店里最近人手紧，经理问你能不能多上5天班，其中3天是周末、2天是平日。',
   'moving-meal':'搬完家后，同事请你一起吃顿饭，感谢你来帮忙。',
  };
+ const managerArtBoxes={
+  'manager-care':[[3,51.8,94,20.4],[3,73,94,23]],
+  'manager-experience':[[3,52,94,20],[3,73,94,24]],
+  'manager-tasting':[[3,59,94,22.6],[3,82.4,94,16.8]],
+  'manager-bonus':[[3,89,94,10]],
+  'manager-pickup':[[3,53,94,32],[3,87,94,9]],
+  'manager-extra-shifts':[[3,51,94,38],[3,90,94,8]]
+ };
+ const managerEffects=['hours','energy','intimacy','happiness','stress','cash'];
  const coworkerArtBoxes={
   'coworker-chat':[[2.2,55.2,95.6,34],[2.4,90.4,95.2,7.7]],
   'coworker-snack':[[2.2,64,95.6,33.5]],
@@ -169,21 +178,26 @@
   const coworkerBoxes=!f&&coworkerArtBoxes[r.kind];
   const petfriendBoxes=!f&&petfriendArtBoxes[r.kind];
   const regularBoxes=!f&&regularArtBoxes[r.kind];
-  const illustratedBoxes=coworkerBoxes||petfriendBoxes||regularBoxes;
+  const managerBoxes=!f&&managerArtBoxes[r.kind];
+  const useManagerArt=managerBoxes&&options.length===def.options.length&&options.every((option,i)=>{
+   const approved=def.options[i];
+   return option.label===approved.label&&managerEffects.every(key=>
+    (key==='cash'&&def.payMode)||(option[key]||0)===(approved[key]||0));
+  });
+  const illustratedBoxes=coworkerBoxes||petfriendBoxes||regularBoxes||(useManagerArt&&managerBoxes);
   const mentorScene=r.schoolMentor&&mentorStories[redrawKey];
   const teacherStory=mentorScene||(f?.key==='teacher-manager-offer'
    ? '当月按原岗位结算，下月到新店担任店长。小费和奖金按店长原规则计算。'
    : !f&&teacherStories[r.kind]);
   const redraw=!illustratedBoxes&&((!f&&r.story)||redraws[redrawKey]);
   const cardArtFolder='assets/relationships/cards/';
-  const art=illustratedBoxes?cardArtFolder+r.kind+(regularBoxes?'-confirmed.webp':petfriendBoxes?'-style-a.webp':'-style-c.webp'):f?f.art:def.introduction?def.art:r.art;
+  const art=useManagerArt?cardArtFolder+r.kind+'-archived.webp':illustratedBoxes?cardArtFolder+r.kind+(regularBoxes?'-confirmed.webp':petfriendBoxes?'-style-a.webp':'-style-c.webp'):f?f.art:def.introduction?def.art:r.art;
   const outcomeArt={
    [cardArtFolder+'success-20261113.webp']:{file:'success-20261113-art.webp',bottom:56.5},
    [cardArtFolder+'failure-20261113.webp']:{file:'failure-20261113-art.webp',bottom:54.5}
   }[art];
-  const visualBoxes={
-   [cardArtFolder+'manager-01-care.webp']:[[3,57,94,23],[3,81,94,18]],
-  }[art]||illustratedBoxes||(def.introduction?def.boxes:boxes);
+  const visualBoxes=illustratedBoxes||(def.introduction?def.boxes:boxes);
+  if(useManagerArt)node.classList.add('relationship-manager-original');
   const wrap=el('div',null,'relationship-life-wrap'),canvas=el('div',null,'relationship-life-canvas'),img=el('img');img.src=art;img.alt=title+'。'+(regularBoxes?(r.story||def.story||''):'')+(def.introduction?'我认识另一家咖啡店的合伙人，可以介绍你们认识。认识咖啡店合伙人，初始亲密度'+r.newIndustryContact?.relation+'。':'')+options.map(q=>q.label+'：'+(q.newRegular?'熟客加入关系网，初始亲密度10。':'')+(q.followup==='moving-meal'?'后续：搬完家，一起吃顿饭。':'')+[['hours','自由时间−'],['cash','金钱'],['energy','能量'],['stress','压力'],['happiness','幸福'],['intimacy','亲密度'],['studyMonths','学习剩余时间−'],['careCoupons','免费外出护理次数＋']].filter(([k])=>q[k]).map(([k,label])=>label+(q[k]>0&&!['hours','studyMonths'].includes(k)?'+':'')+q[k]+(k==='hours'?'小时':k==='studyMonths'?'个月':'')).join('，')).join('；');if(teacherStory){
    wrap.classList.add('relationship-teacher-wrap');
    canvas.classList.add('relationship-redraw','relationship-teacher-card');
@@ -216,7 +230,13 @@
    Object.assign(scene.style,{position:'absolute',inset:'0',width:'100%',height:'100%',clipPath:'inset(0 0 '+(100-outcomeArt.bottom)+'% 0)',pointerEvents:'none'});
    canvas.append(scene);
   }
-  if(!redraw&&!f&&def.payMode){const live=el('div',null,'relationship-live-pay '+def.payMode),q=r.quotes[0];live.append(el('span',def.payMode==='pickup'?'额外工资':'工资＋小费'),el('strong','+'+priceText(q.cash)));canvas.append(live);}
+  if(!redraw&&!f&&def.payMode&&(!useManagerArt||options[0].cash!==def.options[0].cash)){
+   const live=el('div',null,'relationship-live-pay '+def.payMode),q=options[0];
+   if(!useManagerArt)live.append(el('span',def.payMode==='pickup'?'额外工资':'工资＋小费'));
+   const caption=useManagerArt&&def.payMode==='pickup'?'额外工资':'';
+   live.append(el('strong',caption+'+'+priceText(q.cash)));
+   canvas.append(live);
+  }
   if(!['房东','同事','经理','宠友','同学','熟客','教师'].includes(def.role))wrap.append(el('p',(r.role||def.role)+'：'+r.personName,'relationship-life-person'));
   if(def.role==='同学')wrap.classList.add('relationship-classmate-card');
   wrap.append(canvas);

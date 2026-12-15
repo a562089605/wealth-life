@@ -1657,3 +1657,19 @@
  border-color:#d2b485;background:#fae9be;justify-content:center;gap:4px;flex-wrap:wrap;
 }
 .relationship-receipt.relationship-everyday-confirm.relationship-group-receipt > .relationship-stats{margin:4px 0 7px}
+
+/* Keep the approved manager cards below the device status area. */
+.relationship-life-overlay.relationship-manager-original {
+ padding-top:max(12px, calc(env(safe-area-inset-top, 0px) + 8px));
+ padding-bottom:max(25px, env(safe-area-inset-bottom, 0px));
+}
+.relationship-manager-original .relationship-live-pay.pickup {
+ left:12%; top:77.5%; width:34%; height:3.6%;
+}
+.relationship-manager-original .relationship-live-pay.shifts {
+ left:14%; top:84%; width:32%; height:3.5%;
+}
+.relationship-manager-original .relationship-live-pay strong {
+ font-size:clamp(11px,4.3cqw,23px);
+ white-space:nowrap;
+}
