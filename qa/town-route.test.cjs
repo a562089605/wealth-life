@@ -30,7 +30,7 @@ async function verify() {
   vm.createContext(c);
   const start = source.indexOf('const TOWN_LEGACY_TYPES=');
   const gate = source.indexOf('function townHousingBlocked()');
-  const roll = source.indexOf('function rollTown()');
+  const roll = source.indexOf('function canDrawTownCareer()');
   const resume = source.indexOf('function resumeTownMove()');
   vm.runInContext(source.slice(start, source.indexOf('function townStart', gate)) + source.slice(roll, resume), c);
 
@@ -38,12 +38,20 @@ async function verify() {
   const types = Array.from(vm.runInContext('TOWN_TYPES', c));
   assert.equal(types.length, 24);
   assert.deepEqual(types.flatMap((type, i) => type === 'payday' ? [i + 1] : []), [1, 7, 13, 19]);
-  for (const [type,count] of Object.entries({opportunity:10, life:7, career:3})) {
+  for (const [type,count] of Object.entries({opportunity:12, lifeWork:8})) {
     assert.equal(types.filter(value => value === type).length, count);
   }
   assert.equal(c.townMoveType({to:4}), 'market');
   assert.equal(c.townMoveType({to:4, type:'opportunity'}), 'opportunity');
 
+  c.isMonthOnLeave = s => !!s.leave;
+  c.state = {job:'资深医生'};
+  assert.equal(c.townLandingType('lifeWork',()=>.249999),'career');
+  assert.equal(c.townLandingType('lifeWork',()=>.25),'life');
+  for(const flags of [{leave:true},{retired:true},{unemployedMonths:1},{job:null}]){
+    c.state = {job:'资深医生',...flags};
+    assert.equal(c.townLandingType('lifeWork',()=>0),'life');
+  }
   const counts = Array(6).fill(0);
   for (let byte = 0; byte < 252; byte++) {
     randomBytes = [byte];
@@ -65,7 +73,9 @@ async function verify() {
       assert.equal(town.movement.die,die);
       assert.equal(town.movement.path.length,die);
       assert.equal(town.movement.to,(from+die)%24);
-      assert.equal(town.movement.type,types[town.position]);
+      const tile=types[town.position];
+      assert.equal(town.movement.type,tile==='lifeWork'?'life':tile);
+      if(tile==='lifeWork')assert.equal(town.movement.tile,tile);
       assert.equal(town.movement.payExpected,types[town.position]==='payday'?12:null);
       await new Promise(resolve=>setImmediate(resolve));
       assert.equal(resumeCalls,before+1);

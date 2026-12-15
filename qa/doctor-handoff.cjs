@@ -64,9 +64,10 @@ const path=require('node:path');
  await p.evaluate(()=>{resetMove();state.energy=1;state.stress=1;openTownLanding()});
  a.ok(await A.isDisabled());await B.click();
  a.deepEqual(await p.evaluate(()=>stats()),[4,0,before[2],0,0,1]);
- await p.evaluate(()=>{resetMove();state.doctorClinicalJudgment={xp:99};state.doctorTeamwork={xp:100};openTownLanding()});
+ await p.evaluate(()=>{resetMove();state.happiness=50;state.doctorClinicalJudgment={xp:99};state.doctorTeamwork={xp:100};openTownLanding()});
  await A.click();
  a.deepEqual(await p.evaluate(()=>stats()),[68,40,before[2]-1,100,100,1]);
+ a.deepEqual(await p.evaluate(()=>[state.happiness,state.doctorEventXpRemainder]),[51,4]);
  a.equal(await p.evaluate(()=>{resetMove();state.job='独立执业医生';return DoctorMapCards.open(state.town.movement)}),false);
  await p.evaluate(()=>{resetMove();state.energy=99;openTownLanding()});
  await B.click();
@@ -477,7 +478,8 @@ const path=require('node:path');
  }
  await p.evaluate(()=>startAttending(2,1,99));
  await A.click();
- a.deepEqual(await p.evaluate(()=>teachingStats()),[0,40,0,0,100,1,100,...unchanged]);
+ a.deepEqual(await p.evaluate(()=>teachingStats()),[0,40,0,0,100,1,100,unchanged[0],unchanged[1]+2]);
+ a.equal(await p.evaluate(()=>state.doctorEventXpRemainder),3);
  await p.evaluate(()=>{startAttending(21);state.town.explorationMonth=state.month;townVisible=true});
  await A.click();
  a.equal(await p.locator('#eventTitle').textContent(),'返回房屋结算');
@@ -744,5 +746,251 @@ const path=require('node:path');
  await p.waitForFunction(()=>state.month===3);
  a.deepEqual(await p.evaluate(()=>[state.lastSettlement.doctorTeamwork.level,...bonuses(),currentCareerTime().free]),[1,2,2,free+2]);
  console.log('PASS next-month passive benefits, practice order, save/reload and last-hour settlement');
+ await p.evaluate(()=>{
+  window.startSenior=(energy=70,hours=null,xp=15,roll=.4,pick=.1)=>{
+   newResident();state.job='资深医生';state.energy=energy;
+   const move=state.town.movement;
+   state.town.position=move.to=3;
+   move.tile=TOWN_TYPES[move.to];
+   move.type=townLandingType(move.tile,()=>.249999);
+   state.hospitalService={job:state.job,months:1};
+   state.doctorCoordination={xp};
+   if(hours!==null)state.doctorMapTime={month:state.month,hours:currentCareerTime().free-hours};
+   drawLanding([roll,pick]);
+  };
+  startSenior(70,null,15,.849999);
+ });
+ a.equal(await card.getAttribute('data-card'),'invited-talk');
+ a.equal(await card.getAttribute('aria-label'),'资深医生 · 受邀学术演讲');
+ await checkAttendingLayout([[undefined,.52],['A',.54],['A',.80],[undefined,.818],['B',.84],['B',.97]]);
+ const talkBefore=await p.evaluate(()=>teachingStats());
+ await p.evaluate(()=>{state=load(slot);drawLanding([.99]);save=()=>false});
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>teachingStats()),talkBefore);
+ await p.evaluate(()=>{save=oldSave;window.stale=document.querySelector('[data-choice=A]')});
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>{
+  stale.click();state=load(slot);
+  return [state.town.history.at(-1).offerId,...teachingStats(),...bonuses()];
+ }),['senior-invited-talk',62,43,talkBefore[2]-6,0,0,1,25,talkBefore[7]+800,talkBefore[8]+3,0,0]);
+ await p.evaluate(()=>{nextLanding(2,2);drawLanding([0,0])});
+ a.equal(await card.count(),0);
+ await p.evaluate(()=>startSenior(70,null,15,.85));
+ a.equal(await card.count(),0);
+ a.equal(await p.evaluate(()=>load(slot).residentDraw.status),'none');
+ for(const [energy,hours] of [[7,6],[80,5],[70,10],[99,0]]){
+  await p.evaluate(args=>startSenior(...args),[energy,hours]);
+  a.equal(await A.isEnabled(),energy>=8&&hours>=6);
+  if(energy===99)await p.evaluate(()=>state.stress=2);
+  await B.click();
+  a.deepEqual(await p.evaluate(()=>teachingStats()),[Math.min(100,energy+5),energy===99?0:37,hours,0,0,1,15,...unchanged]);
+ }
+ await p.evaluate(()=>{startSenior(8,6,99);state.stress=99;state.happiness=99;state.town.explorationMonth=state.month;townVisible=true});
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>teachingStats()),[0,100,0,0,0,1,100,unchanged[0]+800,100]);
+ a.equal(await p.locator('#eventTitle').textContent(),'返回房屋结算');
+ for(const override of [{job:'科室负责人'},{retired:true},{unemployedMonths:1}]){
+  a.equal(await p.evaluate(override=>{
+   newResident();Object.assign(state,{job:'资深医生'},override);
+   return DoctorMapCards.open(state.town.movement);
+  },override),false);
+ }
+ console.log('PASS senior invited talk, role, layout, draw, both choices, limits, return, retry and reload');
+ await p.evaluate(()=>{
+  window.startDisagreement=(energy=70,hours=null)=>startSenior(energy,hours,15,.4,.22);
+  startDisagreement();
+ });
+ a.equal(await card.getAttribute('data-card'),'treatment-disagreement');
+ a.equal(await card.getAttribute('aria-label'),'资深医生 · 诊疗方案分歧');
+ await checkAttendingLayout([[undefined,.48],['A',.5],['A',.745],[undefined,.761],['B',.777],['B',.975]]);
+ await p.evaluate(()=>{state=load(slot);drawLanding([0,0]);save=()=>false});
+ a.equal(await card.getAttribute('data-card'),'treatment-disagreement');
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>teachingStats()),talkBefore);
+ await p.evaluate(()=>{save=oldSave;window.stale=document.querySelector('[data-choice=A]')});
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>{
+  stale.click();state=load(slot);
+  return [state.town.history.at(-1).offerId,...teachingStats()];
+ }),['senior-treatment-disagreement',66,40,talkBefore[2]-2,10,10,1,15,unchanged[0],unchanged[1]+2]);
+ await p.evaluate(()=>{nextLanding(2,2);drawLanding([0,0])});
+ a.equal(await card.count(),0);
+ for(const [energy,hours] of [[1,2],[4,0],[2,1],[3,2],[4,1],[4,2],[70,10]]){
+  await p.evaluate(args=>startDisagreement(...args),[energy,hours]);
+  if(energy<2||hours<1){
+   a.equal(await card.getAttribute('data-card'),'invited-talk');
+   await B.click();
+   continue;
+  }
+  a.equal(await card.getAttribute('data-card'),'treatment-disagreement');
+  a.equal(await A.isEnabled(),energy>=4&&hours>=2);
+  a.equal(await B.isEnabled(),true);
+  await B.click();
+  a.deepEqual(await p.evaluate(()=>[...teachingStats(),...bonuses()]),[energy-2,40,hours-1,0,5,1,20,...unchanged,0,0]);
+ }
+ await p.evaluate(()=>{
+  startDisagreement(70,2);state.doctorTeamwork={xp:98};state.doctorClinicalJudgment={xp:98};
+  state.happiness=99;state.town.explorationMonth=state.month;townVisible=true;
+ });
+ await A.click();
+ a.equal(await p.locator('#eventTitle').textContent(),'返回房屋结算');
+ a.deepEqual(await p.evaluate(()=>teachingStats()),[66,40,0,100,100,1,15,unchanged[0],100]);
+ console.log('PASS senior disagreement, layout, both costs, eligibility, caps, reload, retry and forced return');
+ await p.evaluate(()=>startSenior(70,null,15,.4,.41));
+ a.equal(await card.getAttribute('data-card'),'peer-review');
+ a.equal(await card.getAttribute('aria-label'),'资深医生 · 医学期刊审稿邀请');
+ await checkAttendingLayout([[undefined,.505],['A',.52],['A',.775],[undefined,.789],['B',.805],['B',.955]]);
+ await p.evaluate(()=>{state=load(slot);drawLanding([0,0]);save=()=>false});
+ a.equal(await card.getAttribute('data-card'),'peer-review');
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>teachingStats()),talkBefore);
+ await p.evaluate(()=>{save=oldSave;window.stale=document.querySelector('[data-choice=A]')});
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>{
+  stale.click();state=load(slot);
+  return [state.town.history.at(-1).offerId,...teachingStats()];
+ }),['senior-peer-review',65,42,talkBefore[2]-4,15,0,1,15,unchanged[0],unchanged[1]+3]);
+ for(const [energy,hours] of [[4,4],[5,3],[5,4],[99,0]]){
+  await p.evaluate(([e,h])=>{startSenior(e,h,15,.4,.41);if(e===99)state.stress=1},[energy,hours]);
+  a.equal(await card.getAttribute('data-card'),'peer-review');
+  a.equal(await A.isEnabled(),energy>=5&&hours>=4);
+  await B.click();
+  a.deepEqual(await p.evaluate(()=>teachingStats()),[Math.min(100,energy+3),energy===99?0:38,hours,0,0,1,15,...unchanged]);
+ }
+ await p.evaluate(()=>{
+  startSenior(5,4,15,.4,.41);state.doctorClinicalJudgment={xp:98};
+  state.happiness=99;state.stress=99;state.town.explorationMonth=state.month;townVisible=true;
+ });
+ await A.click();
+ a.equal(await p.locator('#eventTitle').textContent(),'返回房屋结算');
+ a.deepEqual(await p.evaluate(()=>teachingStats()),[0,100,0,100,0,1,15,unchanged[0],100]);
+ console.log('PASS senior peer review, layout, both choices, limits, reload, retry and forced return');
+ await p.evaluate(()=>{
+  window.startReferral=(energy=70,hours=null)=>startSenior(energy,hours,15,.4,.55);
+  startReferral();
+ });
+ a.equal(await card.getAttribute('data-card'),'complex-referral');
+ a.equal(await card.getAttribute('aria-label'),'资深医生 · 疑难病例转诊');
+ await checkAttendingLayout([[undefined,.48],['A',.50],['A',.696],[undefined,.708],['B',.723],['B',.98]]);
+ await p.evaluate(()=>{state=load(slot);drawLanding([0,0]);save=()=>false});
+ a.equal(await card.getAttribute('data-card'),'complex-referral');
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>teachingStats()),talkBefore);
+ await p.evaluate(()=>{save=oldSave;window.stale=document.querySelector('[data-choice=A]')});
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>{
+  stale.click();state=load(slot);
+  return [state.town.history.at(-1).offerId,...teachingStats()];
+ }),['senior-complex-referral',64,43,talkBefore[2]-4,20,0,1,15,...unchanged]);
+ for(const [energy,hours] of [[3,4],[6,1],[4,2],[5,4],[6,3],[6,4],[70,10]]){
+  await p.evaluate(args=>startReferral(...args),[energy,hours]);
+  if(energy<4||hours<2){
+   a.equal(await card.getAttribute('data-card'),'peer-review');
+   await B.click();
+   continue;
+  }
+  a.equal(await card.getAttribute('data-card'),'complex-referral');
+  a.equal(await A.isEnabled(),energy>=6&&hours>=4);
+  a.equal(await B.isEnabled(),true);
+  await B.click();
+  a.deepEqual(await p.evaluate(()=>teachingStats()),[energy-4,41,hours-2,5,10,1,15,...unchanged]);
+ }
+ await p.evaluate(()=>{
+  startReferral(6,4);state.doctorClinicalJudgment={xp:98};state.stress=99;
+  state.town.explorationMonth=state.month;townVisible=true;
+ });
+ await A.click();
+ a.equal(await p.locator('#eventTitle').textContent(),'返回房屋结算');
+ a.deepEqual(await p.evaluate(()=>teachingStats()),[0,100,0,100,0,1,15,unchanged[0],unchanged[1]+3]);
+ console.log('PASS senior referral, layout, both choices, eligibility, limits, reload, retry and forced return');
+ await p.evaluate(()=>startSenior(70,null,15,.4,.71));
+ a.equal(await card.getAttribute('data-card'),'student-gratitude');
+ a.equal(await card.getAttribute('aria-label'),'资深医生 · 昔日学生的感谢');
+ a.equal(await card.locator('button').count(),1);
+ a.equal(await accept.textContent(),'欣慰地接受感谢，幸福度 +8，压力 −5，团队协作 +10 XP');
+ await checkAttendingLayout([[undefined,.847],['accept',.865],['accept',.948],[undefined,.967]]);
+ await p.evaluate(()=>{state=load(slot);drawLanding([0,0]);save=()=>false});
+ a.equal(await card.getAttribute('data-card'),'student-gratitude');
+ await accept.click();
+ a.deepEqual(await p.evaluate(()=>teachingStats()),talkBefore);
+ await p.evaluate(()=>{save=oldSave;window.stale=document.querySelector('[data-choice=accept]')});
+ await accept.click();
+ a.deepEqual(await p.evaluate(()=>{
+  stale.click();state=load(slot);
+  return [state.town.history.at(-1).offerId,...teachingStats()];
+ }),['senior-student-gratitude',70,35,talkBefore[2],0,10,1,15,unchanged[0],unchanged[1]+8]);
+ await p.evaluate(()=>{nextLanding(2,2);drawLanding([0,.99])});
+ a.equal(await card.count(),0);
+ await p.evaluate(()=>{
+  startSenior(70,0,15,.4,.71);state.doctorTeamwork={xp:97};state.stress=3;state.happiness=98;
+  state.town.explorationMonth=state.month;townVisible=true;
+ });
+ await accept.click();
+ a.deepEqual(await p.evaluate(()=>teachingStats()),[70,0,0,0,100,1,15,unchanged[0],100]);
+ a.equal(await p.locator('#eventTitle').textContent(),'返回房屋结算');
+ console.log('PASS senior student gratitude, layout, single reward, caps, reload, retry and forced return');
+ await p.evaluate(()=>startSenior(70,null,15,.4,.99));
+ a.equal(await card.getAttribute('data-card'),'patient-loss');
+ a.equal(await card.getAttribute('aria-label'),'资深医生 · 老患者离世');
+ a.equal(await card.locator('button').count(),1);
+ a.equal(await accept.textContent(),'整理心情，继续工作，能量 −5，压力 +8，幸福度 −8');
+ await checkAttendingLayout([[undefined,.847],['accept',.865],['accept',.948],[undefined,.967]]);
+ await p.evaluate(()=>{state=load(slot);drawLanding([0,0]);save=()=>false});
+ a.equal(await card.getAttribute('data-card'),'patient-loss');
+ await accept.click();
+ a.deepEqual(await p.evaluate(()=>teachingStats()),talkBefore);
+ await p.evaluate(()=>{save=oldSave;window.stale=document.querySelector('[data-choice=accept]')});
+ await accept.click();
+ a.deepEqual(await p.evaluate(()=>{
+  stale.click();state=load(slot);
+  return [state.town.history.at(-1).offerId,...teachingStats()];
+ }),['senior-patient-loss',65,48,talkBefore[2],0,0,1,15,unchanged[0],unchanged[1]-8]);
+ await p.evaluate(()=>{nextLanding(2,2);drawLanding([0,.99])});
+ a.equal(await card.count(),0);
+ for(const [energy,stress,happiness] of [[3,40,60],[70,98,60],[70,40,6]]){
+  await p.evaluate(([e,s,h])=>{
+   startSenior(e,null,15,.4,.99);state.stress=s;state.happiness=h;
+   state.town.explorationMonth=state.month;townVisible=true;
+  },[energy,stress,happiness]);
+  await accept.click();
+  a.equal(await p.locator('#eventTitle').textContent(),'返回房屋结算');
+  a.deepEqual(await p.evaluate(()=>teachingStats()),[Math.max(0,energy-5),Math.min(100,stress+8),talkBefore[2],0,0,1,15,unchanged[0],Math.max(0,happiness-8)]);
+ }
+ console.log('PASS senior patient loss, layout, single settlement, caps, reload, retry and forced return');
+ // A full clinical skill turns the referral's 20 XP into happiness exactly once.
+ await p.evaluate(()=>{
+  startReferral();state.doctorClinicalJudgment={xp:100};state.happiness=50;
+  save();state=load(slot);drawLanding([0,0]);save=()=>false;
+  window.overflowStats=()=>[state.happiness,state.doctorClinicalJudgment.xp,state.doctorEventXpRemainder??0,state.town.history.length];
+ });
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>overflowStats()),[50,100,0,0]);
+ await p.evaluate(()=>{save=oldSave;window.stale=document.querySelector('[data-choice=A]')});
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>{stale.click();state=load(slot);return overflowStats()}),[54,100,0,1]);
+ for(const [xp,happy,remainder] of [[80,50,0],[84,50,4],[85,51,0],[100,54,0]]){
+  await p.evaluate(xp=>{startReferral();state.doctorClinicalJudgment={xp};state.happiness=50},xp);
+  await A.click();
+  a.deepEqual(await p.evaluate(()=>overflowStats()),[happy,100,remainder,1]);
+ }
+ await p.evaluate(()=>{
+  startReferral();state.doctorClinicalJudgment={xp:84};state.happiness=50;
+  state.doctorTeamwork={xp:91};
+ });
+ await A.click();
+ await p.evaluate(()=>{state=load(slot);nextLanding(3,2);drawLanding([0,.71])});
+ a.equal(await card.getAttribute('data-card'),'student-gratitude');
+ await accept.click();
+ a.deepEqual(await p.evaluate(()=>{state=load(slot);return overflowStats()}),[59,100,0,2]);
+ await p.evaluate(()=>{startSenior(70,null,15,.4,.41);state.doctorClinicalJudgment={xp:100};state.happiness=50});
+ await A.click();
+ a.deepEqual(await p.evaluate(()=>overflowStats()),[56,100,0,1]);
+ a.deepEqual(await p.evaluate(()=>{
+  newResident();state.job='资深医生';
+  const move=state.town.movement;
+  move.to=3;move.tile=TOWN_TYPES[3];move.type=townLandingType(move.tile,()=>.25);
+  return [move.type,DoctorMapCards.open(move),state.residentDraw??null];
+ }),['life',false,null]);
+ console.log('PASS doctor event overflow, thresholds, cross-skill carry, reload, rollback and duplicate click');
  a.deepEqual(report.errors,[]);console.log("PASS resident handoff");
  }finally{console.log(report.errors);await browser?.close()}})()

@@ -35,6 +35,13 @@ dialog.resident-handoff.text-only {aspect-ratio:auto;padding:12px;box-sizing:bor
 }
 .resident-handoff:is([data-card="mentoring"],[data-card="consultation"],[data-card="insurance-review"]) [data-choice=A] {top:56.2%;height:22.4%}
 .resident-handoff:is([data-card="mentoring"],[data-card="consultation"],[data-card="insurance-review"]) [data-choice=B] {top:80.3%;height:17.5%}
-.resident-handoff[data-card="extra-shift"] [data-choice=A] {top:53%;height:28%}
-.resident-handoff[data-card="extra-shift"] [data-choice=B] {top:82.7%;height:15.2%}
+.resident-handoff:is([data-card="extra-shift"],[data-card="invited-talk"]) [data-choice=A] {top:53%;height:28%}
+.resident-handoff:is([data-card="extra-shift"],[data-card="invited-talk"]) [data-choice=B] {top:82.7%;height:15.2%}
 .resident-handoff:not(.text-only):is([data-card="annual-award"],[data-card="medical-lawsuit"]) button[data-choice=accept] {top:85.7%;height:10%}
+.resident-handoff[data-card="treatment-disagreement"] [data-choice=A] {top:49%;height:26.5%}
+.resident-handoff[data-card="treatment-disagreement"] [data-choice=B] {top:76.7%;height:22%}
+.resident-handoff[data-card="peer-review"] [data-choice=A] {top:51.3%;height:27%}
+.resident-handoff[data-card="peer-review"] [data-choice=B] {top:79.4%;height:16.9%}
+.resident-handoff[data-card="complex-referral"] [data-choice=A] {top:48.9%;height:21.4%}
+.resident-handoff[data-card="complex-referral"] [data-choice=B] {top:71.4%;height:27.3%}
+.resident-handoff:not(.text-only):is([data-card="student-gratitude"],[data-card="patient-loss"]) button[data-choice=accept] {left:4%;width:92%;top:85.6%;height:10.1%}
