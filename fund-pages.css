@@ -414,3 +414,63 @@
 
 .fund-redraw #v26InvestAmount::-webkit-inner-spin-button,
 .fund-redraw #v26InvestAmount::-webkit-outer-spin-button { appearance: none; }
+
+/* Use the inner illustrated card over the actual room. */
+body #game > .event.event-active:has(.fund-market-floating) {
+ width:min(420px,calc(100% - 28px));
+ max-height:calc(100dvh - max(14px,env(safe-area-inset-top)) - max(14px,env(safe-area-inset-bottom)));
+ background:transparent !important;
+ padding:0 !important;
+ border-radius:24px;
+ box-shadow:0 10px 25px #3f281f38;
+ scrollbar-color:#ad8e53 transparent;
+}
+.fund-market-floating {
+ overflow:hidden;
+ border-radius:inherit;
+}
+.fund-market-floating > .fund-card-original {
+ position:absolute;
+ max-width:none;
+}
+/* Match the card's paper and leaf ornaments behind the reflowed controls. */
+.fund-market-floating::after {
+ content:"";
+ position:absolute;
+ inset:81% 2.4% 1.5%;
+ pointer-events:none;
+ background-image:url("assets/finance/fund-approved/leaf.webp"),url("assets/finance/fund-approved/leaf.webp"),url("assets/finance/paper.webp");
+ background-position:3% 51%,97% 51%,center;
+ background-size:12% auto,12% auto,cover;
+ background-repeat:no-repeat;
+ border-radius:8px;
+}
+#game #eventData .fund-market-footer-button {
+ z-index:1;
+ min-height:0;
+ padding:0 6px;
+ border:2px solid #927036;
+ border-radius:999px;
+ box-shadow:inset 0 0 0 2px #ffe3a2;
+ color:#fff7dd;
+ background:linear-gradient(#68763ae2,#4f5a2be8),url("assets/finance/paper.webp") center/cover !important;
+ white-space:nowrap;
+ font:700 5cqw/1 WealthHand,"Songti SC",serif;
+}
+#game #eventData .fund-market-footer-button:last-child {
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ color:#4a5730;
+ background:none !important;
+ border:0;
+ box-shadow:none;
+}
+#game #eventData .fund-market-footer-button:last-child::before {
+ content:"←";
+ margin-right:7px;
+}
+#game #eventData .fund-market-footer-button:focus-visible {
+ outline:2px solid #365731;
+ outline-offset:2px;
+}

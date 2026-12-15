@@ -2,6 +2,8 @@
  const items=()=>V26_INSTRUMENTS.filter(item=>item.kind==='基金');
  const positions={blend:'50.6%',treasuryfund:'64%',income:'77.8%'};
  const isFund=asset=>items().some(item=>item.id===asset.instrument);
+ // The market artwork includes a room scene around the inner card.
+ const marketCrop={x:68,y:116,width:888,height:1404};
 
  function icon(item){
   const img=document.createElement('span');
@@ -14,8 +16,10 @@
  // Coordinates are measured on the confirmed 1024 × 1536 originals.
  function place(frame,node,x,y,width,height){
   node.classList.add('fund-art-overlay');
+  const crop=frame.classList.contains('fund-market-floating')?marketCrop:{x:0,y:0,width:1024,height:1536};
   Object.assign(node.style,{
-   left:x/10.24+'%',top:y/15.36+'%',width:width/10.24+'%',height:height/15.36+'%'
+   left:(x-crop.x)/crop.width*100+'%',top:(y-crop.y)/crop.height*100+'%',
+   width:width/crop.width*100+'%',height:height/crop.height*100+'%'
   });
   frame.append(node);
  }
@@ -31,6 +35,14 @@
    if(!data.contains(anchor)||!data.closest('.event-active'))return;
    const frame=document.createElement('div');
    frame.className='fund-redraw';
+   if(id==='market'){
+    frame.classList.add('fund-market-floating');
+    const {x,y,width,height}=marketCrop;
+    frame.style.aspectRatio=width+'/'+height;
+    Object.assign(image.style,{
+     left:-x/width*100+'%',top:-y/height*100+'%',width:1024/width*100+'%'
+    });
+   }
    frame.append(image);
    const date=document.createElement('span');
    date.className='fund-art-date';
@@ -65,7 +77,13 @@
     action(frame,row,[92,[751,915,1081][index],840,151]);
    });
    frame.append(buttons[1]);
-   window.FinancePages.assetFooter(frame,buttons[1],'基金',reopen,()=>StockPages.showFundHoldings(reopen));
+   const footer=window.FinancePages.assetFooter(frame,buttons[1],'基金',reopen,()=>StockPages.showFundHoldings(reopen));
+   [...footer.children].forEach((button,index)=>{
+    button.classList.add('fund-market-footer-button');
+    if(index)button.setAttribute('aria-label',button.textContent);
+    place(frame,button,...(index?[228,1387,568,98]:[228,1267,568,109]));
+   });
+   footer.remove();
   });
  }
 
