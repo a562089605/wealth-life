@@ -285,6 +285,29 @@ function accumulationRows(f){
 function canAllocateSlowLane(){
   return !!DreamGoals.selected(state)&&journeyState().phase==='rat'&&!state.gameOver?.final&&!state.requiredIncident;
 }
+// Button rectangles in the approved 1024 × 1536 artwork.
+const paydayPlanAreas = {
+  us500:[74,568,442,56], ustotal:[528,568,427,56], international:[74,630,881,57],
+  world:[74,694,440,56], smallcap:[528,694,427,56], emerging:[74,757,440,55],
+  nova:[74,893,435,53], harbor:[524,893,431,53], blue:[74,952,435,54],
+  orbit:[524,952,431,54], care:[74,1010,435,53], blend:[74,1145,437,53],
+  treasuryfund:[524,1145,431,53], income:[74,1204,881,51], gold:[74,1333,881,51]
+};
+
+function usePaydayArt(data, title, scene, prepare){
+  if($('eventTitle').textContent!==title)return;
+  const marker=document.createElement('span');
+  marker.hidden=true;
+  data.append(marker);
+  const image=new Image();
+  image.onload=()=>{
+    if(!marker.isConnected||!data.contains(marker))return;
+    prepare?.();
+    marker.className='payday-'+scene+'-art';
+  };
+  image.src='assets/town/payday/'+scene+'.webp';
+}
+
 function openSlowLaneAllocation(receipt,back=finish,notice=''){
   if(!canAllocateSlowLane())return back();
   syncFinance();
@@ -296,14 +319,31 @@ function openSlowLaneAllocation(receipt,back=finish,notice=''){
   function reopen(message=''){openSlowLaneAllocation(receipt,back,message);}
   function choosePlan(){
     if(!valid())return;
-    showEvent('发薪后分配','管理每月定投','选择产品查看原有计划。设置从后续月结起生效。',[],
-      [...plans.map(item=>[item.name,()=>{if(valid())openInvestSettings(item.id,reopen)},false]),['返回资金分配',reopen,true]]);
+    const title='管理每月定投';
+    const reviewedPlans=Object.keys(paydayPlanAreas).map(id=>plans.find(item=>item.id===id));
+    const useReviewedList=plans.length===reviewedPlans.length&&reviewedPlans.every(Boolean);
+    const displayedPlans=useReviewedList?reviewedPlans:plans;
+    showEvent('发薪后分配',title,'选择产品查看原有计划。设置从后续月结起生效。',[],
+      [...displayedPlans.map(item=>[item.name,()=>{if(valid())openInvestSettings(item.id,reopen)},false]),['返回资金分配',reopen,true]]);
+    if(useReviewedList)usePaydayArt($('eventData'),title,'auto-invest',()=>{
+      const buttons=$('actions').children;
+      reviewedPlans.forEach((item,index)=>{
+        const [x,y,width,height]=paydayPlanAreas[item.id];
+        buttons[index].style.setProperty('--payday-area',[
+          y/15.36+'%',(1024-x-width)/10.24+'%',(1536-y-height)/15.36+'%',x/10.24+'%'
+        ].join(' '));
+      });
+    });
     window.modalReturn=reopen;window.modalReturnDirect=true;
   }
+  let reserveButton;
   function reserve(){
     if(!valid())return;
     const input=$('slowReserveAmount');
-    if(!input?.reportValidity())return;
+    if(!input?.reportValidity()){
+      if(reserveButton)reserveButton.disabled=state.cash<=0;
+      return;
+    }
     const amount=input.valueAsNumber;
     if(!Number.isFinite(amount)||amount<=0||roundCash(amount)!==amount||amount>state.cash)return reopen('请输入有效转账金额。');
     const snapshot=JSON.stringify(state);
@@ -318,16 +358,35 @@ function openSlowLaneAllocation(receipt,back=finish,notice=''){
     rows.unshift(['刚结算的资产净收入',money(key.dreamFinance?.income||0)]);
     if(key.accumulationMilestones?.length)rows.push(['本月新成就',key.accumulationMilestones.join(' · ')]);
   }
-  showEvent('发薪后分配','这个月的钱，怎么安排？','可以保留现金、补应急金或管理定投。现金转入应急金只是换账户。'+(notice?' '+notice:''),rows,[
+  const title='这个月的钱，怎么安排？';
+  showEvent('发薪后分配',title,'可以保留现金、补应急金或管理定投。现金转入应急金只是换账户。'+(notice?' '+notice:''),rows,[
     ['保留现金，继续',back,true],
     ['转入应急金',reserve,false,state.cash<=0],
     ['管理定投',choosePlan,false]
   ]);
+  reserveButton=$('actions').children[1];
   const label=document.createElement('label'),input=document.createElement('input');
   label.textContent='应急金转入金额';label.style.gridColumn='1/-1';
   input.id='slowReserveAmount';input.type='number';input.inputMode='decimal';input.min='0.01';
   input.max=state.cash;input.step='0.01';input.required=true;
-  label.append(input);$('eventData').append(label);
+  label.append(input);
+  const data=$('eventData');
+  data.append(label);
+  usePaydayArt(data,title,'allocation',()=>{
+    const summary=document.createElement('div');
+    summary.className='payday-allocation-summary';
+    summary.append(...data.querySelectorAll(':scope > .stat'));
+    data.prepend(summary);
+    label.className='payday-reserve-input';
+    label.firstChild.replaceWith(Object.assign(document.createElement('span'),{textContent:'应急金转入金额'}));
+    if(notice){
+      const status=document.createElement('p');
+      status.className='payday-allocation-status';
+      status.setAttribute('role','status');
+      status.textContent=notice;
+      data.append(status);
+    }
+  });
   window.modalReturn=back;window.modalReturnDirect=true;
 }
 function renderDreamFund(){
