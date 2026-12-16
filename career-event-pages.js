@@ -549,6 +549,37 @@
   if(details.childElementCount)art.after(details);
   return true;
  }
+ function showApprovedBeansFace(box,options){
+  const [monthly,prepaid]=options;
+  if(options.length!==2||monthly.label!=='继续按月采购'||prepaid.label!=='预付半年豆款'||
+   Object.values(monthly.effects).some(Boolean)||prepaid.effects.storeCost!==1200||
+   prepaid.effects.monthlySaving!==300||prepaid.effects.duration!==6)return;
+  const art=document.createElement('div');
+  art.className='c-artboard partner-beans-face';
+  art.style.setProperty('--c-original-art','url("assets/confirmed-20261128/partner-beans-full.png")');
+  const bounds=[[908,210],[1123,388]];
+  const notes=[];
+  box.querySelectorAll(':scope > .career-event-option').forEach((button,index)=>{
+   const [top,height]=bounds[index];
+   const note=button.querySelector(':scope > small');
+   if(note)notes.push(note);
+   button.className='career-event-option';
+   button.style.top=top/1536*100+'%';
+   button.style.height=height/1536*100+'%';
+   for(const child of button.children)child.classList.add('c-hidden');
+   art.append(button);
+  });
+  box.querySelector('.career-event-hero').classList.add('c-hidden');
+  box.querySelector('.partner-approved-story').classList.add('c-hidden');
+  box.closest('.event').classList.add('c-source-face');
+  box.prepend(art);
+  if(notes.length){
+   const details=document.createElement('div');
+   details.className='shift-approved-details';
+   details.append(...notes);
+   art.after(details);
+  }
+ }
  function manager(){const r=E.pending(state);if(!r)return false;const follow=r.status==='followup',d=D[follow?r.follow.cardId:r.cardId],b=storeScreen(r,d);if(follow){b.append(effects(r.follow.effects));button(b,d.confirmLabel||'确认结果',()=>{const out=E.settleFollow(state,r.id,CareerEventRuntime.options());if(!out.ok)return message(out.reason);if(d.confirmLabel)finish();else result(out.record,d);});showApprovedManagerFace(b,d,[{effects:r.follow.effects}]);return true;}const requiresChoice=r.cardId.startsWith('manager-')||['partner-machine','partner-order','partner-beans','partner-bakery','partner-reserve'].includes(r.cardId);if(requiresChoice)requireEventChoice(b);
  if(approvedPartnerCards.includes(r.cardId)){
   const modal=b.closest('.event'),story=document.createElement('div');
@@ -558,7 +589,7 @@
   b.querySelector('.career-event-hero').after(story);
  }else if(r.cardId==='partner-order'){
   b.closest('.event').classList.add('partner-reference-card','order-reference-card');
- }const options=E.eventOptions(state,r);for(let i=0;i<options.length;i++){const o=options[i],miss=E.optionGuard(state,r.cardId,o.effects,CareerEventRuntime.options()),bn=button(b,(options.length>1?String.fromCharCode(65+i)+'  ':'')+o.label,()=>{const out=E.choose(state,r.id,i,CareerEventRuntime.options());if(!out.ok)return message(out.reason);if(out.record.status==='followup')manager();else result(out.record,d);},!!miss);if(r.cardId.startsWith('partner-'))partnerOption(bn,o,i,r.cardId);else if(o.description){const p=document.createElement('p');p.textContent=o.description;bn.append(p);}if(Object.values(o.effects).some(Boolean)&&!r.cardId.startsWith('partner-'))bn.append(effects(o.effects,r.cardId==='manager-departure'&&i===0));if(miss){const n=document.createElement('small');n.textContent=miss;bn.append(n);}}if(!showApprovedManagerFace(b,d,options)&&Object.hasOwn(managerCardArt,r.cardId))styleManagerCard(b,r.cardId);if(!requiresChoice)button(b,'稍后决定',finish);return true;}
+ }const options=E.eventOptions(state,r);for(let i=0;i<options.length;i++){const o=options[i],miss=E.optionGuard(state,r.cardId,o.effects,CareerEventRuntime.options()),bn=button(b,(options.length>1?String.fromCharCode(65+i)+'  ':'')+o.label,()=>{const out=E.choose(state,r.id,i,CareerEventRuntime.options());if(!out.ok)return message(out.reason);if(out.record.status==='followup')manager();else result(out.record,d);},!!miss);if(r.cardId.startsWith('partner-'))partnerOption(bn,o,i,r.cardId);else if(o.description){const p=document.createElement('p');p.textContent=o.description;bn.append(p);}if(Object.values(o.effects).some(Boolean)&&!r.cardId.startsWith('partner-'))bn.append(effects(o.effects,r.cardId==='manager-departure'&&i===0));if(miss){const n=document.createElement('small');n.textContent=miss;bn.append(n);}}if(!showApprovedManagerFace(b,d,options)&&Object.hasOwn(managerCardArt,r.cardId))styleManagerCard(b,r.cardId);if(r.cardId==='partner-beans')showApprovedBeansFace(b,options);if(!requiresChoice)button(b,'稍后决定',finish);return true;}
  function partnerOption(button,option,index,cardId){
   const letter=document.createElement('span'),copy=document.createElement('span');
   letter.className='partner-option-letter';

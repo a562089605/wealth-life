@@ -1349,3 +1349,9 @@
  border-radius: 4cqw;
  font-size: 0;
 }
+
+#game .c-source-face #eventData:has(.partner-beans-face) {
+ padding: 0;
+ background: none;
+}
+#game .c-source-face .partner-beans-face > .career-event-option { border-radius: 5cqw; }
