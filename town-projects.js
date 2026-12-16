@@ -71,8 +71,30 @@ function settleTownProjects(s,settlement){
   item.status=flow.status;
   item.lastPaidMonth=settlement.month-1;
   townProjectCredit(s,item.id,flow.amount,item.lastPaidMonth,flow.title);
+  if(item.id==='orchard'&&flow.status==='closed'){
+   (settlement.smallOpportunityNotices??=[]).push({
+    id:item.id,stage:'orchard-settlement',month:item.lastPaidMonth,payout:flow.amount
+   });
+  }
   settlement.netCF=roundCash(settlement.netCF+flow.amount);
  }
+}
+function orchardSettlementCard(notice){
+ const cost=TOWN_PROJECTS.orchard.cost;
+ const profit=roundCash(notice.payout-cost);
+ const good=profit>=0;
+ const title=good?'丰收结算':'歉收结算';
+ const date='第'+(Math.floor(notice.month/12)+1)+'年 · 第'+(notice.month%12+1)+'月';
+ const values=[
+  [date,[32,14.4,36,3.8]],
+  [priceText(cost),[64,65.4,28.4,4.5]],
+  [priceText(notice.payout),[64,71.6,28.4,4.5]],
+  [priceText(Math.abs(profit)),[64,77.85,28.4,4.5]]
+ ];
+ return {title,values,reviewed:{
+  art:'reviewed/orchard-settlement-'+(good?'good':'poor')+'.webp',
+  floating:true,buttons:[[21.5,86,56,10]]
+ }};
 }
 const TOWN_BIG_CARD_LAYOUTS={
  'school-flat':{date:[32.5,7.8,35,4.2],buttons:[[9.7,84,39.6,10.8],[50.7,84,39,10.8]]},

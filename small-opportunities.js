@@ -288,6 +288,10 @@ function showSmallOpportunityNotices(settlement,after){
    showNotice(smallOpportunityResumeCard(notice),notice,index);
    return;
   }
+  if(notice.stage==='orchard-settlement'){
+   showNotice(orchardSettlementCard(notice),notice,index);
+   return;
+  }
   if(notice.stage==='market-maturity'){
    showNotice(townMarketMaturityCard(notice),notice,index);
    return;
