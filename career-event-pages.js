@@ -377,12 +377,89 @@
   box.closest('.event').classList.add('c-source-face');
   box.prepend(art);
  }
+ const approvedShiftBounds={
+  schedule:[[65,750,895,188],[65,944,895,126],[65,1076,895,252],[65,1334,895,154]],
+  complaint:[[65,768,895,264],[65,1038,895,169],[65,1213,895,260]],
+  acting:[[65,775,895,440],[65,1222,895,264]],
+  praise:[[205,1351,614,126]],
+  'schedule-success':[[205,1311,612,155]],
+  'schedule-failure':[[176,1349,673,145]],
+  'complaint-success':[[260,1311,498,152]],
+  'complaint-failure':[[237,1325,548,144]],
+  'acting-success':[[236,1312,553,149]],
+  'acting-failure':[[238,1287,548,142]]
+ };
+ const shiftEffectFields=['energy','stress','management','service','trust','happiness','hours','bonus'];
+ function matchesShiftEffects(actual,expected){
+  return !!actual&&shiftEffectFields.every(field=>(actual[field]||0)===(expected[field]||0));
+ }
+ function showApprovedShiftFace(box,record){
+  const follow=record.followGenerated?record.follow:null;
+  const face=follow?(follow.artId||'shift-'+record.eventId+'-'+(follow.success?'success':'failure')).slice(6):record.eventId;
+  const bounds=approvedShiftBounds[face];
+  if(!bounds)return;
+  const definition=D['shift-'+face];
+  const buttons=[...box.querySelectorAll(':scope > .career-event-option')];
+  let quotes;
+  if(follow){
+   if(follow.settled||!matchesShiftEffects(follow.effects,definition.effects))return;
+   quotes=[follow.effects];
+  }else if(face==='praise'&&record.status!=='pending'){
+   quotes=[record.receipts?.find(receipt=>receipt.phase==='main')?.effects];
+   if(!matchesShiftEffects(quotes[0],definition.options[0].effects))return;
+  }else{
+   if(record.status!=='pending'||buttons.length!==definition.options.length+1)return;
+   quotes=record.quotes;
+   if(!quotes||definition.options.some((option,index)=>{
+    const quote=quotes[index];
+    return !matchesShiftEffects(quote,option.effects)||quote.label&&quote.label!==option.label;
+   }))return;
+  }
+  if(buttons.length<bounds.length)return;
+  const art=document.createElement('div');
+  art.className='c-artboard shift-approved-face';
+  art.dataset.shiftFace=face;
+  art.style.setProperty('--c-original-art','url("assets/shift-map-20261208/'+face+'-confirmed.png")');
+  const details=document.createElement('div');
+  details.className='shift-approved-details';
+  bounds.forEach(([x,y,width,height],index)=>{
+   const button=buttons[index],quote=quotes[index];
+   const note=button.querySelector(':scope > small');
+   const pay=rows(quote).filter(([label])=>label==='加班工资'||label==='额外小费');
+   if(note||pay.length){
+    const line=document.createElement('p');
+    const prefix=bounds.length>1?String.fromCharCode(65+index)+'　':'';
+    line.textContent=prefix+[...pay.map(([label,value])=>label+' '+value),note?.textContent].filter(Boolean).join(' · ');
+    details.append(line);
+   }
+   Object.assign(button.style,{left:x/1024*100+'%',top:y/1536*100+'%',width:width/1024*100+'%',height:height/1536*100+'%'});
+   for(const child of button.children)child.classList.add('c-hidden');
+   if(follow||face==='praise'&&record.status!=='pending'){
+    button.setAttribute('aria-label',button.textContent);
+    const label=document.createElement('span');
+    label.className='c-hidden';
+    label.textContent=button.textContent;
+    button.replaceChildren(label);
+   }
+   art.append(button);
+  });
+  box.querySelector('.career-event-hero')?.classList.add('c-hidden');
+  box.querySelector('.shift-map-story')?.classList.add('c-hidden');
+  box.querySelector(':scope > .career-event-effects')?.classList.add('c-hidden');
+  $('eventTitle').classList.add('c-hidden');
+  $('eventDesc').classList.add('c-hidden');
+  $('actions').replaceChildren();
+  box.closest('.event').classList.add('c-source-face');
+  box.prepend(art);
+  if(details.childElementCount)art.after(details);
+ }
  function shift(){
   const shown=renderShift();
   if(shown){
    styleShiftCard();
    const record=shiftRecord();
    if(record?.eventId==='training'&&record.status==='pending')showApprovedTrainingFace($('eventData'),record);
+   else if(record?.eventId)showApprovedShiftFace($('eventData'),record);
   }
   return shown;
  }
@@ -517,6 +594,7 @@
  }
  function restoreEventHeader(){
   $('eventTitle').closest('.event').classList.remove('c-source-face');
+  $('eventTitle').classList.remove('c-hidden');
   $('eventDesc').classList.remove('c-hidden');
   const title=$('eventTitle'),modal=title.closest('.event');
   if(modal.classList.contains('manager-map-painted')){

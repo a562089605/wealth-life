@@ -1325,3 +1325,19 @@
  width: 87.5%;
  border-radius: 4cqw;
 }
+
+#game .c-source-face #eventData:has(.shift-approved-face) {
+ background: none;
+ padding: 0;
+}
+#game .c-source-face .shift-approved-face > .career-event-option {
+ border-radius: 4cqw;
+ font-size: 0;
+}
+.shift-approved-details {
+ padding: 6px 12px;
+ background: #fff1d8;
+ color: #28482d;
+ font: 600 13px/1.4 system-ui, sans-serif;
+}
+.shift-approved-details p { margin: 0; }
