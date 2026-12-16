@@ -27,6 +27,7 @@
  function syncRoom(){
   const active=visible&&activeGame();
   document.body.classList.toggle('room-screen',active);
+  document.body.classList.toggle('room-settlement-available',activeGame()&&state.roomLocation==='home'&&!townVisible&&!state.gameOver?.final);
   let box=el('roomView');
   if(!active){if(box)box.hidden=true;return;}
   if(!box){
@@ -136,6 +137,8 @@
    window.PetAdoptionEntry?.close();
    window.HobbyPages?.close();
    window.CareerPages?.close();
+   window.EducationPages?.close();
+   window.RelationshipLifePages?.close();
    window.RelationshipPages?.close();
    window.SharedInterestPages?.close();
    window.closePaintedRoomPage?.();
@@ -214,6 +217,13 @@
   if(document.querySelector('.event-active')||!el('wlDrawer').hidden)return;
   actions[b.dataset.room]?.();
  });
+ // Room subpages share the same confirmation as the main room button.
+ const subpageSettlement=document.createElement('button');
+ subpageSettlement.type='button';
+ subpageSettlement.className='room-settle-button room-subpage-settle';
+ subpageSettlement.textContent='结算本月';
+ subpageSettlement.addEventListener('click',confirmRoomSettlement);
+ document.body.append(subpageSettlement);
  const renderBefore=render;render=function(){const result=renderBefore();syncRoom();return result;};
  const homeBefore=home;home=function(){visible=false;syncRoom();return homeBefore();};
  // All existing "return home" actions now lead to the illustrated room.

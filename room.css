@@ -620,3 +620,19 @@
  --header-offset:-1.5cqw;
  --action-top:92.8%;
 }
+
+.room-subpage-settle {
+ display:none;
+ position:fixed;
+ z-index:120002;
+ inset:auto max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) auto;
+ box-shadow:0 2px 8px #25332655;
+}
+body.room-settlement-available:has(
+ #game > .event-active, #paintedView:not([hidden]), #v242RE.open, #v245Housing.open,
+ .career-overlay, .education-overlay, .hobby-overlay, .interest-overlay,
+ .relationship-overlay, .relationship-life-overlay, .pet-pages-overlay,
+ .pet-entry-overlay
+):not(:has(dialog[open], #wlDrawer:not([hidden]), #familyHomeEvent)) .room-subpage-settle {
+ display:block;
+}
