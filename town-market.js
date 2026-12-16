@@ -652,12 +652,12 @@ function showSchoolFlatLeaseReceipt(deal,earlyExit){
  data.replaceChildren(frame);
  data.style.display='block';
 }
-function showStationRenewalResult(deal,accepted,charge){
- const title=accepted?'续租成功':'不续租';
- const note=accepted?'新租约从现有租约到期后开始。':'原租约照常到期。';
+function showStationLeaseResult(deal,accepted,charge,renewing){
+ const title=accepted?'续租成功':renewing?'不续租':'再等等';
+ const note=accepted?'新租约从现有租约到期后开始。':renewing?'原租约照常到期。':'铺面继续空置。';
  showEvent('地图专用',title,'',[],[['继续',finish,true]]);
  const data=$('eventData');
- const art=accepted?'station-shop-renewed':'station-shop-renewal-declined';
+ const art=accepted?'station-shop-renewed':renewing?'station-shop-renewal-declined':'station-shop-application-deferred';
  const frame=reviewedFrame('reviewed/'+art+'.webp',deal.name+' · '+title+'。'+note);
  frame.classList.add('reviewed-floating-card','town-market-floating','school-flat-quote');
  const date=$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · ');
@@ -714,7 +714,7 @@ function openTownLeaseOffer(move,holding){
   },save);
   if(result.ok){
    if(accepted&&holding.deal==='school-flat')showSchoolFlatLeaseReceipt(deal,earlyExit);
-   else if(renewing&&!renovate)showStationRenewalResult(deal,accepted,accepted?charge:0);
+   else if(station&&(renewing&&!renovate||!accepted))showStationLeaseResult(deal,accepted,accepted?charge:0,renewing);
    else finish();
   }
   else{
