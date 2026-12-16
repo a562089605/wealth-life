@@ -71,7 +71,12 @@ function openTownLiving(){showEvent('基本生活费','本月必要生活成本'
 function townCareerNotice(move){
  if(!move.careerNotice&&state.pendingCareerNotice){move.careerNotice=structuredClone(state.pendingCareerNotice);state.pendingCareerNotice=null;save()}
  const n=move.careerNotice;if(!n||n.acknowledged)return false;
- showEvent('职业成长','经验与技能带来晋升',n.job+' 晋升到成长等级 '+n.rank+'。这次加薪已由原有职业系统计入，不会在确认时再加一次。',[['当前税前月薪',priceText(n.salary)],['生效时间','下次发薪按当前工资结算']],[['确认，继续行程',()=>{n.acknowledged=true;save();clearModals();resumeTownMove()},true]]);$('eventClose').hidden=true;return true;
+ const acknowledge=()=>{n.acknowledged=true;save();clearModals();resumeTownMove();};
+ showEvent('职业成长','经验与技能带来晋升',n.job+' 晋升到成长等级 '+n.rank+'。这次加薪已由原有职业系统计入，不会在确认时再加一次。',[['当前税前月薪',priceText(n.salary)],['生效时间','下次发薪按当前工资结算']],[['确认，继续行程',acknowledge,true]]);
+ $('eventClose').hidden=true;
+ window.modalReturn=acknowledge;
+ window.modalReturnDirect=true;
+ return true;
 }
 function renderTown(){
  const game=$('game');document.body.classList.toggle('town-map',townEnabled()&&townVisible&&!game.classList.contains('hidden'));

@@ -852,7 +852,8 @@
  }
  function schoolReviewResult(result,back){
   const management=result.type==='management',label=management?'管理':'教学';
-  const p=panel('年度'+label+'考核','school',back);
+  const dismiss=()=>{close();back();};
+  const p=panel('年度'+label+'考核','school',dismiss);
   const box=p.box('第 '+result.year+' 学年');
   p.row(box,'日常'+label,result.daily?'已完成':'未完成');
   p.row(box,management?'管理跟进':'教学改进',result.task?'已完成 · '+result.task:'未完成');
@@ -866,7 +867,7 @@
   }
   const total=result.total;
   if(total!=null)p.row(box,'晋升进度',total+'/'+result.target);
-  p.button('继续',()=>{close();back();},{primary:true});
+  p.button('继续',dismiss,{primary:true});
   compactCareer(p,true);
  }
  function paintedValue(card,region,value){

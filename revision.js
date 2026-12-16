@@ -259,6 +259,7 @@ function showCDMaturityNotices(settlement,after){
    rows:[['返还本金',priceText(notice.principal)],['到期利息',priceText(notice.interest)],
     ['到账总额',priceText(notice.payout)]],
    actions:[['知道了',dismiss,true]],back:dismiss});
+  if(window.modalReturn===dismiss)window.modalReturnDirect=true;
  }
  next(0);
 }

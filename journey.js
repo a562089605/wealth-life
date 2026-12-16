@@ -523,6 +523,7 @@ function openFastMaturity(back){
   showEvent('快车道','到期结算',item.name,[['返还本金',money(item.principal)],['最后一期利息',money(item.interest)],['本次合计到账',money(item.principal+item.interest)]],[['继续走格',done,true]]);
   showFastProjectArt(FAST_PROJECTS.find(p=>p.returnsPrincipal),'sale');
   window.modalReturn=done;
+  window.modalReturnDirect=true;
   return true;
 }
 function openFastAssetManagement(page=0){

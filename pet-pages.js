@@ -42,7 +42,23 @@
  }
  function openMemorials(){const ctx=panel('宠物离世记录'),paper=plain(ctx,'宠物离世记录');for(const p of state.petMemorials||[])paper.append(textNode('h3',petName(p)),textNode('p',calendar(p.diedMonth)+'末 · 已离世'),textNode('p','因健康归零后三个月内未接受治疗而离世。'));InsuranceApproved.petBack(paper,action(ctx,paper,'返回我的宠物',openOverview));focusFirst(ctx);}
  function showDeathNotice(after){if(!state||typeof PetHealth==='undefined'||!state.petMemorials?.length||state.gameOver?.final||state.financialCrisis?.finalConfirmed)return false;const rows=PetHealth.pendingNotices(state);if(!rows.length)return false;close();A.close();const owner=state,month=state.month,chosenSlot=slot,ids=rows.map(p=>p.deathCaseId);
-  showEvent('宠物健康','宠物离世',rows.map(p=>petName(p)+'因三个月内未接受治疗，已离世。').join('\n'),rows.map(p=>[esc(petName(p)),calendar(p.diedMonth)+'末']),[['知道了',()=>{if(state!==owner||state.month!==month||slot!==chosenSlot)return;if(!PetHealth.acknowledgeDeaths(state,ids,save)){document.getElementById('eventDesc').textContent='记录暂未保存，请重试。';document.getElementById('actions').firstElementChild.disabled=false;return;}clearModals();after?.();},true]]);return true;
+  const acknowledge=()=>{
+   if(state!==owner||state.month!==month||slot!==chosenSlot)return;
+   if(!PetHealth.acknowledgeDeaths(state,ids,save)){
+    $('eventDesc').textContent='记录暂未保存，请重试。';
+    $('actions').firstElementChild.disabled=false;
+    window.modalReturn=acknowledge;
+    window.modalReturnDirect=true;
+    return;
+   }
+   clearModals();after?.();
+  };
+  showEvent('宠物健康','宠物离世',rows.map(p=>petName(p)+'因三个月内未接受治疗，已离世。').join('\n'),rows.map(p=>[esc(petName(p)),calendar(p.diedMonth)+'末']),[['知道了',acknowledge,true]]);
+  if($('eventTitle').textContent==='宠物离世'){
+   window.modalReturn=acknowledge;
+   window.modalReturnDirect=true;
+  }
+  return true;
  }
  window.showPetDeathNotice=showDeathNotice;
  function openVetReminder(rows,actions,selected=rows[0]?.index){
