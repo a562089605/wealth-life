@@ -189,6 +189,33 @@ function openTownProjectOffer(move,id){
   const text=id==='auction'?(note==='未中标'?'没有扣款。':'转卖净赚 '+priceText(p.payout-cost)+'。'):
    project?.status==='waiting'?'可在小镇「地图资产」查看进度。':'月末结算，可在小镇「地图资产」查看。';
   showEvent('大机会',note,text,[],[['继续',finish,true]]);
+  if(id==='orchard'){
+   const data=$('eventData');
+   const button=$('actions').querySelector('button');
+   const frame=reviewedFrame('reviewed/orchard-invested.webp',note+'。'+p.name+'。'+text);
+   frame.classList.add('reviewed-floating-card','town-market-floating','school-flat-quote');
+   const date=$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · ');
+   reviewedValue(frame,date,[32,16.4,36,3.55]).classList.add('school-flat-quote-date');
+   const receiptRows=[
+    ['本次投入',priceText(cost)],
+    ['自由时间','−'+p.hours+' 小时'],
+    ['结算时间',(project.due-project.started)+' 个月后']
+   ];
+   for(const [index,[label,value]] of receiptRows.entries()){
+    const field=reviewedValue(frame,value,[63,60.8+index*5.95,26.4,4.4]);
+    field.setAttribute('aria-label',label+' '+value);
+   }
+   const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
+   close.onclick=()=>$('eventClose').click();
+   placeReviewedAction(frame,close,[87.8,4,5.2,4.5]);
+   frame.querySelector('img').addEventListener('load',()=>{
+    if(!$('actions').contains(button))return;
+    placeReviewedAction(frame,button,[24,86,52,9.7]);
+    $('eventDesc').textContent='';
+    data.replaceChildren(frame);
+    data.style.display='block';
+   },{once:true});
+  }
  }
  function fund(cost){
   if(!active())return;
