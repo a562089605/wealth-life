@@ -217,6 +217,22 @@
   };
   image.src='assets/pets/insurance-original-layout/'+(useCorgiLayout?'dog':q.species)+'-'+mode+'.webp';
  }
+ function showPaidPolicyArtwork(ctx,paper,species,date,name){
+  const image=new Image(982,1602);
+  image.className='pet-policy-approved-frame';
+  image.alt='';
+  image.onload=()=>{
+   if(!ctx.valid()||paper.querySelector('.pet-message:not(:empty)'))return;
+   paper.prepend(image);
+   paper.classList.add('pet-policy-original','pet-policy-paid-art');
+   paper.classList.remove('pet-policy-custom-date','pet-policy-custom-name');
+   if(date!=='第2年 · 第5月')paper.classList.add('pet-policy-art-live-date');
+   if(name!==({dog:'bobo',cat:'Nana · 银渐层'}[species]??A.pets[species].name)){
+    paper.classList.add('pet-policy-art-live-name');
+   }
+  };
+  image.src='assets/pets/insurance-held-approved/'+species+'.webp';
+ }
  function openPetInsurance(index){
   const p=state.pets?.[index],q=PetInsurance.quote(state,index);
   if(!p||!q)return openOverview();
@@ -268,6 +284,17 @@
   const canUseFrame=held
    ?matchFee&&q.coverage===1&&petInsuranceStatus(p)==='已投保'&&(premiumButton||details.querySelector('.pet-policy-paid'))&&!status.textContent
    :matchFee&&q.due===q.monthly&&state.cash>=q.due;
+  if(held&&canUseFrame&&!premiumButton){
+   // Approved full card depicts a paid, active policy at the standard premium.
+   // Other states keep the live controls, including payment and legacy details.
+   const name=petName(p);
+   const speciesName=A.pets[q.species].name;
+   const printedName=q.species==='dog'&&name==='bobo'?'bobo':name===speciesName?speciesName:name+' · '+speciesName;
+   paper.querySelector('.pet-policy-name').textContent=printedName;
+   showPaidPolicyArtwork(ctx,paper,q.species,calendar(state.month),printedName);
+   focusFirst(ctx);
+   return;
+  }
   showApprovedPolicyFrame(ctx,paper,q,held?'held':'offer',canUseFrame,()=>{
    if(!premiumButton)return;
    paper.classList.add('pet-policy-premium-due');

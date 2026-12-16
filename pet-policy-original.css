@@ -200,3 +200,64 @@
  font:650 clamp(15px,4.8vw,23px)/1 system-ui,sans-serif;
  background:linear-gradient(90deg,transparent,#fcf0cb 14%);
 }
+
+/* The approved paid-policy card supplies the chrome and painted button labels. */
+.pet-pages-overlay .pet-paper.pet-policy-paid-art {
+ isolation:auto;
+ overflow:hidden;
+ border-radius:5% / 3%;
+ background:none;
+}
+.pet-policy-original.pet-policy-paid-art > .pet-policy-approved-frame {mix-blend-mode:normal}
+.pet-policy-original.pet-policy-paid-art > button.pet-policy-action {
+ top:79.2%;
+ height:8%;
+ left:4.5%;
+ width:91%;
+}
+.pet-policy-original.pet-policy-paid-art > button.pet-policy-back {
+ top:89%;
+ height:8.8%;
+ left:4.5%;
+ width:91%;
+}
+.pet-policy-original.pet-policy-paid-art > button.pet-policy-arrow {left:2%;top:2%;width:14%;height:8%}
+.pet-policy-original.pet-policy-paid-art > button:focus-visible {outline-offset:-3px;border-radius:999px}
+.pet-policy-original.pet-policy-paid-art.pet-policy-art-live-date > .pet-policy-date,
+.pet-policy-original.pet-policy-paid-art.pet-policy-art-live-name > .pet-policy-name {
+ position:absolute;
+ inset:auto;
+ left:50%;
+ transform:translate(-50%,-50%);
+ display:grid;
+ place-items:center;
+ clip-path:none;
+ height:auto;
+ padding:0;
+ margin:0;
+ border:0;
+ box-shadow:none;
+ color:#263d24;
+ font:650 clamp(10px,3.15vw,15px)/1.25 system-ui,sans-serif;
+ text-align:center;
+ white-space:normal;
+ overflow-wrap:anywhere;
+ z-index:1;
+}
+.pet-policy-original.pet-policy-paid-art.pet-policy-art-live-date > .pet-policy-date {
+ top:2.35%;
+ width:43%;
+ min-width:0;
+ min-height:3%;
+ background:linear-gradient(90deg,transparent,#fbebce 12% 88%,transparent);
+}
+.pet-policy-original.pet-policy-paid-art.pet-policy-art-live-name > .pet-policy-name {
+ top:35%;
+ width:max-content;
+ min-width:35%;
+ max-width:62%;
+ min-height:3.25%;
+ padding-inline:5px;
+ border-radius:999px;
+ background:#e3e6ab;
+}
