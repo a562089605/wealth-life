@@ -69,8 +69,8 @@
   button.append(el('span',q.label,'relationship-redraw-label'));
   const fields=[
    ['hours','◷','自由时间','小时'],['cash','🪙',def.payMode==='pickup'?'额外工资':def.payMode==='shifts'?'工资＋小费':def.incomeKind==='bonus'?'奖金':q.cash>0?'报酬':'现金',''],
-   ['energy','⚡','能量',''],['intimacy','🌿',(def.role==='教师'||def.schoolCoworker)?'亲密度':def.role+'亲密度',''],['happiness','♥','幸福度',''],
-   ['stress','☁','压力',''],['instruction','📋','教学设计',' XP'],['careCoupons','🎟','护理券','张']
+   ['energy','⚡','能量',''],['intimacy','🌿',(def.role==='教师'||def.schoolCoworker||def.schoolClassmate||def.schoolDirector)?'亲密度':def.role+'亲密度',''],['happiness','♥','幸福度',''],
+   ['stress','☁','压力',''],['instruction','📋','教学设计',' XP'],['communication','💬','协调沟通',' XP'],['careCoupons','🎟','护理券','张']
   ].filter(([key])=>q[key]);
   if(fields.length){
    const effects=el('span',null,'relationship-redraw-effects');
@@ -90,6 +90,7 @@
    }
    button.append(effects);
   }
+  if(q.lessonXP)button.append(el('span','次月完成'+(q.lessonHours?'备课（自由时间 −1 小时）':'听课')+'后，教学设计 +'+q.lessonXP+' XP','relationship-redraw-note'));
   if(q.commuteSaving)button.append(el('span','次月起，每月通勤支出 −$'+q.commuteSaving+'（永久）','relationship-redraw-note'));
   if(q.newRegular)button.append(el('span','熟客加入关系网','relationship-redraw-note'));
   if(q.followup==='moving-meal')button.append(el('span','后续 · 搬完家，一起吃顿饭','relationship-redraw-note'));
@@ -144,17 +145,21 @@
    if(f?.key==='school-hired')canvas.append(el('p','基础工资 +10%','relationship-teacher-offer-pay'));
   }else if(redraw){
    canvas.classList.add('relationship-redraw');
-   if(def.role==='经理')canvas.classList.add('relationship-manager-card');
-   if(def.schoolCoworker)canvas.classList.add('school-coworker-card');
+   if(def.role==='经理'&&!def.schoolDirector)canvas.classList.add('relationship-manager-card');
+   if(def.schoolCoworker||def.schoolClassmate||def.schoolDirector)canvas.classList.add('school-coworker-card');
    if(!r.story||f)img.src='assets/relationships/redraw/'+redrawKey+'.webp';
    img.alt='';
-   canvas.append(el('p',def.regular?'熟客关系卡':'关系生活卡 · '+def.role,'relationship-redraw-tag'),el('h2',title),img);
+   canvas.append(el('p',def.regular?'熟客关系卡':'关系生活卡 · '+(def.schoolDirector?'教务主任':def.role),'relationship-redraw-tag'),el('h2',title),img);
    if(!f&&!r.story){
     const conditions=[def.minIntimacy&&'亲密度 ≥'+def.minIntimacy,def.coffeeOnly&&'咖啡店限定'].filter(Boolean);
     if(conditions.length)canvas.append(el('p',conditions.join(' · '),'relationship-redraw-note'));
    }
    if(def.schoolCoworker&&def.minIntimacy)canvas.append(el('p','亲密度 ≥'+def.minIntimacy+' · 每个存档限一次','relationship-redraw-note'));
    canvas.append(el('p',redraw,'relationship-redraw-story'));
+   if(def.schoolClassmate&&def.oncePerSave){
+    canvas.append(el('p','与这位同学的亲密度达到 '+def.minIntimacy+' 才可触发 · 每个存档限领一次',
+     'relationship-redraw-note'));
+   }
   }else canvas.append(img);
   if(outcomeArt){
    // Show the approved scene while keeping the original settlement figures visible.
@@ -178,7 +183,7 @@
   if(!f&&options[0]?.studyMonths&&EducationPlans.current(state.study))wrap.append(el('p','接受帮助前，需先付清剩余学费 '+EducationPlans.balance(state.study).toLocaleString('en-US',{style:'currency',currency:'USD'})+'；结清与帮助效果一并保存。','relationship-life-person'));
   const msg=el('p',null,'relationship-life-message');msg.setAttribute('role','status');
   const valid=()=>active===node&&node.isConnected&&state===owner&&slot===chosen&&current()?.id===id&&current()?.status===phase&&state.month===r.month;
-  options.forEach((q,i)=>{const b=el('button',null,(redraw||teacherStory)?'relationship-redraw-option':'relationship-life-hit');b.type='button';if(redraw||teacherStory){if(def.schoolCoworker&&options.length===2)b.dataset.choice=i===0?'A':'B';drawOption(b,mentorScene?{...q,label:q.label.replace('和老师聊聊','和导师聊聊')}:q,def,teacherStory);
+  options.forEach((q,i)=>{const b=el('button',null,(redraw||teacherStory)?'relationship-redraw-option':'relationship-life-hit');b.type='button';if(redraw||teacherStory){if((def.schoolCoworker||def.schoolClassmate||def.schoolDirector)&&options.length===2)b.dataset.choice=i===0?'A':'B';drawOption(b,mentorScene?{...q,label:q.label.replace('和老师聊聊','和导师聊聊')}:q,def,teacherStory);
    if(def.managerOffer&&i===0&&r.managerOffer){
     const pay=el('span',null,'relationship-teacher-offer-pay');
     pay.append(el('span','新店长基础年薪'),el('strong',priceText(r.managerOffer.annual)));

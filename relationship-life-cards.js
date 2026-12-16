@@ -78,8 +78,39 @@
  function canTakeSchoolOffer(s){
   return root.SchoolCareer?.canScheduleTransfer(s)===true;
  }
+ // Classmates belong to a specific active graduate program.
+ const schoolClassmate=(s,p)=>root.SchoolCareer?.working(s)&&
+  ['master','doctorate'].includes(s.study?.target)&&!s.study.paused&&
+  !!project(s)&&p.studyProjectId===project(s);
+ const usedInSave=(s,kind)=>s.relationshipLife?.used?.some(r=>r.kind===kind)||
+  s.relationshipLife?.receipts?.some(r=>r.kind===kind);
+ const currentSchoolDirector=(s,p)=>root.RelationshipHomeRules?.directorJob(s.job)&&
+  root.RelationshipHomeRules.isSchoolDirector(p)&&p.id===s.relationshipHome?.currentManagerId;
+ const directorLesson=s=>root.RelationshipHomeRules?.directorJob(s.job)&&!s.retired&&!s.unemployedMonths
+  ? s.relationshipLife?.directorLesson:null;
+ function gainSchoolSkill(s,key,amount){
+  const career=s.schoolCareer??={};
+  const before=root.SchoolCareer.xp(s,key);
+  (career.skills??={})[key]=Math.min(root.SchoolCareer.thresholds.at(-1),before+amount);
+ }
+ function completeDirectorLesson(s,id,{free,save}){
+  const task=directorLesson(s);
+  if(!task||task.id!==id||s.month<task.month||typeof save!=='function')return {ok:false,reason:'stale'};
+  if(!Number.isFinite(free)||free<task.hours)return {ok:false,reason:'time'};
+  return atomic(s,()=>{
+   const d=data(s);
+   gainSchoolSkill(s,'instruction',task.xp);
+   d.hours[s.month]=(d.hours[s.month]||0)+task.hours;
+   delete d.directorLesson;
+   return {ok:true};
+  },save)||{ok:false,reason:'save'};
+ }
  function eligible(s,p,c,opts={}){
   if(!p||!c||role(p)!==c.role||!Number.isFinite(p.relation)||p.relation<c.minIntimacy||used(s,p.id,c.id))return false;
+  if(c.role==='经理'&&!!c.schoolDirector!==!!currentSchoolDirector(s,p))return false;
+  if(c.id==='school-director-lesson'&&directorLesson(s))return false;
+  if(c.schoolClassmate&&!schoolClassmate(s,p))return false;
+  if(c.oncePerSave&&usedInSave(s,c.id))return false;
   if(c.schoolCoworker&&(!schoolColleague(s,p)||(c.id==='school-coworker-carpool'&&
     (s.relationshipLife?.schoolCarpool||s.relationshipLife?.used?.some(r=>r.kind===c.id)))))return false;
   if(c.id==='regular-oat-taste'&&!workingInCoffee(s))return false;
@@ -167,6 +198,10 @@
     return {ok:true};
    },opts.save)||{ok:false,reason:'save'};
   }
+  if(def?.schoolDirector&&!currentSchoolDirector(s,p))return {ok:false,reason:'job'};
+  if(q.lessonXP&&directorLesson(s))return {ok:false,reason:'stale'};
+  if(def?.schoolClassmate&&!schoolClassmate(s,p))return {ok:false,reason:'study'};
+  if(def?.oncePerSave&&s.relationshipLife?.receipts?.some(receipt=>receipt.kind===r.kind))return {ok:false,reason:'stale'};
   if(def?.schoolCoworker&&!schoolColleague(s,p))return {ok:false,reason:'job'};
   if(q.commuteSaving&&s.relationshipLife?.schoolCarpool)return {ok:false,reason:'stale'};
   if(def?.strictResources&&opts.free<q.hours)return {ok:false,reason:'time'};
@@ -185,11 +220,9 @@
     s.people.push(contact);
    }
    if(def?.introduction){if(!r.newIndustryContact||s.people.some(p=>p.id===r.newIndustryContact.id))throw Error('contact');s.people.push(copy(r.newIndustryContact));}apply(s,p,q);d.hours[s.month]=(d.hours[s.month]||0)+usedHours;
-   if(q.instruction){
-    const school=s.schoolCareer??={};
-    const before=root.SchoolCareer.xp(s,'instruction');
-    (school.skills??={}).instruction=Math.min(root.SchoolCareer.thresholds.at(-1),before+q.instruction);
-   }
+   if(q.instruction)gainSchoolSkill(s,'instruction',q.instruction);
+   if(q.communication)gainSchoolSkill(s,'communication',q.communication);
+   if(q.lessonXP)d.directorLesson={id:r.id,month:s.month+1,hours:q.lessonHours,xp:q.lessonXP};
    if(q.commuteSaving)d.schoolCarpool={amount:q.commuteSaving,startMonth:s.month+1};
    if(q.studyMonths){if(root.EducationPlans?.current(s.study)&&!root.EducationPlans.settleHelp(s))throw Error('funds');if(!s.study||!Number.isFinite(s.study.total)||!Number.isFinite(s.study.progress)||s.study.total<=s.study.progress)throw Error('study');if(root.EducationPlans?.modern(s.study)){if(!root.EducationPlans?.help(s,q.studyMonths))throw Error('study');}else s.study.total=Math.max(s.study.progress,s.study.total-q.studyMonths);if(s.study.progress>=s.study.total){if(!opts.graduate)throw Error('missing graduation adapter');opts.graduate(s);}}
    if(q.cash)(s.financeLedger??=[]).push({id:r.id,kind:q.cash>0?'relationshipReward':'relationshipExpense',source:'relationshipLife',incomeKind:def?.payMode||def?.incomeKind||'relationship',wages:q.wages||0,tips:q.tips||0,instant:true,eventId:r.id,month:s.month,amount:Math.abs(q.cash),personId:p.id});
@@ -218,5 +251,5 @@
   if(r.kind==='landlord-aircon'&&r.followup.key==='failure'&&index!==0)return {ok:false,reason:'invalid'};
   return atomic(s,()=>{if(r.followup.key==='classmate'){if(!r.newClassmate||s.people.some(p=>p.id===r.newClassmate.id))throw Error('contact');s.people.push(copy(r.newClassmate));}else apply(s,p,r.followup.options[0]);r.followupReceipt={key:r.followup.key,month:s.month,newPersonId:r.newClassmate?.id};finishMove(s,m,r);return {ok:true};},opts.save)||{ok:false,reason:'save'};
  }
- const api={cards,spec,data,commuteSaving,eligible,used,create,saveCard,mapCandidates,regularCandidates,drawRegular,showedExtraShifts,confirm,confirmFollowup,enroll,makeStudent,reserveLegacy,payQuote,coffeeRole,bossLabel};root.RelationshipLifeCards=api;if(typeof module!=='undefined')module.exports=api;
+ const api={cards,spec,data,directorLesson,completeDirectorLesson,commuteSaving,eligible,used,create,saveCard,mapCandidates,regularCandidates,drawRegular,showedExtraShifts,confirm,confirmFollowup,enroll,makeStudent,reserveLegacy,payQuote,coffeeRole,bossLabel};root.RelationshipLifeCards=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
