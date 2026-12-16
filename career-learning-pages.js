@@ -221,7 +221,11 @@
    }
   }
   p.button(origin==='career'?'返回我的职业':'返回学习',back).classList.add('career-back');
-  if(artId)SkillCardArt.overview(p,artId,heading,list,origin);
+  if(artId){
+   const role=artId==='barista'?R.role(state.job):null;
+   const roleLabel=role&&role!=='barista'?R.roles[role].name.split(' ')[0]:null;
+   SkillCardArt.overview(p,artId,heading,list,origin,roleLabel);
+  }
   else heading.querySelector('button').focus({preventScroll:true});
  }
  let skillOrigin='learning';
@@ -245,7 +249,7 @@
    [H.activities.latte.name,'Lv.'+H.level(H.xp(state,'latte')),art+'latte.webp',()=>{close();HobbyPages.detail('latte');}],
    [H.activities.pourOver.name,'Lv.'+H.level(H.xp(state,'pourOver')),art+'pour.webp',()=>{close();HobbyPages.detail('pourOver');}],
    ['管理课程','Lv.'+R.skillLevel(state,'management'),art+'management.webp',()=>management()]
-  ],false,R.role(state.job)==='barista'?'barista':undefined);
+  ],false,R.role(state.job)?'barista':undefined);
  }
  function management(notice='',back=skills){
   coffeeCareerData();

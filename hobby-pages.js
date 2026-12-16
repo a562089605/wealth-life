@@ -61,8 +61,10 @@
   },true,disabled);
   content.tabIndex=0;
   content.setAttribute('aria-label',title+'，可上下滑动');
-  if(!['latte','pourOver','management','service'].includes(id)||CareerLearningRules.role(state.job)==='barista'){
-   SkillCardArt.detail(ctx,id,header,{level,xp,max,progressText});
+  const role=CareerLearningRules.role(state.job);
+  if(!['latte','pourOver','management','service'].includes(id)||role){
+   const roleLabel=role&&role!=='barista'?CareerLearningRules.roles[role].name.split(' ')[0]:null;
+   SkillCardArt.detail(ctx,id,header,{level,xp,max,progressText,roleLabel});
   }
   return ctx;
  }

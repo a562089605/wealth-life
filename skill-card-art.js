@@ -6,10 +6,10 @@
   doctor:{size:[852,1575],rows:[526,823,1148],rowHeight:281,badge:[649,26,151,66],back:[47,41,354,108]}
  };
  const details={
-  latte:{size:[512,768],level:[40,346,116,73],xp:[174,340,290,36],track:[184,383,280,17],effect:[183,628,264,40],action:[199,676,219,57]},
-  pourOver:{size:[512,768],level:[39,346,117,73],xp:[174,340,290,36],track:[183,383,280,17],effect:[183,628,264,40],action:[198,676,218,57]},
-  management:{size:[512,768],level:[40,351,116,73],xp:[174,347,290,36],track:[184,387,280,17],effect:[183,623,266,40],action:[198,698,221,55],count:[202,662,238,30]},
-  service:{size:[512,768],level:[39,351,117,73],xp:[174,347,290,36],track:[183,388,280,17]}
+  latte:{size:[512,768],roleBadge:[318,189,133,34],level:[40,346,116,73],xp:[174,340,290,36],track:[179,378,293,26],effect:[183,628,264,40],action:[199,676,219,57]},
+  pourOver:{size:[512,768],roleBadge:[318,189,133,34],level:[39,346,117,73],xp:[174,340,290,36],track:[179,378,293,26],effect:[183,628,264,40],action:[198,676,218,57]},
+  management:{size:[512,768],roleBadge:[327,202,126,34],level:[40,351,116,73],xp:[174,347,290,36],track:[179,378,293,26],effect:[183,623,266,40],action:[198,698,221,55],count:[202,662,238,30]},
+  service:{size:[512,768],roleBadge:[319,189,133,34],level:[39,351,117,73],xp:[174,347,290,36],track:[178,386,295,28]}
  };
  const wide={size:[591,887],level:[43,348,145,76],xp:[202,347,333,39],track:[215,393,319,19],effect:[198,654,367,46]};
  for(const id of ['instruction','communication','administration']){
@@ -39,6 +39,7 @@
  function field(frame,value,rect,size,name){
   const element=document.createElement('span');
   element.textContent=value;
+  if(name==='skill-art-role-label'&&value.length>5)element.classList.add('skill-art-role-label-long');
   frame.append(place(element,rect,size,name));
   return element;
  }
@@ -55,7 +56,7 @@
    frame.append(status);
   }
  }
- function overview(p,id,heading,list,origin){
+ function overview(p,id,heading,list,origin,roleLabel){
   const {size,rows,rowHeight,badge,date,back}=overviews[id];
   const paper=p.content.parentElement;
   const frame=stage(paper,id,size);
@@ -66,6 +67,7 @@
   button.textContent=origin==='career'?'← 返回我的职业':'← 返回学习';
   control(frame,button,back,size,'← 返回学习');
   if(date&&dateText)field(frame,dateText,date,size,'skill-art-date');
+  if(roleLabel)field(frame,roleLabel,[487,284,232,44],size,'skill-art-role-label');
   [...list.children].forEach((entry,index)=>{
    const status=entry.querySelector('small').textContent;
    if(!entry.disabled&&!(id==='teacher'&&index===2)){
@@ -88,12 +90,21 @@
   section.classList.add('skill-confirmed-detail');
   const frame=stage(paper,id,size);
   const [w]=size;
+  if(data.roleLabel&&config.roleBadge)field(frame,data.roleLabel,config.roleBadge,size,'skill-art-role-label');
   const back=header.querySelector('button');
   control(frame,back,[17,19,w*.48,school||doctor?65:53],size,
    id==='service'?'← 返回我的职业':'← 返回职业技能');
   field(frame,'Lv.'+data.level,level,size,'skill-art-level');
   field(frame,data.progressText||data.xp+' / '+data.max+' XP',xp,size,'skill-art-xp');
-  frame.append(place(content.querySelector('progress'),track,size,'skill-art-track'));
+  const progress=content.querySelector('progress');
+  if(config.roleBadge){
+   const slot=document.createElement('div');
+   slot.append(progress);
+   progress.classList.add('skill-art-track');
+   frame.append(place(slot,track,size,'skill-art-track-slot'));
+  }else{
+   frame.append(place(progress,track,size,'skill-art-track'));
+  }
   const stats=content.querySelector('.approved-skill-stats');
   if(effect&&stats){
    const last=stats.lastElementChild;
