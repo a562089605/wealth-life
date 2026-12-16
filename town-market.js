@@ -652,29 +652,36 @@ function showSchoolFlatLeaseReceipt(deal,earlyExit){
  data.replaceChildren(frame);
  data.style.display='block';
 }
-function showStationLeaseResult(deal,accepted,charge,renewing){
- const title=renewing?(accepted?'续租成功':'不续租'):(accepted?'签约成功':'再等等');
+function showStationLeaseResult(deal,accepted,charge,renewing,renovationFrom){
+ const renovated=renovationFrom!==undefined;
+ const title=renovated?'翻新续租成功':renewing?(accepted?'续租成功':'不续租'):(accepted?'签约成功':'再等等');
  const note=renewing?(accepted?'新租约从现有租约到期后开始。':'原租约照常到期。'):
   (accepted?'首次收租：本月月底。':'铺面继续空置。');
  showEvent('地图专用',title,'',[],[['继续',finish,true]]);
  const data=$('eventData');
- const art=renewing?(accepted?'station-shop-renewed':'station-shop-renewal-declined'):
+ const art=renovated?'station-shop-renovated':renewing?(accepted?'station-shop-renewed':'station-shop-renewal-declined'):
   (accepted?'station-shop-application-signed':'station-shop-application-deferred');
  const frame=reviewedFrame('reviewed/'+art+'.webp',deal.name+' · '+title+'。'+note);
  frame.classList.add('reviewed-floating-card','town-market-floating','school-flat-quote');
  const date=$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · ');
- reviewedValue(frame,date,accepted?[35,12.6,35,4.2]:[32,14.7,36,4]).classList.add('school-flat-quote-date');
- const values=accepted?[
+ reviewedValue(frame,date,renovated?[32,14.6,36,2.8]:accepted?[35,12.6,35,4.2]:[32,14.7,36,4]).classList.add('school-flat-quote-date');
+ const values=renovated?[
+  ['实付翻新费',priceText(charge)],
+  ['新租约',deal.lease.term+'个月'],
+  ['原租约月净租金',priceText(renovationFrom)],
+  ['新租约月净租金',priceText(deal.lease.renovation.net)]
+ ]:accepted?[
   [renewing?'实际支付':'实付装修补贴',priceText(charge)],
   [renewing?'新租约':'租期',deal.lease.term+'个月'],
   [renewing?'续租月租金':'每月租金',priceText(deal.lease.rent)],
   [renewing?'续租后月净租金':'每月净租金',priceText(deal.lease.net)]
  ]:[['本次支付',priceText(charge)],['空置每月支出',priceText(deal.lease.vacancy)]];
  for(const [index,[label,value]] of values.entries()){
-  const field=reviewedValue(frame,value,accepted?[70,61.1+index*4.84,20.3,4.45]:[68,67.4+index*5.65,22,5]);
+  const field=reviewedValue(frame,value,renovated?[59,65.25+index*4.17,29,3.05]:accepted?[70,61.1+index*4.84,20.3,4.45]:[68,67.4+index*5.65,22,5]);
+  if(renovated)field.classList.add('school-flat-quote-label');
   field.setAttribute('aria-label',label+' '+value);
  }
- placeReviewedAction(frame,$('actions').querySelector('button'),accepted?[30,86.6,40,9.6]:[26.5,86,47,10.3]);
+ placeReviewedAction(frame,$('actions').querySelector('button'),renovated?[29.4,87.3,40.6,8]:accepted?[30,86.6,40,9.6]:[26.5,86,47,10.3]);
  data.replaceChildren(frame);
  data.style.display='block';
 }
@@ -716,7 +723,7 @@ function openTownLeaseOffer(move,holding){
   },save);
   if(result.ok){
    if(accepted&&holding.deal==='school-flat')showSchoolFlatLeaseReceipt(deal,earlyExit);
-   else if(station&&!renovate)showStationLeaseResult(deal,accepted,accepted?charge:0,renewing);
+   else if(station)showStationLeaseResult(deal,accepted,accepted?charge:0,renewing,renovate?holding.previousLeaseNet:undefined);
    else finish();
   }
   else{
