@@ -40,7 +40,7 @@
   delete eventCard.dataset.etfDetail;
   eventCard.classList.remove('finance-reviewed-transaction');
   eventCard.style.removeProperty('--etf-history-art');
-  eventCard.classList.remove('finance-original','finance-original-bills','finance-original-assets','finance-approved-tall','finance-approved-savings','finance-approved-debt','finance-approved-insurance','finance-home','dream-fund','finance-bill','finance-bill-current','finance-debt','finance-assets','finance-savings','finance-approved-emergency-overview','finance-approved-emergency-deposit','finance-cd','finance-etf','finance-etf-share-history','finance-etf-history-art','finance-sp500','finance-etf-buy','finance-etf-receipt','finance-etf-sell','finance-etf-settings','finance-parchment','retirement-home-painted','retirement-home-withdrawals','retirement-option-painted','retirement-option-ira','retirement-option-planning','retirement-transaction');
+  eventCard.classList.remove('finance-original','finance-original-bills','finance-original-assets','finance-approved-tall','finance-approved-savings','finance-approved-debt','finance-approved-insurance','finance-home','dream-fund','finance-bill','finance-bill-current','finance-debt','finance-assets','finance-savings','finance-approved-emergency-overview','finance-approved-emergency-deposit','finance-approved-emergency-withdrawal','finance-cd','finance-etf','finance-etf-share-history','finance-etf-history-art','finance-sp500','finance-etf-buy','finance-etf-receipt','finance-etf-sell','finance-etf-settings','finance-parchment','retirement-home-painted','retirement-home-withdrawals','retirement-option-painted','retirement-option-ira','retirement-option-planning','retirement-transaction');
   $('eventMonth').classList.remove('retirement-home-sample-date');
   $('eventData').removeAttribute('tabindex');
   $('eventData').removeAttribute('aria-label');
@@ -630,7 +630,10 @@
    const inputMarkup='<input aria-label="转账金额（美元）" id="emergencyAmount" type="number" inputmode="decimal" min="0.01" step="0.01" required>';
    const preview='<div id="emergencyPreview" aria-live="polite"></div>';
    if(deposit)approvedTallCard('emergency-deposit',inputMarkup+preview,[[52,1229,449,136],[516,1229,459,136]]);
-   else data.innerHTML='<div class="wl-loan-form"><label for="emergencyAmount">转账金额（美元）</label>'+inputMarkup+preview+'</div>';
+   else{
+    approvedTallCard('emergency-deposit',inputMarkup+preview,[[51,1229,452,139],[517,1229,470,139]],art+'emergency-20261209/withdrawal.webp');
+    eventCard.classList.add('finance-approved-emergency-withdrawal');
+   }
    data.style.display='block';
    const input=$('emergencyAmount');
    input.max=limit;

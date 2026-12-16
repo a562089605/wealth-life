@@ -4031,3 +4031,13 @@
  text-align:center;
  font:600 calc(var(--payday-width) * .036)/1.3 system-ui,sans-serif;
 }
+
+#game > .event.finance-approved-emergency-withdrawal #eventMonth {
+ inset:8.8% 32% auto;
+ width:36%;
+ height:3.8%;
+ background:none;
+}
+.finance-approved-emergency-withdrawal #emergencyPreview {
+ background:none;
+}
