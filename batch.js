@@ -366,7 +366,8 @@ function openInvestSettings(id,after=finish){
     $('eventDesc').textContent='设置未保存，请重试。';
     return;
    }
-   after();
+   if(id==='gold')GoldApproved.saved(amount,after);
+   else after();
   },true],['返回详情',after,false]
  ]);
  if($('eventTitle').textContent!==title)return;
@@ -379,7 +380,8 @@ function openInvestSettings(id,after=finish){
  if(etf)$('batchDrip').checked=state.dividendReinvest;
  window.modalReturn=after;
  data.style.display='block';
- if(!etf)showAutoInvestArt(item,input,description);
+ if(id==='gold')GoldApproved.settings(input);
+ else if(!etf)showAutoInvestArt(item,input,description);
 }
 function showAutoInvestArt(item,input,description){
  const data=$('eventData');

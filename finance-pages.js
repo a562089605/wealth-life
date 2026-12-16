@@ -861,7 +861,10 @@
     saleOptions.append(...saleButtons);
     actions.insertBefore(saleOptions,actions.lastElementChild);
    }
-   if(back===savings)assetFooter($('actions'),$('actions').lastElementChild,'黄金',reopen);
+   const actions=$('actions');
+   const backButton=actions.lastElementChild;
+   const footer=assetFooter(actions,back===savings?backButton:null,'黄金',reopen);
+   if(back!==savings)footer.append(backButton);
    window.modalReturn=back;
    eventCard.classList.add('finance-parchment','retirement-transaction');
    const data=$('eventData');
@@ -874,6 +877,13 @@
     </dl>`;
    data.style.display='block';
    data.querySelector('.wl-chart').setAttribute('preserveAspectRatio','none');
+   GoldApproved.overview({
+    date:$('eventMonth').textContent,price:priceText(quote.price)+' / 份',
+    chart:data.querySelector('.gold-price-chart'),value:priceText(value),cash:priceText(state.cash),
+    actions:[...actions.children].slice(0,2),
+    lots:[...actions.querySelectorAll('.gold-overview-sale-options button')],
+    entry:footer.firstElementChild,back:backButton
+   });
   }
 
   function goldSell(lot,back){

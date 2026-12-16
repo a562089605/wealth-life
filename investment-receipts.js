@@ -22,6 +22,9 @@
    <dl>${rows.map(([key,amount])=>`<div><dt>${batchEscape(key)}</dt><dd>${batchEscape(amount)}</dd></div>`).join('')}</dl>
   </section>`;
   data.style.display='block';
+  if(kind==='黄金'&&(title==='黄金买入成功'||title==='持有份额')){
+   GoldApproved.investment(title==='持有份额'?'position':'buy-receipt',value,rows);
+  }
  }
 
  function buy(item,amount,price,shares,manage,back,renderReceipt,renderPosition=show){
