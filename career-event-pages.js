@@ -485,7 +485,71 @@
  }
  const approvedPartnerCards=['partner-reserve','partner-machine','partner-beans','partner-bakery'];
  const referenceCards=['partner-order','partner-reserve','partner-bakery'];
- function manager(){const r=E.pending(state);if(!r)return false;const follow=r.status==='followup',d=D[follow?r.follow.cardId:r.cardId],b=storeScreen(r,d);if(follow){b.append(effects(r.follow.effects));button(b,d.confirmLabel||'确认结果',()=>{const out=E.settleFollow(state,r.id,CareerEventRuntime.options());if(!out.ok)return message(out.reason);if(d.confirmLabel)finish();else result(out.record,d);});return true;}const requiresChoice=r.cardId.startsWith('manager-')||['partner-machine','partner-order','partner-beans','partner-bakery','partner-reserve'].includes(r.cardId);if(requiresChoice)requireEventChoice(b);
+ const approvedManagerBounds={
+  departure:[[750,298],[1054,225],[1284,201]],
+  equipment:[[861,227],[1093,188],[1285,198]],
+  decline:[[752,239],[996,238],[1240,246]],
+  research:[[898,258],[1163,287]],
+  excellent:[[1341,140]],
+  'decline-a-success':[[1355,122]],
+  'decline-a-failure':[[1329,131]],
+  'decline-b-success':[[1335,139]],
+  'decline-b-failure':[[1306,141]],
+  'decline-c-followup':[[1300,180]],
+  'research-a-success':[[1354,140]],
+  'research-a-failure':[[1329,152]],
+  'research-b-success':[[1302,162]],
+  'research-b-failure':[[1285,173]]
+ };
+ function showApprovedManagerFace(box,definition,options){
+  if(!definition.id.startsWith('manager-'))return false;
+  const face=definition.id.slice('manager-'.length);
+  const bounds=approvedManagerBounds[face];
+  const buttons=[...box.querySelectorAll(':scope > .career-event-option')];
+  const expected=definition.options.length?definition.options:[{effects:definition.effects}];
+  const fields=[...shiftEffectFields,'sales','latte','pourOver','storeCost'];
+  if(!bounds||buttons.length!==bounds.length||options.length!==expected.length||
+   options.some((option,index)=>option.label!==expected[index].label||
+    fields.some(field=>(option.effects[field]||0)!==(expected[index].effects[field]||0))))return false;
+  // Keep the real quote visible when skill caps reduce the amount shown on the artwork.
+  if(options.some(({effects:quote})=>['latte','pourOver'].some(skill=>
+   quote[skill]&&HobbyLearning.xp(state,skill)+quote[skill]>800)))return false;
+  const art=document.createElement('div');
+  art.className='c-artboard manager-approved-face';
+  art.dataset.managerFace=face;
+  art.style.setProperty('--c-original-art','url("assets/manager-map-20261208/'+face+'-confirmed.png")');
+  const details=document.createElement('div');
+  details.className='shift-approved-details';
+  bounds.forEach(([top,height],index)=>{
+   const button=buttons[index];
+   const note=button.querySelector(':scope > small');
+   const wages=options[index].effects.wages;
+   if(note||wages){
+    const line=document.createElement('p');
+    line.textContent=(bounds.length>1?String.fromCharCode(65+index)+'　':'')+
+     [wages?'加班工资 '+priceText(wages):'',note?.textContent].filter(Boolean).join(' · ');
+    details.append(line);
+   }
+   button.style.top=top/1536*100+'%';
+   button.style.height=height/1536*100+'%';
+   if(bounds.length===1){
+    button.style.left='22%';
+    button.style.width='56%';
+   }
+   button.setAttribute('aria-label',options[index].label||definition.confirmLabel||'确认结果');
+   for(const child of button.children)child.classList.add('c-hidden');
+   art.append(button);
+  });
+  box.querySelector('.career-event-hero')?.classList.add('c-hidden');
+  box.querySelector(':scope > .career-event-effects')?.classList.add('c-hidden');
+  $('eventTitle').classList.add('c-hidden');
+  $('eventDesc').classList.add('c-hidden');
+  box.closest('.event').classList.add('c-source-face');
+  box.prepend(art);
+  if(details.childElementCount)art.after(details);
+  return true;
+ }
+ function manager(){const r=E.pending(state);if(!r)return false;const follow=r.status==='followup',d=D[follow?r.follow.cardId:r.cardId],b=storeScreen(r,d);if(follow){b.append(effects(r.follow.effects));button(b,d.confirmLabel||'确认结果',()=>{const out=E.settleFollow(state,r.id,CareerEventRuntime.options());if(!out.ok)return message(out.reason);if(d.confirmLabel)finish();else result(out.record,d);});showApprovedManagerFace(b,d,[{effects:r.follow.effects}]);return true;}const requiresChoice=r.cardId.startsWith('manager-')||['partner-machine','partner-order','partner-beans','partner-bakery','partner-reserve'].includes(r.cardId);if(requiresChoice)requireEventChoice(b);
  if(approvedPartnerCards.includes(r.cardId)){
   const modal=b.closest('.event'),story=document.createElement('div');
   modal.classList.add('partner-approved-card');
@@ -494,7 +558,7 @@
   b.querySelector('.career-event-hero').after(story);
  }else if(r.cardId==='partner-order'){
   b.closest('.event').classList.add('partner-reference-card','order-reference-card');
- }const options=E.eventOptions(state,r);for(let i=0;i<options.length;i++){const o=options[i],miss=E.optionGuard(state,r.cardId,o.effects,CareerEventRuntime.options()),bn=button(b,(options.length>1?String.fromCharCode(65+i)+'  ':'')+o.label,()=>{const out=E.choose(state,r.id,i,CareerEventRuntime.options());if(!out.ok)return message(out.reason);if(out.record.status==='followup')manager();else result(out.record,d);},!!miss);if(r.cardId.startsWith('partner-'))partnerOption(bn,o,i,r.cardId);else if(o.description){const p=document.createElement('p');p.textContent=o.description;bn.append(p);}if(Object.values(o.effects).some(Boolean)&&!r.cardId.startsWith('partner-'))bn.append(effects(o.effects,r.cardId==='manager-departure'&&i===0));if(miss){const n=document.createElement('small');n.textContent=miss;bn.append(n);}}if(Object.hasOwn(managerCardArt,r.cardId))styleManagerCard(b,r.cardId);if(!requiresChoice)button(b,'稍后决定',finish);return true;}
+ }const options=E.eventOptions(state,r);for(let i=0;i<options.length;i++){const o=options[i],miss=E.optionGuard(state,r.cardId,o.effects,CareerEventRuntime.options()),bn=button(b,(options.length>1?String.fromCharCode(65+i)+'  ':'')+o.label,()=>{const out=E.choose(state,r.id,i,CareerEventRuntime.options());if(!out.ok)return message(out.reason);if(out.record.status==='followup')manager();else result(out.record,d);},!!miss);if(r.cardId.startsWith('partner-'))partnerOption(bn,o,i,r.cardId);else if(o.description){const p=document.createElement('p');p.textContent=o.description;bn.append(p);}if(Object.values(o.effects).some(Boolean)&&!r.cardId.startsWith('partner-'))bn.append(effects(o.effects,r.cardId==='manager-departure'&&i===0));if(miss){const n=document.createElement('small');n.textContent=miss;bn.append(n);}}if(!showApprovedManagerFace(b,d,options)&&Object.hasOwn(managerCardArt,r.cardId))styleManagerCard(b,r.cardId);if(!requiresChoice)button(b,'稍后决定',finish);return true;}
  function partnerOption(button,option,index,cardId){
   const letter=document.createElement('span'),copy=document.createElement('span');
   letter.className='partner-option-letter';

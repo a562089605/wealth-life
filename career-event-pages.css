@@ -1341,3 +1341,11 @@
  font: 600 13px/1.4 system-ui, sans-serif;
 }
 .shift-approved-details p { margin: 0; }
+
+#game .c-source-face #eventData:has(.manager-approved-face) { padding: 0; }
+#game .c-source-face .manager-approved-face > .career-event-option {
+ left: 6.25%;
+ width: 87.5%;
+ border-radius: 4cqw;
+ font-size: 0;
+}
