@@ -128,7 +128,7 @@
   paper.querySelector('.hobby-scene').hidden=true;
   back.focus({preventScroll:true});
  }
- function hobbyOverview(p,role,heading,list,cooking,cookingLevel){
+ function hobbyOverview(p,role,heading,list,cooking,cookingLevel,roleLabel){
   const size=[852,2036],rows=[491,678,860,1046,1228,1403,1590];
   const levels=[543,731,916,1104,1278,1457,1644];
   const recommended={barista:[0,1],teacher:[3,4],doctor:[6]}[role];
@@ -136,6 +136,7 @@
   const frame=stage(paper,'hobby-'+role,size,'hobby-cards-confirmed');
   p.section.classList.add('skill-confirmed-overview','hobby-confirmed-overview');
   const header=heading.querySelector('header'),back=header.querySelector('button');
+  if(roleLabel)field(frame,roleLabel,[513,285,250,49],size,'skill-art-role-label');
   field(frame,header.lastElementChild.textContent,[495,346,290,49],size,'skill-art-date');
   back.textContent='← 返回学习';
   control(frame,back,[42,25,338,99],size,'← 返回学习');
