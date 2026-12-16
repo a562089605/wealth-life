@@ -1315,3 +1315,13 @@
  gap:4px;
 }
 #game > .event.event-active:has(.school-map-c-scene) .career-event-option:not(:has(> small)) > .career-event-effects {margin:0}
+
+#game .shift-map-card.c-source-face #eventData:has(.shift-training-face) {
+ background: none;
+ padding: 0;
+}
+#game .shift-map-card.c-source-face .shift-training-face > .career-event-option {
+ left: 6.25%;
+ width: 87.5%;
+ border-radius: 4cqw;
+}

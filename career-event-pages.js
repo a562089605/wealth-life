@@ -107,13 +107,15 @@
   box.replaceChildren();
   box.style.display='block';
   box.insertAdjacentHTML('afterbegin',careerHero(artId));
-  if(Object.hasOwn(shiftCardArt,artId)){
+  if(artId==='shift-training'||Object.hasOwn(shiftCardArt,artId)){
    const hero=box.querySelector('.career-event-hero');
-   hero.querySelector('img').src='assets/shift-map-20261208/'+shiftCardArt[artId]+'-scene.webp';
+   const scene=shiftCardArt[artId];
+   if(scene)hero.querySelector('img').src='assets/shift-map-20261208/'+scene+'-scene.webp';
    const heading=document.createElement('div');heading.className='shift-map-story';
-   heading.dataset.shiftCard=shiftCardArt[artId];
+   heading.dataset.shiftCard=artId.slice('shift-'.length);
    heading.append($('eventTitle'),$('eventDesc'));hero.after(heading);
    modal.classList.add('shift-map-card');
+   if(artId==='shift-training')$('actions').replaceChildren();
   }
   if(referenceCards.includes(artId)){
    box.querySelector('.career-event-hero img').src='assets/career-events-20261116/'+artId.slice('partner-'.length)+'-reference-header.webp';
@@ -350,7 +352,40 @@
   return true;
  }
  function renderShift(){const r=ensureShiftMonth();if(r.saveFailed){const b=screen(null,'暂未保存','本次职业安排尚未保存，请重试。');button(b,'重试',shift);return true;}if(!r.eventId)return normalWork();const d=D['shift-'+r.eventId];if(r.followGenerated){const f=r.follow,id=f.artId||'shift-'+r.eventId+'-'+(f.success?'success':'failure'),fd=D[id],b=screen(id,fd.title,fd.story||f.desc),receipt=r.receipts?.find(x=>x.phase==='follow');b.append(effects(receipt?{...receipt.effects,actualReceipt:true}:f.effects,id==='shift-schedule-failure'));if(f.settled)exit(b);else button(b,'确认结果',()=>settleShiftFollow(r.cycle,r.eventId));return true;}const b=screen(d.id,d.title,d.story||SHIFT_EVENTS[r.eventId].desc);if(r.status!=='pending'){const e=(r.receipts||[]).reduce((a,x)=>{for(const [k,v]of Object.entries(x.effects))if(typeof v==='number')a[k]=(a[k]||0)+v;return a;},{});b.append(effects({...e,actualReceipt:true},r.eventId==='schedule'||r.eventId==='acting'));button(b,r.eventId==='praise'?'开心接受':'继续',()=>{const result=E.transaction(state,()=>{r.presented=true;return {};},save);if(result.ok)finish();else message(result.reason);});return true;}for(let i=0;i<d.options.length;i++){const e=r.quotes?.[i]||{},miss=E.guard(state,e,CareerEventRuntime.options()),bn=button(b,(d.options.length>1?String.fromCharCode(65+i)+'  ':'')+(e.label||d.options[i].label),()=>resolveShiftEvent(r.cycle,r.eventId,i),!!miss);if((!e.label||e.label===d.options[i].label)&&d.options[i].description){const p=document.createElement('p');p.textContent=d.options[i].description;bn.append(p);}if(Object.keys(e).length)bn.append(effects(e,r.eventId==='schedule'&&i===2||r.eventId==='acting'&&i===0));if(miss){const n=document.createElement('small');n.textContent=miss;bn.append(n);}}button(b,'稍后决定',finish);return true;}
- function shift(){const shown=renderShift();if(shown)styleShiftCard();return shown;}
+ function showApprovedTrainingFace(box,record){
+  const options=[...box.querySelectorAll('[data-shift-option]')];
+  const approved=D['shift-training'].options;
+  const fields=['energy','stress','management','trust','hours'];
+  if(options.length!==approved.length||options.some((option,index)=>{
+   const quote=record.quotes?.[index];
+   return !quote||quote.label&&quote.label!==approved[index].label||
+    fields.some(field=>(quote[field]||0)!==(approved[index].effects[field]||0));
+  }))return;
+  const art=document.createElement('div');
+  art.className='c-artboard shift-training-face';
+  art.style.setProperty('--c-original-art','url("assets/shift-map-20261208/training-confirmed.png")');
+  const bounds=[[868,331],[1210,271]];
+  options.forEach((option,index)=>{
+   const [top,height]=bounds[index];
+   option.style.top=top/1536*100+'%';
+   option.style.height=height/1536*100+'%';
+   for(const child of option.children)child.classList.add('c-hidden');
+   art.append(option);
+  });
+  box.querySelector('.career-event-hero').classList.add('c-hidden');
+  box.querySelector('.shift-map-story').classList.add('c-hidden');
+  box.closest('.event').classList.add('c-source-face');
+  box.prepend(art);
+ }
+ function shift(){
+  const shown=renderShift();
+  if(shown){
+   styleShiftCard();
+   const record=shiftRecord();
+   if(record?.eventId==='training'&&record.status==='pending')showApprovedTrainingFace($('eventData'),record);
+  }
+  return shown;
+ }
  const partnerNotes={
   'manager-departure':'亲自交接会占用自由时间。额外工资由门店支付，计入本月经营成本。',
   'manager-equipment':'维修费由门店承担，会从本月利润中扣除。',
