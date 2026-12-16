@@ -262,7 +262,7 @@ function reviewedSettlementCard(notice){
  };
  return {title:title+' · 本月暂停',values:values[notice.id],rows:[['原因',notice.reason||'履约条件不足'],['连续暂停',count]]};
 }
-function showSmallOpportunityResume(notice,after){
+function smallOpportunityResumeCard(notice){
  const rules=SMALL_OPPORTUNITY_RULES[notice.id];
  const name=SMALL_OPPORTUNITY_CARDS[notice.id].main.title;
  const title=name+' · 本月恢复履约';
@@ -270,17 +270,13 @@ function showSmallOpportunityResume(notice,after){
  const effort=[rules.workHours+' 小时',rules.workEnergy?rules.workEnergy+' 能量':'',
   rules.workStress?'压力 +'+rules.workStress:''].filter(Boolean).join(' · ');
  const expected=priceText(notice.expectedIncome);
- smallOpportunityDisplay('机会结算',{title,reviewed:{
+ return {title,reviewed:{
   art:'resume/'+notice.id+'.webp',floating:true,buttons:[[28,87,44,10]]
  },values:[
   [effort,[42,68.15,52,4.2],'resume-field'],
   [count,[42,73.65,52,4.3],'resume-field'],
   [expected,[42,79.15,52,4.3],'resume-field']
- ]},[['继续',after,true]]);
- if($('eventTitle').textContent===title){
-  window.modalReturn=after;
-  window.modalReturnDirect=true;
- }
+ ]};
 }
 
 function showSmallOpportunityNotices(settlement,after){
@@ -289,7 +285,7 @@ function showSmallOpportunityNotices(settlement,after){
   const notice=notices[index];
   if(!notice){after();return;}
   if(notice.stage==='resume'){
-   showSmallOpportunityResume(notice,()=>next(index+1));
+   showNotice(smallOpportunityResumeCard(notice),notice,index);
    return;
   }
   if(notice.stage==='market-maturity'){
@@ -316,8 +312,12 @@ function showSmallOpportunityNotices(settlement,after){
   showNotice(card,notice,index);
  }
  function showNotice(card,notice,index){
-  smallOpportunityDisplay('机会结算',card,[['继续',()=>next(index+1),true]]);
-  if(Number.isInteger(notice.month)&&$('eventTitle').textContent===card.title){
+  const advance=()=>next(index+1);
+  smallOpportunityDisplay('机会结算',card,[['继续',advance,true]]);
+  if($('eventTitle').textContent!==card.title)return;
+  window.modalReturn=advance;
+  window.modalReturnDirect=true;
+  if(Number.isInteger(notice.month)){
    $('eventMonth').textContent='第 '+(Math.floor(notice.month/12)+1)+' 年 · 第 '+(notice.month%12+1)+' 月';
   }
  }
