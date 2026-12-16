@@ -543,7 +543,7 @@ function openFastAssetManagement(page=0){
       ['每月减少的项目净收入',money(a.cf||0)],['出售后预计月净收入',money(after)],
       ['出售后预计收入覆盖',fastIncomeCoverage(after,true)?'仍覆盖必要支出':'低于必要支出']
     ];
-    sellAsset(state.assets.indexOf(a),()=>openFastAssetManagement(page),rows);
+    sellAsset(state.assets.indexOf(a),finish,rows);
     if(project)showFastProjectArt(project,'sale',Object.fromEntries([['预计到账',money(quote)],['转让或出售后的现金流变化',a.cf?'-'+money(a.cf):money(0)],...rows]));
   }
   const pageSize=8,pages=Math.max(1,Math.ceil(listed.length/pageSize));

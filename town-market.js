@@ -346,13 +346,18 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
   }
   finish();
  }
+ const dismiss=()=>settle(false);
  const cornerShopCard=dealId==='corner-shop'&&(!selling||!holding.debt);
  const riverHome=dealId==='river-home';
  const schoolFlatBuy=dealId==='school-flat'&&!selling;
  const stationShopBuy=dealId==='station-shop'&&!selling;
  const propertyCard=stationShopBuy||schoolFlatBuy||cornerShopCard||(riverHome&&(!selling||!holding.debt));
  const floating=propertyCard||['town-dividend','library-bond','valley-stock','steady-fund','river-stock','river-fund','flower-equity','town-water','bluestone-bookshop'].includes(dealId);
- showEvent('地图专用',title,selling&&deal.unit&&!floating?'有买家想按当前报价收购你持有的'+deal.name+'。':'',[],[[accept,()=>settle(true),true],[decline,()=>settle(false),false]]);
+ showEvent('地图专用',title,selling&&deal.unit&&!floating?'有买家想按当前报价收购你持有的'+deal.name+'。':'',[],[[accept,()=>settle(true),true],[decline,dismiss,false]]);
+ if($('eventTitle').textContent===title){
+  window.modalReturn=dismiss;
+  window.modalReturnDirect=true;
+ }
  const data=$('eventData');
  const valleyBuyer=selling&&dealId==='valley-stock';
  const reviewed=stationShopBuy?{buttons:[[8.3,85.3,40,10.2],[50.4,85.3,41,10.2]]}:propertyCard?{buttons:[[3.5,87,46,10],[50.4,87,46,10]]}:REVIEWED_MARKET_LAYOUT[dealId];
@@ -745,6 +750,10 @@ function openTownLeaseOffer(move,holding){
  ]:[['申请人','小学老师'],['租期',lease.term+'个月'],['每月租金',priceText(deal.rent)],['每月净租金',priceText(deal.net)]];
  function renderLeaseCard(title,rows,actions,art,note,description=''){
   showEvent('地图专用',title,'',[],actions);
+  if($('eventTitle').textContent===title){
+   window.modalReturn=dismissLease;
+   window.modalReturnDirect=true;
+  }
   $('eventData').innerHTML='<div class="town-opportunity town-market-card"><img class="town-opportunity-art" src="'+art+'" alt=""><h3>'+deal.name+'</h3>'+
    (description?'<p>'+description+'</p>':'')+'<dl>'+
    rows.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+value+'</dd></div>').join('')+
@@ -772,7 +781,8 @@ function openTownLeaseOffer(move,holding){
    },{once:true});
   }
  }
- const actions=[[approve,()=>choose(true),true,state.cash<cost],[decline,()=>choose(false),false]];
+ const dismissLease=()=>choose(false);
+ const actions=[[approve,()=>choose(true),true,state.cash<cost],[decline,dismissLease,false]];
  const renewalNote='新租约从现有租约到期后开始。';
  if(renovation)actions.push(['查看翻新方案',()=>renderLeaseCard('商铺翻新换提租',[
   ['一次性翻新费',priceText(renovation.cost)],['新租约',lease.term+'个月'],
@@ -786,6 +796,10 @@ function openTownLeaseOffer(move,holding){
   const description='租客因工作调动，希望月底搬走。';
   const note='本月租金照常结算。';
   showEvent('地图专用',title,'',[],actions);
+  if($('eventTitle').textContent===title){
+   window.modalReturn=dismissLease;
+   window.modalReturnDirect=true;
+  }
   const data=$('eventData');
   const frame=reviewedFrame('reviewed/school-flat-early-exit.webp',[deal.name,title,description,note].join('。'));
   frame.classList.add('reviewed-floating-card','town-market-floating');
