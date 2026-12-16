@@ -21,10 +21,20 @@
  function avatar(p,large=false){const e=node('span',null,'relationship-avatar'+(large?' large':''));e.setAttribute('aria-hidden','true');const portrait=R.isSchoolDirector(p)?{file:'assets/relationships/school-director/avatar.webp'}:window.RelationshipAvatars?.portrait(p);if(portrait){const img=node('img');img.src=portrait.file;img.alt='';img.width=550;img.height=550;e.classList.add('bound-avatar');e.append(img);}else if(p.gender==='female'||p.gender==='女')slice(e,'contact-detail',285,370,280,220);else{e.append(node('span',(p.name||'友').slice(0,1)));e.classList.add('initial-avatar')}return e;}
  function meter(p){const e=node('div',null,'relationship-meter'),track=node('span',null,'relationship-track'),fill=node('i');fill.style.width=Math.max(0,Math.min(100,p.relation||0))+'%';track.append(fill);e.append(track,node('span','亲密度 '+Math.round(p.relation||0)+'/100'));return e;}
  const person=id=>state.people?.find(p=>R.identity(p)===id);
- const label=p=>R.contactTitle(p)+' · '+R.stage(p);
+ const nurseSupervisor=p=>R.nurseSupervisor(state,p);
+ const supervisorTitle=p=>nurseSupervisor(p)?'护士长':R.contactTitle(p);
+ const label=p=>supervisorTitle(p)+' · '+R.stage(p);
  const relationshipDate=()=>'第'+(Math.floor(state.month/12)+1)+'年 · 第'+(state.month%12+1)+'月';
- function contacts(){if(!state)return;if(window.RelationshipAvatars?.needsSync(state))save();const ctx=panel('我的关系网',home);ctx.paper.classList.add('relationship-interaction','relationship-directory','relationship-directory-paper');if(R.directorJob(state.job))ctx.paper.classList.add('school-relationship-directory');ctx.paper.append(node('p',relationshipDate(),'relationship-subtitle'));
-  const art=node('img',null,'relationship-directory-art');art.alt='';art.src=R.directorJob(state.job)?'assets/relationships/school-director/directory.webp':'assets/confirmed-20261128/relationship-directory.webp';ctx.paper.append(art);
+ function contacts(){if(!state)return;if(window.RelationshipAvatars?.needsSync(state))save();const ctx=panel('我的关系网',home);
+  const journal=window.HospitalCareers?.roleFor(state.job)==='nurse';
+  if(journal){
+   ctx.stage.classList.add('nurse-journal');
+   ctx.paper.className='nurse-journal-page';
+   ctx.paper.classList.toggle('multiple',state.people?.length>1);
+  }else ctx.paper.classList.add('relationship-interaction','relationship-directory','relationship-directory-paper');
+  if(R.directorJob(state.job))ctx.paper.classList.add('school-relationship-directory');
+  ctx.paper.append(node('p',relationshipDate(),'relationship-subtitle'));
+  const art=node('img',null,journal?'journal-art':'relationship-directory-art');art.alt='';art.src=journal?'assets/career/hospital/nurse/directory.png':R.directorJob(state.job)?'assets/relationships/school-director/directory.webp':'assets/confirmed-20261128/relationship-directory.webp';ctx.paper.append(art);
   if(!state.people?.length){const empty=node('div',null,'relationship-empty');empty.append(node('h2','还没有认识的人'),node('p','在生活中慢慢相遇，把新的故事写进这里。'));ctx.paper.append(empty);}else{const list=node('div',null,'relationship-list');list.setAttribute('role','region');list.setAttribute('aria-label','联系人');for(const p of state.people){const id=R.identity(p),b=ctx.button('',()=>detail(id),'relationship-contact'),body=node('span',null,'relationship-contact-text');body.append(node('strong',p.name),node('span',label(p)),meter(p));b.append(avatar(p),body,node('span','联系 ›','relationship-contact-link'));b.setAttribute('aria-label','联系 '+p.name);list.append(b);}ctx.paper.append(list);}const task=window.RelationshipLifeCards?.directorLesson(state);
   if(task){
    const taskBox=node('div',null,'relationship-list');
@@ -39,8 +49,8 @@
   }
   ctx.paper.append(ctx.button('返回房屋',home,'relationship-secondary'));
  }
- function profile(p,paper){const grid=node('dl',null,'relationship-profile'),gender=({female:'女',male:'男','女':'女','男':'男'})[p.gender]||'未记录';const education=p.education||p.educationLevel,degree=typeof education==='string'?((typeof EDU==='undefined'?null:EDU[education]?.name)||education):'未记录';const role=R.role(p),rel=role==='房东'?'房东（你是房客）':role==='经理'?R.contactTitle(p)+'（你的上司）':p.teacherLabel||role;
-  for(const [k,v]of [['性别',gender],['与你的关系',rel],['职业',R.isSchoolDirector(p)?'教务主任':p.job||'未记录'],['学历',degree],['兴趣爱好','待补充']]){const row=node('div');if(k==='兴趣爱好')row.className='relationship-interest';const value=node('dd',v);if(k==='兴趣爱好'&&window.HobbyLearning){const rows=HobbyLearning.interestRows(p);if(rows.length){value.textContent='';for(const item of rows)value.append(node('span',item.name+(item.level==null?'':' · Lv.'+item.level)+(item.xp==null?' · 经验未记录':' · '+item.xp+' XP'),'contact-interest'));}}row.append(node('dt',k),value);grid.append(row);}paper.append(grid);
+ function profile(p,paper){const grid=node('dl',null,'relationship-profile'),gender=({female:'女',male:'男','女':'女','男':'男'})[p.gender]||'未记录';const education=p.education||p.educationLevel,degree=nurseSupervisor(p)&&education==='master'?'护理学硕士（MSN）':typeof education==='string'?((typeof EDU==='undefined'?null:EDU[education]?.name)||education):'未记录';const role=R.role(p),rel=role==='房东'?'房东（你是房客）':role==='经理'?(supervisorTitle(p)||'经理')+'（你的上司）':p.teacherLabel||role;
+  for(const [k,v]of [['性别',gender],['与你的关系',rel],['职业',nurseSupervisor(p)?'护士长':R.isSchoolDirector(p)?'教务主任':p.job||'未记录'],['学历',degree],['兴趣爱好','待补充']]){const row=node('div');if(k==='兴趣爱好')row.className='relationship-interest';const value=node('dd',v);if(k==='兴趣爱好'&&window.HobbyLearning){const rows=HobbyLearning.interestRows(p);if(rows.length){value.textContent='';for(const item of rows)value.append(node('span',item.name+(item.level==null?'':' · Lv.'+item.level)+(item.xp==null?' · 经验未记录':' · '+item.xp+' XP'),'contact-interest'));}}row.append(node('dt',k),value);grid.append(row);}paper.append(grid);
  }
  function outcome(p){state.socialSequence=(state.socialSequence||0)+1;const i=state.people.indexOf(p),scene=SOCIAL_SCENES[(state.month+i*2+state.socialSequence)%SOCIAL_SCENES.length],success=Math.random()<Math.max(.2,Math.min(.98,.8+attributeModifier()+(roleTrait().socialBonus||0)*.025));return {scene:scene.title,success,gain:success?scene.gain+(roleTrait().socialBonus||0):-(1+Math.floor(Math.random()*3)),happiness:success?scene.happiness:-2};}
  const actionArt={meal:'moving-meal-20261113',chat:'coworker-chat-20261113',walk:'landlord-plants-20261113',teacherChat:'teacher-01-after-class-question-20261113',visit:'moving-meal-20261113'};
@@ -89,12 +99,53 @@
   const reserve=kind==='teacherChat'&&typeof necessaryPetCareHours==='function'?necessaryPetCareHours():0;
   return Math.max(0,currentCareerTime().free-reserve);
  }
+ const journalSheets={
+  chat:{hours:1,energy:2,cost:0},
+  walk:{hours:1,energy:2,cost:0},
+  visit:{hours:3,energy:4,cost:60},
+  meal:{hours:2,energy:2,cost:45}
+ };
+ function journalAction(ctx,kind,title,ids,q,token,back,guestList){
+  const visiting=kind==='visit';
+  ctx.stage.classList.add('nurse-journal');
+  ctx.paper.className='nurse-journal-page nurse-action journal-'+kind;
+  const art=node('img',null,'journal-art');
+  const sheet=journalSheets[kind];
+  ctx.paper.classList.toggle('journal-illustrated',!!sheet);
+  art.src='assets/career/hospital/nurse/'+(sheet?kind:'chat')+'.png';
+  art.alt='';
+  ctx.paper.append(art,node('p',relationshipDate(),'relationship-subtitle'));
+  if(!sheet){
+   const scene=node('img',null,'journal-scene');
+   scene.src='assets/relationships/contact-everyday-'+kind+'-c.webp';
+   scene.alt='';
+   ctx.paper.append(scene);
+  }
+  if(visiting){
+   ctx.paper.append(node('p','邀请 1–5 位亲密度达到 51 的联系人','journal-invite'),guestList);
+  }else{
+   const p=person(ids[0]);
+   ctx.paper.append(node('p',p.name+' · '+label(p),'journal-person'));
+  }
+  const confirm=ctx.button('',()=>execute(ctx,kind,ids,token),'journal-accept',!q.ok);
+  // Leave the original button visible only when the live quote matches its printed costs.
+  confirm.classList.toggle('printed-quote',!!sheet&&(!visiting||ids.length===2)&&q.ok&&q.hours===sheet.hours&&q.energy===sheet.energy&&q.cost===sheet.cost);
+  const costs=node('span',null,'journal-costs');
+  if(kind==='meal'||visiting)costs.append(node('span','💰 '+priceText(q.cost)));
+  costs.append(node('span','⏰ '+(visiting?'整场 ':'自由时间 −')+q.hours+'小时'),
+   node('span','🔋 能量 −'+q.energy));
+  confirm.append(node('strong',visiting?'确认邀请（'+ids.length+'人）':'确认'+title),costs);
+  if(!q.ok)confirm.append(node('span',q.reason,'journal-warning'));
+  ctx.paper.append(confirm,ctx.button(visiting?'返回关系网':'返回联系人',back,'relationship-secondary'));
+ }
  function confirmInteraction(kind,id,name){
   const p=person(id);
   if(!p)return contacts();
   const ids=[id],back=()=>detail(id),ctx=panel(name,back);
   const q=R.quote(state,kind,ids,{free:freeFor(kind),recovery:recovery()});
   const token=R.token(state,kind,ids);
+  if(window.HospitalCareers?.roleFor(state.job)==='nurse'&&['chat','meal','walk'].includes(kind))
+   return journalAction(ctx,kind,name,ids,q,token,back);
   const forest=forestActivities.has(kind);
   ctx.paper.classList.add('relationship-interaction','relationship-confirm');
   if(forest)ctx.paper.classList.add('relationship-forest-activity');
@@ -154,7 +205,16 @@
   render();
  }
  function detail(id){const p=person(id);if(!p)return contacts();const ctx=panel(p.name,contacts);
-  ctx.paper.classList.add('relationship-detail','relationship-interaction','relationship-crayon','relationship-forest-detail','relationship-paper-detail','relationship-contact-grid');
+  const journal=window.HospitalCareers?.roleFor(state.job)==='nurse';
+  if(journal){
+   ctx.stage.classList.add('nurse-journal');
+   ctx.paper.className='nurse-journal-page nurse-file';
+   ctx.paper.dataset.gender=({male:"♂",female:"♀","男":"♂","女":"♀"})[p.gender]||"◇";
+   const art=node('img',null,'journal-art');
+   art.src='assets/career/hospital/nurse/contact.png';
+   art.alt='联系人档案';
+   ctx.paper.append(art,node('p',relationshipDate(),'relationship-subtitle'));
+  }else ctx.paper.classList.add('relationship-detail','relationship-interaction','relationship-crayon','relationship-forest-detail','relationship-paper-detail','relationship-contact-grid');
   if(p.relationshipRole==='teacher'&&p.name==='周老师')ctx.paper.classList.add('relationship-zhou-redraw');
   const heading=ctx.paper.querySelector('h1'),hero=node('div',null,'relationship-detail-hero');
   const identity=node('div',null,'relationship-detail-identity');
@@ -162,6 +222,11 @@
   identity.append(heading,node('p',label(p),'relationship-ribbon'));
   hero.append(avatar(p,true),identity);
   profile(p,ctx.paper);
+  if(journal){
+   const interests=ctx.paper.querySelectorAll('.contact-interest');
+   const icons={'园艺':'🪴','绘画':'🎨','健身':'🏋️','烘焙':'🥐','个人阅读':'📚','烹饪':'🍳','摄影':'📷','咖啡品鉴':'☕'};
+   for(const row of interests)row.dataset.icon=icons[row.textContent.split(' · ')[0]]||'✦';
+  }
   const actionsHeading=node('div',null,'relationship-detail-actions-heading');
   actionsHeading.append(node('h2','选择相处方式'),node('p','剩余自由时间 '+currentCareerTime().free+'小时','relationship-note'));
   ctx.paper.append(meter(p),actionsHeading);
@@ -178,7 +243,9 @@
    if(summary)text.append(node('small',summary));
    button.append(art,text,arrow);
    item.append(button);
-   if(reason)item.append(node('p',reason,'relationship-reason'));
+   if(journal){
+   if(reason)button.append(node('span',reason,'file-reason'));
+  }else if(reason)item.append(node('p',reason,'relationship-reason'));
    options.append(item);
   }
   for(const [kind,name] of activities){
@@ -186,13 +253,13 @@
    const summary=(quote.cost?priceText(quote.cost)+' · ':'')+quote.hours+'小时 · 能量−'+quote.energy;
    addOption(kind,name,()=>confirmInteraction(kind,id,name),!quote.ok,summary,quote.ok?null:quote.reason);
   }
-  if(!teacher)addOption('visit','邀请做客',()=>visit([id]),p.relation<51);
+  if(!teacher)addOption('visit','邀请做客',()=>visit([id]),p.relation<51,null,journal&&p.relation<51?'亲密度暂不足':null);
   ctx.paper.append(options,ctx.button('返回关系网',contacts,'relationship-secondary'));
  }
  function visit(ids=[]){
+  const previous=overlay?.querySelector('.journal-visit .relationship-guests');
+  const scrollTop=previous?.scrollTop||0;
   const selected=ids.filter(id=>person(id)?.relation>=51),ctx=panel('邀请来家做客',contacts);
-  ctx.paper.classList.add('relationship-interaction','relationship-visit','relationship-forest-activity','relationship-activity-paper','relationship-everyday-confirm','relationship-visit-directory');
-  ctx.paper.append(node('p',relationshipDate(),'relationship-activity-date'),illustration('/assets/relationships/contact-everyday-visit-c.webp'),ctx.paper.querySelector('h1'),node('p','邀请 1–5 位亲密度达到 51 的联系人。','relationship-subtitle game-rule-tip'));
   const list=node('div',null,'relationship-guests');
   for(const p of state.people.filter(p=>p.relation>=51)){
    const id=R.identity(p),labelRow=node('label'),input=node('input');
@@ -203,12 +270,19 @@
    labelRow.append(avatar(p),identity,input);
    list.append(labelRow);
   }
+  const q=R.quote(state,'visit',selected,{free:currentCareerTime().free,recovery:recovery()}),token=R.token(state,'visit',selected);
+  if(window.HospitalCareers?.roleFor(state.job)==='nurse'){
+   journalAction(ctx,'visit','邀请来家做客',selected,q,token,contacts,list);
+   list.scrollTop=scrollTop;
+   return;
+  }
+  ctx.paper.classList.add('relationship-interaction','relationship-visit','relationship-forest-activity','relationship-activity-paper','relationship-everyday-confirm','relationship-visit-directory');
+  ctx.paper.append(node('p',relationshipDate(),'relationship-activity-date'),illustration('/assets/relationships/contact-everyday-visit-c.webp'),ctx.paper.querySelector('h1'),node('p','邀请 1–5 位亲密度达到 51 的联系人。','relationship-subtitle game-rule-tip'));
   const summary=node('p',null,'relationship-ribbon relationship-visit-summary');
   for(const [symbol,text] of [['♧','已选'+selected.length+'人'],['$',priceText(30*selected.length)],['◷','整场3小时'],['ϟ','能量−'+2*selected.length]]){
    const item=node('span'),icon=node('i',symbol);icon.setAttribute('aria-hidden','true');item.append(icon,text);summary.append(item);
   }
   ctx.paper.append(list,summary);
-  const q=R.quote(state,'visit',selected,{free:currentCareerTime().free,recovery:recovery()}),token=R.token(state,'visit',selected);
   if(!q.ok)ctx.paper.append(node('p',q.reason,'relationship-reason'));
   ctx.paper.append(forestAction(ctx,'确认邀请','visit',()=>execute(ctx,'visit',selected,token),!q.ok),ctx.button('返回关系网',contacts,'relationship-secondary'));
  }

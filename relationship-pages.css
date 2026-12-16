@@ -1667,3 +1667,195 @@
 .relationship-directory.relationship-interaction.school-relationship-directory .relationship-contact-link{
  background:#e2e9cb;border-radius:24px;padding:0 9px
 }
+/* Nurse directory. Coordinates follow the approved 887 × 1774 journal. */
+.relationship-overlay.nurse-journal {
+ --safe:calc(env(safe-area-inset-top,0px) + env(safe-area-inset-bottom,0px));
+ display:grid;place-items:center;background:#caca94;
+ padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px);
+}
+.nurse-journal .nurse-journal-page {
+ position:relative;isolation:isolate;container-type:inline-size;
+ width:min(100vw,480px,(100dvh - var(--safe)) / 2);
+ aspect-ratio:1/2;background:none;border:0;outline:none;box-shadow:none;padding:0;margin:0;
+ font-family:"Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;color:#153f24;
+}
+.nurse-journal .nurse-journal-page::before,
+.nurse-journal .relationship-tag,.nurse-journal h1{display:none}
+.nurse-journal .journal-art{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.nurse-journal .nurse-journal-page :is(.relationship-close,.relationship-secondary){
+ position:absolute;inset:1.5% 2% auto auto;width:12%;height:6%;padding:0;min-height:0;
+ border:none;box-shadow:none;background:transparent;color:transparent;font-size:0;
+}
+.nurse-journal .nurse-journal-page .relationship-secondary{inset:88% 11% auto;width:78%;height:9%}
+.nurse-journal .nurse-journal-page .relationship-subtitle{
+ position:absolute;inset:2.5% auto auto 4.5%;margin:0;width:34%;height:3.7%;
+ background:#fff0ca;border-radius:10cqw;display:grid;place-items:center;
+ font:800 4cqw/1 sans-serif;color:inherit;white-space:nowrap;
+}
+.nurse-journal .nurse-journal-page :is(.relationship-list,.relationship-empty){
+ position:absolute;inset:54.5% 9.5% auto 13%;margin:0;padding:0;height:16%;
+ display:block;background:#fff0cc url("assets/finance/paper.webp") center;border-radius:2cqw;overflow:auto;overscroll-behavior:contain;
+}
+.nurse-journal .relationship-empty{text-align:center;font-size:3.5cqw}
+.nurse-journal .nurse-journal-page .relationship-contact{
+ display:grid;grid-template-columns:26% 47% 25%;gap:1%;align-items:center;
+ margin:0;padding:0;height:100%;width:100%;border:0;box-shadow:none;border-radius:0;
+ color:inherit;background:transparent;font:700 4cqw/1.25 sans-serif;text-align:left;
+}
+.nurse-journal .relationship-contact .relationship-avatar{
+ width:19cqw;height:19cqw;border:0.6cqw solid #cb9954;border-radius:50%;box-sizing:border-box;
+}
+.nurse-journal .relationship-contact-text{display:grid;gap:1.1cqw;min-width:0}
+.nurse-journal .relationship-contact-text>strong,.nurse-journal .relationship-contact-text>span{
+ font:inherit;color:inherit;white-space:nowrap;text-overflow:ellipsis;overflow:hidden;
+}
+.nurse-journal .relationship-contact-text>strong{font-size:5.8cqw}
+.nurse-journal .relationship-contact .relationship-meter{display:grid;grid-template-columns:1fr;margin:0;gap:.7cqw;font:700 3.7cqw/1.2 sans-serif;color:inherit}
+.nurse-journal .relationship-track{height:2.7cqw;background:#fffaf2;border:1px solid #9e7439;border-radius:3cqw;overflow:hidden}
+.nurse-journal .relationship-track i{display:block;height:100%;background:#91ad48}
+.nurse-journal .relationship-contact-link{
+ background:linear-gradient(#ffe584,#ffc739);border:1px solid #d39723;border-radius:4cqw;
+ padding:3.2cqw 0;font:800 4.6cqw/1.2 sans-serif;text-align:center;box-shadow:0 .6cqw .6cqw #79501c44;
+}
+.nurse-journal .nurse-journal-page.multiple .relationship-list{height:23.8%;scroll-snap-type:y proximity}
+.nurse-journal .multiple .relationship-contact-text{gap:.4cqw}
+.nurse-journal .multiple .relationship-contact{height:50%;scroll-snap-align:start}
+.nurse-journal .multiple .relationship-contact+.relationship-contact{border-top:1px dashed #bf9957}
+.nurse-journal button:focus-visible{outline:2px solid #246136;outline-offset:-3px}
+.nurse-journal .relationship-contact::before,.nurse-journal .relationship-contact::after{display:none}
+/* Keep the tip of the original paper clip visible above the live contact rows. */
+.nurse-journal .nurse-journal-page::after{
+ content:"";position:absolute;inset:0;pointer-events:none;
+ background:url("assets/career/hospital/nurse/directory.png") center / 100% 100%;
+ clip-path:polygon(79% 54%,87% 54%,87% 55.7%,79% 55.7%);
+}
+
+/* Nurse contact sheet. Live fields are positioned over the approved 887 × 1774 artwork. */
+.nurse-journal .nurse-file {
+ --paper:#fff3d8 url("assets/finance/paper.webp") center;
+ font-weight:700;font-size:3.5cqw;
+ &::after{display:none}
+ & .relationship-secondary{inset:91.8% 10% auto;width:80%;height:8%}
+ & .relationship-detail-hero{display:contents}
+ & .relationship-profile,& .relationship-profile>div{display:contents}
+ & .relationship-avatar.large{
+  position:absolute;margin:0;left:14.8%;top:19.25%;width:26.9%;height:14.65%;background-color:#f8d590;
+  transform:rotate(-8deg);border:0;border-radius:1cqw;box-shadow:none;overflow:hidden;
+ }
+ & .relationship-avatar.large img{object-fit:cover}
+ & .relationship-detail-identity{
+  position:absolute;inset:19.4% 21% auto 46%;height:9%;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;
+  background:var(--paper);border-radius:2cqw;
+ }
+ & h1,& .relationship-ribbon{display:block;margin:0;background:none;text-align:left;padding:0;color:inherit;font:800 7.6cqw/1.24 sans-serif;white-space:nowrap;overflow:auto}
+ & .relationship-ribbon{font-size:3.95cqw;margin-top:1cqw}
+ & .relationship-meter{
+  position:absolute;inset:29% 10% auto 46%;height:5.5%;margin:0;display:grid;gap:1cqw;
+  grid-template-columns:1fr;background:var(--paper);text-align:center;align-content:center;
+  font:800 4cqw/1.2 sans-serif;color:inherit;
+ }
+ & .relationship-track{height:3cqw}
+ & dt,& .relationship-detail-actions-heading h2{position:absolute;clip-path:inset(100%);width:1px;height:1px;overflow:hidden}
+ & .relationship-profile dd,& .relationship-note{
+  position:absolute;margin:0;display:flex;align-items:center;background:var(--paper);
+  font:700 3.55cqw/1.15 sans-serif;color:inherit;overflow:auto;
+ }
+ & .relationship-profile>div:nth-child(1) dd{inset:37.6% 51% 59.5% 34%}
+ & .relationship-profile>div:nth-child(2) dd{inset:41.7% 11% 55.9% 44%}
+ & .relationship-profile>div:nth-child(3) dd{inset:37.6% 11% 59.5% 72%}
+ & .relationship-profile>div:nth-child(4) dd{inset:45.65% 11% 51.8% 35%}
+ & .relationship-interest dd{inset:51.6% 23% 40% 21%;display:block;overflow:auto;overscroll-behavior:contain}
+ & .contact-interest{display:flex;align-items:center;margin:0;padding:0;min-height:49%;font:700 3.45cqw/1.25 sans-serif;color:inherit}
+ & .contact-interest::before{content:attr(data-icon);font-size:5cqw;width:10cqw;text-align:center}
+ & .relationship-note{inset:63.4% 7.5% 33.8% 58%;justify-content:center;font-size:3.25cqw}
+ & .relationship-contact-options{
+  position:absolute;inset:67.4% 8.5% 13% 10.4%;display:grid;
+  grid-template:repeat(2,1fr)/repeat(2,minmax(0,1fr));gap:1.3cqw;margin:0;background:var(--paper);
+ }
+ & .relationship-contact-option{min-height:0;display:block}
+ & .relationship-contact-option:only-child{grid-column:1/-1;grid-row:1/-1;place-self:center;width:62%;height:55%}
+ & button.relationship-option{
+  box-sizing:border-box;width:100%;height:100%;padding:.5cqw;margin:0;min-height:0!important;border:1px solid #afb65a;
+  border-radius:3cqw;display:grid;grid-template-columns:27% 1fr;align-items:center;align-content:center;
+  gap:.3cqw;background:#f5f4ce;color:#163f23;box-shadow:inset 0 0 0 2px #fff9;
+  font:700 3.65cqw/1.17 sans-serif;text-align:center;opacity:1;
+ }
+ & button.relationship-option:disabled{background:#fae8c7;color:#715e41;border-color:#c9a76c;filter:none}
+ & .relationship-option strong{font:inherit}
+ & .relationship-option small{display:block;font:600 2.85cqw/1.12 sans-serif;color:inherit;margin:.5cqw 0 0}
+ & .relationship-option>span:nth-child(3){display:none}
+ & .relationship-option:enabled strong::after{content:" ›"}
+ & .relationship-option-art{width:100%;height:auto;aspect-ratio:1.22;background-image:url("assets/career/hospital/nurse/contact.png");background-size:761% 1848%;border-radius:0;mask-image:radial-gradient(ellipse,#000 60%,transparent 76%)}
+ & .meal .relationship-option-art{background-position:13.8% 73.3%;background-size:905% 2217%}
+ & :is(.chat,.teacherChat) .relationship-option-art{background-position:60.6% 73.3%}
+ & .walk .relationship-option-art{background-position:15.5% 84.9%}
+ & .visit .relationship-option-art{background-position:61.7% 84.1%}
+ & .file-reason{grid-column:1/-1;background:#b5965433;border-radius:2cqw;font:600 2.85cqw/1.2 sans-serif}
+ & .file-reason::before{content:"🔒 ";font-size:2.6cqw}
+}
+.nurse-journal .nurse-file::before{
+ content:attr(data-gender);display:grid;place-items:center;
+ position:absolute;inset:37.4% 79% 59.2% 15%;background:var(--paper);
+ color:#bd603d;font:700 5cqw/1 sans-serif;
+}
+
+/* Approved interaction sheets with live contact and cost fields. */
+.nurse-journal .nurse-action {
+ --paper:#fff3d8 url("assets/finance/paper.webp") center;
+ &::after{display:none}
+ & h1,& .journal-person,& .journal-invite{
+  position:absolute;display:grid;place-items:center;text-align:center;margin:0;
+  font:800 5cqw/1.2 sans-serif;color:inherit;background:#fff0be;
+ }
+ & h1{inset:10.7% 25% auto;height:5.8%;border-radius:4cqw;font-size:8cqw}
+ & .journal-person{inset:57% 20% auto 23%;height:4.6%;transform:rotate(-2deg);font-size:4.6cqw;overflow:auto}
+ & .journal-scene{
+  position:absolute;left:13.8%;top:21.6%;width:72%;height:30.4%;
+  object-fit:cover;transform:rotate(-5deg);box-shadow:0 0 0 1cqw #fff8eb;
+ }
+ & .journal-accept{
+  position:absolute;inset:66.1% 9% auto;height:16.5%;background:transparent;
+  border:0;box-shadow:none;padding:0;color:inherit;font-family:sans-serif;
+  display:grid;align-content:center;justify-items:center;
+ }
+ & .journal-accept strong,& .journal-costs{
+  background:#ffda51;position:absolute;display:flex;align-items:center;justify-content:center;
+ }
+ & .journal-accept strong{inset:11% 11% 47%;font-size:7.6cqw}
+ & .journal-costs{inset:58% 4% 10%;justify-content:space-evenly;font-size:3.9cqw;white-space:nowrap}
+ & .journal-costs:has(:nth-child(3)){font-size:3.05cqw}
+ & .journal-accept:disabled{filter:grayscale(.85);opacity:1}
+ & .journal-warning,& .relationship-message{
+  position:absolute;inset:42% 5% auto;margin:0;padding:.4cqw;background:#fff0d6;
+  font:700 3.6cqw/1.2 sans-serif;color:#854026;text-align:center;border-radius:2cqw;
+ }
+ & .relationship-message{inset:62.5% 10% auto}
+ & .relationship-secondary{inset:85.5% 10% auto;width:80%;height:7.5%}
+ & button:focus-visible{outline:2px solid #164622}
+}
+.nurse-journal .journal-illustrated h1{display:none}
+.nurse-journal .journal-visit {
+ & .journal-invite{inset:49% 10% auto;height:5%;opacity:0}
+ & .relationship-guests{
+  position:absolute;inset:54.6% 8% 28.6% 10%;margin:0;padding:0 .8cqw;background:var(--paper);
+  display:block;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;
+ }
+ & .relationship-guests label{
+  box-sizing:border-box;display:grid;grid-template-columns:13cqw 1fr 8cqw;align-items:center;gap:1cqw;
+  height:46%;margin:1cqw 0;padding:0 2cqw 0 1cqw;border:1px solid #e2b76a;border-radius:9cqw;
+  background:linear-gradient(#fff7dc,#ffedbf);box-shadow:0 .4cqw .7cqw #99531244;
+  font:700 3.65cqw/1.2 sans-serif;color:#143e21;cursor:pointer;
+ }
+ & .relationship-avatar{width:12cqw;height:12cqw}
+ & .relationship-guest-name{border-left:1px dashed #c3944a;text-align:center;overflow-wrap:anywhere}
+ & .relationship-guest-name strong::after{content:" · "}
+ & input{width:7cqw;height:7cqw;margin:0;accent-color:#476531}
+ & .journal-accept{inset:72% 9% auto;height:14.4%}
+ & .journal-accept:not(.printed-quote) strong{inset:7% 9% 48%;border-radius:4cqw}
+ & .journal-accept:not(.printed-quote) .journal-costs{inset:55% 2% 8%;border-radius:4cqw;font-weight:800}
+ & .journal-accept:disabled strong{font-size:5.6cqw;inset:4% 9% 53%}
+ & .journal-warning{top:39%;font-size:3.1cqw}
+ & .relationship-secondary{inset:87.5% 10% auto;color:transparent;background:transparent;border:0}
+}
+.nurse-action .printed-quote>*{opacity:0}
+.nurse-journal .nurse-action .relationship-secondary{margin:0;min-height:0!important}

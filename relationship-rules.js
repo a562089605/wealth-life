@@ -7,6 +7,12 @@
  const identity=p=>JSON.stringify([p.id,p.name,p.origin,p.relationshipRole||p.houseRole]);
  function data(s){return s.relationshipHome??={version:1,startedMonth:s.month,sequence:0,actions:[],settlements:{},managers:{}};}
  function workKey(job){return /咖啡师|值班主管|Barista|Shift Lead|店长|Store Manager|合伙人|Partner/i.test(job||'')?'coffee':job;}
+ // Keep the manager role for interactions. A former supervisor belongs to the job where they met.
+ function nurseSupervisor(s,p){
+  if(role(p)!=='经理')return false;
+  const job=p.sourceJob||Object.keys(s.relationshipHome?.managers||{}).find(k=>s.relationshipHome.managers[k]===p.id);
+  return root.HospitalCareers?.roleFor(job)==='nurse';
+ }
  const directorJob=job=>['小学教师','资深小学教师'].includes(job);
  const isSchoolDirector=p=>role(p)==='经理'&&directorJob(p.sourceJob);
  const contactTitle=p=>isSchoolDirector(p)?'教务主任':p.teacherLabel||p.supervisorTitle||role(p);
@@ -25,7 +31,13 @@
   if(rented){const k=JSON.stringify([lease?.key||s.housing,lease?.startMonth??null]);if(k!==d.leaseKey){d.leaseKey=k;d.rentStarted=Number.isInteger(lease?.startMonth)?lease.startMonth:s.month;delete d.landlordId;}
    if(s.month>=Math.max(1,d.rentStarted+1)&&!d.landlordId&&makePerson){const p=makePerson('landlord');s.people.push(p);d.landlordId=p.id;}
   }else{delete d.leaseKey;delete d.rentStarted;delete d.landlordId;}
-  for(const p of s.people){if(![p.education,p.educationLevel].some(x=>typeof x==='string'&&x.trim())){p.education=education(p,careers);p.educationSource='occupation-background-v1';}}
+  for(const p of s.people){
+   const missing=![p.education,p.educationLevel].some(x=>typeof x==='string'&&x.trim());
+   // Upgrade only the generated fallback in older saves, preserving explicit education.
+   if((missing||(p.education==='highschool'&&!p.educationLevel&&(!p.educationSource||p.educationSource==='occupation-background-v1')))&&nurseSupervisor(s,p)){
+    p.education='master';p.educationSource='nurse-supervisor-msn';
+   }else if(missing){p.education=education(p,careers);p.educationSource='occupation-background-v1';}
+  }
   // Mark existing map exchanges only after a real same-month change is saved; viewing is not contact.
   if(d.observed?.month===s.month&&s.townMode){for(const p of s.people){const old=d.observed.people.find(x=>x.id===p.id);if(!old||old.relation!==p.relation)p.lastContactMonth=s.month;}}
   d.observed={month:s.month,people:s.people.map(p=>({id:p.id,relation:p.relation}))};return s;
@@ -55,5 +67,5 @@
   }catch(e){for(const k of Object.keys(s))delete s[k];Object.assign(s,before);return {ok:false,reason:'保存失败，本次互动未结算，请重试'};}
  }
  function settle(s,month){if(month!==s.month)return [];const d=data(s);if(d.settlements[month])return [];const rows=[];for(const p of s.people||[]){if(!Number.isFinite(p.relation))continue;const before=p.relation,kept=contacted(s,p,month);p.relation=clamp(before-(kept?0:1));rows.push({person:p.id,before,after:p.relation,contacted:kept});}d.settlements[month]=rows;return rows;}
- const api={directorJob,isSchoolDirector,contactTitle,plans,data,identity,stage,role,sync,hours,quote,token,confirm,settle,contacted,workKey};root.RelationshipHomeRules=api;if(typeof module!=='undefined')module.exports=api;
+ const api={nurseSupervisor,directorJob,isSchoolDirector,contactTitle,plans,data,identity,stage,role,sync,hours,quote,token,confirm,settle,contacted,workKey};root.RelationshipHomeRules=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
