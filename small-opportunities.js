@@ -277,6 +277,10 @@ function showSmallOpportunityResume(notice,after){
   [count,[42,73.65,52,4.3],'resume-field'],
   [expected,[42,79.15,52,4.3],'resume-field']
  ]},[['继续',after,true]]);
+ if($('eventTitle').textContent===title){
+  window.modalReturn=after;
+  window.modalReturnDirect=true;
+ }
 }
 
 function showSmallOpportunityNotices(settlement,after){
