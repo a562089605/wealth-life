@@ -1859,3 +1859,73 @@
 }
 .nurse-action .printed-quote>*{opacity:0}
 .nurse-journal .nurse-action .relationship-secondary{margin:0;min-height:0!important}
+
+/* School career relationship pages use the compact C notebook layout. */
+.relationship-paper.relationship-interaction.school-relationship-c {
+ background:#fff5dc url("assets/finance/paper.webp") center;
+ background-blend-mode:multiply;
+ border:3px double #b18c52;
+ border-radius:18px;
+}
+.relationship-paper.school-relationship-c > header,
+.relationship-paper.relationship-activity-paper.relationship-everyday-confirm.school-relationship-c > header {
+ order:0;
+ position:static;
+ width:100%;
+ height:auto;
+ display:flex;
+ padding:0 0 6px;
+ margin:0 0 8px;
+ border-bottom:1px solid #d2ad62;
+}
+.school-relationship-c .school-relationship-back {
+ background:none;
+ border:0;
+ color:#31533d;
+ padding:5px 8px;
+ min-height:32px;
+ font:650 14px/1.2 system-ui,sans-serif;
+}
+.school-relationship-directory .school-relationship-notebook {
+ display:inline-block;
+ margin-left:10px;
+ font-size:.53em;
+ vertical-align:middle;
+}
+.relationship-paper.relationship-detail.school-relationship-c .relationship-detail-hero {
+ display:grid;
+ grid-template-columns:auto minmax(0,1fr);
+ gap:5px 12px;
+ width:100%;
+ align-items:center;
+}
+.school-relationship-c .relationship-detail-hero > .relationship-meter {
+ grid-column:2;
+ width:100%;
+ margin:0;
+}
+.relationship-paper.relationship-detail.school-relationship-c .relationship-profile {
+ margin-block:7px;
+ padding-block:6px;
+}
+.relationship-paper.relationship-detail.school-relationship-c .relationship-contact-options {
+ grid-template-columns:1fr;
+ gap:5px;
+}
+.relationship-paper.relationship-activity-paper.relationship-everyday-confirm.school-relationship-c > h1 {
+ order:0;
+ width:100%;
+ margin:0 0 6px;
+ background:none;
+}
+.relationship-paper.relationship-activity-paper.relationship-everyday-confirm.school-relationship-c > :is(.relationship-subtitle,.relationship-illustration,.relationship-activity-date) {
+ order:0;
+}
+.relationship-paper.relationship-activity-paper.relationship-everyday-confirm.school-relationship-c > .relationship-illustration {
+ margin:0 0 9px;
+}
+.relationship-paper.relationship-activity-paper.relationship-everyday-confirm.school-relationship-c > .relationship-primary:not(:disabled),
+.relationship-paper.relationship-receipt.relationship-everyday-confirm.school-relationship-c > .relationship-secondary {
+ background-color:#ebbd59;
+ color:#31402a;
+}

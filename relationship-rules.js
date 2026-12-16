@@ -15,7 +15,16 @@
  }
  const directorJob=job=>['小学教师','资深小学教师'].includes(job);
  const isSchoolDirector=p=>role(p)==='经理'&&directorJob(p.sourceJob);
- const contactTitle=p=>isSchoolDirector(p)?'教务主任':p.teacherLabel||p.supervisorTitle||role(p);
+ const schoolSupervisorTitles=new Map([
+  ['小学教师','教务主任'],
+  ['资深小学教师','教务主任'],
+  ['年级组长','小学副校长'],
+  ['小学副校长','小学校长'],
+  ['小学校长','学区负责人']
+ ]);
+ const schoolSupervisorTitle=job=>schoolSupervisorTitles.get(job);
+ const contactTitle=p=>(role(p)==='经理'&&schoolSupervisorTitle(p.sourceJob||p.job))||
+  p.teacherLabel||p.supervisorTitle||role(p);
  function education(p,careers){const job=p.job||p.sourceJob||'',exact=careers.find(c=>c.name===job);if(exact?.edu)return exact.edu;if(/医生|医师|兽医|律师|牙医|药剂师/.test(job))return 'professional';if(/教授|研究员/.test(job))return 'master';if(/教师|老师|护士|工程师|开发|会计|项目经理/.test(job))return 'bachelor';if(/技师|技术员|设计|剪辑/.test(job))return 'associate';return 'highschool';}
  function sync(s,{makePerson,careers=[]}={}){
   const d=data(s);s.people??=[];d.managers??={};
@@ -67,5 +76,5 @@
   }catch(e){for(const k of Object.keys(s))delete s[k];Object.assign(s,before);return {ok:false,reason:'保存失败，本次互动未结算，请重试'};}
  }
  function settle(s,month){if(month!==s.month)return [];const d=data(s);if(d.settlements[month])return [];const rows=[];for(const p of s.people||[]){if(!Number.isFinite(p.relation))continue;const before=p.relation,kept=contacted(s,p,month);p.relation=clamp(before-(kept?0:1));rows.push({person:p.id,before,after:p.relation,contacted:kept});}d.settlements[month]=rows;return rows;}
- const api={nurseSupervisor,directorJob,isSchoolDirector,contactTitle,plans,data,identity,stage,role,sync,hours,quote,token,confirm,settle,contacted,workKey};root.RelationshipHomeRules=api;if(typeof module!=='undefined')module.exports=api;
+ const api={nurseSupervisor,directorJob,isSchoolDirector,schoolSupervisorTitle,contactTitle,plans,data,identity,stage,role,sync,hours,quote,token,confirm,settle,contacted,workKey};root.RelationshipHomeRules=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
