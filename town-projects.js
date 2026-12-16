@@ -125,6 +125,30 @@ function showTownProject(id,title,description,rows,actions,firstOffer=false){
   rows.map(([label,value])=>'<div><dt>'+batchEscape(label)+'</dt><dd>'+batchEscape(value)+'</dd></div>').join('')+'</dl></div>';
  $('eventData').style.display='block';
  if(firstOffer&&TOWN_BIG_CARD_LAYOUTS[id])applyTownBigCard(id,title,$('eventData').querySelector('dl'),description);
+ if(id==='orchard'&&firstOffer&&actions.length===2){
+  const data=$('eventData');
+  const original=data.firstElementChild;
+  const buttons=[...$('actions').querySelectorAll('button')];
+  const frame=reviewedFrame('reviewed/orchard-offer.webp',title+'。'+description);
+  frame.classList.add('reviewed-floating-card','town-market-floating','school-flat-quote');
+  const date=$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · ');
+  reviewedValue(frame,date,[35,13.4,30,3.5]).classList.add('school-flat-quote-date');
+  const rowTops=[49.5,55.1,60.4,65.8,71.2,77];
+  for(const [index,[label,value]] of rows.entries()){
+   const field=reviewedValue(frame,value,[64,rowTops[index],25.3,4.4]);
+   field.setAttribute('aria-label',label+' '+value);
+  }
+  const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
+  close.onclick=()=>$('eventClose').click();
+  placeReviewedAction(frame,close,[89.7,4.2,5.2,4.5]);
+  frame.querySelector('img').addEventListener('load',()=>{
+   if(data.firstElementChild!==original||!$('actions').contains(buttons[0]))return;
+   placeReviewedAction(frame,buttons[0],[6.1,85.5,43.3,10]);
+   placeReviewedAction(frame,buttons[1],[51,85.5,43,10]);
+   if($('eventDesc').textContent===description)$('eventDesc').textContent='';
+   data.replaceChildren(frame);
+  },{once:true});
+ }
 }
 function openTownProjectOffer(move,id){
  const p=TOWN_PROJECTS[id],offer=move.offers,owner=state,chosenSlot=slot;
