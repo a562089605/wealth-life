@@ -268,26 +268,15 @@ function showSmallOpportunityResume(notice,after){
  const title=name+' · 本月恢复履约';
  const count=notice.previousMisses+' → 0 个月';
  const effort=[rules.workHours+' 小时',rules.workEnergy?rules.workEnergy+' 能量':'',
-  rules.workStress?'+'+rules.workStress+' 压力':''].filter(Boolean).join(' · ');
+  rules.workStress?'压力 +'+rules.workStress:''].filter(Boolean).join(' · ');
  const expected=priceText(notice.expectedIncome);
- if(notice.id==='photo'){
-  smallOpportunityDisplay('机会结算',{title,reviewed:{
-   art:'resume/photo.webp',floating:true,buttons:[[28,87,44,10]]
-  },values:[[effort,[43,68.15,50,4.2],'resume-field'],
-   [count,[43,73.65,50,4.3],'resume-field'],[expected,[43,79.15,50,4.3],'resume-field']]},[['继续',after,true]]);
-  return;
- }
- showEvent('小机会结果',title,'',[],[['继续',after,true]]);
- if($('eventTitle').textContent!==title)return;
- $('eventData').innerHTML='<article class="opportunity-resume-card">'+
-  '<p class="opportunity-resume-tag">小机会结果</p><h3>'+batchEscape(name)+'</h3>'+
-  '<p class="opportunity-resume-status">本月恢复履约</p>'+
-  '<img src="'+SMALL_ART+'resume/'+notice.id+'.webp" alt="">'+
-  '<p class="opportunity-resume-note">项目已恢复，收入将在本月月末结算。</p>'+
-  '<dl><div><dt>本月投入</dt><dd>'+effort+'</dd></div>'+
-  '<div><dt>连续暂停月数</dt><dd>'+count+'</dd></div>'+
-  '<div><dt>'+(rules.salesFee?'本月预计净收入':'本月预计收入')+'</dt><dd>'+expected+'</dd></div></dl></article>';
- $('eventData').style.display='block';
+ smallOpportunityDisplay('机会结算',{title,reviewed:{
+  art:'resume/'+notice.id+'.webp',floating:true,buttons:[[28,87,44,10]]
+ },values:[
+  [effort,[42,68.15,52,4.2],'resume-field'],
+  [count,[42,73.65,52,4.3],'resume-field'],
+  [expected,[42,79.15,52,4.3],'resume-field']
+ ]},[['继续',after,true]]);
 }
 
 function showSmallOpportunityNotices(settlement,after){

@@ -576,65 +576,12 @@ body.town-map.event-open #game:has(> .card.event-active[data-town-opportunity] #
  font-size: 5.65cqw;
 }
 
-#game > .event.event-active:has(.opportunity-resume-card) {
- color:#364119;
- background:#fff0cf url("assets/finance/paper.webp") center !important;
- border:4px double #b78b42 !important;
- border-radius:18px !important;
- padding:12px !important;
-}
-.event:has(.opportunity-resume-card) > :is(.row,#eventTitle,#eventDesc,#eventClose) {
- display:none;
-}
-.opportunity-resume-card { text-align:center; }
-.opportunity-resume-card :is(h3,.opportunity-resume-tag,.opportunity-resume-status) {
- font-family:"Finance Ink",serif;
- margin:0 auto 7px;
-}
-.opportunity-resume-tag,.opportunity-resume-status {
- width:fit-content;
- padding:4px 14px;
- border-radius:14px;
- background:#f0dc99;
-}
-.opportunity-resume-card h3 { font-size:clamp(23px,7.4vw,39px); }
-.opportunity-resume-card .opportunity-resume-status {
- font-size:clamp(18px,5vw,26px);
- background:#dce2a6;
-}
-.opportunity-resume-card img {
- width:100%;
- aspect-ratio:1.8;
- object-fit:cover;
- mask-image:linear-gradient(transparent,#000 9% 88%,transparent);
-}
-.opportunity-resume-note { margin:5px 0 10px; font-size:14px; }
-.opportunity-resume-card dl {
- margin:0;
- border:1px solid #798249;
- border-radius:9px;
- overflow:hidden;
-}
-.opportunity-resume-card dl > div {
- display:grid;
- grid-template-columns:1fr 1.35fr;
- align-items:stretch;
-}
-.opportunity-resume-card dl > div + div {border-top:1px solid #798249;}
-.opportunity-resume-card :is(dt,dd) { margin:0; padding:7px 4px; overflow-wrap:anywhere; }
-.opportunity-resume-card dt {background:#e7e7b178; font-weight:700;}
-.opportunity-resume-card dd {
- border-left:1px solid #798249;
- font-weight:700;
- font-variant-numeric:tabular-nums;
-}
-#game > .event:has(.opportunity-resume-card) #actions {background:transparent;}
-#game > .event:has(.opportunity-resume-card) #actions button {
- border:1px solid #a9772f;
- border-radius:22px;
- font:700 21px/1.15 "Finance Ink",serif;
-}
 #game .reviewed-resume-field {
- background:#f9eac8 url("assets/finance/paper.webp") center;
+ background:#fbefcf url("assets/finance/paper.webp") center;
  font-family:"Finance Ink",serif;
+ font-size:clamp(.65rem,4.2cqw,1.15rem);
+ white-space:nowrap;
+}
+#game .reviewed-opportunity:has(img[src*="/resume/"]) .reviewed-resume-field:first-of-type {
+ font-size:clamp(.6rem,3.65cqw,1rem);
 }
