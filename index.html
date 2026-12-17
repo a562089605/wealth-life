@@ -347,7 +347,7 @@ body {
 </div>
 </section>
 <script>
-const JOBS={teacher:['小学教师',50400,3150,2600,{车贷:4500,学生贷款:9000},'bachelor'],designer:['平面设计师',41000,3100,2800,{车贷:5000,学生贷款:7000},'bachelor'],police:['巡警',52000,3650,2500,{车贷:5500},'highschool'],nurse:['注册护士 RN',68000,4550,3300,{车贷:6500,学生贷款:12000},'bachelor'],engineer:['机械工程师',70000,4800,3800,{车贷:7500,学生贷款:15000},'bachelor'],chef:['主厨 / Head Cook',39000,3050,2400,{车贷:4500,信用卡:1200},'highschool'],editor:['影视剪辑师',40000,3050,2700,{设备贷款:5000,学生贷款:7000},'bachelor'],doctor:['住院医师 / Resident',65000,4700,3000,{学生贷款:165000,车贷:7000},'professional'],server:['餐厅服务员',33000,2700,2200,{车贷:3800,信用卡:1200},'highschool'],developer:['初级软件开发者',78000,5150,4000,{车贷:7000,学生贷款:12000},'bachelor'],mechanic:['汽车技师',39000,3050,2700,{车贷:4200,工具贷款:3500},'associate'],photographer:['摄影师',35000,2800,2400,{信用卡:1500,设备贷款:4200},'associate']};
+const JOBS={teacher:['小学教师',50400,3150,2600,{车贷:4500,学生贷款:9000},'bachelor'],designer:['平面设计师',41000,3100,2800,{车贷:5000,学生贷款:7000},'bachelor'],police:['巡警',52000,3650,2500,{车贷:5500},'highschool'],nurse:['注册护士 RN',68000,4550,3300,{车贷:6500,学生贷款:12000},'bachelor'],engineer:['机械工程师',70000,4800,3800,{车贷:7500,学生贷款:15000},'bachelor'],editor:['影视剪辑师',40000,3050,2700,{设备贷款:5000,学生贷款:7000},'bachelor'],doctor:['住院医师 / Resident',65000,4700,3000,{学生贷款:165000,车贷:7000},'professional'],server:['餐厅服务员',33000,2700,2200,{车贷:3800,信用卡:1200},'highschool'],developer:['初级软件开发者',78000,5150,4000,{车贷:7000,学生贷款:12000},'bachelor'],mechanic:['汽车技师',39000,3050,2700,{车贷:4200,工具贷款:3500},'associate'],photographer:['摄影师',35000,2800,2400,{信用卡:1500,设备贷款:4200},'associate']};
 JOBS['rehab-therapist']=['康复治疗师',78000,4550,3300,{},'professional'];
 const CHEF_STAGES=[
  {job:'备料厨工',weeklyHours:40,annualSalary:32000},
@@ -471,8 +471,6 @@ function buildHome(){
  wrap.appendChild(add);
 }
 for(const [id,job] of Object.entries(JOBS)){
- // The legacy Head Cook remains registered for existing saves.
- if(id==='chef')continue;
  const option=document.createElement('option');
  option.value=id;
  const label=id==='restaurant-chef'?RESTAURANT_CAREERS[id].label:job[0]+'方向';
