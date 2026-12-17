@@ -24,7 +24,7 @@
  const coworkerArtBoxes={
   'coworker-chat':[[2.2,55.2,95.6,34],[2.4,90.4,95.2,7.7]],
   'coworker-snack':[[2.2,64,95.6,33.5]],
-  'coworker-bookshelf':[[2.2,61,95.6,26.5],[2.4,88.8,95.2,8.3]],
+  'coworker-bookshelf':[[2.2,64.4,95.6,22.3],[2.4,88.1,95.2,8.7]],
   'coworker-order':[[2.2,60.2,95.6,27.4],[2.4,89,95.2,8]],
   'coworker-job':[[2.2,58.7,95.6,29.1],[2.4,89,95.2,8.2]]
  };
@@ -93,7 +93,6 @@
   if(q.lessonXP)button.append(el('span','次月完成'+(q.lessonHours?'备课（自由时间 −1 小时）':'听课')+'后，教学设计 +'+q.lessonXP+' XP','relationship-redraw-note'));
   if(q.commuteSaving)button.append(el('span','次月起，每月通勤支出 −$'+q.commuteSaving+'（永久）','relationship-redraw-note'));
   if(q.newRegular)button.append(el('span','熟客加入关系网','relationship-redraw-note'));
-  if(q.followup==='moving-meal')button.append(el('span','后续 · 搬完家，一起吃顿饭','relationship-redraw-note'));
  }
  function close(){active?.remove();active=null;document.body.classList.remove('relationship-card-open');}
  const canOpen=()=>!!state&&!state.requiredIncident&&!state.gameOver?.final&&!unfinishedTreatment()&&!healthTreatmentKind(state.health)&&!isRecoveryMonth(state);
@@ -124,14 +123,15 @@
    : !f&&teacherStories[r.kind]);
   const redraw=!illustratedBoxes&&((!f&&r.story)||redraws[redrawKey]);
   const cardArtFolder='assets/relationships/cards/';
-  const art=useConfirmedMeal?cardArtFolder+'coworker-moving-meal-confirmed.webp':useManagerArt?cardArtFolder+r.kind+'-archived.webp':illustratedBoxes?cardArtFolder+r.kind+(regularBoxes?'-confirmed.webp':petfriendBoxes?'-style-a.webp':'-style-c.webp'):f?f.art:def.introduction?def.art:r.art;
+  const nurseCoworkerArt=!f&&['coworker-chat','coworker-snack','coworker-order'].includes(r.kind)&&window.HospitalCareers?.roleFor(state.job)==='nurse';
+  const art=nurseCoworkerArt?'assets/career/hospital/nurse/'+r.kind+'.png':useConfirmedMeal?cardArtFolder+'coworker-moving-meal-confirmed.webp':useManagerArt?cardArtFolder+r.kind+'-archived.webp':illustratedBoxes?cardArtFolder+r.kind+(regularBoxes?'-confirmed.webp':petfriendBoxes?'-style-a.webp':'-style-c.webp'):f?f.art:def.introduction&&!r.nurseIntroduction?def.art:r.art;
   const outcomeArt={
    [cardArtFolder+'success-20261113.webp']:{file:'success-20261113-art.webp',bottom:56.5},
    [cardArtFolder+'failure-20261113.webp']:{file:'failure-20261113-art.webp',bottom:54.5}
   }[art];
   const visualBoxes=illustratedBoxes||(def.introduction?def.boxes:boxes);
   if(useManagerArt)node.classList.add('relationship-manager-original');
-  const wrap=el('div',null,'relationship-life-wrap'),canvas=el('div',null,'relationship-life-canvas'),img=el('img');img.src=art;img.alt=title+'。'+(regularBoxes?(r.story||def.story||''):'')+(def.introduction?'我认识另一家咖啡店的合伙人，可以介绍你们认识。认识咖啡店合伙人，初始亲密度'+r.newIndustryContact?.relation+'。':'')+(def.schoolRentRenewal?'现任房东亲密度达到 80，租约临近到期，每个存档限一次。续租后次月起，每月房租减 $100，搬离这套住房时优惠结束。':'')+options.map(q=>q.label+'：'+(q.newRegular?'熟客加入关系网，初始亲密度10。':'')+(q.followup==='moving-meal'?'后续：搬完家，一起吃顿饭。':'')+[['hours','自由时间−'],['cash','金钱'],['energy','能量'],['stress','压力'],['happiness','幸福'],['intimacy','亲密度'],['studyMonths','学习剩余时间−'],['careCoupons','免费外出护理次数＋']].filter(([k])=>q[k]).map(([k,label])=>label+(q[k]>0&&!['hours','studyMonths'].includes(k)?'+':'')+q[k]+(k==='hours'?'小时':k==='studyMonths'?'个月':'')).join('，')).join('；');if(teacherStory){
+  const wrap=el('div',null,'relationship-life-wrap'),canvas=el('div',null,'relationship-life-canvas'),img=el('img');img.src=art;img.alt=title+'。'+(regularBoxes?(r.story||def.story||''):'')+(def.introduction?(r.nurseIntroduction?'我认识另一家医院的资深护士，可以介绍你们认识。认识资深护士，初始亲密度':'我认识另一家咖啡店的合伙人，可以介绍你们认识。认识咖啡店合伙人，初始亲密度')+r.newIndustryContact?.relation+'。':'')+(def.schoolRentRenewal?'现任房东亲密度达到 80，租约临近到期，每个存档限一次。续租后次月起，每月房租减 $100，搬离这套住房时优惠结束。':'')+options.map(q=>q.label+'：'+(q.newRegular?'熟客加入关系网，初始亲密度10。':'')+[['hours','自由时间−'],['cash','金钱'],['energy','能量'],['stress','压力'],['happiness','幸福'],['intimacy','亲密度'],['studyMonths','学习剩余时间−'],['careCoupons','免费外出护理次数＋']].filter(([k])=>q[k]).map(([k,label])=>label+(q[k]>0&&!['hours','studyMonths'].includes(k)?'+':'')+q[k]+(k==='hours'?'小时':k==='studyMonths'?'个月':'')).join('，')).join('；');if(teacherStory){
    wrap.classList.add('relationship-teacher-wrap');
    canvas.classList.add('relationship-redraw','relationship-teacher-card');
    if(!f)canvas.classList.add('relationship-teacher-map');
@@ -161,6 +161,20 @@
      'relationship-redraw-note'));
    }
   }else canvas.append(img);
+  if(!f&&r.kind==='coworker-bookshelf'&&coworkerBoxes){
+   canvas.classList.add('moving-main');
+   canvas.style.backgroundImage='url("'+art+'")';
+  }
+  // Extend A only when time is short. Both original illustrations are 1178×1335.
+  let timeWarning='';
+  if(!f&&coworkerBoxes&&['coworker-chat','coworker-bookshelf'].includes(r.kind)){
+   const free=currentCareerTime().free, debt=options[0].hours-free;
+   if(debt>0){
+    timeWarning='仅剩'+free+'小时，将欠时'+debt+'小时并强制回家';
+    canvas.classList.add('coworker-overtime');
+    canvas.style.backgroundImage='url("'+art+'")';
+   }
+  }
   if(outcomeArt){
    // Show the approved scene while keeping the original settlement figures visible.
    const scene=el('img');
@@ -188,7 +202,18 @@
     const pay=el('span',null,'relationship-teacher-offer-pay');
     pay.append(el('span','新店长基础年薪'),el('strong',priceText(r.managerOffer.annual)));
     b.append(pay);
-   }}else{b.setAttribute('aria-label',q.label);b.append(el('span',q.label,'relationship-sr'));const box=visualBoxes[i];['left','top','width','height'].forEach((k,j)=>b.style[k]=box[j]+'%');}b.onclick=()=>{if(!valid())return;b.disabled=true;const free=currentCareerTime().free;const opts={free:def.introduction?Math.max(0,free-necessaryPetCareHours()):free,forcedTime:x=>recordForcedEventTime(state,x),graduate:()=>completeEducation(state,state.month,{},true),save};const result=f?C.confirmFollowup(state,id,opts,i):C.confirm(state,id,i,opts);if(!result.ok){msg.textContent=({funds:'现金不足，请先筹措费用。',time:'自由时间不足，无法完成这个选项。',energy:'能量不足，暂不能接受。',job:'当前工作或上司已变化，不能结算这张工作卡。',pet:'当前没有适用的外出宠物。',study:'学习计划已变化，当前卡片暂不能结算。',lease:'当前租约已变化，当前卡片暂不能结算。'})[result.reason]||'本次未保存，结算已恢复，请重试。';b.disabled=false;if(result.reason==='funds'&&!wrap.querySelector('.relationship-funding')){const fund=el('button','筹措本次费用','relationship-funding');fund.onclick=()=>{if(!valid())return;close();showFundingOptions(Math.max(-q.cash,q.studyMonths&&EducationPlans.current(state.study)?EducationPlans.balance(state.study):0),()=>{if(state===owner&&slot===chosen)open();});};wrap.append(fund);}return;}close();if(result.followup){open();return;}render();if(result.receipt?.resultText){
+   }}else{b.setAttribute('aria-label',q.label);b.append(el('span',q.label,'relationship-sr'));const box=visualBoxes[i];
+    ['left','top','width','height'].forEach((k,j)=>b.style[k]=box[j]+'%');
+    if(timeWarning){
+     const base=r.kind==='coworker-bookshelf'?1265:1335, extra=100;
+     b.style.top=(box[1]*base+(i?100*extra:0))/(base+extra)+'%';
+     b.style.height=(box[3]*base+(i?0:100*extra))/(base+extra)+'%';
+     if(i===0){
+      b.setAttribute('aria-label',q.label+'。'+timeWarning);
+      b.append(el('span',timeWarning,'coworker-time-warning'));
+     }
+    }
+   }b.onclick=()=>{if(!valid())return;b.disabled=true;const free=currentCareerTime().free;const opts={free:def.introduction?Math.max(0,free-necessaryPetCareHours()):free,forcedTime:x=>recordForcedEventTime(state,x),graduate:()=>completeEducation(state,state.month,{},true),save};const result=f?C.confirmFollowup(state,id,opts,i):C.confirm(state,id,i,opts);if(!result.ok){msg.textContent=({funds:'现金不足，请先筹措费用。',time:'自由时间不足，无法完成这个选项。',energy:'能量不足，暂不能接受。',job:'当前工作或上司已变化，不能结算这张工作卡。',pet:'当前没有适用的外出宠物。',study:'学习计划已变化，当前卡片暂不能结算。',lease:'当前租约已变化，当前卡片暂不能结算。'})[result.reason]||'本次未保存，结算已恢复，请重试。';b.disabled=false;if(result.reason==='funds'&&!wrap.querySelector('.relationship-funding')){const fund=el('button','筹措本次费用','relationship-funding');fund.onclick=()=>{if(!valid())return;close();showFundingOptions(Math.max(-q.cash,q.studyMonths&&EducationPlans.current(state.study)?EducationPlans.balance(state.study):0),()=>{if(state===owner&&slot===chosen)open();});};wrap.append(fund);}return;}close();if(result.followup){open();return;}render();if(result.receipt?.resultText){
    const resultCard=el('section',null,'relationship-life-overlay');active=resultCard;resultCard.setAttribute('role','dialog');resultCard.setAttribute('aria-modal','true');resultCard.setAttribute('aria-label',title);
    const panel=el('div',null,'relationship-life-wrap relationship-redraw');
    const next=el('button','继续','relationship-redraw-option');next.type='button';next.onclick=()=>{close();finish();};

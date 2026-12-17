@@ -1639,6 +1639,20 @@
 }
 
 
+/* Show the original above and below the printed hint, skipping 70 of 1335px. */
+.relationship-life-canvas.moving-main {
+ aspect-ratio:1178 / 1265;
+ background:no-repeat center bottom / 100% auto;
+ clip-path:inset(.55% .25% .65% round 7% / 6%);
+}
+.relationship-life-canvas.moving-main:not(.relationship-redraw) > img:first-child {
+ height:100%;
+ object-fit:cover;
+ object-position:top;
+ border-radius:0;
+ clip-path:inset(0 0 15.4%);
+}
+.relationship-life-canvas.moving-main .relationship-life-hit {min-height:0}
 .relationship-life-canvas:not(.relationship-redraw) > img:first-child[src$="/coworker-moving-meal-confirmed.webp"] {
  border-radius:0;
 }
@@ -2836,3 +2850,28 @@ body:has(.nurse-journal[aria-label="我的关系网"],.nurse-journal :is(.nurse-
  background-blend-mode:multiply;
  color:#254622;
 }
+
+/* Insert one line above the lower edge of A. Keep the printed moving hint hidden. */
+.relationship-life-canvas.coworker-overtime {
+ aspect-ratio:1178/1435;
+ background:no-repeat center bottom / 100% auto;
+ clip-path:inset(.55% .25% .65% round 7% / 6%);
+}
+.relationship-life-canvas.coworker-overtime.moving-main {aspect-ratio:1178/1365}
+.relationship-life-canvas.coworker-overtime:not(.relationship-redraw) > img:first-child {
+ height:93.0314%;object-fit:fill;object-position:top;border-radius:0;
+ clip-path:inset(0 0 12.36%);
+}
+.relationship-life-canvas.coworker-overtime.moving-main > img:first-child {height:97.8022%;clip-path:inset(0 0 19.85%)}
+.coworker-overtime::before {
+ content:"";position:absolute;inset:81.45% 0 auto;height:7.2%;
+ background:inherit;background-size:100% 13350%;background-position:center 87.9%;
+}
+.coworker-overtime.moving-main::before {top:78.28%;height:7.55%;background-position:center 80.38%}
+.coworker-time-warning {
+ position:absolute;left:4%;right:4%;bottom:2.3cqw;
+ border-radius:2cqw;background:#ffe2ae;color:#902e10;
+ font:700 4cqw/7cqw "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+ text-align:center;white-space:nowrap;pointer-events:none;
+}
+.coworker-time-warning::before {content:"⚠︎ ";font-family:sans-serif}

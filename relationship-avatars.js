@@ -19,6 +19,7 @@
   const label=root.RelationshipHomeRules?.role(p)||p.status;
   const role=roles.includes(p.relationshipRole)?p.relationshipRole:({'经理':'manager','上司':'manager','同事':'coworker','同学':'classmate','宠友':'petfriend','养宠物的朋友':'petfriend','房东':'landlord'})[label];
   const gender=({female:'female',male:'male','女':'female','男':'male'})[p.gender];
+  if(p.origin==='landlord-introduction'&&p.status==='业内人士'&&p.job==='资深护士')return {role:'coworker',gender};
   return role?{role,gender}:null;
  }
  function used(s){return new Set([...(s.relationshipAvatars?.used||[]),...(s.people||[]).map(p=>p.relationshipAvatarId).filter(Boolean)]);}
@@ -36,10 +37,18 @@
   const fresh=revised.filter(a=>matches(a)&&!taken.has(a.id));
   return (fresh.length?fresh:existing.filter(a=>!taken.has(a.id))).slice(0,available);
  };
- function needsSync(s){const taken=used(s);return (s.people||[]).some(p=>!p.relationshipAvatarId&&candidates(p,taken).length);}
+ const legacyFace=p=>!p.gender&&root.RelationshipHomeRules?.nurseCoworker?.(p)&&portrait(p);
+ function needsSync(s){const taken=used(s);return (s.people||[]).some(p=>legacyFace(p)?.gender||(!p.relationshipAvatarId&&candidates(p,taken).length));}
  function sync(s,{random=Math.random}={}){
   const taken=used(s);let count=0;
   for(const p of s.people||[]){
+   const face=legacyFace(p);
+   if(face?.gender){
+    p.gender=face.gender;
+    if(!p.relationshipAvatarId&&!taken.has(face.id)){
+     p.relationshipAvatarId=face.id;taken.add(face.id);count++;
+    }
+   }
    // Existing identities stay fixed, including unknown legacy bindings.
    if(p.relationshipAvatarId)continue;
    const pool=candidates(p,taken);if(!pool.length)continue;

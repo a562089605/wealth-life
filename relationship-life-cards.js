@@ -113,6 +113,7 @@
    Number.isInteger(lease.startMonth)&&Number.isFinite(lease.monthly)&&
    lease.renewalMonth===s.month+1&&!lease.renewalDiscount);
  }
+ const nurseIntroduction=s=>!s.retired&&!s.unemployedMonths&&root.HospitalCareers?.roleFor(s.job)==='nurse';
  function eligible(s,p,c,opts={}){
   if(!p||!c||role(p)!==c.role||!Number.isFinite(p.relation)||p.relation<c.minIntimacy||used(s,p.id,c.id))return false;
   if(c.role==='经理'&&!!c.schoolDirector!==!!currentSchoolDirector(s,p))return false;
@@ -130,7 +131,8 @@
   if(c.role==='教师'&&(!s.study||s.study.paused||p.studyProjectId!==project(s)))return false;
   if(c.role==='同学'&&(!s.study||s.study.paused||!project(s)))return false;
   if(c.role==='经理'&&(!s.job||s.retired||s.unemployedMonths||p.id!==s.relationshipHome?.currentManagerId))return false;
-  if((c.coffeeOnly||c.introduction)&&!coffeeRole(s))return false;
+  if(c.coffeeOnly&&!coffeeRole(s))return false;
+  if(c.introduction&&!coffeeRole(s)&&!nurseIntroduction(s))return false;
   if(c.contactPets&&!contactPet(s))return false;
   if(c.currentLandlord&&(!['shared','studio','rent1'].includes(s.housing)||p.id!==s.relationshipHome?.landlordId))return false;
   // Equipment must be verified by the caller; the 50/50 outcome is locked in the saved record.
@@ -169,7 +171,27 @@
    if(c.coffeeOnly){r.sourceJob=s.job;r.role=bossLabel(s);}
    if(c.contactPets){const pet=contactPet(s);r.petIdentity=JSON.stringify([pet.careId,pet.id,pet.species,pet.type,pet.adoptMonth]);}
    if(c.aircon){const random=opts.random||Math.random;r.airconOutcome=['success','failure'].includes(opts.airconOutcome)?opts.airconOutcome:random()<.5?'success':'failure';}
-   if(c.introduction){const candidate=makeStudent(s,'relationship-industry-'+r.id,null);delete candidate.relationshipRole;delete candidate.studyProjectId;candidate.origin='landlord-introduction';candidate.status='认识的人';candidate.job='另一家咖啡店的合伙人';delete candidate.education;root.HobbyLearning?.generate(candidate);r.newIndustryContact=candidate;}
+   if(c.introduction){
+    const candidate=makeStudent(s,'relationship-industry-'+r.id,null);
+    delete candidate.relationshipRole;
+    delete candidate.studyProjectId;
+    candidate.origin='landlord-introduction';
+    if(nurseIntroduction(s)){
+     r.nurseIntroduction=true;
+     r.art='assets/career/hospital/nurse/landlord-introduction.png';
+     candidate.status='业内人士';
+     candidate.job='资深护士';
+     candidate.workplace='其他医院';
+     candidate.education='护理学本科（BSN）';
+     if(candidate.name.startsWith('同学'))candidate.name='同行'+(s.people.length+1);
+    }else{
+     candidate.status='认识的人';
+     candidate.job='另一家咖啡店的合伙人';
+     delete candidate.education;
+    }
+    root.HobbyLearning?.generate(candidate);
+    r.newIndustryContact=candidate;
+   }
    if(c.id==='classmate-library')r.newClassmate=makeStudent(s,'relationship-library-'+r.id,r.studyProjectId);
    data(s).used.push({id:r.id,personId:pid,kind,month:s.month});m.relationshipLifeCard=r;m.opened=true;return r;},opts.save)||null;
  }

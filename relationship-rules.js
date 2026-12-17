@@ -13,6 +13,7 @@
   const job=p.sourceJob||Object.keys(s.relationshipHome?.managers||{}).find(k=>s.relationshipHome.managers[k]===p.id);
   return root.HospitalCareers?.roleFor(job)==='nurse';
  }
+ const nurseCoworker=p=>p.origin==='work'&&role(p)==='同事'&&root.HospitalCareers?.roleFor(p.sourceJob||p.job)==='nurse';
  const directorJob=job=>['小学教师','资深小学教师'].includes(job);
  const isSchoolDirector=p=>role(p)==='经理'&&directorJob(p.sourceJob);
  const schoolSupervisorTitles=new Map([
@@ -45,6 +46,8 @@
    // Upgrade only the generated fallback in older saves, preserving explicit education.
    if((missing||(p.education==='highschool'&&!p.educationLevel&&(!p.educationSource||p.educationSource==='occupation-background-v1')))&&nurseSupervisor(s,p)){
     p.education='master';p.educationSource='nurse-supervisor-msn';
+   }else if((missing||(p.education==='highschool'&&!p.educationLevel&&p.educationSource==='occupation-background-v1'))&&nurseCoworker(p)){
+    p.education='bachelor';p.educationSource='nurse-coworker-bsn';
    }else if(missing){p.education=education(p,careers);p.educationSource='occupation-background-v1';}
   }
   // Mark existing map exchanges only after a real same-month change is saved; viewing is not contact.
@@ -76,5 +79,5 @@
   }catch(e){for(const k of Object.keys(s))delete s[k];Object.assign(s,before);return {ok:false,reason:'保存失败，本次互动未结算，请重试'};}
  }
  function settle(s,month){if(month!==s.month)return [];const d=data(s);if(d.settlements[month])return [];const rows=[];for(const p of s.people||[]){if(!Number.isFinite(p.relation))continue;const before=p.relation,kept=contacted(s,p,month);p.relation=clamp(before-(kept?0:1));rows.push({person:p.id,before,after:p.relation,contacted:kept});}d.settlements[month]=rows;return rows;}
- const api={nurseSupervisor,directorJob,isSchoolDirector,schoolSupervisorTitle,contactTitle,plans,data,identity,stage,role,sync,hours,quote,token,confirm,settle,contacted,workKey};root.RelationshipHomeRules=api;if(typeof module!=='undefined')module.exports=api;
+ const api={nurseSupervisor,nurseCoworker,directorJob,isSchoolDirector,schoolSupervisorTitle,contactTitle,plans,data,identity,stage,role,sync,hours,quote,token,confirm,settle,contacted,workKey};root.RelationshipHomeRules=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
