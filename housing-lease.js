@@ -53,4 +53,8 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-lease-handover]
 // Requote rental cost only at the 12-month boundary; the original deposit stays held.
 const leaseSyncBefore=syncFinance;syncFinance=function(){const l=state?.housingLease;if(l&&state.month>=l.renewalMonth&&!housingHandoverDue()){
  const h=housingOptions().find(h=>h[3]===l.key);if(h){l.monthly=h[1];state.housingCost=h[1];while(l.renewalMonth<=state.month)l.renewalMonth+=12;}}
+ // Apply to the current lease only, leaving its annual base rent and deposit intact.
+ const discount=l?.renewalDiscount;
+ if(discount&&l.key===state.housing&&state.month>=discount.startMonth&&!housingHandoverDue())
+  state.housingCost=roundCash(Math.max(0,l.monthly-discount.amount));
  return leaseSyncBefore();};

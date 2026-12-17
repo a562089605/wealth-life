@@ -105,12 +105,21 @@
    return {ok:true};
   },save)||{ok:false,reason:'save'};
  }
+ function schoolRentRenewal(s,p){
+  const lease=s.housingLease;
+  return !!(root.SchoolCareer?.working(s)&&p.id===s.relationshipHome?.landlordId&&
+   p.relation>=cards['school-landlord-renewal'].minIntimacy&&!s.pendingHousingMove&&
+   ['shared','studio','rent1'].includes(s.housing)&&lease?.key===s.housing&&
+   Number.isInteger(lease.startMonth)&&Number.isFinite(lease.monthly)&&
+   lease.renewalMonth===s.month+1&&!lease.renewalDiscount);
+ }
  function eligible(s,p,c,opts={}){
   if(!p||!c||role(p)!==c.role||!Number.isFinite(p.relation)||p.relation<c.minIntimacy||used(s,p.id,c.id))return false;
   if(c.role==='经理'&&!!c.schoolDirector!==!!currentSchoolDirector(s,p))return false;
   if(c.id==='school-director-lesson'&&directorLesson(s))return false;
   if(c.schoolClassmate&&!schoolClassmate(s,p))return false;
   if(c.oncePerSave&&usedInSave(s,c.id))return false;
+  if(c.schoolRentRenewal&&!schoolRentRenewal(s,p))return false;
   if(c.schoolCoworker&&(!schoolColleague(s,p)||(c.id==='school-coworker-carpool'&&
     (s.relationshipLife?.schoolCarpool||s.relationshipLife?.used?.some(r=>r.kind===c.id)))))return false;
   if(c.id==='regular-oat-taste'&&!workingInCoffee(s))return false;
@@ -144,6 +153,7 @@
   const meeting=c?.regularMeet&&pid===regularId(c.regular)&&!p&&coffeeRole(s)&&!s.retired&&!s.unemployedMonths&&!used(s,pid,kind);if(!m||m.id!==moveId||m.resolved||m.relationshipLifeCard||m.month!==s.month||((m.opened||petEvent)&&!afterPetDraw)||(!meeting&&!eligible(s,p,c,opts))||typeof opts?.save!=='function')return null;
   return atomic(s,()=>{const r={id:s.month+':'+moveId+':'+kind,version:2,kind,month:s.month,moveId,personId:pid,personName:meeting?'咖啡厅常客':p.name,status:'pending',quotes:copy(c.options),art:c.art,title:c.title,boxes:copy(c.boxes),role:c.role,studyProjectId:['同学','教师'].includes(c.role)?project(s):null,leaseKey:c.currentLandlord?s.relationshipHome?.leaseKey:null};
    if(c.story)r.story=c.story;
+   if(c.schoolRentRenewal)r.leaseStartMonth=s.housingLease.startMonth;
    if(meeting)r.newRegular=regularProfile(s,c.regular);
    if(c.role==='教师'){
     r.role=p.teacherLabel||'老师';
@@ -199,6 +209,7 @@
    },opts.save)||{ok:false,reason:'save'};
   }
   if(def?.schoolDirector&&!currentSchoolDirector(s,p))return {ok:false,reason:'job'};
+  if(def?.schoolRentRenewal&&(!schoolRentRenewal(s,p)||r.leaseStartMonth!==s.housingLease.startMonth))return {ok:false,reason:'lease'};
   if(q.lessonXP&&directorLesson(s))return {ok:false,reason:'stale'};
   if(def?.schoolClassmate&&!schoolClassmate(s,p))return {ok:false,reason:'study'};
   if(def?.oncePerSave&&s.relationshipLife?.receipts?.some(receipt=>receipt.kind===r.kind))return {ok:false,reason:'stale'};
@@ -224,6 +235,7 @@
    if(q.communication)gainSchoolSkill(s,'communication',q.communication);
    if(q.lessonXP)d.directorLesson={id:r.id,month:s.month+1,hours:q.lessonHours,xp:q.lessonXP};
    if(q.commuteSaving)d.schoolCarpool={amount:q.commuteSaving,startMonth:s.month+1};
+   if(def?.schoolRentRenewal)s.housingLease.renewalDiscount={amount:q.rentDiscount,startMonth:s.housingLease.renewalMonth};
    if(q.studyMonths){if(root.EducationPlans?.current(s.study)&&!root.EducationPlans.settleHelp(s))throw Error('funds');if(!s.study||!Number.isFinite(s.study.total)||!Number.isFinite(s.study.progress)||s.study.total<=s.study.progress)throw Error('study');if(root.EducationPlans?.modern(s.study)){if(!root.EducationPlans?.help(s,q.studyMonths))throw Error('study');}else s.study.total=Math.max(s.study.progress,s.study.total-q.studyMonths);if(s.study.progress>=s.study.total){if(!opts.graduate)throw Error('missing graduation adapter');opts.graduate(s);}}
    if(q.cash)(s.financeLedger??=[]).push({id:r.id,kind:q.cash>0?'relationshipReward':'relationshipExpense',source:'relationshipLife',incomeKind:def?.payMode||def?.incomeKind||'relationship',wages:q.wages||0,tips:q.tips||0,instant:true,eventId:r.id,month:s.month,amount:Math.abs(q.cash),personId:p.id});
    r.choice=index;r.receipt={...copy(q),used:usedHours,time,appliedIntimacy:p.relation-prior};d.receipts.push({id:r.id,kind:r.kind,personId:p.id,month:s.month,choice:index,...r.receipt});

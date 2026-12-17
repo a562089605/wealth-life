@@ -1085,4 +1085,11 @@
       "art": "assets/relationships/cards/moving-meal-20261113.webp"
     }
   }
-};data.cards.push({id:'landlord-introduction',title:'牵线介绍业内人士',role:'房东',minIntimacy:80,currentLandlord:true,introduction:true,strictResources:true,art:'assets/relationships/cards/landlord-introduction-confirmed-20261207.webp',boxes:[[2,58.5,96,35]],options:[{label:'好呀，谢谢你帮忙介绍！',hours:1,energy:0,intimacy:3,happiness:0,stress:0,cash:0}]});root.RelationshipCardData=data;if(typeof module!=="undefined")module.exports=data;})(typeof window==="undefined"?globalThis:window);
+};data.cards.push({id:'landlord-introduction',title:'牵线介绍业内人士',role:'房东',minIntimacy:80,currentLandlord:true,introduction:true,strictResources:true,art:'assets/relationships/cards/landlord-introduction-confirmed-20261207.webp',boxes:[[2,58.5,96,35]],options:[{label:'好呀，谢谢你帮忙介绍！',hours:1,energy:0,intimacy:3,happiness:0,stress:0,cash:0}]});
+data.cards.push({
+ id:'school-landlord-renewal',title:'续租给你减一百',role:'房东',minIntimacy:80,
+ currentLandlord:true,schoolRentRenewal:true,oncePerSave:true,strictResources:true,
+ art:'assets/relationships/cards/school-landlord-renewal.webp',boxes:[[2,68,96,30]],
+ options:[{label:'好，谢谢你。那我们续租吧。',hours:0,energy:0,intimacy:0,happiness:0,stress:0,cash:0,rentDiscount:100}]
+});
+root.RelationshipCardData=data;if(typeof module!=="undefined")module.exports=data;})(typeof window==="undefined"?globalThis:window);
