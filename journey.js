@@ -452,8 +452,8 @@ opportunityMarkup=function(){
   const offers=monthlyOffers();if(offers.pool!=='fast')return everydayOpportunityMarkup();
   if(offers.resolved)return '<div class="wl-panel"><h3>本月已处理：'+offers.resolved+'</h3><p>每月最多选择一个机会。下个月会有新的三项机会。</p><button data-v26="opportunityContinue" class="primary">继续月度确认 →</button></div>';
   return '<div class="wl-panel"><h3>快车道 · 大型项目</h3><p>现金收购，收入已扣项目运营预算。自筹贷款的月供仍在个人必要支出中另计。每月三选一或不选。</p></div><div class="wl-mini-grid">'+offers.ids.map(id=>{
-    const p=FAST_PROJECTS.find(p=>p.id===id);
-    return '<button class="wl-choice-card" data-v26="opportunity" data-key="'+id+'" aria-label="确认快车道 '+p.name+'" '+(state.cash<p.cost?'disabled':'')+'><strong>'+p.name+'</strong><b>'+money(p.cost)+'</b><small>'+p.desc+'</small><small>'+(p.rent?'月租金 ':'月营业收入 ')+money(p.rent||p.revenue)+'<br>运营预算 '+money(p.operating)+'/月<br>成功后净收入 '+money(p.cf)+'/月<br>落地成功率 '+Math.round(p.chance*100)+'%'+(p.chance<1?'<br>失败残值 '+money(p.cost*p.salvage):'')+'</small><span>确认投资 →</span></button>';
+    const p=FAST_PROJECTS.find(p=>p.id===id),shortfall=roundCash(p.cost-state.cash);
+    return '<button class="wl-choice-card" data-v26="opportunity" data-key="'+id+'" aria-label="确认快车道 '+p.name+'" '+(state.cash<p.cost?'disabled':'')+'><strong>'+p.name+'</strong><b>'+money(p.cost)+'</b><small>'+p.desc+'</small><small>'+(p.rent?'月租金 ':'月营业收入 ')+money(p.rent||p.revenue)+'<br>运营预算 '+money(p.operating)+'/月<br>成功后净收入 '+money(p.cf)+'/月<br>落地成功率 '+Math.round(p.chance*100)+'%'+(p.chance<1?'<br>失败残值 '+money(p.cost*p.salvage):'')+'</small><span>'+(shortfall>0?'现金不足，还差 '+money(shortfall):'确认投资 →')+'</span></button>';
   }).join('')+'</div><button data-v26="opportunitySkip" class="wl-secondary">本月不投资，保留现金 →</button>';
 };
 const everydayTakeOpportunity=takeOpportunity;
@@ -539,6 +539,15 @@ function openFastBoardProjects(notice=''){
   const action=p.returnsPrincipal?'认购':p.id==='fast-cold-chain'?'订车':['fast-kitchen','fast-charging','fast-cooling','fast-rehab'].includes(p.id)?'出资':'买入';
   showEvent('项目交易所',p.name,notice||p.desc,rows,[['确认'+action,()=>{if(valid())buyFastProject(p.id,finish,offers)},true,state.cash<p.cost],['暂不'+action,finish,false]]);
   showFastProjectArt(p,'quote');
+  const shortfall=roundCash(p.cost-state.cash);
+  if(shortfall>0&&$('eventTitle').textContent===p.name){
+    const data=$('eventData');
+    const gap=document.createElement('p');
+    gap.className='fast-project-details wl-panel';
+    gap.setAttribute('role','status');
+    gap.textContent='现金不足，还差 '+money(shortfall);
+    data.insertBefore(gap,data.querySelector('details.fast-project-details'));
+  }
 }
 function openFastMaturity(back){
   const item=state.lastSettlement?.fastProjectMaturities?.find(entry=>!entry.seen);

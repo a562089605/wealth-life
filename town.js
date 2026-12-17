@@ -101,7 +101,7 @@ function renderTown(){
    <span class="town-pawn fast-track-pawn${customFastPawn?' fast-track-hospital-pawn':''}" data-town-pawn style="left:${pos.x}%;top:${pos.y}%" aria-label="当前位置第${t.position+1}格">${fastPawn}</span>
    <img class="town-flight-die" data-town-flight alt="" hidden>
    <button type="button" class="fast-board-roll" data-town="roll" aria-label="掷骰子" ${locked?'disabled':''}>掷骰子</button>
-   <button type="button" class="fast-board-return" data-town="fast-return" aria-label="返回小镇" ${locked?'disabled':''}>返回小镇</button>
+   <button type="button" class="fast-board-return" data-town="fast-return" aria-label="返回起步小镇" ${locked?'disabled':''}>返回起步小镇</button>
    <span class="fast-board-face"><img src="${TOWN_ART}crystal-die-${die}.webp" alt="骰子 ${die} 点"></span>
   </div>${townPending()&&!townAnimating?'<button type="button" data-town="resume">继续处理当前事件</button>':''}`;
   return;
@@ -486,7 +486,7 @@ townPaydayStyles.textContent=`
 #townView .fast-track-board>button{position:absolute;top:88%;height:10%;border:0;border-radius:20px;background:transparent;color:transparent;text-shadow:none;min-height:44px;box-shadow:none}
 #townView .fast-track-board>button:disabled{cursor:default;background:#fff7dd66}
 #townView .fast-board-roll{left:29%;width:33%}
-#townView .fast-board-return{left:63%;width:30%}
+#townView .fast-track-board>.fast-board-return{left:63%;width:30%;padding:0;background:#fff0c8 url("assets/finance/paper.webp") center/cover;border:1px solid #957027;color:#30462a;font-size:clamp(10px,3.35cqw,17px);font-weight:750;white-space:nowrap}
 #townView .fast-track-board>button:focus-visible{outline:3px solid #315139}
 #townView .fast-track-board>.fast-track-pawn{width:5%;height:auto;aspect-ratio:1;background:#fff2c1;border:2px solid #294b34;border-radius:50%;display:grid;place-items:center;color:#315139;z-index:2;transform:translate(-50%,-50%)}
 #townView .fast-track-board>.fast-track-hospital-pawn{aspect-ratio:auto;background:none;border:0;border-radius:0;transform:translate(-50%,-96%)}
