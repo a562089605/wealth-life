@@ -1229,3 +1229,8 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 #game #eventData .fast-solar-quote [role="status"] {top:81.6%}
 .fast-solar-quote .fast-parking-actions {inset-block:83.4% 7.7%}
 .fast-solar-quote:has([role="status"]) .fast-parking-actions {inset-block:87.1% 5.4%}
+
+/* Keep the illustrated border and hide the pale export margin outside it. */
+.fast-solar-quote:not(.reviewed-image-unavailable) {
+ clip-path:inset(.55% 1.15% 3.15% 1% round 7.3% / 5%);
+}
