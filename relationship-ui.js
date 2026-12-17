@@ -18,7 +18,28 @@
   function button(label,fn,cls='',disabled=false){const b=node('button',label,cls);b.type='button';b.disabled=disabled;b.onclick=()=>{if(valid())fn()};return b;}
   const head=node('header'),x=button('×',back,'relationship-close');x.setAttribute('aria-label','关闭关系页面');head.append(node('span','关系网','relationship-tag'),x);paper.append(head,node('h1',title));stage.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();if(valid())back()}if(e.key==='Tab'){const all=[...stage.querySelectorAll('button,input')].filter(b=>!b.disabled),first=all[0],last=all.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus()}}};x.focus({preventScroll:true});return {stage,paper,valid,button};
  }
- function avatar(p,large=false){const e=node('span',null,'relationship-avatar'+(large?' large':''));e.setAttribute('aria-hidden','true');const portrait=R.isSchoolDirector(p)?{file:'assets/relationships/school-director/avatar.webp'}:window.RelationshipAvatars?.portrait(p);if(portrait){const img=node('img');img.src=portrait.file;img.alt='';img.width=550;img.height=550;e.classList.add('bound-avatar');e.append(img);}else if(p.gender==='female'||p.gender==='女')slice(e,'contact-detail',285,370,280,220);else{e.append(node('span',(p.name||'友').slice(0,1)));e.classList.add('initial-avatar')}return e;}
+ // Center and radius (% of the square source). Legacy portraits share a sheet layout.
+ const legacyFrames=[[49.5,50,42],[51,53,35],[50,53,36],[49,53,35],[48,50,39],[47.5,50,40]];
+ const portraitFrames={
+  'classmate-f':[[53,51,45],[50,51,45],[47,51,45],[51,50,45],[48,50,45]],
+  'classmate-m':[[52,51,45],[49,51,45],[53,50,45],[50,50,45],[47,50,45]],
+  'coworker-f':[[54,52,44],[50,52,44],[47,52,44],[52,50,44],[47,50,44]],
+  'coworker-m':[[52,52,44],[46,53,44],[54,50,44],[50,50,44],[46,50,44]],
+  'coworker-female':legacyFrames,'coworker-male':legacyFrames,
+  'classmate-female':legacyFrames,'classmate-male':legacyFrames
+ };
+ function fitPortrait(img,id){
+  if(!id)return;
+  const split=id.lastIndexOf('-');
+  const frame=id==='regular-americano'?[49,51,45]:id==='regular-oat'?[49,52,46]:
+   portraitFrames[id.slice(0,split)]?.[Number(id.slice(split+1))-1];
+  if(!frame)return;
+  const [x,y,r]=frame;
+  // Clip the image alone so the directory flowers can extend outside the gold ring.
+  img.style.clipPath='circle('+r+'% at '+x+'% '+y+'%)';
+  img.style.transform='scale('+(50/r)+') translate('+(50-x)+'%,'+(50-y)+'%)';
+ }
+ function avatar(p,large=false){const e=node('span',null,'relationship-avatar'+(large?' large':''));e.setAttribute('aria-hidden','true');const portrait=R.isSchoolDirector(p)?{file:'assets/relationships/school-director/avatar.webp'}:window.RelationshipAvatars?.portrait(p);if(portrait){const img=node('img');img.src=portrait.file;img.alt='';img.width=550;img.height=550;fitPortrait(img,portrait.id);e.classList.add('bound-avatar');e.append(img);}else if(p.gender==='female'||p.gender==='女')slice(e,'contact-detail',285,370,280,220);else{e.append(node('span',(p.name||'友').slice(0,1)));e.classList.add('initial-avatar')}return e;}
  function meter(p){const e=node('div',null,'relationship-meter'),track=node('span',null,'relationship-track'),fill=node('i');fill.style.width=Math.max(0,Math.min(100,p.relation||0))+'%';track.append(fill);e.append(track,node('span','亲密度 '+Math.round(p.relation||0)+'/100'));return e;}
  const person=id=>state.people?.find(p=>R.identity(p)===id);
  const nurseSupervisor=p=>R.nurseSupervisor(state,p);
