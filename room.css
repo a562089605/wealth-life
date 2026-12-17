@@ -732,6 +732,6 @@ body.room-settlement-available:has(
  .career-overlay, .education-overlay, .hobby-overlay, .interest-overlay,
  .relationship-overlay, .relationship-life-overlay, .pet-pages-overlay,
  .pet-entry-overlay
-):not(:has(dialog[open], #wlDrawer:not([hidden]), #familyHomeEvent)) .room-subpage-settle {
+):not(:has(dialog[open], #wlDrawer:not([hidden]), #familyHomeEvent, .relationship-overlay.doctor-garden, .relationship-overlay.doctor-contact)) .room-subpage-settle {
  display:block;
 }

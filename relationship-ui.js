@@ -370,7 +370,6 @@
   if(garden){
    ctx.stage.classList.add('doctor-contact');
    ctx.paper.className='relationship-detail garden-file';
-   ctx.paper.classList.toggle('illustrated-attending',illustratedAttending(p));
   }else if(journal){
    ctx.stage.classList.add('nurse-journal');
    ctx.paper.className='nurse-journal-page nurse-file';
@@ -442,7 +441,15 @@
   if(!teacher)addOption('visit','邀请做客',()=>visit([id]),p.relation<51,school?'整场 '+R.plans.visit.hours+' 小时':null,school&&p.relation<R.plans.visit.min?'亲密度达到 '+R.plans.visit.min+' 解锁':(journal||garden)&&p.relation<51?'亲密度暂不足':null);
   ctx.paper.append(options);
   if(!school)ctx.paper.append(ctx.button('返回关系网',contacts,'relationship-secondary'));
-  if(garden)ctx.paper.lastElementChild.setAttribute('aria-label','返回关系网');
+  if(garden){
+   const back=ctx.paper.lastElementChild;
+   back.setAttribute('aria-label','返回关系网');
+   const body=node('div',null,'garden-file-body');
+   body.setAttribute('role','region');
+   body.setAttribute('aria-label','联系人资料与互动');
+   body.append(hero,ctx.paper.querySelector('.relationship-profile'),ctx.paper.querySelector('.relationship-meter'),actionsHeading,options);
+   back.before(body);
+  }
  }
  function visit(ids=[]){
   const previous=overlay?.querySelector(':is(.journal-visit,.garden-action) .relationship-guests');

@@ -2371,6 +2371,16 @@
 }
 :is(.garden-file,.garden-action)>header{position:absolute;inset:0 0 auto;z-index:3}
 :is(.garden-file,.garden-action) .relationship-tag,.garden-file .relationship-option>span:nth-child(3){display:none}
+.relationship-overlay.doctor-contact:has(.garden-file){display:flex;flex-direction:column;overflow:hidden}
+.doctor-contact .garden-file{
+ min-height:0;max-height:100%;justify-content:flex-start;overflow:hidden;
+ border-radius:16px;box-shadow:0 5px 24px #40260644;
+}
+.garden-file-body{
+ overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#bc9954 transparent;
+ display:flex;flex-direction:column;gap:1cqw;min-height:0;padding-bottom:1.5cqw;
+}
+.garden-file-body>*{flex:none}
 .garden-file button{cursor:pointer;margin:0;box-shadow:none;color:inherit}
 :is(.garden-file,.garden-action) button:focus-visible{outline:3px solid #306e52;outline-offset:-3px}
 :is(.garden-file,.garden-action) header .relationship-close{
@@ -2385,14 +2395,12 @@
  content:'';position:absolute;inset:0;z-index:-1;background:var(--sheet) center 45.2%/100% auto no-repeat;
  mask-image:linear-gradient(black 85%,transparent);
 }
-.garden-file.illustrated-attending .relationship-detail-hero::before{background-position:top center}
-.garden-file.illustrated-attending .relationship-avatar{display:none}
 .garden-file .relationship-avatar.large{
  position:absolute;top:15%;left:6%;width:36cqw;height:36cqw;border:4px solid #fff5d5;
  border-radius:50%;box-shadow:0 0 0 2px #b68f48,0 4px 8px #69330c55;background-color:#fff4cd;
 }
 .garden-file .relationship-detail-identity{
- position:absolute;top:16%;left:45%;width:46%;padding:0;background:none;
+ position:absolute;top:24%;left:45%;width:46%;padding:0;background:none;
  text-align:center;text-shadow:0 1px 5px white,0 0 9px #fffef2;
 }
 .garden-file h1{font:700 9.5cqw/1.2 Georgia,serif;margin:0;overflow-wrap:anywhere}
@@ -2407,7 +2415,7 @@
 }
 .garden-file .relationship-profile :is(dt,dd){margin:0;color:inherit;font:600 max(13px,3.65cqw)/1.4 "Noto Sans CJK SC",sans-serif}
 .garden-file .contact-interest{display:block}
-.garden-file>.relationship-meter{
+.garden-file-body>.relationship-meter{
  margin:0 7%;padding:2cqw 0;display:flex;flex-direction:row-reverse;gap:3cqw;
  align-items:center;font:700 4cqw/1.3 "Noto Serif CJK SC",serif;border-bottom:1px solid #c1a36b;
 }
@@ -2446,12 +2454,12 @@
 }
 .garden-file>.relationship-secondary:before{content:'↶  '}
 @media(max-height:740px),(min-aspect-ratio: 54/100){
+ .garden-file-body{gap:0}
  .garden-file .relationship-detail-hero{height:46cqw;min-height:0}
  .garden-file .relationship-detail-hero:before{background-position:center 42.8%}
- .garden-file.illustrated-attending .relationship-detail-hero:before{background-position:center top}
  .garden-file .relationship-profile>div{padding:.55cqw 0}
  .garden-file .relationship-profile :is(dt,dd){line-height:1.28}
- .garden-file>.relationship-meter{padding:1cqw 0}
+ .garden-file-body>.relationship-meter{padding:1cqw 0}
  .garden-file .relationship-option-art{width:30cqw;height:12cqw}
  .garden-file button.relationship-option{padding:.7cqw .25cqw;gap:0;min-height:26cqw!important}
  .garden-file>.relationship-secondary{height:17cqw;padding:0}
@@ -2466,12 +2474,11 @@
 .garden-action h1:before,.garden-action h1:after{content:"❧";display:inline-block;font-size:6cqw;color:#778133;margin:0 2cqw}
 .garden-action h1:before{transform:scaleX(-1)}
 .garden-caption{max-width:93%;margin:0;padding:1cqw 4cqw;border-radius:8cqw;background:#fbe4a6;font-size:4cqw;overflow-wrap:anywhere}
-.garden-scene{width:100%;aspect-ratio:4/3;background:url('assets/career/hospital/doctor/activities.webp') 100% 100%/200% auto no-repeat;mask-image:linear-gradient(transparent,#000 6% 94%,transparent)}
+:where(.garden-action)>.garden-scene{width:100%;aspect-ratio:4/3;background:url('assets/career/hospital/doctor/activities.webp') 100% 100%/200% auto no-repeat;mask-image:linear-gradient(transparent,#000 6% 94%,transparent)}
+.garden-scene.chat:not(.with-mentor){background:url('assets/career/hospital/doctor/chat-cafe.webp') center/cover no-repeat}
 .garden-scene.chat.with-mentor{background:var(--chat) center 29%/100% auto}
 .garden-scene.meal{background-position:left top}
 .garden-scene.walk{background-position:right top}
-.garden-scene:is(.meal,.walk):not(.with-mentor){background-image:var(--sheet);background-position:0 67.4%;aspect-ratio:2.5;width:90%;mix-blend-mode:multiply}
-.garden-scene.walk:not(.with-mentor){background-position:0 83.4%}
 .garden-scene.visit{background-position:left bottom;width:min(85%,37dvh)}
 .garden-action .relationship-stats{display:flex;width:92%;margin:0;padding:2cqw 0;border:1px solid #d4a443;border-radius:4cqw;gap:0;background:#fff3ce88}
 .garden-action .relationship-stats>div{flex:1;background:none;border:0;padding:0;border-radius:0}
@@ -2509,19 +2516,20 @@
 
 /* Positions refer to the complete approved 1054 × 1492 sheet, including its margins. */
 .relationship-overlay.doctor-contact:has(.chat-sheet,.activity-sheet){
- background:#fff3da url('assets/finance/paper.webp') center;
+ padding:calc(10px + env(safe-area-inset-top)) clamp(8px,3vw,16px) calc(10px + env(safe-area-inset-bottom));
+ background:#24190eb0;backdrop-filter:blur(3px);
 }
 .chat-sheet{display:none}
 .doctor-contact .garden-action:is(.chat-ready,.activity-sheet){
- display:block;width:min(100%,640px,max(320px,70dvh));aspect-ratio:1054/1492;
- padding:0;border-radius:0;box-shadow:none;
+ display:block;width:min(100%,520px,max(300px,66dvh));aspect-ratio:1054/1492;
+ padding:0;border-radius:18px;box-shadow:0 0 0 1px #ffe9ae,0 0 0 3px #ab792f,0 12px 32px #19100780;
 }
 .garden-action.chat-ready{
  .chat-sheet{display:block;width:100%;height:auto;pointer-events:none}
  &::before,&::after,header::before,.relationship-secondary::before{display:none}
  h1,.garden-scene.with-mentor{position:absolute;inset:0;opacity:0;pointer-events:none}
  .garden-scene:not(.with-mentor){
-  position:absolute;top:13%;height:53%;background-size:200% 200%;mask-image:none;
+  position:absolute;top:13%;height:53%;
  }
  .garden-caption{
   position:absolute;top:8.36%;left:50%;transform:translateX(-50%);z-index:1;
@@ -2566,7 +2574,8 @@
  h1::after{transform:scaleX(-1)}
  .garden-caption{top:8.3%;width:max-content;font-size:4cqw;line-height:1.5;padding:0 4cqw;background:#fbe5ac;z-index:1}
  .garden-scene{top:12.8%;height:53.4%;background-size:200% 200%}
- .garden-scene:is(.meal,.walk):not(.with-mentor){top:25%;height:auto;background-size:200% auto}
+ .garden-scene.walk:not(.with-mentor){background:url("assets/career/hospital/doctor/walk-river.webp") center/contain no-repeat;mask-image:none}
+ .garden-scene.meal:not(.with-mentor){background:url("assets/career/hospital/doctor/meal-dinner.webp") center/contain no-repeat;mask-image:none}
  .relationship-stats{top:66.5%;width:86.6%;height:9.8%;box-sizing:border-box;border-radius:3cqw;padding:1.2cqw 0}
  .relationship-stats :is(dt,dd){font-size:4.4cqw;line-height:1.27}
  .relationship-stats dd{font-size:4.9cqw}
@@ -2579,6 +2588,15 @@
  >button:focus-visible{outline:3px solid #306e52}
  .garden-scene.visit{width:100%;height:34%;background-size:200% auto;background-position:left 73%;mask-image:linear-gradient(transparent,#000 8% 85%,transparent)}
  .relationship-guests{top:46%;width:87%;height:19.5%;max-height:none;gap:1cqw;grid-auto-rows:9.2cqw;overscroll-behavior:contain}
+ .relationship-guests{scrollbar-width:thin;scrollbar-color:#aa853f transparent}
+ &:has(.relationship-guests label:only-child){
+  .garden-scene.visit{height:44%;background-position:left 86%}
+  .relationship-guests{top:56%;height:9%;grid-auto-rows:11cqw}
+ }
+ &:has(.relationship-guests label:nth-child(2):last-child){
+  .garden-scene.visit{height:37%;background-position:left 77%}
+  .relationship-guests{top:49.5%;height:16%;grid-auto-rows:10.5cqw}
+ }
  .relationship-guests label{box-sizing:border-box;min-height:0;padding:0 2cqw;gap:2cqw;border-radius:3cqw}
  .relationship-avatar{width:7cqw;height:7cqw}
  .relationship-guest-name{display:flex;align-items:center;gap:2cqw;font-size:3.3cqw;min-width:0}
