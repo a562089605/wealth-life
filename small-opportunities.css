@@ -1068,3 +1068,7 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 #game #eventData .dog-walk-receipt .dryer-option-row button:last-child {
  background-image:url("assets/small-opportunities/reviewed/dryer-partnership-button-gold.webp") !important;
 }
+
+#game #eventData .fast-storage-quote [role="status"] {top:85.6%}
+.fast-storage-quote .fast-parking-actions {inset:87.7% 5% 4%}
+.fast-storage-quote:has([role="status"]) .fast-parking-actions {inset:90.5% 6% 4%}
