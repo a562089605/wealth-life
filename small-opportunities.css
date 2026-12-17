@@ -1171,3 +1171,31 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  opacity:1;
  outline:2px solid #30431a;
 }
+
+.swap-settlement-card.apartment-coffee-offer::before {
+ inset:51.8% 1.7% 1.8%;
+ border-radius:0 0 2.8cqw 2.8cqw;
+}
+.swap-settlement-card.apartment-coffee-offer .dryer-offer-copy {
+ inset:53% 3.6% auto;
+ height:10%;
+ padding:0 2.7cqw;
+}
+.swap-settlement-card.apartment-coffee-offer .dryer-offer-table {
+ top:64%;
+ height:22%;
+}
+.swap-settlement-card .dryer-offer-table tr:last-child {background:#f1dfaa}
+.swap-settlement-card .dryer-offer-table tr:last-child td {font-weight:800}
+.swap-settlement-card .dryer-offer-table .settlement-loss {color:#943e27}
+#game #eventData .swap-settlement-card .dryer-option-row {
+ top:89%;
+ height:8.4%;
+}
+.swap-settlement-card .dog-walk-receipt-badge {
+ inset:2.2% 32% auto;
+ height:4.8%;
+ background:none;
+ border:0;
+ font-size:3.8cqw;
+}

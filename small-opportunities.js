@@ -332,12 +332,14 @@ function smallOpportunityPauseReason(s,rules){
 function reviewedSettlementCard(notice){
  if(notice.stage==='settlement'){
   const rules=SMALL_OPPORTUNITY_RULES[notice.id];
-  return {title:'本月集市结算',values:[
-   [priceText(notice.sales),[40,62.35,53,4]],
-   [priceText(notice.fees),[40,67.9,53,4]],
-   [priceText(notice.net),[40,79.15,53,4]]
-  ],rows:[['成交额',priceText(notice.sales)],['服务费',priceText(notice.fees)],
-   ['场租',priceText(rules.venueRent)],['净额',priceText(notice.net)]]};
+  return {
+   title:'本月集市结算',
+   body:'按成交额的 5% 收取服务费，扣除场租后计入本月净额。成交额达 $2,000 即可保本。',
+   rows:[['本场成交额',priceText(notice.sales)],['成交服务费',priceText(notice.fees)],
+    ['本场场租',priceText(rules.venueRent)],['本场净额',priceText(notice.net)]],
+   settlementMonth:'第'+(Math.floor(notice.month/12)+1)+'年 · 第'+(notice.month%12+1)+'月',
+   settlementLoss:notice.net<0
+  };
  }
  if(notice.stage)return SMALL_OPPORTUNITY_CARDS[notice.id][notice.stage];
  const title=SMALL_OPPORTUNITY_CARDS[notice.id].main.title;
@@ -430,10 +432,11 @@ function reviewedOpportunityCard(id,stage,card){
  if(!layout?.stages.split(' ').includes(stage))return card;
  const parcelOffer=id==='parcel-pickup'&&(stage==='main'||stage==='success');
  const swapOffer=id==='swap-market'&&(stage==='main'||stage==='success');
- const inlineReceipt=stage==='success'&&(id==='dog-walk'||parcelOffer||swapOffer);
+ const swapSettlement=id==='swap-market'&&stage==='settlement';
+ const inlineReceipt=swapSettlement||(stage==='success'&&(id==='dog-walk'||parcelOffer||swapOffer));
  const resultButton=stage==='success'||(stage==='failure'&&!layout.resultArt)?layout.resultButton:null;
  return {...card,reviewed:{
-  art:'reviewed/'+((stage==='main'?layout.mainArt:stage==='success'?layout.resultArt:null)??id+'-'+stage+'.webp'),
+  art:'reviewed/'+(swapSettlement?'swap-market-settlement-painted.webp':(stage==='main'?layout.mainArt:stage==='success'?layout.resultArt:null)??id+'-'+stage+'.webp'),
   receiptClose:stage==='success'&&layout.resultArt&&!inlineReceipt?(layout.receiptClose??[86.5,2.6,10,7.4]):null,
   inlineOffer:inlineReceipt||(stage==='main'&&(id==='dryer-partnership'||layout.inlineOffer)),
   freezerOffer:stage==='main'&&layout.freezerOffer,
@@ -441,6 +444,7 @@ function reviewedOpportunityCard(id,stage,card){
   dogWalkOffer:id==='dog-walk'&&(inlineReceipt||(stage==='main'&&layout.dogWalkOffer)),
   parcelOffer,
   swapOffer,
+  swapSettlement,
   inlineReceipt,
   floating:inlineReceipt||id==='weekend-coffee'||(stage==='main'&&(!!layout.mainArt||!!layout.floating))||!!resultButton,
   chanceCell:stage==='main'?(id==='weekend-coffee'?[58.7,63.05,34.1,3.9]:layout.chanceCell):null,
@@ -487,6 +491,7 @@ function showReviewedOpportunity(card,message){
   frame.classList.add('town-market-floating','dryer-reviewed-card');
   if(card.reviewed.dogWalkOffer)frame.classList.add('dog-walk-opportunity-offer');
   if(card.reviewed.breakfastOffer)frame.classList.add('breakfast-opportunity-offer');
+  if(card.reviewed.swapSettlement)frame.classList.add('swap-settlement-card');
   if(card.reviewed.swapOffer)frame.classList.add('swap-opportunity-offer');
   if(card.reviewed.parcelOffer)frame.classList.add('parcel-opportunity-offer');
   if(card.reviewed.freezerOffer)frame.classList.add('freezer-opportunity-offer');
@@ -515,6 +520,7 @@ function showReviewedOpportunity(card,message){
     row.append(heading);
     row.insertCell().textContent=value;
    }
+   if(card.settlementLoss)table.rows[table.rows.length-1].cells[1].classList.add('settlement-loss');
    frame.append(table);
    if(card.operatingNote){
     const note=document.createElement('p');
@@ -535,7 +541,7 @@ function showReviewedOpportunity(card,message){
     frame.classList.add('dog-walk-receipt');
     const badge=document.createElement('span');
     badge.className='dog-walk-receipt-badge';
-    badge.textContent='开办回执';
+    badge.textContent=card.settlementMonth??'开办回执';
     frame.append(badge);
    }
    choices.append(...buttons);
