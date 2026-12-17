@@ -48,11 +48,16 @@
    const art=node('img',null,journal?'journal-art':'relationship-directory-art');art.alt='';art.src=journal?'assets/career/hospital/nurse/directory.png':'assets/confirmed-20261128/relationship-directory.webp';ctx.paper.append(art);
   }
   const date=node('p',relationshipDate(),'relationship-subtitle');
-  if(school)ctx.paper.append(date);
+  if(school){
+   if(state.month===0)date.classList.add('school-c-printed-date');
+   ctx.paper.append(date);
+  }
   else ctx.paper.querySelector('h1').after(date);
+  const directoryBody=school?node('div',null,'school-c-scroll'):ctx.paper;
+  if(school)ctx.paper.append(directoryBody);
   const currentSupervisor=school&&state.people?.find(p=>p.id===state.relationshipHome?.currentManagerId);
   const contactsList=currentSupervisor?[currentSupervisor,...state.people.filter(p=>p!==currentSupervisor)]:state.people;
-  if(!contactsList?.length){const empty=node('div',null,'relationship-empty');empty.append(node('h2','还没有认识的人'),node('p','在生活中慢慢相遇，把新的故事写进这里。'));ctx.paper.append(empty);}else{const list=node('div',null,'relationship-list');list.setAttribute('role','region');list.setAttribute('aria-label','联系人');for(const p of contactsList){const id=R.identity(p),b=ctx.button('',()=>detail(id),'relationship-contact'),body=node('span',null,'relationship-contact-text');body.append(node('strong',p.name),node('span',label(p)),meter(p));b.append(avatar(p),body,node('span','联系 ›','relationship-contact-link'));b.setAttribute('aria-label','联系 '+p.name);list.append(b);}ctx.paper.append(list);}const task=window.RelationshipLifeCards?.directorLesson(state);
+  if(!contactsList?.length){const empty=node('div',null,'relationship-empty');empty.append(node('h2','还没有认识的人'),node('p','在生活中慢慢相遇，把新的故事写进这里。'));directoryBody.append(empty);}else{const list=node('div',null,'relationship-list');list.setAttribute('role','region');list.setAttribute('aria-label','联系人');for(const p of contactsList){const id=R.identity(p),b=ctx.button('',()=>detail(id),'relationship-contact'),body=node('span',null,'relationship-contact-text');body.append(node('strong',p.name),node('span',label(p)),meter(p));b.append(avatar(p),body,node('span','联系 ›','relationship-contact-link'));b.setAttribute('aria-label','联系 '+p.name);list.append(b);}directoryBody.append(list);}const task=window.RelationshipLifeCards?.directorLesson(state);
   if(task){
    const taskBox=node('div',null,'relationship-list');
    const label=task.hours?'准备公开课（1 小时）':'参加公开课听课';
@@ -62,9 +67,8 @@
     if(result.ok){render();contacts();return;}
     status.textContent=result.reason==='time'?'自由时间不足。':'活动尚未保存，请重试。';
    },'relationship-secondary',task.month>state.month||recovery());
-   status.setAttribute('role','status');taskBox.append(status,action);ctx.paper.append(taskBox);
+   status.setAttribute('role','status');taskBox.append(status,action);directoryBody.append(taskBox);
   }
-  if(school)ctx.paper.append(node('div',null,'school-c-shelf'));
   const back=ctx.button('返回房屋',home,'relationship-secondary');
   ctx.paper.append(back);
   if(school)back.focus({preventScroll:true});

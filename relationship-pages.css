@@ -2126,98 +2126,147 @@
  --receipt-icon:url("assets/relationships/school-director/happiness-result-icon.webp");
 }
 
-/* The relationship directory uses the original C board artwork with live contacts. */
+/* The original C board keeps its proportions. The sample data is covered by live fields. */
 .relationship-paper.relationship-directory.school-relationship-directory.school-c-board {
- display:flex;
- flex-direction:column;
- gap:0;
- padding:0 0 12px;
- border:2px solid #849356;
- border-radius:12px;
- overflow:hidden auto;
- background:
-  url("assets/relationships/school-director/directory-c-left.webp") left top / 6.8% auto repeat-y,
-  url("assets/relationships/school-director/directory-c-right.webp") right top / 7.2% auto repeat-y,
-  #ced3a0 url("assets/relationships/school-director/directory-c-felt.webp") center repeat;
-}
-.relationship-paper.relationship-directory.school-c-board::before {display:none}
-.relationship-paper.relationship-directory.school-relationship-directory.school-c-board > h1 {
- order:0;
- width:100%;
- aspect-ratio:319/117;
+ position:relative;
+ container-type:inline-size;
+ width:min(100%,380px);
+ aspect-ratio:321/595;
  flex:none;
- margin:0;
- font-size:0;
- background:url("assets/relationships/school-director/directory-c-header.webp") center/100% 100% no-repeat;
-}
-.relationship-paper.relationship-directory.school-relationship-directory.school-c-board > .relationship-subtitle {
- order:0;
- align-self:center;
- padding:5px 14px;
- margin:0 auto 14px;
- border-radius:3px;
- background:#f9e6a9;
- font:750 14px/1.2 system-ui,sans-serif;
- text-align:center;
- transform:rotate(-1deg);
-}
-.relationship-paper.relationship-directory.school-c-board > .relationship-list,
-.relationship-paper.relationship-directory.school-c-board > .relationship-empty {
- order:0;
- width:auto;
- margin:0 9% 8px;
  padding:0;
-}
-.relationship-paper.relationship-directory.school-c-board > .relationship-list:first-of-type {
- min-height:clamp(160px,51vw,230px);
- align-content:start;
-}
-.relationship-paper.relationship-directory.school-c-board .relationship-contact {
- margin-top:7px;
- padding:10px 8px;
- overflow:visible;
- border:1px solid #c3b67c;
- border-radius:5px;
- background:#fff0c9 url("assets/finance/paper.webp") center;
- background-blend-mode:multiply;
- box-shadow:1px 4px 3px #55432335;
-}
-.relationship-paper.relationship-directory.school-c-board .relationship-contact::before,
-.relationship-paper.relationship-directory.school-c-board .relationship-contact::after {
- display:block;
- content:"";
- position:absolute;
- z-index:1;
- top:-5px;
- width:10px;
- height:10px;
  border:0;
- padding:0;
- border-radius:50%;
- background:radial-gradient(circle at 35% 27%,#fff39d,#e6b345 55%,#9f6b22);
- box-shadow:0 2px 2px #6e55275c;
+ border-radius:8px;
+ overflow:hidden;
+ background:url("assets/relationships/school-director/directory-c-original.webp") center / 100% 100% no-repeat;
 }
-.relationship-paper.relationship-directory.school-c-board .relationship-contact::before {left:7px}
-.relationship-paper.relationship-directory.school-c-board .relationship-contact::after {right:7px;left:auto}
-.relationship-paper.relationship-directory.school-c-board .relationship-contact-link {
- background:#f5d171;
- border:1px solid #b38a35;
-}
-.relationship-paper.relationship-directory.school-c-board .school-c-shelf {
- width:100%;
- aspect-ratio:319/106;
- flex:none;
- background:url("assets/relationships/school-director/directory-c-shelf.webp") center/100% 100% no-repeat;
-}
-.relationship-paper.relationship-directory.school-c-board > .relationship-secondary {
- order:0;
- width:57%;
- border:1px solid #888b50;
- border-radius:13px;
- margin:7px auto 0;
- background:#f2d281;
- color:#23452c;
-}
-
+.relationship-paper.relationship-directory.school-c-board::before,
 .relationship-paper.relationship-directory.school-c-board > h1::before,
 .relationship-paper.relationship-directory.school-c-board > h1::after {display:none}
+.relationship-paper.relationship-directory.school-relationship-directory.school-c-board > h1 {
+ position:absolute;
+ width:1px;
+ height:1px;
+ overflow:hidden;
+ clip-path:inset(50%);
+ margin:0;
+ padding:0;
+}
+.relationship-paper.relationship-directory.school-relationship-directory.school-c-board > .relationship-subtitle {
+ position:absolute;
+ inset:20.75% auto auto 28%;
+ width:44%;
+ height:3.7%;
+ display:grid;
+ place-items:center;
+ margin:0;
+ padding:0;
+ background:#f7e4ac;
+ color:#263c23;
+ font:750 clamp(10px,4cqw,16px)/1 system-ui,sans-serif;
+ text-align:center;
+ white-space:nowrap;
+}
+.school-c-board .school-c-scroll {
+ position:absolute;
+ inset:27.1% 6.3% 30.5% 6.3%;
+ overflow:auto;
+ overscroll-behavior:contain;
+ padding:5px 3px 7px;
+ scrollbar-width:thin;
+ background:url("assets/relationships/school-director/directory-c-blank.webp") center top / 100% auto repeat-y;
+}
+.relationship-paper.relationship-directory.school-c-board .relationship-list {
+ gap:8px;
+ width:100%;
+ margin:0;
+ padding:0;
+}
+/* Place the interactive fields in their original positions on each paper slip. */
+.relationship-paper.relationship-directory.school-c-board .relationship-contact:nth-child(n) {
+ position:relative;
+ display:block;
+ height:37.5cqw;
+ min-height:0;
+ margin:0;
+ padding:0;
+ border:0;
+ border-radius:0;
+ background:transparent url("assets/relationships/school-director/directory-c-slip.webp") center / 100% 100% no-repeat;
+ box-shadow:none;
+}
+.relationship-paper.relationship-directory.school-c-board .relationship-contact::before,
+.relationship-paper.relationship-directory.school-c-board .relationship-contact::after {display:none}
+.relationship-paper.relationship-directory.school-c-board .relationship-contact .relationship-avatar {
+ position:absolute;
+ inset:22% auto auto 5%;
+ width:24%;
+ height:60%;
+ border:0;
+ border-radius:4px 6px 5px 4px;
+ background:transparent;
+ box-shadow:none;
+}
+.relationship-paper.relationship-directory.school-c-board .relationship-contact .relationship-avatar img {
+ width:100%;
+ height:100%;
+ object-fit:cover;
+ mask-image:radial-gradient(ellipse 74% 70% at 50% 48%,#000 58%,#000c 78%,transparent 100%);
+}
+.relationship-paper.relationship-directory.school-c-board > .school-c-printed-date {
+ color:transparent!important;
+ background:transparent!important;
+}
+.relationship-paper.relationship-directory.school-c-board .relationship-contact-text {
+ position:absolute;
+ top:21%;
+ left:32%;
+ width:38%;
+ gap:3px;
+}
+.relationship-paper.relationship-directory.school-c-board .relationship-contact-text > strong {
+ font:800 clamp(14px,6.1cqw,23px)/1.08 system-ui,sans-serif;
+ overflow:hidden;
+ white-space:nowrap;
+ text-overflow:ellipsis;
+}
+.relationship-paper.relationship-directory.school-c-board .relationship-contact-text > span {
+ font-size:clamp(10px,3.5cqw,14px);
+ overflow:hidden;
+ white-space:nowrap;
+ text-overflow:ellipsis;
+}
+.relationship-paper.relationship-directory.school-c-board .relationship-contact .relationship-meter {
+ display:flex;
+ flex-direction:column-reverse;
+ align-items:stretch;
+ width:100%;
+ gap:3px;
+ font-size:clamp(9px,3.3cqw,13px);
+}
+.relationship-paper.relationship-directory.school-c-board .relationship-track {height:3cqw;flex:none}
+.relationship-paper.relationship-directory.school-c-board .relationship-track i {background:#e6b743}
+.relationship-paper.relationship-directory.relationship-interaction.school-c-board .relationship-contact-link {
+ position:absolute;
+ inset:53% 4.3% auto auto;
+ width:23.1%;
+ height:25%;
+ margin:0;
+ padding:0;
+ background:url("assets/relationships/school-director/directory-c-paper-link.webp") center/100% 100%;
+ border:0;
+ border-radius:45% 40% 43% 40%;
+ color:transparent;
+}
+.relationship-paper.relationship-directory.school-c-board > .relationship-secondary {
+ position:absolute;
+ inset:89.6% 21% auto;
+ width:58%;
+ min-height:0!important;
+ height:7.6%;
+ margin:0;
+ padding:0;
+ border:0;
+ color:transparent;
+ background:transparent;
+ box-shadow:none;
+}
