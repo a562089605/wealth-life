@@ -915,6 +915,16 @@ body:has(.career-skills-over-home,.clinical-judgment-over-home) #roomView.room-h
  inset: 28.6% 4.2% auto 66%;
  height: 4.2%;
 }
+.school-improvement-art .school-teaching-review-value {
+ display: flex;
+ justify-content: flex-end;
+ background: transparent;
+ color: #263d26;
+ font-family: system-ui, sans-serif;
+ font-weight: 500;
+ white-space: nowrap;
+ pointer-events: none;
+}
 .school-painted-improvement .career-message:empty {
  display: none;
 }

@@ -791,6 +791,11 @@
   button.classList.add('school-improvement-hit');
   return button;
  }
+ function teachingReviewValue(card,region,value,size){
+  const field=paintedValue(card,region,value);
+  field.classList.add('school-teaching-review-value');
+  field.style.fontSize=size+'cqw';
+ }
  function schoolImprovement(notice=''){
   const S=SchoolCareer,management=S.reviewType(state)==='management',job=state.job,month=state.month;
   const label=management?'管理跟进':'教学改进';
@@ -807,16 +812,11 @@
     else q.message.textContent=S.improvementBlock(state)||'本次未保存，请重试。';
    };
    if(!management){
-    const card=schoolPaintedCard(q,'approved-improvement-'+i,title+'。'+description+' '+workTime+'。本学年教学改进 0/1 → 1/1。');
-    const timeRegions=[[11.4,68.5,77.2,5.6],[11.4,68.5,77.2,5.6],[16.4,68.5,66.8,5.7]];
-    paintedValue(card,timeRegions[i],workTime).classList.add('school-task-work-time');
-    const buttons=[
-     [[15,84,34,10],[50,84,37,10]],
-     [[15,84,34,10],[50,84,37,10]],
-     [[16,84,32,10],[50,84,33,10]],
-    ][i];
-    improvementHit(q,card,'返回选择',schoolImprovement,buttons[0]).focus({preventScroll:true});
-    improvementHit(q,card,'确认执行',confirm,buttons[1]);
+    const card=schoolPaintedCard(q,'teaching-review-task-'+i,title+'。'+description+' '+workTime+'。本学年教学改进。');
+    teachingReviewValue(card,[65,74,26.2,6.4],'0/1 → 1/1',4);
+    improvementHit(q,card,'返回',schoolImprovement,[5.8,5.2,16,6]);
+    improvementHit(q,card,'返回选择',schoolImprovement,[6,86.1,41.8,7.9]).focus({preventScroll:true});
+    improvementHit(q,card,'确认执行',confirm,[50.2,86.1,43.8,7.9]);
    }else{
     q.content.append(node('p',description),q.message);
     q.row(q.content,'工时安排',workTime);
@@ -842,15 +842,22 @@
    return;
   }
   if(!management&&!done&&!blocked){
-   const card=schoolPaintedCard(p,'approved-improvement-menu','年度教学考核。日常教学随上班自动记录。教学改进本学年 0/1，任选一项。'+workTime+'。学年末自动评定。');
-   paintedValue(card,[5,53.6,90,3.6],workTime).classList.add('school-task-work-time');
-   const period=node('span','第 '+(S.schoolYear(state)+1)+' 学年','school-improvement-year');
-   const position=node('span',job,'school-improvement-job');
-   if(S.schoolYear(state)>0)card.append(period);
-   if(job!=='小学教师')card.append(position);
-   improvementHit(p,card,'返回职业页',career,[3,2,20,5]).focus({preventScroll:true});
-   for(const [i,[title]] of tasks.entries())improvementHit(p,card,title,()=>choose(i),[75,58.5+i*8.5,19,6]);
-   improvementHit(p,card,'返回房屋',room,[28,91,44,8]);
+   const card=schoolPaintedCard(p,'teaching-review-menu','年度教学考核。日常教学随上班自动记录。教学改进任选一项。'+workTime+'。学年末自动评定。');
+   teachingReviewValue(card,[79,4,14.6,4.2],'第 '+(S.schoolYear(state)+1)+' 学年',3);
+   teachingReviewValue(card,[62,34.8,29.4,4],job,3.25);
+   teachingReviewValue(card,[67,47.8,24.2,4],'本学年 0/1',3.45);
+   improvementHit(p,card,'返回职业页',career,[5.8,3.9,16,4.5]).focus({preventScroll:true});
+   for(const [i,[title]] of tasks.entries())improvementHit(p,card,title,()=>choose(i),[75.9,61.9+i*8.425,15.2,4.2]);
+   improvementHit(p,card,'返回房屋',room,[24.2,91.4,51.6,5.2]);
+   return;
+  }
+  if(!management&&done&&tasks[done.index]){
+   const card=schoolPaintedCard(p,'teaching-review-done-'+done.index,
+    '教学改进。已完成 · '+tasks[done.index][0]+'。学年末自动评定。');
+   teachingReviewValue(card,[74,5.4,19.5,6],date(state.month),3);
+   teachingReviewValue(card,[75,69,16.2,6.6],'1/1',4.65);
+   improvementHit(p,card,'返回',career,[5.8,5.7,16,6.5]);
+   improvementHit(p,card,'返回职业页',career,[24.2,85.9,51.6,8.4]).focus({preventScroll:true});
    return;
   }
   if(typeof notice==='string'&&notice)p.content.append(node('p',notice));
