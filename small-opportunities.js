@@ -241,12 +241,12 @@ function openSmallOpportunity(move,offer,project,message=''){
    else reopen();
   };
   const data=$('eventData');
-  if(rules.coffee||id==='dryer-partnership'){
+  if(rules.coffee||preview.reviewed?.inlineOffer){
    loan.textContent='贷款';
    const choices=data.querySelector(rules.coffee?'.coffee-option-row':'.dryer-option-row');
    if(choices){
     choices.insertBefore(loan,choices.lastElementChild);
-    if(id==='dryer-partnership'){
+    if(preview.reviewed?.inlineOffer){
      gap.className='dryer-funding-gap';
      choices.before(gap);
     }
@@ -428,6 +428,7 @@ function reviewedOpportunityCard(id,stage,card){
  return {...card,reviewed:{
   art:'reviewed/'+((stage==='main'?layout.mainArt:layout.resultArt)??id+'-'+stage+'.webp'),
   dryer:id==='dryer-partnership'?stage:null,
+  inlineOffer:stage==='main'&&(id==='dryer-partnership'||layout.inlineOffer),
   floating:id==='weekend-coffee'||(stage==='main'&&(!!layout.mainArt||!!layout.floating))||!!resultButton,
   chanceCell:stage==='main'?(id==='weekend-coffee'?[58.7,63.05,34.1,3.9]:layout.chanceCell):null,
   coffeeChance:id==='weekend-coffee',
@@ -469,8 +470,9 @@ function showReviewedOpportunity(card,message){
  if(card.reviewed.floating)frame.classList.add('reviewed-floating-card');
  if(card.reviewed.coffeeChance)frame.classList.add('reviewed-coffee-card');
  const positions=card.reviewed.buttons;
- if(card.reviewed.dryer){
+ if(card.reviewed.dryer||card.reviewed.inlineOffer){
   frame.classList.add('town-market-floating','dryer-reviewed-card');
+  if(card.operatingNote)frame.classList.add('apartment-coffee-offer');
   const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
   close.onclick=()=>$('eventClose').click();
   if(card.reviewed.dryer==='success'){
@@ -496,6 +498,12 @@ function showReviewedOpportunity(card,message){
     row.insertCell().textContent=value;
    }
    frame.append(table);
+   if(card.operatingNote){
+    const note=document.createElement('p');
+    note.className='apartment-coffee-note';
+    note.textContent=card.operatingNote;
+    frame.append(note);
+   }
    const choices=document.createElement('div');
    choices.className='dryer-option-row';
    choices.append(...buttons);
@@ -507,7 +515,7 @@ function showReviewedOpportunity(card,message){
   row.className='coffee-option-row';
   row.append(buttons[0],buttons.at(-1));
   frame.append(row);
- }else if(card.reviewed.dryer!=='main'){
+ }else if(!card.reviewed.inlineOffer){
   placeReviewedAction(frame,buttons[0],positions[0]);
   if(positions.length>1)placeReviewedAction(frame,buttons.at(-1),positions[1]);
  }

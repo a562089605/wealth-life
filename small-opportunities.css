@@ -922,3 +922,40 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 #game #eventData .dryer-option-row button:nth-child(2):not(:last-child) {flex:.65}
 #game #eventData .dryer-option-row button:last-child {background-image:url("assets/small-opportunities/reviewed/dryer-partnership-button-green.webp") !important}
 #game #eventData .dryer-option-row button:disabled {opacity:1;filter:saturate(.34);color:#5d5745}
+
+.apartment-coffee-offer::before {
+ content:"";
+ position:absolute;
+ inset:52.8% 3.5% 1.9%;
+ background:#faf0d7 url("assets/finance/paper.webp") center / cover;
+}
+.apartment-coffee-offer .dryer-offer-copy {
+ inset:52.8% 3.6% auto;
+ height:8.1%;
+ padding-top:2.1cqw;
+ background:none;
+}
+.apartment-coffee-offer .dryer-offer-table {
+ top:60.8%;
+ height:16.5%;
+ background:none;
+}
+.apartment-coffee-note {
+ position:absolute;
+ inset:77.6% 6.25% auto;
+ margin:0;
+ color:#34421f;
+ font:600 3.7cqw/1.4 system-ui,sans-serif;
+}
+#game #eventData .apartment-coffee-offer .dryer-funding-gap {
+ top:85.1%;
+ height:4.1%;
+ background:none;
+}
+#game #eventData .apartment-coffee-offer .dryer-option-row,
+#game #eventData .apartment-coffee-offer .dryer-funding-gap + .dryer-option-row {
+ top:89.2%;
+ height:8.5%;
+ padding:0 1.3cqw;
+ background:none;
+}
