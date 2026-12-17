@@ -2586,7 +2586,7 @@
  .relationship-guests input{width:5cqw;height:5cqw;flex:none}
  :is(.relationship-message,.relationship-reason){position:absolute;bottom:54%;left:5%;width:90%;background:#fff5df;color:#813715}
 }
-.relationship-paper.relationship-detail.school-relationship-c.school-detail-board {
+.relationship-paper.school-relationship-c:is(.relationship-detail.school-detail-board,.relationship-activity-paper.relationship-everyday-confirm.school-activity-board) {
  container-type:inline-size;
  width:min(100%,400px);
  min-height:0;
@@ -2594,7 +2594,6 @@
  display:flex;
  flex-direction:column;
  align-items:stretch;
- padding:19% 7% 17%;
  padding:clamp(55px,18vw,74px) clamp(23px,7vw,35px) clamp(50px,14vw,62px);
  border:0;
  border-radius:10px;
@@ -2699,4 +2698,64 @@
  height:6px;
  border:1.5px solid #938568;
  border-radius:4px 4px 0 0;
+}
+
+/* School activities use the same pinned sheet and wood frame as contact details. */
+.relationship-overlay .relationship-paper.relationship-activity-paper.relationship-everyday-confirm.school-activity-board {
+ justify-content:center;
+ gap:clamp(7px,2.3cqw,12px);
+ padding:clamp(53px,17vw,70px) clamp(23px,7vw,35px) clamp(51px,15vw,62px);
+}
+.relationship-paper.school-relationship-c.relationship-activity-paper.relationship-everyday-confirm.school-activity-board > header {
+ margin:0;
+ padding:0;
+ border:0;
+}
+.relationship-paper.school-activity-board .school-relationship-back {
+ padding:0 4px;
+ font-size:clamp(13px,4.6cqw,18px);
+}
+.relationship-paper.school-relationship-c.relationship-activity-paper.relationship-everyday-confirm.school-activity-board > h1 {
+ margin:0;
+ padding:0;
+ font-size:clamp(26px,11cqw,43px);
+}
+.relationship-paper.school-relationship-c.relationship-activity-paper.relationship-everyday-confirm.school-activity-board > .relationship-subtitle {
+ width:fit-content;
+ max-width:100%;
+ margin:0 auto;
+ padding:4px 10px;
+ border-radius:14px;
+ background:#e4eabb;
+ text-align:center;
+}
+.relationship-paper.school-relationship-c.relationship-activity-paper.relationship-everyday-confirm.school-activity-board > .relationship-illustration {
+ width:100%;
+ margin:0;
+ border-color:#9a9e6c;
+ border-radius:12px;
+ aspect-ratio:3/2;
+}
+.relationship-paper.relationship-visit.school-activity-board > .relationship-illustration {
+ max-height:150px;
+}
+.relationship-paper.school-relationship-c.relationship-activity-paper.relationship-everyday-confirm.school-activity-board > .relationship-stats {
+ margin:0;
+ background:#fff5dc;
+}
+.relationship-paper.school-relationship-c.relationship-activity-paper.relationship-everyday-confirm.school-activity-board > .relationship-primary {
+ width:100%;
+ min-height:48px;
+ margin:0;
+ border-radius:11px;
+}
+.relationship-paper.school-relationship-c.relationship-activity-paper.relationship-everyday-confirm.school-activity-board > .relationship-primary:not(:disabled) {
+ background:#f4c449 url("assets/finance/paper.webp") center;
+ background-blend-mode:multiply;
+ color:#254622;
+}
+.relationship-paper.school-activity-board .relationship-guests {
+ max-height:130px;
+ overflow:auto;
+ overscroll-behavior:contain;
 }
