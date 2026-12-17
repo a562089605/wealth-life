@@ -441,6 +441,50 @@
    if(kind==='assets')bindDetailScroll(data);
    eventCard.scrollTop=0;
   }
+  function mountOverviewPrint(kind,fields,region,inputs){
+   const data=$('eventData'),original=data.firstElementChild;
+   const artImage=original.querySelector('.approved-overview-header img');
+   artImage.decode().then(()=>{
+    if(data.firstElementChild!==original||!eventCard.classList.contains('event-active'))return;
+    const print=document.createElement('section');
+    print.className='finance-overview-print finance-overview-print-'+kind;
+    print.setAttribute('aria-label',$('eventTitle').textContent);
+    const image=artImage.cloneNode();
+    print.append(image);
+    function place(node,[x,y,w,h]){
+     node.classList.add('overview-print-slot');
+     Object.assign(node.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});
+     print.append(node);
+    }
+    function field(value,sample,bounds,style=''){
+     const node=document.createElement('span');
+     node.textContent=value;
+     node.className='overview-print-value '+style;
+     if(value.replace(/\s/g,'')===sample.replace(/\s/g,''))node.classList.add('overview-print-matches');
+     place(node,bounds);
+    }
+    field($('eventMonth').textContent,'第2年 · 第6月',[31,5.9,38,3],'overview-print-date');
+    fields.forEach(([value,sample,bounds,style])=>field(priceText(value),sample,bounds,style));
+    const list=original.querySelector('[aria-label="'+region+'"]');
+    if(list){
+     const wrap=list.parentElement;
+     wrap.classList.add('overview-print-list');
+     place(wrap,kind==='bills'?[5.8,81,88.7,7.5]:[8.3,48.4,83.3,6.1]);
+    }else{
+     const empty=original.querySelector('.finance-bill-section:last-child p');
+     if(empty)place(empty,kind==='bills'?[5.8,81,88.7,7.5]:[8.3,48.4,83.3,6.1]);
+    }
+    const buttons=[...$('actions').children];
+    inputs.forEach((bounds,index)=>{
+     const button=buttons[index];
+     button.classList.add('overview-print-hit');
+     place(button,bounds);
+    });
+    data.replaceChildren(print);
+    bindDetailScroll(print);
+   },()=>{});
+  }
+
   function overviewBalance(label,amount,kind){
    return '<div class="balance-band '+kind+'"><i class="stat-icon" aria-hidden="true"></i><div><span>'+
     label+'</span><strong>'+priceText(amount)+'</strong></div></div>';
@@ -493,6 +537,25 @@
     options.className='overview-options';
     options.append(...optionalButtons);
     $('eventData').querySelector('.expenses .asset-rows').append(options);
+   }
+   const currentExpenses=FinanceLedger.forecastExpenses();
+   if(!optionalButtons.length&&forecastRows.length===1&&forecastRows[0][0]==='预计工资（税前）'&&
+    currentExpenses.length===1&&currentExpenses[0][0]==='基本生活及日常养护'&&
+    investing.expenses.length===1&&investing.expenses[0][0]==='预计定投'&&investing.expenses[0][2]==='黄金'&&
+    !investing.skipped.length&&(!state.housing||state.housing==='unselected')&&entries.length>2){
+    mountOverviewPrint('bills',[
+     [totalFor(1),'$100.00',[66,28.6,28,2.55]],
+     [metrics.grossSalary,'$2,966.67',[66,31.55,28,2.55]],
+     [state.cash,'$7,353.40',[66,34.4,28,2.55]],
+     [income,'$3,066.67',[66,37.4,28,2.55],'overview-print-green'],
+     [totalFor(-1),'$1,500.00',[66,46.5,28,2.55]],
+     [metrics.prepaidExpenses,'$0.00',[66,49.3,28,2.55]],
+     [currentExpenses[0][1],'$800.00',[66,52.2,28,2.55]],
+     [investing.expenses[0][1],'$200.00',[66,55.1,28,2.55]],
+     [expenses,'$2,500.00',[66,58.4,28,2.65],'overview-print-green'],
+     [income-expenses,'$566.67',[71,66.55,23,2.7],'overview-print-green'],
+     [investing.cash,'$9,320.07',[71,71.6,23,2.7]]
+    ],'本月逐笔流水',[[11,91.35,39,5.55],[50.5,91.35,39,5.55]]);
    }
   }
 
@@ -576,6 +639,18 @@
     overviewBalance('净资产',metrics.nw,'net')+'</div>'+
     overviewSection('holdings','资产','资产',holdings,metrics.assetValue,['pig','chart'])+
     overviewSection('liabilities','负债','负债',debts.length?lines(debts):'<p>暂无负债。</p>',metrics.debtTotal,['bank','credit']));
+  if(cash.length===2&&investments.length>2&&!funds.length&&!property.length&&longTerm.length===2&&!deposit&&!debts.length){
+    mountOverviewPrint('assets',[
+     [state.cash,'$7,353.40',[17.5,26.9,30,3.5],'overview-print-summary'],
+     [metrics.nw,'$8,753.40',[66.3,26.9,29,3.5],'overview-print-summary'],
+     [state.cash,'$7,353.40',[65,39.4,29,2.5]],
+     [state.emergencyFund||0,'$0.00',[65,42,29,2.55]],
+     [longTerm[0][1],'$0.00',[65,64.6,29,2.55]],
+     [longTerm[1][1],'$0.00',[65,67.2,29,2.55]],
+     [metrics.assetValue,'$8,753.40',[66,70.55,29,2.7],'overview-print-green'],
+     [metrics.debtTotal,'$0.00',[66,83.75,29,2.7],'overview-print-green']
+    ],'投资持仓',[[28,90.3,44.5,6.2]]);
+   }
   }
 
   function savings(){

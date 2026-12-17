@@ -4149,3 +4149,49 @@
  background:#f3cd65 !important;
  color:#35431d !important;
 }
+
+#game > .card.event.event-active:has(.finance-overview-print) {
+ width:min(calc(100vw - 16px),calc((100dvh - 20px)/2),450px) !important;
+ padding:0 !important;
+ border:0 !important;
+ border-radius:10px !important;
+ overflow:hidden !important;
+}
+#game > .event:has(.finance-overview-print) > :is(.row,#eventDesc,#actions) {display:none !important}
+#game > .event:has(.finance-overview-print) > #eventTitle {
+ position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;
+}
+#game > .event:has(.finance-overview-print) > #eventData {
+ margin:0;padding:0;max-height:none !important;overflow:visible !important;
+}
+#game > .event:has(.finance-overview-print) > #eventClose {
+ position:absolute!important;inset:1.2% 2.3% auto auto!important;width:8.5%!important;height:4.1%!important;
+ min-height:0!important;padding:0!important;border:0!important;background:none!important;color:transparent!important;box-shadow:none!important;
+}
+.finance-overview-print {position:relative;container-type:inline-size;color:#283d22}
+.finance-overview-print > img {display:block;width:100%;height:auto;max-height:none}
+.overview-print-slot {position:absolute;box-sizing:border-box;margin:0}
+.overview-print-value {
+ display:flex;align-items:center;justify-content:flex-end;padding-inline:1%;
+ color:#283d22;background:#f9ebc8;
+ font:700 3.65cqw/1 system-ui,sans-serif;overflow-wrap:anywhere;
+}
+.overview-print-green {background:#e9e8b3}
+.overview-print-summary {background:#ebe5a4;justify-content:flex-start;font-size:4.65cqw}
+.overview-print-date {background:#e8e6ad;border-radius:999px;justify-content:center;font-family:WealthHand,serif}
+.overview-print-matches {background:none;color:transparent}
+#game .finance-overview-print button.overview-print-hit {
+ position:absolute!important;background:none!important;border:0!important;color:transparent!important;
+ box-shadow:none!important;min-height:0!important;margin:0!important;padding:0!important;
+}
+.finance-overview-print button:focus-visible,.finance-overview-print [tabindex]:focus-visible {outline:2px solid #3d5c28}
+.finance-overview-print .overview-print-list {background:#faebc5;padding-inline-end:8px}
+.finance-overview-print .gold-ledger-holdings-scroll {height:100%;overflow:auto;scrollbar-width:none;overscroll-behavior:contain}
+.finance-overview-print .finance-bill-lines {margin:0}
+.finance-overview-print .finance-bill-lines > div {
+ display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;
+ min-height:7cqw;padding:0 2%;border:0;border-bottom:1px solid #d9be83;
+ font:500 3.7cqw/1.15 system-ui,sans-serif;
+}
+.finance-overview-print dt small {display:inline;margin-left:.35em;font:inherit}
+.finance-overview-print dd {margin:0;font-weight:700}
