@@ -6,6 +6,7 @@
  const roleByCard = Object.fromEntries(Object.entries(schoolMapCards)
   .flatMap(([role, deck]) => deck.map(card => [card.id, role])));
  const confirmedFollowups = new Set(['principal-press-visit', 'principal-campus-budget']);
+ const summerProjects={'翻新并扩大操场':'track','改造饭堂并安装空调':'canteen'};
  const confirmedAnnouncements = new Set(['typhoon-a-closed', 'typhoon-a-open',
   'typhoon-b-closed', 'typhoon-b-open', 'typhoon-c-closed', 'typhoon-c-open']);
  const effectArt = {
@@ -87,6 +88,8 @@
  }
 
  function accept(move, card, option, stage, confirmed) {
+  const summerProject=option.summerProject??(card.id==='principal-campus-budget'&&stage?summerProjects[option.label]:null);
+  if(summerProject&&state.schoolCareer?.campusProject)return;
   const effects=option.effects,forced=(stage?.options??card.options).length===1;
   if(state.town?.movement!==move||move.resolved||move.schoolAnnouncement||move.schoolFollowup!==stage||stage?.result)return;
   const budget=optionBudget(option,forced),{available,hours,timeDebt,energyDebt}=budget;
@@ -117,6 +120,11 @@
    }
    if (option.next) {
     move.schoolFollowup = {...option.next, choice:option.label};
+   } else if (summerProject) {
+    const calendar=coffeeCalendar(state.month);
+    const dueMonth=(calendar.year-1)*12+7+(calendar.month>=8?12:0);
+    school.campusProject={kind:summerProject,story:option.result,dueMonth};
+    move.schoolFollowup={...stage,title:'暑假工程已排期',result:'施工安排已确认。工程将在暑假进行，第 '+coffeeCalendar(dueMonth).year+' 年 8 月开学时查看完工回执。',earned};
    } else if (option.result) {
     move.schoolFollowup = {...stage, result:option.result, selected:option.label, earned};
    } else if (option.announcement) {
@@ -255,7 +263,7 @@
    if (state !== owner || slot !== chosenSlot || state.month !== month ||
        state.town?.movement !== move || move.resolved) return;
    if (!PetMapEvents.atomic(state, () => complete(move, card, stage.choice), save)) {
-    return retry('完工结果已保留，请重试。');
+    return retry('处理结果已保留，请重试。');
    }
    clearModals();
    finish();
@@ -369,7 +377,7 @@
   else if (!saved&&SchoolCareer.isSummerBreak(state)){
    showHoliday(move);
   } else {
-   const card = saved ?? draw(move, deck);
+   const card = saved ?? draw(move, state.schoolCareer?.campusProject?deck.filter(card=>card.id!=='principal-campus-budget'):deck);
    if (card) renderCard(move, card);
    else retry('职业卡尚未保存，请重试。');
   }
@@ -384,5 +392,22 @@
    ? {...time, free:Math.max(0, time.free - used.hours)} : time;
  };
 
- window.SchoolMapCards = {open};
+ function settleCampusProject(s,settlement){
+  const project=s.schoolCareer?.campusProject;
+  if(!project||s.month<project.dueMonth)return;
+  settlement.schoolCampusProject=project;
+  s.schoolCareer.latestCampusProject=project;
+  delete s.schoolCareer.campusProject;
+ }
+
+ function showCampusProject(project,back){
+  const title=project.kind==='track'?'操场翻新完毕':'饭堂改造完毕';
+  showEvent('校庆募捐 · 工程回执',title,project.story,[],[['继续',()=>{
+   clearModals();
+   back();
+  },true]]);
+  presentConfirmedResult('principal-campus-budget-'+project.kind,project.story);
+ }
+
+ window.SchoolMapCards = {open,settleCampusProject,showCampusProject};
 })();

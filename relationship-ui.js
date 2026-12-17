@@ -132,7 +132,18 @@
  const forestActivities=new Set(['chat','walk','meal','visit']);
  function everydayArt(kind,people,result=false){
   const showDirector=schoolLayout()&&forestActivities.has(kind)&&people.length===1&&people[0]&&R.isSchoolDirector(people[0]);
-  if(!showDirector)return illustration('/assets/relationships/contact-everyday-'+kind+'-c.webp');
+  if(!showDirector){
+   if(schoolLayout()&&people.length&&people.every(Boolean)){
+    const frame=node('div',null,'relationship-illustration school-activity-portraits');
+    for(const p of people){
+     const contact=node('div',null,'school-activity-portrait');
+     contact.append(avatar(p,true),node('span',p.name),node('small',R.contactTitle(p)));
+     frame.append(contact);
+    }
+    return frame;
+   }
+   return illustration('/assets/relationships/contact-everyday-'+kind+'-c.webp');
+  }
   const dog=result&&kind==='visit'&&state.pets?.some(p=>petCareSpecies(p)==='dog');
   const scene=dog?'visit-dog':kind==='chat'&&!result?'chat-board':kind;
   return illustration('/assets/relationships/school-director/'+scene+(result?'-result':'-activity')+'.webp');

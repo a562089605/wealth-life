@@ -1092,4 +1092,34 @@ data.cards.push({
  art:'assets/relationships/cards/school-landlord-renewal.webp',boxes:[[2,68,96,30]],
  options:[{label:'好，谢谢你。那我们续租吧。',hours:0,energy:0,intimacy:0,happiness:0,stress:0,cash:0,rentDiscount:100}]
 });
+const schoolLeadershipCards=[
+ {
+  id:'school-lead-grade-support',job:'年级组长',title:'先给哪个班搭把手？',
+  story:'小学副校长请你看看年级里的两份求助：一个班缺阅读材料，另一个班缺人陪学生补练。现有支援有限，他想先听听你怎么安排。',
+  art:'assets/school-career/map-c/makeup-test.webp',
+  options:[
+   {label:'和两位老师核实情况，排出支援顺序',hours:1,energy:-1,intimacy:3,happiness:0,stress:0,cash:0,administration:4},
+   {label:'先把两位老师最急的需求汇报给副校长',hours:0,energy:0,intimacy:1,happiness:0,stress:0,cash:0,communication:2}
+  ]
+ },{
+  id:'school-lead-feedback',job:'小学副校长',title:'把家长反馈带进校务会',
+  story:'小学校长把近期的家长反馈交给你。几位家长描述的是同一段放学拥堵，却提出了不同办法。校长问你，开会前要先核实什么。',
+  art:'assets/school-career/map-c/principal-teacher-vacancy.webp',
+  options:[
+   {label:'去校门看一次实际动线，整理两个可行办法',hours:1,energy:-1,intimacy:2,happiness:0,stress:0,cash:0,administration:4},
+   {label:'先和校长确认最需要处理的路段',hours:0,energy:0,intimacy:2,happiness:0,stress:0,cash:0,communication:2}
+  ]
+ },{
+  id:'school-lead-district-resources',job:'小学校长',title:'把学校的需要说清楚',
+  story:'学区负责人来校走访，问下一轮资源分配最能帮到学校的是什么。你可以拿出已经收集的使用数据，也可以先问清这一轮资助的范围。',
+  art:'assets/school-career/map-c/principal-homework-trial.webp',
+  options:[
+   {label:'带上使用数据，说明资源能帮到哪些班级',hours:1,energy:-1,intimacy:3,happiness:0,stress:0,cash:0,administration:4},
+   {label:'先问清资助范围，再约时间补交资料',hours:0,energy:0,intimacy:2,happiness:0,stress:0,cash:0,communication:2}
+  ]
+ }
+];
+for(const {job,...card} of schoolLeadershipCards)data.cards.push({
+ ...card,role:'经理',schoolSupervisorJob:job,minIntimacy:10,strictResources:true
+});
 root.RelationshipCardData=data;if(typeof module!=="undefined")module.exports=data;})(typeof window==="undefined"?globalThis:window);

@@ -1037,7 +1037,8 @@
             "hours": 2,
             "energy": -1,
             "xp": 10,
-            "intimacy": 3
+            "intimacy": 4,
+            "happiness": 3
           }
         },
         {

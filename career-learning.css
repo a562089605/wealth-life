@@ -2672,3 +2672,10 @@ body:has(#roomView:not([hidden])) .cafe-equity-purchase.career-overlay.career-fi
 }
 .school-senior-painted-frame > button.school-senior-painted-action::before {content:none}
 .school-senior-painted-frame > img {border-radius:20px}
+
+.school-review-attendance {
+ margin: .45rem 0;
+ text-align: center;
+ color: #405436;
+ font-weight: 700;
+}

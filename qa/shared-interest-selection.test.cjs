@@ -12,7 +12,7 @@ for(const c of D.cards){
   a.ok(Number.isFinite(v));if(k==='hours')a.ok(v>=1);
  }
 }
-a.equal(artwork,41);
+a.equal(artwork,43);
 const s={month:1,hobbyLearning:{xp:{tasting:50,baking:49,photography:800,drawing:50}},people:[
  {id:'a',relation:0,interestProfile:{version:2,skills:{咖啡品鉴:0,摄影:800}}},
  {id:'b',relation:0,interestProfile:{version:2,skills:{咖啡品鉴:100}}},

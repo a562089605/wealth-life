@@ -9,7 +9,7 @@ for(const def of D.cards)for(let i=0;i<def.options.length;i++){
  const saved=copy(s),id=C.current(s).id;eq(C.confirm(s,id,i,'pending',{...opts,save:()=>false}).reason,'save');eq(s,saved);
  const q=C.quote(s,C.current(s),i,opts),result=C.confirm(s,id,i,'pending',opts);eq(result.ok,true);eq(s.cash,1000+q.effects.cash);eq(s.energy,80+q.effects.energy);eq(C.hours(s),q.effects.hours);eq(H.xp(s,def.hobby),50+q.effects.xp);
  const once=copy(s);eq(C.confirm(s,id,i,'pending',opts).ok,false);eq(s,once);
- if(result.followup){const before=copy(s);eq(C.confirm(s,id,0,'followup',{...opts,save:()=>false}).reason,'save');eq(s,before);eq(C.confirm(s,id,0,'followup',opts).ok,true);eq(C.hours(s),def.hobby==='personalReading'?1:2);eq(s.sharedInterestCards.used.length,1);eq(s.sharedInterestCards.receipts.length,2);}
+ if(result.followup){const before=copy(s);eq(C.confirm(s,id,0,'followup',{...opts,save:()=>false}).reason,'save');eq(s,before);const followupQuote=C.quote(s,C.current(s),0,opts);eq(C.confirm(s,id,0,'followup',opts).ok,true);eq(C.hours(s),q.effects.hours+followupQuote.effects.hours);eq(s.sharedInterestCards.used.length,1);eq(s.sharedInterestCards.receipts.length,2);}
  eq(C.current(s).status,'resolved');eq(s.month,original.month);eq(s.salary,original.salary);eq(s.study,original.study);eq(s.coffee,original.coffee);eq(s.pets,original.pets);eq(s.hobbyXP,original.hobbyXP);eq(s.hobbies,original.hobbies);eq(s.town.history.length,1);
 }
 for(const [random,choice,expectedCash,expectedHappiness] of [[.599,0,0,55],[.599,1,25,50],[.6,0,25,49]]){

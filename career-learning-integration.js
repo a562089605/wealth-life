@@ -337,6 +337,7 @@ window.SchoolCareer=(()=>{
  function improvementBlock(s){
   if(!working(s)||!reviewTasks(s).length)return '当前岗位无法执行这项任务。';
   if(isRecoveryMonth(s))return '康复期间暂停，复工后可继续。';
+  if(isMonthOnLeave(s))return '休假期间暂停，复工后可继续。';
   if(isSummerBreak(s))return '暑假期间暂停，8 月可继续。';
   if(improvement(s))return '本学年已完成。';
   return '';
@@ -396,24 +397,34 @@ window.SchoolCareer=(()=>{
    return {};
   },save).ok;
  }
+ const reviewRequiredMonths=6;
+ function reviewMonths(s){
+  const key=schoolYear(s);
+  const jobs=reviewType(s)==='management'?[stages[3]]:stages.slice(0,2);
+  return new Set(jobs.flatMap(stage=>entry(s,stage.name).reviewMonths?.[key]??[])).size;
+ }
  function closeMonth(s,settlement={},worked=working(s)){
-  if(!worked||!role(s.job))return;
-  const row=record(s);
-  row.months++;
-  if(!role(s.job).reviews)return;
+  if(!role(s.job))return;
+  if(worked)record(s).months++;
+  if(!role(s.job).reviews||s.retired||s.unemployedMonths)return;
   const calendar=coffeeCalendar(s.month),key=schoolYear(s);
-  if(!isSummerBreak(s))(row.dailyTeaching??={})[key]=true;
+  const row=record(s);
+  if(worked&&!isSummerBreak(s)){
+   const months=(row.reviewMonths??={})[key]??=[];
+   if(!months.includes(s.month))months.push(s.month);
+  }
   if(calendar.month!==5)return;
   const id='school-'+key;
   if(stages.some(stage=>Object.hasOwn(entry(s,stage.name).reviews??{},id)))return;
-  const type=reviewType(s),daily=type==='management'||row.dailyTeaching?.[key]===true;
+  const type=reviewType(s),months=reviewMonths(s),daily=months>=reviewRequiredMonths;
   const task=reviewTasks(s)[improvement(s)?.index]?.[0]||null;
+  if(!months&&!task)return;
   row.reviews[id]=daily&&!!task;
   const reviewCheck=requirements(s).find(([name])=>name.startsWith('年度'));
   const goal=excellence(s),excellent=row.reviews[id]&&goal.met;
   const bonus=excellent?goal.bonus:0;
   const rating=excellent?'优秀':row.reviews[id]?'合格':'未合格';
-  const result={year:key+1,type,daily,task,passed:row.reviews[id],rating,bonus,job:s.job,targets:goal.targets,
+  const result={year:key+1,type,daily,months,requiredMonths:reviewRequiredMonths,task,passed:row.reviews[id],rating,bonus,job:s.job,targets:goal.targets,
    total:Number(reviewCheck?.[1].split(' / ')[0]||0),target:type==='management'||role(s.job)===stages[0]?2:3};
   (s.schoolCareer.reviewHistory??={})[id]=result;
   if(bonus)(s.schoolCareer.annualAwards??={})[id]={amount:bonus,earnedMonth:s.month};
@@ -442,7 +453,7 @@ window.SchoolCareer=(()=>{
  }
  return {stages,role,working,pendingTransfer,canScheduleTransfer,resolveTransferConflict,entry,year,nextSelectionDate,isSummerBreak,hasMasters,canInterview,completeInterview,interviewStatus,requirements,canApply,apply,closeMonth,deliver,
   skills,thresholds,xp,level,practiceXP,allowanceMilestones,skillAllowanceForXP,skillAllowance,doctorateAllowance,transferRaise,practiceBlock,practice,openClasses,canTeach,drawOpenClass,resolveOpenClass,openClassPasses,openClassRecord,requiredOpenClassPasses,
-  interview,scenarios,collaborationPassed,collaborate,assess,reviewTasks,reviewType,schoolYear,improvement,improvementBlock,improve,excellence,awardDue,settleAnnualAwards,forfeitAnnualAwards,reconcileAnnualAwards,projectSteps,projectProgress,advanceProject};
+  interview,scenarios,collaborationPassed,collaborate,assess,reviewTasks,reviewType,schoolYear,reviewMonths,reviewRequiredMonths,improvement,improvementBlock,improve,excellence,awardDue,settleAnnualAwards,forfeitAnnualAwards,reconcileAnnualAwards,projectSteps,projectProgress,advanceProject};
 })();
 
 {

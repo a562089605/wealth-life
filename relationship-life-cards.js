@@ -7,7 +7,7 @@
  const role=p=>root.RelationshipHomeRules?root.RelationshipHomeRules.role(p):p.relationshipRole==='manager'?'经理':p.relationshipRole==='landlord'?'房东':p.origin==='pet-social'?'宠友':p.status;
  function data(s){const d=s.relationshipLife??={version:2,hours:{},receipts:[],used:[],courses:{}};d.hours??={};d.receipts??=[];d.used??=[];d.courses??={};return d;}
  const schoolColleague=(s,p)=>root.SchoolCareer?.working(s)&&
-  ['小学教师','资深小学教师'].includes(s.job)&&!!root.SchoolCareer.role(p.sourceJob||p.job)&&p.origin==='work';
+  !!root.SchoolCareer.role(p.sourceJob||p.job)&&p.origin==='work';
  function commuteSaving(s){
   const saving=s.relationshipLife?.schoolCarpool;
   return saving&&s.month>=saving.startMonth?saving.amount:0;
@@ -116,7 +116,12 @@
  const nurseIntroduction=s=>!s.retired&&!s.unemployedMonths&&root.HospitalCareers?.roleFor(s.job)==='nurse';
  function eligible(s,p,c,opts={}){
   if(!p||!c||role(p)!==c.role||!Number.isFinite(p.relation)||p.relation<c.minIntimacy||used(s,p.id,c.id))return false;
-  if(c.role==='经理'&&!!c.schoolDirector!==!!currentSchoolDirector(s,p))return false;
+  if(c.role==='经理'){
+   const schoolSupervisor=root.RelationshipHomeRules?.schoolSupervisorTitle(s.job);
+   if(c.schoolSupervisorJob){
+    if(s.job!==c.schoolSupervisorJob||p.id!==s.relationshipHome?.currentManagerId)return false;
+   }else if(c.schoolDirector?!currentSchoolDirector(s,p):schoolSupervisor)return false;
+  }
   if(c.id==='school-director-lesson'&&directorLesson(s))return false;
   if(c.schoolClassmate&&!schoolClassmate(s,p))return false;
   if(c.oncePerSave&&usedInSave(s,c.id))return false;
@@ -153,8 +158,9 @@
   const petEvent=s.petMapEvents?.records?.[s.month+':'+moveId];
   const afterPetDraw=c?.regular&&petEvent?.status==='legacy'&&!m?.mapLife;
   const meeting=c?.regularMeet&&pid===regularId(c.regular)&&!p&&coffeeRole(s)&&!s.retired&&!s.unemployedMonths&&!used(s,pid,kind);if(!m||m.id!==moveId||m.resolved||m.relationshipLifeCard||m.month!==s.month||((m.opened||petEvent)&&!afterPetDraw)||(!meeting&&!eligible(s,p,c,opts))||typeof opts?.save!=='function')return null;
-  return atomic(s,()=>{const r={id:s.month+':'+moveId+':'+kind,version:2,kind,month:s.month,moveId,personId:pid,personName:meeting?'咖啡厅常客':p.name,status:'pending',quotes:copy(c.options),art:c.art,title:c.title,boxes:copy(c.boxes),role:c.role,studyProjectId:['同学','教师'].includes(c.role)?project(s):null,leaseKey:c.currentLandlord?s.relationshipHome?.leaseKey:null};
+  return atomic(s,()=>{const r={id:s.month+':'+moveId+':'+kind,version:2,kind,month:s.month,moveId,personId:pid,personName:meeting?'咖啡厅常客':p.name,status:'pending',quotes:copy(c.options),art:c.art,title:c.title,boxes:c.boxes&&copy(c.boxes),role:c.role,studyProjectId:['同学','教师'].includes(c.role)?project(s):null,leaseKey:c.currentLandlord?s.relationshipHome?.leaseKey:null};
    if(c.story)r.story=c.story;
+   if(c.schoolSupervisorJob)r.role=root.RelationshipHomeRules.schoolSupervisorTitle(c.schoolSupervisorJob);
    if(c.schoolRentRenewal)r.leaseStartMonth=s.housingLease.startMonth;
    if(meeting)r.newRegular=regularProfile(s,c.regular);
    if(c.role==='教师'){
@@ -230,6 +236,7 @@
     return {ok:true};
    },opts.save)||{ok:false,reason:'save'};
   }
+  if(def?.schoolSupervisorJob&&(s.job!==def.schoolSupervisorJob||p.id!==s.relationshipHome?.currentManagerId||!root.SchoolCareer?.working(s)))return {ok:false,reason:'job'};
   if(def?.schoolDirector&&!currentSchoolDirector(s,p))return {ok:false,reason:'job'};
   if(def?.schoolRentRenewal&&(!schoolRentRenewal(s,p)||r.leaseStartMonth!==s.housingLease.startMonth))return {ok:false,reason:'lease'};
   if(q.lessonXP&&directorLesson(s))return {ok:false,reason:'stale'};
@@ -255,6 +262,7 @@
    if(def?.introduction){if(!r.newIndustryContact||s.people.some(p=>p.id===r.newIndustryContact.id))throw Error('contact');s.people.push(copy(r.newIndustryContact));}apply(s,p,q);d.hours[s.month]=(d.hours[s.month]||0)+usedHours;
    if(q.instruction)gainSchoolSkill(s,'instruction',q.instruction);
    if(q.communication)gainSchoolSkill(s,'communication',q.communication);
+   if(q.administration)gainSchoolSkill(s,'administration',q.administration);
    if(q.lessonXP)d.directorLesson={id:r.id,month:s.month+1,hours:q.lessonHours,xp:q.lessonXP};
    if(q.commuteSaving)d.schoolCarpool={amount:q.commuteSaving,startMonth:s.month+1};
    if(def?.schoolRentRenewal)s.housingLease.renewalDiscount={amount:q.rentDiscount,startMonth:s.housingLease.renewalMonth};

@@ -114,7 +114,7 @@
  overflow-wrap:anywhere;pointer-events:none;
 }
 .skill-art-stage .skill-art-feedback:empty {display:none}
-.hobby-overlay :is(.approved-skill-note,.hobby-resources) {display:none}
+.hobby-overlay:not(.school-skill-detail) :is(.approved-skill-note,.hobby-resources) {display:none}
 .hobby-confirmed-detail .skill-art-stage .skill-art-control.hobby-primary {min-height:0}
 .hobby-art-value {font:750 5cqw/1 system-ui,sans-serif}
 .hobby-art-milestone {font:700 3.4cqw/1.08 system-ui,sans-serif}

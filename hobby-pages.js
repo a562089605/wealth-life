@@ -26,6 +26,7 @@
   const ctx=panel(title,art||'assets/approved-skills/'+(id==='service'?'crayon-b/service':id)+'.webp',back);
   const {content}=ctx,section=content.closest('.hobby-overlay');
   section.classList.add('approved-skill-card');
+  if(['instruction','communication','administration'].includes(id))section.classList.add('school-skill-detail');
   const experienceIcon={latte:'xp-latte',pourOver:'xp-pour',management:'xp-management',instruction:'xp-management',communication:'xp-management',administration:'xp-management'}[id];
   if(experienceIcon||id==='service')section.classList.add('career-texture');
   if(id==='service')section.classList.add('career-service-detail');

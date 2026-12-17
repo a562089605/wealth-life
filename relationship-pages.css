@@ -2875,3 +2875,23 @@ body:has(.nurse-journal[aria-label="我的关系网"],.nurse-journal :is(.nurse-
  text-align:center;white-space:nowrap;pointer-events:none;
 }
 .coworker-time-warning::before {content:"⚠︎ ";font-family:sans-serif}
+
+.school-activity-board .school-activity-portraits {
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ flex-wrap: wrap;
+ gap: .75rem;
+ min-height: 9rem;
+ padding: .85rem;
+ background: #f4e6c0 url("assets/relationships/school-director/directory-c-slip.webp") center / 100% 100%;
+}
+.school-activity-portrait {
+ display: grid;
+ justify-items: center;
+ gap: .2rem;
+ text-align: center;
+ color: #405436;
+ font-weight: 700;
+}
+.school-activity-portrait small {font-weight: 500}

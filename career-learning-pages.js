@@ -653,6 +653,16 @@
    p.row(box,'本月工作时间',time.monthlyWork+' 小时');
    p.row(box,'本月自由时间',time.free+' 小时');
    schoolPayDetails();
+   const pendingProject=state.schoolCareer?.campusProject,completedProject=state.schoolCareer?.latestCampusProject;
+   if(pendingProject||completedProject){
+    const projects=p.box('校庆募捐工程');
+    if(pendingProject)p.row(projects,pendingProject.kind==='track'?'翻新并扩大操场':'改造饭堂并安装空调',
+     '已排期 · 第 '+coffeeCalendar(pendingProject.dueMonth).year+' 年 8 月看完工回执');
+    if(completedProject)p.button('查看最近完工回执',()=>{
+     close();
+     SchoolMapCards.showCampusProject(completedProject,career);
+    },{parent:projects});
+   }
    const growth=p.box('职业成长');
    growth.append(node('p','已达到本职业最高岗位'));
    p.button('职业历程',schoolHistory,{parent:growth});
@@ -760,7 +770,7 @@
   const S=SchoolCareer,management=S.reviewType(state)==='management';
   const label=management?'管理跟进':'教学改进';
   const box=p.box(management?'年度管理考核':'年度教学考核');
-  p.row(box,management?'日常管理':'日常教学','随上班自动记录');
+  p.row(box,management?'日常管理':'日常教学',S.reviewMonths(state)+' / '+S.reviewRequiredMonths+' 个月 · 正常上班自动记录');
   const task=S.reviewTasks(state)[S.improvement(state)?.index]?.[0];
   p.row(box,label,task?'已完成 · '+task:'本学年待完成');
   const goal=S.excellence(state);
@@ -802,6 +812,7 @@
   const p=panel(label,'school',career),done=S.improvement(state);
   const tasks=S.reviewTasks(state),blocked=S.improvementBlock(state);
   const workTime='计入上班时间，不额外扣自由时间';
+  const attendance='有效任职 '+S.reviewMonths(state)+' / '+S.reviewRequiredMonths+' 个月';
   function choose(i){
    if(S.improvementBlock(state))return schoolImprovement();
    const [title,description]=tasks[i];
@@ -834,6 +845,7 @@
    const reviews=S.requirements(state).find(([name])=>name==='年度管理考核');
    paintedValue(card,[82,78,10,3.4],reviews?.[1].match(/^(\d+) /)?.[1]+'/2');
    paintedValue(card,[74,86.4,11,3.4],Number(S.projectProgress(state)===3)+'/1');
+   p.content.prepend(node('p',attendance,'school-review-attendance'));
    if(S.schoolYear(state)>0)paintedValue(card,[78,2,19,4.5],'第 '+(S.schoolYear(state)+1)+' 学年');
    improvementHit(p,card,'返回职业页',career,[3,2,20,5]).focus({preventScroll:true});
    for(const [i,[title]] of tasks.entries())improvementHit(p,card,title,()=>choose(i),[74,55.5+i*7.1,20,4.6]);
@@ -843,6 +855,7 @@
   }
   if(!management&&!done&&!blocked){
    const card=schoolPaintedCard(p,'teaching-review-menu','年度教学考核。日常教学随上班自动记录。教学改进任选一项。'+workTime+'。学年末自动评定。');
+   p.content.prepend(node('p',attendance,'school-review-attendance'));
    teachingReviewValue(card,[79,4,14.6,4.2],'第 '+(S.schoolYear(state)+1)+' 学年',3);
    teachingReviewValue(card,[62,34.8,29.4,4],job,3.25);
    teachingReviewValue(card,[67,47.8,24.2,4],'本学年 0/1',3.45);
@@ -854,6 +867,7 @@
   if(!management&&done&&tasks[done.index]){
    const card=schoolPaintedCard(p,'teaching-review-done-'+done.index,
     '教学改进。已完成 · '+tasks[done.index][0]+'。学年末自动评定。');
+   p.content.prepend(node('p',attendance,'school-review-attendance'));
    teachingReviewValue(card,[74,5.4,19.5,6],date(state.month),3);
    teachingReviewValue(card,[75,69,16.2,6.6],'1/1',4.65);
    improvementHit(p,card,'返回',career,[5.8,5.7,16,6.5]);
@@ -872,7 +886,8 @@
   const dismiss=()=>{close();back();};
   const p=panel('年度'+label+'考核','school',dismiss);
   const box=p.box('第 '+result.year+' 学年');
-  p.row(box,'日常'+label,result.daily?'已完成':'未完成');
+  p.row(box,'日常'+label,result.months==null?(result.daily?'已完成':'未完成'):
+   result.months+' / '+result.requiredMonths+' 个月');
   p.row(box,management?'管理跟进':'教学改进',result.task?'已完成 · '+result.task:'未完成');
   p.row(box,'考核结果',result.rating??(result.passed?'合格':'未合格'),result.passed);
   for(const target of result.targets??[])p.row(box,'奖金条件 · '+target.name,
