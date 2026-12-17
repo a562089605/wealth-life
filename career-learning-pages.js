@@ -23,7 +23,7 @@
   header.insertBefore(title,header.lastChild);heading.append(header);paper.prepend(heading);for(const child of [...p.content.children])body.append(child);scroll.append(body);scroll.id=incomeCard?'career-income-scroll':promotionCard?'career-promotion-scroll':'career-home-scroll';scroll.tabIndex=0;scroll.setAttribute('aria-label',incomeCard?'本月职业收入，可上下滑动':promotionCard?'晋升条件与待遇，可上下滑动':'职业信息，可上下滑动');viewport.append(scroll);p.content.replaceChildren(viewport);
   const sections=[...body.querySelectorAll(':scope > .career-panel')],icons=promotionCard?['management','coffee']:['coffee','management','clock'];sections.forEach((section,i)=>{if(p.section.classList.contains('career-school'))return;const h=section.querySelector('h2'),icon=node('span',null,'career-heading-icon');icon.innerHTML=coffeeIcon(icons[i]);h.prepend(icon);});
   const rail=node('div',null,'career-scroll-rail'),thumb=node('div',null,'career-scroll-thumb');thumb.tabIndex=0;thumb.setAttribute('role','scrollbar');thumb.setAttribute('aria-label',incomeCard?'滚动职业收入':'滚动职业信息');thumb.setAttribute('aria-controls',scroll.id);thumb.setAttribute('aria-orientation','vertical');thumb.setAttribute('aria-valuemin','0');rail.append(thumb);viewport.append(rail);
-  function update(){if(!p.valid())return;const max=Math.max(0,scroll.scrollHeight-scroll.clientHeight);if(p.section.classList.contains('career-approved-profile'))rail.hidden=!max;const height=Math.min(rail.clientHeight,Math.max(44,rail.clientHeight*scroll.clientHeight/Math.max(1,scroll.scrollHeight))),travel=Math.max(0,rail.clientHeight-height);thumb.style.height=height+'px';thumb.style.transform='translateY('+(max?travel*scroll.scrollTop/max:0)+'px)';thumb.setAttribute('aria-valuemax',String(max));thumb.setAttribute('aria-valuenow',String(Math.round(scroll.scrollTop)));thumb.setAttribute('aria-disabled',String(!max));}
+  function update(){if(!p.valid())return;const max=Math.max(0,scroll.scrollHeight-scroll.clientHeight);if(p.section.matches('.career-approved-profile,.school-senior-promotion'))rail.hidden=!max;const height=Math.min(rail.clientHeight,Math.max(44,rail.clientHeight*scroll.clientHeight/Math.max(1,scroll.scrollHeight))),travel=Math.max(0,rail.clientHeight-height);thumb.style.height=height+'px';thumb.style.transform='translateY('+(max?travel*scroll.scrollTop/max:0)+'px)';thumb.setAttribute('aria-valuemax',String(max));thumb.setAttribute('aria-valuenow',String(Math.round(scroll.scrollTop)));thumb.setAttribute('aria-disabled',String(!max));}
   scroll.addEventListener('scroll',update,{passive:true});const observer=new ResizeObserver(update);observer.observe(scroll);observer.observe(body);p.section._careerCleanup=()=>observer.disconnect();requestAnimationFrame(update);header.querySelector('button').focus({preventScroll:true});
   let drag=null;thumb.onpointerdown=e=>{if(!p.valid())return;drag={y:e.clientY,top:scroll.scrollTop};thumb.setPointerCapture(e.pointerId);e.preventDefault();};thumb.onpointermove=e=>{if(!drag||!p.valid())return;const travel=rail.clientHeight-thumb.offsetHeight,max=scroll.scrollHeight-scroll.clientHeight;if(travel>0)scroll.scrollTop=drag.top+(e.clientY-drag.y)*max/travel;};thumb.onpointerup=thumb.onpointercancel=()=>{drag=null;};
   rail.onclick=e=>{if(e.target!==rail||!p.valid())return;scroll.scrollTop=(e.clientY-rail.getBoundingClientRect().top)/Math.max(1,rail.clientHeight)*(scroll.scrollHeight-scroll.clientHeight);};thumb.onkeydown=e=>{if(!p.valid())return;const delta={ArrowDown:64,ArrowUp:-64,PageDown:scroll.clientHeight*.8,PageUp:-scroll.clientHeight*.8};if(e.key in delta){e.preventDefault();scroll.scrollTop+=delta[e.key];}else if(e.key==='Home'||e.key==='End'){e.preventDefault();scroll.scrollTop=e.key==='Home'?0:scroll.scrollHeight;}};
@@ -938,7 +938,29 @@
   const S=SchoolCareer,current=state.job,month=state.month,stage=S.role(current),index=S.stages.indexOf(stage),next=S.stages[index+1];
   if(!next||!S.working(state))return career();
   const p=panel('晋升'+next.name,'school',career),checks=p.box('晋升条件'),r=S.entry(state),recovery=isRecoveryMonth(state);
-  for(const [label,value,met] of S.requirements(state))p.row(checks,label,value+' · '+(met?'已满足':'待完成'),met);
+  if(index===0){
+   p.section.classList.add('school-senior-promotion');
+   p.section.querySelector('.career-scene img').src='assets/school-career/senior-promotion-scene.webp';
+  }
+  const requirementIcons=[
+   'assets/shift-map-20261208/time.webp',
+   'assets/school-career/skills-thumb-instruction.webp',
+   'assets/school-career/skills-thumb-administration.webp',
+   'assets/school-career/skills-thumb-communication.webp'
+  ];
+  for(const [i,[label,value,met]] of S.requirements(state).entries()){
+   if(index!==0){
+    p.row(checks,label,value+' · '+(met?'已满足':'待完成'),met);
+    continue;
+   }
+   const row=node('div',null,'school-promotion-requirement');
+   const icon=node('img');
+   icon.src=requirementIcons[i];icon.alt='';
+   const copy=node('div');
+   copy.append(node('strong',label),node('span',value));
+   row.append(icon,copy,node('small',met?'已满足':'待完成',met?'school-promotion-met':''));
+   checks.append(row);
+  }
   if(typeof notice==='string'&&notice)p.content.append(node('p',notice));
   if(recovery)p.content.append(node('p','康复期间暂停公开课、协作、评估和面试，复工后可继续。'));
   function scenario(id,submit){
@@ -966,11 +988,11 @@
 
    });
   }
-  if(S.reviewTasks(state).length)p.button(S.reviewType(state)==='management'?'管理跟进':'教学改进',schoolImprovement);
+  if(S.reviewTasks(state).length)p.button(S.reviewType(state)==='management'?'管理跟进':'教学改进',schoolImprovement).classList.add('school-promotion-improve');
   if(index<2){
    const classes=S.openClassRecord(state);
    if(S.openClassPasses(classes)<S.requiredOpenClassPasses){
-    if(classes.taskAttempt!==month&&S.canTeach(state))p.button('报名公开课',schoolOpenClass);
+    if(classes.taskAttempt!==month&&S.canTeach(state))p.button('报名公开课',schoolOpenClass).classList.add('school-promotion-open-class');
     else p.content.append(node('p',classes.taskAttempt===month?'本月已参加公开课。':'教学月可报名公开课。'));
    }
   }
@@ -999,8 +1021,57 @@
   else if(state.schoolCareer?.pending)p.content.append(node('p','晋升已安排，下月上任。'));
   else if(r.applicationYear===S.year(state))p.content.append(node('p','本轮已申请晋升，'+S.nextSelectionDate(state)+'起可再申请。'));
   else if(schoolPromotionReady())p.button('查看晋升通知',()=>schoolPromotionOffer(schoolPromotion),{primary:true});
-  p.button('返回我的职业',career);
+  p.button('返回我的职业',career).classList.add('school-promotion-return');
+  if(index===0){
+   const activities=[...p.content.querySelectorAll('.school-promotion-improve,.school-promotion-open-class')];
+   if(activities.length){
+    const group=node('div',null,'school-promotion-activities');
+    activities[0].before(group);
+    group.append(...activities);
+   }
+  }
   compactCareer(p,true);
+  if(index===0)paintSeniorPromotion(p);
+ }
+ function paintSeniorPromotion(p){
+  const paper=p.section.querySelector('.career-paper');
+  const scroll=paper.querySelector('.career-scroll-body');
+  const actions=[
+   [paper.querySelector('.career-fixed-heading button'),[4,3,21,6.5]],
+   [scroll.querySelector('.school-promotion-improve'),[4,74.8,45.5,10.4]],
+   [scroll.querySelector('.school-promotion-open-class'),[50.5,74.8,45.5,10.4]],
+   [scroll.querySelector('.school-promotion-return'),[9,87,82,9.2]]
+  ];
+  if(actions.some(([button])=>!button)||scroll.querySelector(':scope > p,:scope > button:not(.school-promotion-return)'))return;
+  const img=node('img');
+  img.src='assets/school-career/senior-promotion-approved.webp';
+  img.alt='晋升资深小学教师 · 晋升条件';
+  img.decode().then(()=>{
+   if(!p.valid())return;
+   const frame=node('div',null,'school-senior-painted-frame');
+   frame.append(img);
+   const position=(item,[x,y,width,height])=>{
+    Object.assign(item.style,{left:x+'%',top:y+'%',width:width+'%',height:height+'%'});
+    frame.append(item);
+   };
+   const date=paper.querySelector('.career-fixed-heading header > span');
+   date.className='school-senior-painted-date';
+   position(date,[75,4.6,20.5,3.4]);
+   for(const [i,row] of [...scroll.querySelectorAll('.school-promotion-requirement')].entries()){
+    const value=row.querySelector('div span'),status=row.querySelector('small');
+    const field=node('div',null,'school-senior-painted-value');
+    field.setAttribute('aria-label',row.querySelector('strong').textContent+' '+value.textContent+' '+status.textContent);
+    field.append(value,status);
+    position(field,[65,42.65+i*7.4,27.5,6.2]);
+   }
+   for(const [button,bounds] of actions){
+    button.classList.add('school-senior-painted-action');
+    position(button,bounds);
+   }
+   paper.append(frame);
+   p.section.classList.add('school-senior-painted');
+   actions[0][0].focus({preventScroll:true});
+  },()=>{});
  }
  function schoolPromotionReady(){
   return SchoolCareer.canApply(state);

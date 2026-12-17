@@ -10,7 +10,11 @@
    const id=role+'-'+gender[0]+'-'+(index+1);
    return {id,role,gender,file:'assets/confirmed-redraws/'+id+'.webp'};
   })));
- const byId=new Map([...catalog,...revised].map(a=>[a.id,a]));
+ const mapContacts=Array.from({length:20},(_,index)=>{
+  const id='map-contact-'+String(index).padStart(2,'0');
+  return {id,file:'assets/relationships/avatars/'+id+'.webp'};
+ });
+ const byId=new Map([...catalog,...revised,...mapContacts].map(a=>[a.id,a]));
  function group(p){
   const label=root.RelationshipHomeRules?.role(p)||p.status;
   const role=roles.includes(p.relationshipRole)?p.relationshipRole:({'经理':'manager','上司':'manager','同事':'coworker','同学':'classmate','宠友':'petfriend','养宠物的朋友':'petfriend','房东':'landlord'})[label];
@@ -19,6 +23,9 @@
  }
  function used(s){return new Set([...(s.relationshipAvatars?.used||[]),...(s.people||[]).map(p=>p.relationshipAvatarId).filter(Boolean)]);}
  const candidates=(p,taken)=>{
+  if(p.origin==='map-life'||String(p.id||'').startsWith('map-life-')){
+   return mapContacts.filter(avatar=>!taken.has(avatar.id));
+  }
   const g=group(p);
   if(!g?.gender)return [];
   const matches=a=>a.role===g.role&&a.gender===g.gender;
