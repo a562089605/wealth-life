@@ -655,18 +655,18 @@ body.town-map #game:has(> .event-active .reviewed-floating-card:not(.reviewed-im
 }
 #game #eventData .reviewed-image-unavailable .craft-funding-actions button {min-height:44px}
 
-.event:has(.fast-track-welcome) #eventMonth,
-.event:has(.fast-track-welcome) #eventClose,
-.event:has(.fast-track-welcome) #eventDesc {
+.event:has(:is(.fast-track-welcome,.fast-track-holdings)) #eventMonth,
+.event:has(:is(.fast-track-welcome,.fast-track-holdings)) #eventClose,
+.event:has(:is(.fast-track-welcome,.fast-track-holdings)) #eventDesc {
  display:none;
 }
-#game #eventData .fast-track-welcome .reviewed-opportunity-value {
+#game #eventData :is(.fast-track-welcome,.fast-track-holdings) .reviewed-opportunity-value {
  justify-content:flex-end;
  color:#203812;
  white-space:nowrap;
  font-size:3.8cqw;
 }
-#game #eventData .fast-track-welcome .fast-track-amount {
+#game #eventData :is(.fast-track-welcome,.fast-track-holdings) .fast-track-amount {
  font-size:5cqw;
  font-weight:800;
 }

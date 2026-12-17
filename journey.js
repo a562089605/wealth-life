@@ -592,7 +592,36 @@ function openFastAssetManagement(page=0){
   if(page>0)actions.push(['上一页',()=>openFastAssetManagement(page-1),false]);
   if(page+1<pages)actions.push(['下一页',()=>openFastAssetManagement(page+1),false]);
   actions.push(['继续走格',finish,true]);
-  showEvent('资产管理处','持有项目与退出','出售前可以查看实收金额和收入变化。',rows,actions);
+  const title='持有项目与退出',description='出售前可以查看实收金额和收入变化。';
+  showEvent('资产管理处',title,description,rows,actions);
+  if($('eventTitle').textContent!==title)return;
+  const data=$('eventData'),date=$('eventMonth').textContent.trim();
+  const next=$('actions').lastElementChild;
+  const frame=reviewedFrame('reviewed/fast-track-holdings.webp','资产管理处。'+title+'。'+description);
+  frame.classList.add('fast-track-holdings','reviewed-floating-card');
+  const picture=frame.querySelector('img');
+  const display=()=>{
+    if(!$('actions').contains(next)||$('eventTitle').textContent!==title)return;
+    const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
+    close.onclick=()=>$('eventClose').click();
+    placeReviewedAction(frame,next,[9,85.4,82,8.2]);
+    placeReviewedAction(frame,close,[84,4.7,10,6.2]);
+    reviewedValue(frame,date,[52,5.1,29,5]);
+    rows.slice(0,3).forEach(([label,value],index)=>{
+      const field=reviewedValue(frame,value,[40,62.4+index*7,52,5]);
+      field.classList.add('fast-track-amount');
+      field.setAttribute('aria-label',label+' '+value);
+    });
+    data.replaceChildren(frame);
+    if(pages>1){
+      const pageLabel=document.createElement('p');
+      pageLabel.textContent='项目列表 '+rows[3][1];
+      data.append(pageLabel);
+    }
+    data.style.display='block';
+  };
+  if(picture.complete&&picture.naturalWidth)display();
+  else picture.addEventListener('load',display,{once:true});
 }
 const journeyCard=document.createElement('button');journeyCard.id='wlJourney';journeyCard.type='button';journeyCard.setAttribute('aria-label','查看人生阶段');$('wlHeader').appendChild(journeyCard);journeyCard.onclick=openJourney;
 function renderJourney(){
