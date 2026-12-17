@@ -97,7 +97,7 @@ function renderTown(){
  if(onFastBoard()){
   box.innerHTML=`<div class="town-map-scene town-stepping-board fast-track-board">
    <img class="fast-board-art" src="assets/finance/fast-track-board-no-pawn.webp" alt="手绘快车道地图，二十四格环绕花园">
-   ${FAST_BOARD_TYPES.map((type,i)=>{const pos=townPoint(i);return `<span class="fast-board-tile ${type}" style="left:${pos.x}%;top:${pos.y}%" aria-label="第 ${i+1} 格 ${FAST_BOARD_LABELS[type]}">${FAST_BOARD_LABELS[type]}</span>`;}).join('')}
+   ${FAST_BOARD_TYPES.map((type,i)=>{const pos=townPoint(i);return `<span class="fast-board-tile ${type}" style="left:${pos.x}%;top:${pos.y}%" role="img" aria-label="第 ${i+1} 格 ${FAST_BOARD_LABELS[type]}"></span>`;}).join('')}
    <span class="town-pawn fast-track-pawn${customFastPawn?' fast-track-hospital-pawn':''}" data-town-pawn style="left:${pos.x}%;top:${pos.y}%" aria-label="当前位置第${t.position+1}格">${fastPawn}</span>
    <img class="town-flight-die" data-town-flight alt="" hidden>
    <button type="button" class="fast-board-roll" data-town="roll" aria-label="掷骰子" ${locked?'disabled':''}>掷骰子</button>
@@ -477,10 +477,11 @@ const townPaydayStyles=document.createElement('style');
 townPaydayStyles.textContent=`
 #townView .town-stepping-board.fast-track-board{aspect-ratio:1122/1402;background:#f9ebcd;border-radius:18px;container-type:inline-size}
 #townView .fast-track-board>.fast-board-art{width:100%;height:100%;display:block}
-#townView .fast-board-tile{position:absolute;transform:translate(-50%,-50%);width:6%;height:2.9%;display:grid;place-items:center;border-radius:40%;background:#f4e5b8;color:#293718;font-size:clamp(7px,2.25cqw,12px);font-weight:750;line-height:1;white-space:nowrap}
-#townView .fast-board-tile.fastDream{background:#f5cf76}
-#townView .fast-board-tile.payday{background:#dce4be}
-#townView .fast-board-tile.fastAssets{background:#e5ecdc}
+#townView .fast-board-tile{position:absolute;transform:translate(-50%,-50%);width:6%;height:3.3%;border-radius:45%;background:url("assets/finance/fast-track-board-no-pawn.webp") no-repeat;background-size:1666.67% 3030.30%;pointer-events:none}
+#townView .fast-board-tile.fastProjects{background-position:63.042% 33.494%}
+#townView .fast-board-tile.fastAssets{background-position:70.970% 35.085%}
+#townView .fast-board-tile.payday{background-position:38.492% 33.494%}
+#townView .fast-board-tile.fastDream{background-position:54.603% 32.897%}
 #townView .fast-track-board>.fast-board-face{position:absolute;left:13.5%;top:87%;width:13.8%;height:11.9%;display:grid;place-items:center;background:#fff3d5 url("assets/finance/paper.webp") center/cover;border-radius:22%;pointer-events:none}
 #townView .fast-board-face img{width:100%;height:100%;object-fit:contain}
 #townView .fast-track-board>button{position:absolute;top:88%;height:10%;border:0;border-radius:20px;background:transparent;color:transparent;text-shadow:none;min-height:44px;box-shadow:none}
