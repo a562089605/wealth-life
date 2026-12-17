@@ -27,26 +27,27 @@ function showTown(){if(state.requiredIncident)return openRequiredIncident();if(s
 function originalMonthlyPlay(){if(townPending())return;state.townMode=false;townVisible=false;save();document.body.classList.remove('town-map');clearModals();render();startV24Turn(false)}
 // 24 equally spaced paving positions on the illustrated winding street; indices keep old saves valid.
 const TOWN_ROAD_POINTS=[{"x":31.667,"y":52.616},{"x":31.944,"y":46.657},{"x":27.917,"y":40.988},{"x":26.806,"y":34.884},{"x":32.639,"y":30.959},{"x":40.0,"y":29.36},{"x":47.639,"y":28.052},{"x":55.278,"y":29.215},{"x":62.917,"y":31.25},{"x":70.0,"y":33.43},{"x":76.944,"y":36.628},{"x":77.222,"y":42.006},{"x":74.722,"y":47.529},{"x":78.056,"y":53.052},{"x":77.222,"y":58.43},{"x":74.444,"y":63.808},{"x":69.444,"y":67.878},{"x":64.306,"y":70.494},{"x":58.333,"y":71.512},{"x":51.389,"y":72.384},{"x":44.167,"y":71.076},{"x":38.056,"y":69.041},{"x":33.056,"y":64.39},{"x":29.167,"y":59.157}];
-// Centers of the painted stones, clockwise from the southwest tile.
+// Keep tile indices in walking order, from the stone by the southwest bridge.
 const FAST_BOARD_TYPES=[
  'fastProjects','fastAssets','fastProjects','payday','fastProjects','fastDream',
  'payday','fastProjects','fastAssets','payday','fastProjects','fastDream',
  'fastProjects','payday','fastProjects','fastAssets','fastProjects','fastDream',
  'payday','fastProjects','payday','fastAssets','fastProjects','fastDream'
 ];
-const FAST_BOARD_STONES=FAST_BOARD_TYPES.map((type,i)=>{
- const edge=Math.floor(i/6),step=i%6;
- const [col,row]=[[step,0],[6,step],[6-step,6],[0,6-step]][edge];
- return [84+col*159,136+row*164,type];
-});
+const FAST_BOARD_POINTS=[
+ [88,350],[102,286],[74,271],[57,251],[63,228],[77,208],
+ [102,193],[132,183],[163,177],[195,173],[226,174],[259,177],
+ [290,185],[319,195],[339,214],[351,232],[341,253],[318,272],
+ [291,283],[260,291],[229,297],[198,297],[166,297],[134,294]
+];
 const FAST_BOARD_LABELS={fastProjects:'项目',fastAssets:'资产',payday:'发薪',fastDream:'梦想'};
 const onFastBoard=()=>state?.town?.board==='fast'&&state.gameProgress?.phase==='fast';
 function townPoint(i){
  if(!onFastBoard())return TOWN_ROAD_POINTS[((i%24)+24)%24];
- const [x,y]=FAST_BOARD_STONES[i];return {x:x/1122*100,y:y/1402*100};
+ const [x,y]=FAST_BOARD_POINTS[i];return {x:x/416*100,y:y/520*100};
 }
 function townPaydayDistance(){
- const types=onFastBoard()?FAST_BOARD_STONES.map(stone=>stone[2]):TOWN_TYPES;
+ const types=onFastBoard()?FAST_BOARD_TYPES:TOWN_TYPES;
  for(let d=1;d<=types.length;d++)if(types[(townState().position+d)%types.length]==='payday')return d;
 }
 function switchFastBoard(fast){
@@ -95,13 +96,13 @@ function renderTown(){
  const fastPawn=customFastPawn?'<img src="'+TOWN_ART+pawnArt+'" alt="">':'●';
  if(onFastBoard()){
   box.innerHTML=`<div class="town-map-scene town-stepping-board fast-track-board">
-   <div class="fast-board-heading"><strong>快车道</strong><small>第 ${t.position+1} 格</small></div>
-   ${FAST_BOARD_STONES.map((stone,i)=>{const pos=townPoint(i);return `<span class="fast-board-tile ${stone[2]}" style="left:${pos.x}%;top:${pos.y}%" aria-label="第 ${i+1} 格 ${FAST_BOARD_LABELS[stone[2]]}">${FAST_BOARD_LABELS[stone[2]]}</span>`;}).join('')}
+   <img class="fast-board-art" src="assets/finance/fast-track-board-no-pawn.webp" alt="手绘快车道地图，二十四格环绕花园">
+   ${FAST_BOARD_TYPES.map((type,i)=>{const pos=townPoint(i);return `<span class="fast-board-tile ${type}" style="left:${pos.x}%;top:${pos.y}%" aria-label="第 ${i+1} 格 ${FAST_BOARD_LABELS[type]}">${FAST_BOARD_LABELS[type]}</span>`;}).join('')}
    <span class="town-pawn fast-track-pawn${customFastPawn?' fast-track-hospital-pawn':''}" data-town-pawn style="left:${pos.x}%;top:${pos.y}%" aria-label="当前位置第${t.position+1}格">${fastPawn}</span>
    <img class="town-flight-die" data-town-flight alt="" hidden>
    <button type="button" class="fast-board-roll" data-town="roll" aria-label="掷骰子" ${locked?'disabled':''}>掷骰子</button>
    <button type="button" class="fast-board-return" data-town="fast-return" aria-label="返回小镇" ${locked?'disabled':''}>返回小镇</button>
-   <img class="fast-board-face" src="${TOWN_ART}crystal-die-${die}.webp" alt="骰子 ${die} 点">
+   <span class="fast-board-face"><img src="${TOWN_ART}crystal-die-${die}.webp" alt="骰子 ${die} 点"></span>
   </div>${townPending()&&!townAnimating?'<button type="button" data-town="resume">继续处理当前事件</button>':''}`;
   return;
  }
@@ -124,9 +125,9 @@ function rollTown(){
  if(townHousingBlocked())return;
  if(state.crisis&&state.crisis.ackMonth!==state.month)return showRecovery();
  const t=townState(),die=townDie(),from=t.position,fast=onFastBoard();
- const length=fast?FAST_BOARD_STONES.length:TOWN_TYPES.length;
+ const length=fast?FAST_BOARD_TYPES.length:TOWN_TYPES.length;
  const path=Array.from({length:die},(_,i)=>(from+i+1)%length);
- const prior=t.movement,to=path.at(-1),tile=fast?FAST_BOARD_STONES[to][2]:TOWN_TYPES[to];
+ const prior=t.movement,to=path.at(-1),tile=fast?FAST_BOARD_TYPES[to]:TOWN_TYPES[to];
  const type=tile==='lifeWork'?'life':tile;
  const move={id:++t.rolls,die,from,to,path,type,...(tile==='lifeWork'?{tile,fiveCategoryDraw:true}:{}),dreamCrossed:fast&&path.some(i=>FAST_BOARD_TYPES[i]==='fastDream'),month:state.month,payExpected:type==='payday'?state.month+1:null,payDone:false,resolved:false};
  t.position=to;t.movement=move;
@@ -474,18 +475,18 @@ function openTownSecurities(){showEvent('证券市场','查看证券产品','',[
 
 const townPaydayStyles=document.createElement('style');
 townPaydayStyles.textContent=`
-#townView .town-stepping-board.fast-track-board{aspect-ratio:1122/1402;background:#f9ebcd url('assets/finance/paper.webp');border:2px solid #a78438;border-radius:18px}
-#townView .fast-board-heading{position:absolute;inset:33% 20% auto;text-align:center;color:#394a2a}
-#townView .fast-board-heading strong{display:block;font-size:clamp(1.8rem,6vw,3rem)}
-#townView .fast-board-tile{position:absolute;transform:translate(-50%,-50%);width:12%;height:8%;display:grid;place-items:center;border-radius:28%;background:#eadaaa;border:1px solid #a78438;color:#3c472b;font-size:clamp(9px,2.8vw,16px);font-weight:700}
-#townView .fast-board-tile.fastDream{background:#f5cf64}
+#townView .town-stepping-board.fast-track-board{aspect-ratio:1122/1402;background:#f9ebcd;border-radius:18px;container-type:inline-size}
+#townView .fast-track-board>.fast-board-art{width:100%;height:100%;display:block}
+#townView .fast-board-tile{position:absolute;transform:translate(-50%,-50%);width:6%;height:2.9%;display:grid;place-items:center;border-radius:40%;background:#f4e5b8;color:#293718;font-size:clamp(7px,2.25cqw,12px);font-weight:750;line-height:1;white-space:nowrap}
+#townView .fast-board-tile.fastDream{background:#f5cf76}
 #townView .fast-board-tile.payday{background:#dce4be}
-#townView .fast-board-tile.fastAssets{background:#ede5d5}
-#townView .fast-track-board>.fast-board-roll,#townView .fast-track-board>.fast-board-return{background:#f3d474;border:1px solid #a78438;color:#394a2a;font-weight:700}
-#townView .fast-track-board>.fast-board-face{position:absolute;left:12%;top:87%;width:15%;height:11%;object-fit:contain;background:#fff3d5 url("assets/finance/paper.webp");border-radius:15px;pointer-events:none}
-#townView .fast-track-board>button{position:absolute;top:88%;height:10%;border:0;border-radius:20px;background:transparent;min-height:44px;box-shadow:none}
+#townView .fast-board-tile.fastAssets{background:#e5ecdc}
+#townView .fast-track-board>.fast-board-face{position:absolute;left:13.5%;top:87%;width:13.8%;height:11.9%;display:grid;place-items:center;background:#fff3d5 url("assets/finance/paper.webp") center/cover;border-radius:22%;pointer-events:none}
+#townView .fast-board-face img{width:100%;height:100%;object-fit:contain}
+#townView .fast-track-board>button{position:absolute;top:88%;height:10%;border:0;border-radius:20px;background:transparent;color:transparent;text-shadow:none;min-height:44px;box-shadow:none}
+#townView .fast-track-board>button:disabled{cursor:default;background:#fff7dd66}
 #townView .fast-board-roll{left:29%;width:33%}
-#townView .fast-board-return{left:64%;width:29%}
+#townView .fast-board-return{left:63%;width:30%}
 #townView .fast-track-board>button:focus-visible{outline:3px solid #315139}
 #townView .fast-track-board>.fast-track-pawn{width:5%;height:auto;aspect-ratio:1;background:#fff2c1;border:2px solid #294b34;border-radius:50%;display:grid;place-items:center;color:#315139;z-index:2;transform:translate(-50%,-50%)}
 #townView .fast-track-board>.fast-track-hospital-pawn{aspect-ratio:auto;background:none;border:0;border-radius:0;transform:translate(-50%,-96%)}
