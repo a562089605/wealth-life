@@ -1009,3 +1009,17 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 #game #eventData .fast-charging-quote [role="status"] {top:86%;color:#732f16}
 .fast-charging-quote .fast-parking-actions {inset:88.4% 5% 4%}
 .fast-charging-quote:has([role="status"]) .fast-parking-actions {inset:90.3% 4.5% 4.5%}
+
+.breakfast-opportunity-offer.apartment-coffee-offer::before {inset-block-start:47.1%;inset-inline:2%}
+.breakfast-opportunity-offer.apartment-coffee-offer .dryer-offer-copy {
+ top:47.1%;
+ height:14%;
+ padding-top:2.5cqw;
+}
+.breakfast-opportunity-offer.apartment-coffee-offer .dryer-offer-table {
+ top:60%;
+ height:16%;
+}
+.breakfast-opportunity-offer .apartment-coffee-note {
+ top:77%;
+}

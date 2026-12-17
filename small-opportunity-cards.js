@@ -5,7 +5,7 @@ const SMALL_OPPORTUNITY_CARDS={
  "market-tents":{"main":{"title":"农贸市场帐篷出租","action":"订购并出租","art":"market-tents-approved.png","approved":[10,56,86,95]},"success":{"title":"农贸市场帐篷出租已确认","body":"次月起开始结算。","rows":[["已支付","$6,000","cash"],["次月起每月收入","$1,000","cash"],["本次耗时","8 小时","hours"]]}},
 
  "ice-cream-freezer":{"main":{"title":"网红雪糕冷柜出租","action":"买入并出租","art":"ice-cream-freezer-approved.png","approved":[7,49,86.5,95],"body":"你买下二手冷柜，帮便利店店主挑选、清点首批雪糕。之后由店主付货款、补货和销售，你从下个月起每月收租。","rows":[["冷柜投入","$240"],["买入需自由时间","2 小时"],["次月起每月租金","+$20"],["租期","无固定期限"]]},"success":{"title":"网红雪糕冷柜出租已确认","body":"冷柜已通电，首批雪糕也点清入柜了。下月开始收租。","rows":[["已支付","$240.00","cash"],["本次扣除自由时间","2 小时","hours"],["次月起每月租金","+$20.00","cash"],["租期","无固定期限"]]}},
- "breakfast-pickup":{"main":{"title":"社区早餐自提点","action":"开办自提点","art":"breakfast-pickup-approved.png","approved":[5,50,85,95]},"success":{"title":"社区早餐自提点已确认","body":"次月起开始结算。","rows":[["已支付","$180","cash"],["次月起每月收入","$35","cash"],["每月经营时间","2 小时","hours"]]}},
+ "breakfast-pickup":{"main":{"title":"社区早餐自提点","action":"开办自提点","art":"breakfast-pickup-approved.png","approved":[5,50,85,95],"body":"街角便利店想开个早餐自提点。你汇总邻居的预订交给面包店。面包店按单备货，邻居早上到便利店取餐。","rows":[["一次性开办费","$180"],["次月起每月对单","2 小时"],["正常经营后月底净收入","+$35"]],"operatingNote":"当月自由时间不足 2 小时，暂停接单、无收入。连续暂停 3 个月，第四个月初结束合作。"},"success":{"title":"社区早餐自提点已确认","body":"次月起开始结算。","rows":[["已支付","$180","cash"],["次月起每月收入","$35","cash"],["每月经营时间","2 小时","hours"]]}},
  "flower-stand":{"main":{"title":"社区自助花摊","action":"开办花摊","art":"flower-stand-approved.png","approved":[10,50,86,95]},"success":{"title":"社区自助花摊已确认","body":"次月起开始结算。","rows":[["已支付","$220","cash"],["次月起每月收入","$40","cash"],["每月经营时间","2 小时","hours"]]}},
 
  "freelance":{"main":{"title":"周末资料整理","body":"社区档案室周末招临时帮手，把几箱资料分类归档。档案室提供所需用品，按时交齐就结款。","rows":[["投入","$0.00","cash"],["成功后收入","$180.00","cash"],["失败可能损失","$0.00","cash"],["成功后状态变化","能量 −8","energy"],["失败后状态变化","能量 −1","energy"]],"art":"freelance-main.webp"},"success":{"title":"周末资料整理","body":"","rows":[["本次投入","$0.00","cash"],["实际一次性收入","$180.00","cash"],["新增月净收入","$0.00／月","cash"],["地图预计月净收入","$0.00／月","cash"],["成功后状态变化","能量 −8","energy"]],"art":"freelance-success.webp"},"failure":{"title":"未成功：周末资料整理","body":"这次没能按时交齐资料，档案室没有结款。","rows":[["本次投入","$0.00","cash"],["实际一次性收入","$0.00","cash"],["新增月净收入","$0.00／月","cash"],["地图预计月净收入","$0.00／月","cash"],["失败后状态变化","能量 −1","energy"]],"art":"freelance-failure.webp"}},
@@ -27,7 +27,7 @@ const SMALL_OPPORTUNITY_CARDS={
 
 // Complete approved card faces. Stages without a reviewed face use the existing renderer.
 const REVIEWED_OPPORTUNITIES={
- 'breakfast-pickup':{stages:'main success pause closed',action:'开办自提点',mainArt:'breakfast-pickup-paired.webp',pair:[[3.7,84.7,45.7,10.7],[51,84.7,45.5,10.7]]},
+ 'breakfast-pickup':{stages:'main success pause closed',action:'开办自提点',mainArt:'breakfast-pickup-paired.webp',inlineOffer:true,breakfastOffer:true,pair:[[3.7,84.7,45.7,10.7],[51,84.7,45.5,10.7]]},
  'dog-walk':{stages:'main success pause closed',action:'开办服务',mainArt:'dog-walk-paired.webp',pair:[[3.7,84.7,45.7,10.7],[51,84.7,45.5,10.7]]},
  'apartment-coffee':{stages:'main success pause closed',action:'开设咖啡点',mainArt:'apartment-coffee-paired.webp',inlineOffer:true,resultArt:'apartment-coffee-receipt.webp',resultButton:[19,86,61,11],receiptClose:[85.5,2.1,12,8],pair:[[3.7,85,45.7,10.4],[51,85,45.5,10.4]]},
  'parcel-pickup':{stages:'main success',action:'购置设备',mainArt:'parcel-pickup-paired.webp',pair:[[3.7,84.7,45.7,10.7],[51,84.7,45.5,10.7]]},

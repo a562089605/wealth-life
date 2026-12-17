@@ -434,6 +434,7 @@ function reviewedOpportunityCard(id,stage,card){
   receiptClose:stage==='success'&&layout.resultArt?(layout.receiptClose??[86.5,2.6,10,7.4]):null,
   inlineOffer:stage==='main'&&(id==='dryer-partnership'||layout.inlineOffer),
   freezerOffer:stage==='main'&&layout.freezerOffer,
+  breakfastOffer:stage==='main'&&layout.breakfastOffer,
   floating:id==='weekend-coffee'||(stage==='main'&&(!!layout.mainArt||!!layout.floating))||!!resultButton,
   chanceCell:stage==='main'?(id==='weekend-coffee'?[58.7,63.05,34.1,3.9]:layout.chanceCell):null,
   coffeeChance:id==='weekend-coffee',
@@ -477,6 +478,7 @@ function showReviewedOpportunity(card,message){
  const positions=card.reviewed.buttons;
  if(card.reviewed.receiptClose||card.reviewed.inlineOffer){
   frame.classList.add('town-market-floating','dryer-reviewed-card');
+  if(card.reviewed.breakfastOffer)frame.classList.add('breakfast-opportunity-offer');
   if(card.reviewed.freezerOffer)frame.classList.add('freezer-opportunity-offer');
   if(card.reviewed.inlineOffer&&card.operatingNote)frame.classList.add('apartment-coffee-offer');
   const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
