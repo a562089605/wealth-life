@@ -1157,17 +1157,17 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  font-size:4cqw;
 }
 
-#game #eventData .fast-clinic-quote [role="status"] {
+#game #eventData :is(.fast-clinic-quote,.fast-solar-quote) [role="status"] {
  inset:83.7% 12% auto;
  height:4.7%;
  display:grid;
  place-items:center;
  background:#fff4d6 url("assets/finance/paper.webp") center/cover;
 }
-.fast-clinic-quote .fast-parking-actions {inset:85.5% 5% 5.5%; gap:1.4%}
-.fast-clinic-quote:has([role="status"]) .fast-parking-actions {inset:89.2% 4.4% 3.3%; gap:.8%}
-#game #eventData .fast-clinic-quote .fast-parking-actions button {opacity:0}
-#game #eventData .fast-clinic-quote .fast-parking-actions button:focus-visible {
+:is(.fast-clinic-quote,.fast-solar-quote) .fast-parking-actions {inset:85.5% 5% 5.5%; gap:1.4%}
+:is(.fast-clinic-quote,.fast-solar-quote):has([role="status"]) .fast-parking-actions {inset:89.2% 4.4% 3.3%; gap:.8%}
+#game #eventData :is(.fast-clinic-quote,.fast-solar-quote) .fast-parking-actions button {opacity:0}
+#game #eventData :is(.fast-clinic-quote,.fast-solar-quote) .fast-parking-actions button:focus-visible {
  opacity:1;
  outline:2px solid #30431a;
 }
@@ -1225,3 +1225,7 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  border:0;
  font-size:3.8cqw;
 }
+
+#game #eventData .fast-solar-quote [role="status"] {top:81.6%}
+.fast-solar-quote .fast-parking-actions {inset-block:83.4% 7.7%}
+.fast-solar-quote:has([role="status"]) .fast-parking-actions {inset-block:87.1% 5.4%}
