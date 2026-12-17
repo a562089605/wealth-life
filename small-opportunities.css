@@ -1199,3 +1199,29 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  border:0;
  font-size:3.8cqw;
 }
+
+.swap-pause-card.apartment-coffee-offer::before {
+ inset:55.5% 2.65% 3.3%;
+ border-radius:0 0 4cqw 4cqw;
+}
+.swap-pause-card.apartment-coffee-offer .dryer-offer-copy {
+ inset:56.4% 3.6% auto;
+ height:10%;
+ padding:0 2.7cqw;
+}
+.swap-pause-card.apartment-coffee-offer .dryer-offer-table {
+ top:67.4%;
+ height:17.9%;
+}
+.swap-pause-card .dryer-offer-table tr:first-child {background:#f1dfaa}
+#game #eventData .swap-pause-card .dryer-option-row {
+ top:89%;
+ height:8.4%;
+}
+.swap-pause-card .dog-walk-receipt-badge {
+ inset:1.7% 32% auto;
+ height:4.8%;
+ background:none;
+ border:0;
+ font-size:3.8cqw;
+}

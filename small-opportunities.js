@@ -345,12 +345,19 @@ function reviewedSettlementCard(notice){
  const title=SMALL_OPPORTUNITY_CARDS[notice.id].main.title;
  if(notice.cancelled)return {title:title+' · 合作已结束'};
  const count=notice.misses+' 个月';
+ if(notice.id==='swap-market'){
+  return {
+   title:title+' · 本月暂停',
+   body:'本月自由时间不足 3 小时，集市停办。本月无收入，也不收场租。',
+   settlementMonth:'第'+(Math.floor(notice.month/12)+1)+'年 · 第'+(notice.month%12+1)+'月',
+   rows:[['连续停办月数',count],['本月收入','$0'],['本月场租','$0']]
+  };
+ }
  const reason=(notice.reason||'履约条件不足').replace('自由时间不足','时间不足').replace('压力过高','压力高');
  const values={
   photo:[[reason,[43,68.1,51,4],'reason'],[count,[43,73.55,51,4]]],
   editing:[[reason,[44,68.45,49,4],'reason'],[count,[44,74,49,4]]],
-  'bakery-bulk':[[reason,[44,67.15,50,4],'reason'],[count,[44,73.2,50,4]]],
-  'swap-market':[[count,[49,66.85,43,4]]]
+  'bakery-bulk':[[reason,[44,67.15,50,4],'reason'],[count,[44,73.2,50,4]]]
  };
  return {title:title+' · 本月暂停',values:values[notice.id],rows:[['原因',notice.reason||'履约条件不足'],['连续暂停',count]]};
 }
@@ -433,10 +440,11 @@ function reviewedOpportunityCard(id,stage,card){
  const parcelOffer=id==='parcel-pickup'&&(stage==='main'||stage==='success');
  const swapOffer=id==='swap-market'&&(stage==='main'||stage==='success');
  const swapSettlement=id==='swap-market'&&stage==='settlement';
- const inlineReceipt=swapSettlement||(stage==='success'&&(id==='dog-walk'||parcelOffer||swapOffer));
+ const swapPause=id==='swap-market'&&stage==='pause';
+ const inlineReceipt=swapPause||swapSettlement||(stage==='success'&&(id==='dog-walk'||parcelOffer||swapOffer));
  const resultButton=stage==='success'||(stage==='failure'&&!layout.resultArt)?layout.resultButton:null;
  return {...card,reviewed:{
-  art:'reviewed/'+(swapSettlement?'swap-market-settlement-painted.webp':(stage==='main'?layout.mainArt:stage==='success'?layout.resultArt:null)??id+'-'+stage+'.webp'),
+  art:'reviewed/'+(swapPause?'swap-market-pause-painted.webp':swapSettlement?'swap-market-settlement-painted.webp':(stage==='main'?layout.mainArt:stage==='success'?layout.resultArt:null)??id+'-'+stage+'.webp'),
   receiptClose:stage==='success'&&layout.resultArt&&!inlineReceipt?(layout.receiptClose??[86.5,2.6,10,7.4]):null,
   inlineOffer:inlineReceipt||(stage==='main'&&(id==='dryer-partnership'||layout.inlineOffer)),
   freezerOffer:stage==='main'&&layout.freezerOffer,
@@ -445,6 +453,7 @@ function reviewedOpportunityCard(id,stage,card){
   parcelOffer,
   swapOffer,
   swapSettlement,
+  swapPause,
   inlineReceipt,
   floating:inlineReceipt||id==='weekend-coffee'||(stage==='main'&&(!!layout.mainArt||!!layout.floating))||!!resultButton,
   chanceCell:stage==='main'?(id==='weekend-coffee'?[58.7,63.05,34.1,3.9]:layout.chanceCell):null,
@@ -491,6 +500,7 @@ function showReviewedOpportunity(card,message){
   frame.classList.add('town-market-floating','dryer-reviewed-card');
   if(card.reviewed.dogWalkOffer)frame.classList.add('dog-walk-opportunity-offer');
   if(card.reviewed.breakfastOffer)frame.classList.add('breakfast-opportunity-offer');
+  if(card.reviewed.swapPause)frame.classList.add('swap-pause-card');
   if(card.reviewed.swapSettlement)frame.classList.add('swap-settlement-card');
   if(card.reviewed.swapOffer)frame.classList.add('swap-opportunity-offer');
   if(card.reviewed.parcelOffer)frame.classList.add('parcel-opportunity-offer');
