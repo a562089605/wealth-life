@@ -4308,3 +4308,279 @@
  color:#536042;
  font:500 3.5cqw/1.23 system-ui,sans-serif;
 }
+#game:has(> .event.event-active .my-gold-floating) > #eventBackdrop.active {
+ background:transparent !important;
+ backdrop-filter:none !important;
+}
+body:has(#game > .event.event-active .my-gold-floating) > .room-subpage-settle {
+ display:none !important;
+}
+#game > .event.event-active:has(#eventData .my-gold-floating) {
+ position:fixed !important;
+ inset:50% auto auto 50% !important;
+ transform:translate(-50%,-50%) !important;
+ width:min(465px,calc(100vw - 16px),calc((100dvh - 20px)*.6667)) !important;
+ max-height:calc(100dvh - 16px) !important;
+ border:0 !important;
+ box-shadow:none !important;
+ background:transparent !important;
+ padding:0 !important;
+ overflow:auto !important;
+}
+#game > .event:has(#eventData .my-gold-floating) > :not(#eventData),
+#game > .event:has(#eventData .my-gold-floating)::before,
+#game > .event:has(#eventData .my-gold-floating)::after {display:none !important}
+#game > .event:has(#eventData .my-gold-floating) > #eventData {
+ margin:0 !important;
+ padding:0 !important;
+ background:transparent !important;
+}
+.my-gold-floating.asset-ledger {
+ position:relative;
+ display:block;
+ padding:0;
+ color:#283d20;
+ background:none;
+ container-type:inline-size;
+}
+.my-gold-floating .my-gold-ledger-art {
+ display:block;
+ width:100%;
+ height:auto;
+ margin:0;
+}
+.my-gold-floating .asset-ledger-vignette {
+ position:absolute;
+ inset:0 0 auto;
+ height:17%;
+ background:none;
+ mask-image:none;
+ margin:0;
+}
+.my-gold-floating .asset-ledger-vignette-title,
+.my-gold-floating .my-gold-lot-panel .asset-ledger-holdings-title,
+.my-gold-floating .my-gold-schedule-panel h3 {
+ position:absolute;
+ width:1px;
+ height:1px;
+ clip-path:inset(50%);
+ overflow:hidden;
+}
+.my-gold-date {
+ position:absolute;
+ top:5%;
+ left:23%;
+ width:54%;
+ text-align:center;
+ color:#334821;
+ font:700 3.7cqw/1.2 WealthHand,KaiTi,serif;
+}
+.my-gold-floating .cd-ledger-summary,
+.my-gold-lot-panel,.my-gold-schedule-panel,
+#game .my-gold-floating :is(.my-gold-close,.asset-ledger-card-back) {
+ position:absolute;
+ box-sizing:border-box;
+}
+.my-gold-floating .cd-ledger-summary {
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ align-items:center;
+ gap:0;
+ margin:0;
+ padding:0 3%;
+ background:none;
+ border:0;
+ font:700 3.85cqw/1.1 Georgia,WealthHand,serif;
+}
+.my-gold-floating .cd-ledger-summary > :nth-child(even) {text-align:right;overflow-wrap:anywhere}
+.my-gold-lot-panel {
+ display:flex;
+ flex-direction:column;
+ overflow:hidden;
+}
+.my-gold-floating .gold-ledger-scroll-wrap {
+ display:flex;
+ flex-direction:column;
+ flex:1;
+ min-height:0;
+}
+.my-gold-floating .gold-ledger-holdings-scroll {
+ border:0;
+ max-height:none;
+ min-height:0;
+ flex:1;
+}
+#game .my-gold-floating .cd-ledger-row {
+ padding:1cqw 0;
+ border-color:#d2a663;
+ background:none;
+}
+.my-gold-floating .cd-ledger-row-head {
+ padding:.65cqw 2%;
+ font:700 3.8cqw/1.2 Georgia,WealthHand,serif;
+}
+.my-gold-floating .cd-ledger-row-date {padding:.45cqw 2%;font-size:3.3cqw}
+.my-gold-floating .my-gold-schedule-panel .cd-ledger-empty {
+ margin:0;
+ padding:0 2%;
+ background:none;
+ border:0;
+ font:500 3.35cqw/1.15 system-ui,sans-serif;
+}
+.my-gold-floating .my-gold-schedule-panel > :not(h3) {position:absolute;width:100%}
+.my-gold-floating .my-gold-auto-history {max-height:100%;overflow:auto;scrollbar-width:thin}
+#game .my-gold-floating :is(.my-gold-close,.asset-ledger-card-back) {
+ display:block;
+ padding:0;
+ margin:0;
+ min-height:0;
+ border:0;
+ border-radius:999px;
+ background:transparent!important;
+ box-shadow:none;
+ color:transparent;
+}
+#game .my-gold-floating :is(.my-gold-close,.asset-ledger-card-back):focus-visible {outline:2px solid #4d602d}
+.my-gold-date {top:8%;font-size:3cqw}
+.my-gold-floating .cd-ledger-summary {
+ inset:27.35% 6.8% auto;
+ height:4.1%;
+ grid-template-columns:auto 1fr auto auto;
+ align-items:center;
+ column-gap:1.4cqw;
+ font-size:3.75cqw;
+ padding:0 2.4%;
+}
+.my-gold-floating .cd-ledger-summary > :nth-child(2) {text-align:left}
+.my-gold-floating .cd-ledger-summary > :nth-child(3) {margin-left:auto}
+.my-gold-lot-panel {inset:37.4% 6.6% 26.9%}
+#game .my-gold-floating .cd-ledger-row {padding:1.55cqw 0}
+.my-gold-floating .cd-ledger-row-date {font:500 3.35cqw/1.2 system-ui,sans-serif}
+.my-gold-schedule-panel {inset:75.2% 6.5% 13.7% 45%}
+.my-gold-floating .my-gold-schedule-panel > :not(h3) {
+ top:0;
+ height:47%;
+ display:grid;
+ align-content:center;
+ text-align:right;
+}
+.my-gold-floating .my-gold-schedule-panel > .asset-ledger-history-title + * {top:55%}
+.my-gold-floating .my-gold-schedule-panel > .my-gold-auto-history {
+ display:block;
+}
+.my-gold-floating .my-gold-schedule-panel .cd-ledger-row {font-size:3.2cqw;padding:0}
+#game .my-gold-floating .my-gold-close {inset:1.2% 3.3% auto auto;width:10.5%;height:7.3%}
+#game .my-gold-floating .asset-ledger-card-back {inset:89% 5.7% auto;width:88.6%;height:8.7%}
+.my-gold-floating .asset-ledger-vignette {width:100%;max-width:none}
+.my-gold-floating .my-gold-date {
+ left:0;
+ width:100%;
+ top:8%;
+ text-align:center;
+}
+.my-gold-floating .cd-ledger-summary {
+ grid-template-columns:auto 1fr auto auto;
+ font-size:3.9cqw;
+}
+.my-gold-floating .cd-ledger-summary > strong {
+ font-family:Georgia,serif;
+ font-size:4.2cqw;
+}
+.my-gold-floating.asset-ledger,
+.my-gold-floating .my-gold-date,
+.my-gold-floating .cd-ledger-summary,
+.my-gold-floating .cd-ledger-summary > strong,
+.my-gold-floating .cd-ledger-row-head,
+.my-gold-floating .cd-ledger-row-head > strong:last-child,
+.my-gold-floating .cd-ledger-row-date {font-family:system-ui,"Noto Sans CJK SC",sans-serif}
+.my-gold-floating .asset-ledger-vignette-title,
+.my-gold-floating .my-gold-lot-panel .asset-ledger-holdings-title,
+.my-gold-floating .my-gold-schedule-panel h3 {
+ clip-path:none;
+ display:grid;
+ place-items:center;
+ overflow:visible;
+ white-space:nowrap;
+ color:#293e21;
+ text-align:center;
+ font-family:system-ui,"Noto Sans CJK SC",sans-serif;
+}
+.my-gold-floating .asset-ledger-vignette-title {
+ inset:22% 28% auto;
+ width:44%;height:54%;
+ background:radial-gradient(ellipse 80% 86%,#f8e8b9 76%,transparent 98%);
+ font-size:7.6cqw;
+ font-weight:750;
+}
+.my-gold-floating .my-gold-lot-panel {overflow:visible}
+.my-gold-floating .my-gold-lot-panel .asset-ledger-holdings-title {
+ inset:-11.7% 33% auto;
+ width:34%;height:12%;
+ margin:0;
+ border-radius:999px;
+ background:linear-gradient(#f6dfa2,#f2d187);
+ mask-image:none;
+}
+.my-gold-floating .my-gold-lot-panel .asset-ledger-holdings-title span,
+.my-gold-floating .my-gold-schedule-panel h3 span {
+ position:static;
+ font:700 3.95cqw/1.1 system-ui,"Noto Sans CJK SC",sans-serif;
+}
+.my-gold-floating .my-gold-schedule-panel h3 {
+ left:-68%;width:68%;height:44%;
+ margin:0;
+ border:0;
+ mask-image:none;
+ background:linear-gradient(90deg,#f7e2a8,#f8e6b4);
+}
+.my-gold-floating .asset-ledger-plan-title {top:0}
+.my-gold-floating .asset-ledger-history-title {top:55%}
+#game .my-gold-floating .asset-ledger-card-back {
+ left:29%;width:42%;top:90%;height:6.2%;
+ background:linear-gradient(#ffe076,#f0b734)!important;
+ color:#263b20;
+ font:750 5.6cqw/1 system-ui,"Noto Sans CJK SC",sans-serif;
+}
+.my-gold-floating .gold-ledger-scroll-track {inset:3px 1px 3px auto;width:6px;background:#efdbab}
+.my-gold-floating .gold-ledger-scroll-track > span {background:#987033}
+#game .my-gold-floating .asset-ledger-card-back {
+ left:5.65%;width:88.7%;top:89.05%;height:7.6%;
+ border:1px solid #b47c2b;
+ background:linear-gradient(#ffdf70,#f2b734)!important;
+ box-shadow:inset 0 0 0 1px #fce293;
+}
+/* Keep the painted leaves and gold outlines exposed around the title ink. */
+.my-gold-floating .my-gold-schedule-panel {
+ inset:75.2% 6.5% 13.7% 45%;
+ background:none;
+}
+.my-gold-floating .my-gold-schedule-panel > h3:is(.asset-ledger-plan-title,.asset-ledger-history-title) {
+ left:-64.6%;
+ width:65%;
+ height:35%;
+ padding:0;
+ border:0;
+ border-radius:0;
+ background:linear-gradient(90deg,#f8e5b2,#f9e8b8 78%,#faeabe)!important;
+}
+.my-gold-floating .my-gold-schedule-panel > .asset-ledger-plan-title {top:4%}
+.my-gold-floating .my-gold-schedule-panel > .asset-ledger-history-title {top:63.5%}
+.my-gold-floating .my-gold-schedule-panel > h3 span {
+ justify-self:start;
+ padding-left:.35cqw;
+}
+.my-gold-floating .my-gold-schedule-panel > .asset-ledger-history-title + * {top:59%}
+.my-gold-floating .cd-ledger-summary {
+ inset-inline:12.9%;
+ padding:0 .8cqw;
+ column-gap:1.25cqw;
+ background:#f9e7b1;
+ box-shadow:0 0 2px 1px #f9e7b1;
+}
+.my-gold-floating .cd-ledger-summary > :last-child {
+ min-width:9cqw;
+ color:#26371d;
+ font-size:4.55cqw;
+ font-weight:800;
+ white-space:nowrap;
+}

@@ -161,3 +161,19 @@ body:has(#game > .event.event-active .gold-approved) > .room-subpage-settle {
 #game > .event:has(#eventData .gold-approved) > :not(#eventData) {display:none !important}
 #game #eventData .gold-approved-buy #goldPreview {margin:0}
 #game #eventData .gold-approved-buy #goldAmount {height:4.7%}
+
+#game #eventData .gold-approved-settings .gold-settings-entry {
+ appearance:textfield;
+ min-height:0;
+ margin:0;
+ padding:0 2%;
+ border:1px solid #b58b44;
+ border-radius:7px;
+ background:#fcf0cc;
+ box-shadow:none;
+ color:#263c1d;
+ font:700 5.3cqw/1 system-ui,sans-serif;
+ text-align:center;
+}
+.gold-settings-entry::-webkit-inner-spin-button,
+.gold-settings-entry::-webkit-outer-spin-button {appearance:none;margin:0}

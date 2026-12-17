@@ -23,7 +23,7 @@
   data.append(marker);
   const image=new Image();
   image.alt='';
-  image.src=imageRoot+kind+'.webp';
+  image.src=imageRoot+kind+'.webp'+(kind==='buy-receipt'?'?v=20261217-painted-title':'');
   image.decode().then(()=>{
    if(!marker.isConnected||!data.closest('.event-active'))return;
    const frame=document.createElement('section');
@@ -96,7 +96,7 @@
    text(frame,date,[23,2,53,6],'gold-approved-badge');
    if(warning.includes('未保存'))text(frame,warning,[8,47,84,8],'gold-approved-notice');
    input.setAttribute('aria-label','每月买入金额（美元，填 0 停止）');
-   place(frame,input,[10,66.5,81,7.9],'gold-approved-input');
+   place(frame,input,[8,65.3,84,9.2],'gold-settings-entry');
    hit(frame,save,[4,83,46,10]);
    hit(frame,back,[51,83,44,10]);
   });

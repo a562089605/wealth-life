@@ -209,6 +209,7 @@
    const next=ledger.querySelector('.asset-ledger-plan-title');
    ledger.insertBefore(control,next);
   }
+  if(kind==='黄金')ledger.classList.add('my-gold-floating');
   mountAssetLedger(ledger,title);
   bindDetailScroll(ledger);
  }
@@ -237,7 +238,70 @@
   banner.append(heading);
   ledger.classList.add('asset-ledger');
   ledger.prepend(banner);
-  $('actions').lastElementChild.classList.add('asset-ledger-card-back');
+  const back=$('actions').lastElementChild;
+  back.classList.add('asset-ledger-card-back');
+  if(ledger.classList.contains('my-gold-floating')){
+   const artwork=document.createElement('img');
+   artwork.className='my-gold-ledger-art';
+   artwork.src='assets/finance/gold-approved/my-gold-painted.webp';
+   artwork.alt='';
+   const artworkWindow=document.createElement('div');
+   artworkWindow.className='my-gold-overview-art';
+   artworkWindow.append(artwork);
+   const date=document.createElement('span');
+   date.className='my-gold-date';
+   date.textContent=$('eventMonth').textContent;
+   banner.prepend(date);
+   ledger.prepend(artworkWindow);
+   const summary=ledger.querySelector('.cd-ledger-summary');
+   const count=summary.firstElementChild;
+   summary.replaceChildren(Object.assign(document.createElement('span'),{textContent:'持仓市值'}),summary.lastElementChild,
+    Object.assign(document.createElement('span'),{textContent:'持有笔数'}),count);
+   count.textContent=count.textContent.replace('持有 ','');
+   summary.children[1].textContent=summary.children[1].textContent.replace('总市值 ','');
+   const holdingsTitle=ledger.querySelector('.asset-ledger-holdings-title');
+   const holdings=holdingsTitle.nextElementSibling;
+   const list=document.createElement('div');
+   list.className='my-gold-lot-panel';
+   holdings.before(list);
+   list.append(holdingsTitle);
+   while(list.nextElementSibling?.matches('.gold-ledger-scroll-wrap,.cd-ledger-row,.cd-ledger-empty')){
+    list.append(list.nextElementSibling);
+   }
+   const plansTitle=ledger.querySelector('.asset-ledger-plan-title');
+   const historyTitle=ledger.querySelector('.asset-ledger-history-title');
+   const schedule=document.createElement('div');
+   schedule.className='my-gold-schedule-panel';
+   plansTitle.before(schedule);
+   while(schedule.nextElementSibling){
+    schedule.append(schedule.nextElementSibling);
+   }
+   ledger.querySelectorAll('.gold-ledger-holdings-scroll .cd-ledger-row').forEach((row,index)=>{
+    row.querySelector('.cd-ledger-row-head strong').textContent='第 '+(index+1)+' 笔';
+   });
+   const close=document.createElement('button');
+   close.className='my-gold-close';
+   close.type='button';
+   close.setAttribute('aria-label','关闭');
+   close.textContent='×';
+   close.onclick=()=>$('eventClose').click();
+   const history=historyTitle;
+   if(history&&history.nextElementSibling?.classList.contains('cd-ledger-row')){
+    const list=document.createElement('div');
+    list.className='my-gold-auto-history';
+    list.tabIndex=0;
+    list.setAttribute('role','region');
+    list.setAttribute('aria-label','定投执行记录');
+    while(history.nextElementSibling?.classList.contains('cd-ledger-row')){
+     list.append(history.nextElementSibling);
+    }
+    history.after(list);
+   }
+   const content=document.createElement('div');
+   content.className='my-gold-paper-content';
+   content.append(summary,list,schedule,back);
+   ledger.append(content,close);
+  }
   const data=$('eventData');
   data.replaceChildren(ledger);
   data.style.display='block';
