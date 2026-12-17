@@ -4,7 +4,7 @@ const SMALL_OPPORTUNITY_RULES={
  'apartment-coffee':{cost:600,hours:0,monthly:55,workHours:3,certain:true,once:true,closeAfterMisses:true},
  'market-tents':{cost:6000,hours:8,monthly:1000,workHours:0,certain:true,once:true},
 
- 'ice-cream-freezer':{cost:240,hours:2,monthly:20,workHours:0,certain:true,once:true},
+ 'ice-cream-freezer':{cost:240,hours:2,monthly:20,workHours:0,certain:true,once:true,requiresTime:true},
  'breakfast-pickup':{cost:180,hours:0,monthly:35,workHours:2,certain:true,once:true},
  'flower-stand':{cost:220,hours:0,monthly:40,workHours:2,certain:true,once:true,closeAfterMisses:true},
 
@@ -144,7 +144,7 @@ function openSmallOpportunity(move,offer,project,message=''){
  const settle=()=>{
   if(!valid()||(rules.cost>0&&state.cash<rules.cost)||!smallOpportunityAvailable(id))return;
   const {time,energy}=shortage();
-  if(rules.coffee&&(time||energy))return;
+  if(((rules.coffee||rules.requiresTime)&&time)||(rules.coffee&&energy))return;
   const chance=smallOpportunityChance(project,rules);
   const success=chance===1||Math.random()<chance;
   const income=(success?rules.reward:rules.recovery)||0;
@@ -204,7 +204,7 @@ function openSmallOpportunity(move,offer,project,message=''){
   smallOpportunityDisplay(deckTitle,resultCard,[['继续',finish,true]]);
  };
  const {time,energy}=shortage();
- const resourceBlocked=rules.coffee&&(time||energy);
+ const resourceBlocked=((rules.coffee||rules.requiresTime)&&time)||(rules.coffee&&energy);
  const fundingAvailable=shortfall>0&&!unavailable&&!resourceBlocked;
  const actions=[[REVIEWED_OPPORTUNITIES[id]?.action??SMALL_OPPORTUNITY_CARDS[id].main.action??(id==='pet-photos'?'去帮忙布置':id==='bakery-bulk'?'接下这条配送线':id==='resale'?'确认出资':id==='sound'?'确认出资':'确认参与'),settle,true,shortfall>0||unavailable||resourceBlocked]];
  actions.push([REVIEWED_OPPORTUNITIES[id]?.pair||SMALL_OPPORTUNITY_CARDS[id].main.approved?'放弃机会':'不参与，保留现金',()=>{
@@ -227,8 +227,9 @@ function openSmallOpportunity(move,offer,project,message=''){
   const note=unavailable?'这次出摊机会已用过。':gap||(fundingAvailable?'现金还差 '+priceText(shortfall):'集市只开放这一次出摊机会。');
   preview.values=[[note,[11,76.7,78,7.2],'coffee-note']];
  }
+ if(rules.requiresTime&&time)preview.entryNotice='自由时间不足，还差 '+roundCash(rules.hours-currentCareerTime().free)+' 小时';
  const missing=[time&&'自由时间',energy&&'能量'].filter(Boolean).join('和');
- const notice=missing&&!rules.coffee?missing+'不足，仍可参与。完成后，本月探索结束并进入结算。':'';
+ const notice=missing&&!rules.coffee&&!rules.requiresTime?missing+'不足，仍可参与。完成后，本月探索结束并进入结算。':'';
  smallOpportunityDisplay(deckTitle,preview,actions,message||(unavailable&&!rules.coffee?'已经持有该项目。':notice));
  if(fundingAvailable&&$('eventTitle').textContent===preview.title){
   const funding=document.createElement('section');
@@ -432,6 +433,7 @@ function reviewedOpportunityCard(id,stage,card){
   art:'reviewed/'+((stage==='main'?layout.mainArt:stage==='success'?layout.resultArt:null)??id+'-'+stage+'.webp'),
   receiptClose:stage==='success'&&layout.resultArt?(layout.receiptClose??[86.5,2.6,10,7.4]):null,
   inlineOffer:stage==='main'&&(id==='dryer-partnership'||layout.inlineOffer),
+  freezerOffer:stage==='main'&&layout.freezerOffer,
   floating:id==='weekend-coffee'||(stage==='main'&&(!!layout.mainArt||!!layout.floating))||!!resultButton,
   chanceCell:stage==='main'?(id==='weekend-coffee'?[58.7,63.05,34.1,3.9]:layout.chanceCell):null,
   coffeeChance:id==='weekend-coffee',
@@ -475,6 +477,7 @@ function showReviewedOpportunity(card,message){
  const positions=card.reviewed.buttons;
  if(card.reviewed.receiptClose||card.reviewed.inlineOffer){
   frame.classList.add('town-market-floating','dryer-reviewed-card');
+  if(card.reviewed.freezerOffer)frame.classList.add('freezer-opportunity-offer');
   if(card.reviewed.inlineOffer&&card.operatingNote)frame.classList.add('apartment-coffee-offer');
   const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
   close.onclick=()=>$('eventClose').click();
@@ -509,6 +512,13 @@ function showReviewedOpportunity(card,message){
    }
    const choices=document.createElement('div');
    choices.className='dryer-option-row';
+   if(card.entryNotice){
+    const notice=document.createElement('p');
+    notice.className='dryer-funding-gap';
+    notice.setAttribute('role','status');
+    notice.textContent=card.entryNotice;
+    frame.append(notice);
+   }
    choices.append(...buttons);
    frame.append(choices);
   }

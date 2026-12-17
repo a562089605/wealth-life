@@ -968,3 +968,33 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  top:88.7%;
  height:8.9%;
 }
+
+.freezer-opportunity-offer::before {
+ content:"";
+ position:absolute;
+ inset:52.8% 3.4% 1.9%;
+ background:#faf0d7 url("assets/finance/paper.webp") center / cover;
+}
+.freezer-opportunity-offer .dryer-offer-copy {
+ inset:52.8% 3.6% auto;
+ height:11.4%;
+ padding-top:2cqw;
+ background:none;
+}
+.freezer-opportunity-offer .dryer-offer-table {
+ top:64%;
+ height:20.2%;
+ background:none;
+}
+#game #eventData .freezer-opportunity-offer .dryer-funding-gap {
+ top:84.65%;
+ height:4.2%;
+ background:none;
+}
+#game #eventData .freezer-opportunity-offer .dryer-option-row,
+#game #eventData .freezer-opportunity-offer .dryer-funding-gap + .dryer-option-row {
+ top:89%;
+ height:8.8%;
+ padding:0 1.3cqw;
+ background:none;
+}
