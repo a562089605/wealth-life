@@ -1023,3 +1023,7 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 .breakfast-opportunity-offer .apartment-coffee-note {
  top:77%;
 }
+
+#game #eventData .fast-laundry-quote [role="status"] {top:86.4%;color:#732f16}
+.fast-laundry-quote .fast-parking-actions {inset:88.4% 9% 4%}
+.fast-laundry-quote:has([role="status"]) .fast-parking-actions {inset:90.5% 7% 4%}
