@@ -959,3 +959,12 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  padding:0 1.3cqw;
  background:none;
 }
+
+.apartment-coffee-offer:has(> img[src$="/apartment-coffee-cash-offer.webp"])::before {inset-block-start:55.1%}
+.apartment-coffee-offer:has(> img[src$="/apartment-coffee-cash-offer.webp"]) .dryer-offer-copy {top:55.1%;height:8.45%}
+.apartment-coffee-offer:has(> img[src$="/apartment-coffee-cash-offer.webp"]) .dryer-offer-table {top:63.45%;height:17.2%}
+.apartment-coffee-offer:has(> img[src$="/apartment-coffee-cash-offer.webp"]) .apartment-coffee-note {top:80.95%}
+#game #eventData .apartment-coffee-offer:has(> img[src$="/apartment-coffee-cash-offer.webp"]) .dryer-option-row {
+ top:88.7%;
+ height:8.9%;
+}

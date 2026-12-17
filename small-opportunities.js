@@ -215,6 +215,9 @@ function openSmallOpportunity(move,offer,project,message=''){
  const base=SMALL_OPPORTUNITY_CARDS[id].main;
  const card=rules.deferred?{...base,body:base.body+' 本月月底结算。'}:base;
  const preview=reviewedOpportunityCard(id,'main',card);
+ if(id==='apartment-coffee'&&!fundingAvailable){
+  preview.reviewed.art='reviewed/apartment-coffee-cash-offer.webp';
+ }
  if(preview.reviewed&&!rules.certain){
   preview.chance={actual:smallOpportunityChance(project,rules),base:rules.chance??project.chance,fixed:rules.fixedChance!=null};
  }
