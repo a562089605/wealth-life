@@ -203,8 +203,21 @@ function openSmallOpportunity(move,offer,project,message=''){
    if(amount>0)openBankLoan(amount,{returnDirect:true,after:reopen});
    else reopen();
   };
-  funding.append(gap,loan);
-  $('eventData').append(funding);
+  const data=$('eventData');
+  const frame=id==='craft'?data.querySelector('.reviewed-opportunity'):null;
+  if(frame){
+   const buttons=frame.querySelectorAll('.reviewed-opportunity-action');
+   const row=document.createElement('div');
+   row.className='craft-funding-actions';
+   for(const button of buttons){
+    button.classList.remove('reviewed-opportunity-action');
+    button.removeAttribute('style');
+   }
+   row.append(buttons[0],loan,buttons[1]);
+   frame.append(row);
+  }else funding.append(loan);
+  funding.prepend(gap);
+  data.append(funding);
  }
 }
 function smallOpportunityCredit(s,settlement,id,amount,{passive=false}={}){

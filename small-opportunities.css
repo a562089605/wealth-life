@@ -610,3 +610,47 @@ body.town-map #game:has(> .event-active .reviewed-floating-card:not(.reviewed-im
  color: #34411c;
  font: 700 5.2cqw/1 "Finance Ink", serif;
 }
+
+#game #eventData .craft-funding-actions {
+ position:absolute;
+ z-index:2;
+ inset:88% 5.5% auto;
+ height:9%;
+ box-sizing:border-box;
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:2%;
+ align-items:stretch;
+ padding:1% 0;
+ background:#faedcb url("assets/finance/paper.webp") center/cover;
+ border-radius:18px;
+}
+#game #eventData .craft-funding-actions button {
+ appearance:none;
+ min-width:0;
+ min-height:0;
+ margin:0;
+ padding:0;
+ border:1px solid #926723;
+ border-radius:999px;
+ background:#f5d480;
+ color:#423315;
+ font:700 clamp(11px,4.2vw,18px) system-ui,sans-serif;
+ white-space:nowrap;
+}
+#game #eventData .craft-funding-actions button:disabled {
+ background:#e6e1be;
+ color:#615f46;
+ opacity:1;
+}
+#game #eventData .craft-funding-actions button:nth-child(2) {
+ background:#69577c;
+ border-color:#584565;
+ color:#fff7da;
+}
+#game #eventData .reviewed-image-unavailable .craft-funding-actions {
+ position:static;
+ height:auto;
+ padding:8px;
+}
+#game #eventData .reviewed-image-unavailable .craft-funding-actions button {min-height:44px}
