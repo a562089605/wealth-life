@@ -1,5 +1,6 @@
 // Two-stage single-player progression. Every financial value stays in the canonical state.
 const FAST_CASHFLOW_TARGET = 50000;
+const FAST_PARKING_CARD_TITLE = '接手街区停车场经营权';
 Object.assign(LIFE_GOALS,DreamGoals.goals);
 const dreamSelect=$('lifeGoal');
 dreamSelect.replaceChildren(...Object.entries(DreamGoals.goals).map(([id,goal])=>
@@ -496,9 +497,10 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
     ...(receipt.periods?[['剩余期数',receipt.periods+' 期'],['到期月份',fastProjectMonthLabel(receipt.ends-1)]]:[])
   ];
   const parking=project.id==='fast-parking';
-  showEvent('快车道结果',project.returnsPrincipal?'认购回执':project.name,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking?'继续':'继续走格',back,true]]);
+  const title=project.returnsPrincipal?'认购回执':parking?FAST_PARKING_CARD_TITLE:project.name;
+  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking?'继续':'继续走格',back,true]]);
   if(parking&&receipt?.success===true&&receipt.price===120000&&receipt.income===850&&receipt.starts===state.month){
-    showApprovedParkingReceipt(project.name);
+    showApprovedParkingReceipt(title);
   }else{
     showFastProjectArt(project,'receipt',Object.fromEntries(details));
   }
@@ -506,7 +508,7 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
 function showApprovedParkingReceipt(title){
   if($('eventTitle').textContent!==title)return;
   const data=$('eventData'),actions=$('actions'),next=actions.querySelector('button');
-  const frame=reviewedFrame('../fast-track/parking-receipt-approved.webp',
+  const frame=reviewedFrame('../fast-track/parking-receipt-approved.webp?v=20261217-parking-matched-receipt1',
     title+'。买入回执。已支付 $120,000，每月净收入 $850，首笔净租金本月底结算。');
   frame.classList.add('reviewed-floating-card','fast-parking-receipt');
   const picture=frame.querySelector('img');
@@ -514,8 +516,8 @@ function showApprovedParkingReceipt(title){
     if(!actions.contains(next)||$('eventTitle').textContent!==title)return;
     const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
     close.onclick=()=>$('eventClose').click();
-    placeReviewedAction(frame,close,[86.5,3,9.5,6]);
-    placeReviewedAction(frame,next,[17,85,65,11.3]);
+    placeReviewedAction(frame,close,[88.5,2.2,8.5,5.4]);
+    placeReviewedAction(frame,next,[27,84,46,10]);
     data.replaceChildren(frame);
     data.style.display='block';
   };
@@ -579,7 +581,7 @@ function openFastBoardProjects(notice=''){
   }
   actions.push(['暂不'+action,finish,false]);
   const parking=p.id==='fast-parking';
-  const title=parking?'接手街区停车场经营权':p.name;
+  const title=parking?FAST_PARKING_CARD_TITLE:p.name;
   const description=parking?'附近住户长期按月租用固定车位。原经营者准备退休，想把停车场的经营权连同现有租约一起转让。接手后，住户照常租用车位，物业继续代收租金、巡查和维护。首笔净租金在买入当月底结算。':p.desc;
   showEvent('项目交易所',title,notice||description,rows,actions);
   if($('eventTitle').textContent!==title)return;
