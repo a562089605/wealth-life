@@ -781,9 +781,9 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  border-top:1px solid #a19766;
 }
 
-.event:has(.fast-parking-quote) #eventMonth,
-.event:has(.fast-parking-quote) #eventClose,
-.event:has(.fast-parking-quote) #eventDesc {display:none}
+.event:has(:is(.fast-parking-quote,.fast-parking-receipt)) #eventMonth,
+.event:has(:is(.fast-parking-quote,.fast-parking-receipt)) #eventClose,
+.event:has(:is(.fast-parking-quote,.fast-parking-receipt)) #eventDesc {display:none}
 #game #eventData .fast-parking-quote [role="status"] {
  position:absolute;
  inset:82% 10% auto;

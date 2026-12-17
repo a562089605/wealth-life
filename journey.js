@@ -495,8 +495,32 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
     ['首笔收益月份',fastProjectMonthLabel(receipt.starts)],
     ...(receipt.periods?[['剩余期数',receipt.periods+' 期'],['到期月份',fastProjectMonthLabel(receipt.ends-1)]]:[])
   ];
-  showEvent('快车道结果',project.returnsPrincipal?'认购回执':project.name,receipt?.success===false?'项目整合未成功':'项目已确认',details,[['继续走格',back,true]]);
-  showFastProjectArt(project,'receipt',Object.fromEntries(details));
+  const parking=project.id==='fast-parking';
+  showEvent('快车道结果',project.returnsPrincipal?'认购回执':project.name,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking?'继续':'继续走格',back,true]]);
+  if(parking&&receipt?.success===true&&receipt.price===120000&&receipt.income===850&&receipt.starts===state.month){
+    showApprovedParkingReceipt(project.name);
+  }else{
+    showFastProjectArt(project,'receipt',Object.fromEntries(details));
+  }
+}
+function showApprovedParkingReceipt(title){
+  if($('eventTitle').textContent!==title)return;
+  const data=$('eventData'),actions=$('actions'),next=actions.querySelector('button');
+  const frame=reviewedFrame('../fast-track/parking-receipt-approved.webp',
+    title+'。买入回执。已支付 $120,000，每月净收入 $850，首笔净租金本月底结算。');
+  frame.classList.add('reviewed-floating-card','fast-parking-receipt');
+  const picture=frame.querySelector('img');
+  const display=()=>{
+    if(!actions.contains(next)||$('eventTitle').textContent!==title)return;
+    const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
+    close.onclick=()=>$('eventClose').click();
+    placeReviewedAction(frame,close,[86.5,3,9.5,6]);
+    placeReviewedAction(frame,next,[17,85,65,11.3]);
+    data.replaceChildren(frame);
+    data.style.display='block';
+  };
+  if(picture.complete&&picture.naturalWidth)display();
+  else picture.addEventListener('load',display,{once:true});
 }
 takeOpportunity=buyFastProject;
 function openFastProjects(){
