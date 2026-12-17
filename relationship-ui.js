@@ -248,8 +248,66 @@
   ctx.paper.append(forest?forestAction(ctx,'确认'+name,kind,confirm,!q.ok):ctx.button('确认'+name,confirm,'relationship-primary',!q.ok));
   if(!schoolBoard)ctx.paper.append(ctx.button('返回联系人',back,'relationship-secondary'));
  }
+ const nurseChatSheets=new Map([
+  ['共同爱好',{file:'chat-common.png',printedGain:10,printedHappiness:4}],
+  ['聊聊近况',{file:'chat-recent.png',printedGain:8,printedHappiness:3}],
+  ['意见分歧',{file:'chat-disagreement.png',printedGain:4,printedHappiness:-1}],
+  ['互相鼓励',{file:'chat-encourage.png',printedGain:9,printedHappiness:3}],
+  ['一起筹划周末',{file:'chat-weekend.png',printedGain:7,printedHappiness:4,wideNote:true}],
+  ['老照片与回忆',{file:'chat-memories.png',printedGain:11,printedHappiness:4}]
+ ]);
+ const nurseMealSheets=new Map([
+  ['共同爱好',{file:'meal-common.png',printedGain:10,printedHappiness:4}],
+  ['聊聊近况',{file:'meal-recent.png',printedGain:8,printedHappiness:3}],
+  ['意见分歧',{file:'meal-disagreement.png',printedGain:4,printedHappiness:-1}],
+  ['互相鼓励',{file:'meal-encourage.png',printedGain:9,printedHappiness:3}],
+  ['一起筹划周末',{file:'meal-weekend.png',printedGain:7,printedHappiness:4,wideNote:true}],
+  ['老照片与回忆',{file:'meal-memories.png',printedGain:11,printedHappiness:4}]
+ ]);
+ const nurseWalkSheets=new Map([
+  ['聊聊近况',{file:'walk-recent.png',printedGain:8,printedHappiness:3}],
+  ['共同爱好',{file:'walk-common.png',printedGain:10,printedHappiness:4}],
+  ['意见分歧',{file:'walk-disagreement.png',printedGain:4,printedHappiness:-1}],
+  ['互相鼓励',{file:'walk-encourage.png',printedGain:9,printedHappiness:3}],
+  ['一起筹划周末',{file:'walk-weekend.png',printedGain:7,printedHappiness:4,wideNote:true}],
+  ['老照片与回忆',{file:'walk-memories.png',printedGain:11,printedHappiness:4}]
+ ]);
+ const nurseReceipts={
+  chat:{sheets:nurseChatSheets,endLabel:'聊天结束'},
+  meal:{sheets:nurseMealSheets,endLabel:'用餐结束'},
+  walk:{sheets:nurseWalkSheets,endLabel:'散步结束'}
+ };
+ function nurseJournalReceipt(pane,p,o,happiness,sheet,endLabel){
+  pane.stage.classList.add('nurse-journal');
+  pane.paper.className='nurse-journal-page journal-common';
+  const art=node('img',null,'journal-art');
+  art.src='assets/career/hospital/nurse/'+sheet.file;
+  art.alt=o.scene;
+  const title=nurseSupervisor(p)?'护士长':R.contactTitle(p);
+  const who=node('div',null,'common-who');
+  who.append(avatar(p),node('strong',o.name+' · '+title));
+  const status=node('span',!o.success?endLabel:o.happiness<0?'有不同看法':'互动已完成','common-status');
+  const note=node('div',o.success?SOCIAL_SCENES.find(s=>s.title===o.scene)?.desc:'互动不太顺利','common-note');
+  pane.paper.classList.toggle('unsuccessful',!o.success);
+  if(sheet.wideNote)note.classList.add('wide-note');
+  pane.paper.append(art,node('p',relationshipDate(),'relationship-subtitle'),who,status,note);
+  // Keep the printed numbers visible when they match the actual, capped changes.
+  for(const [key,name,value,printed] of [['gain','亲密度',o.appliedGain,sheet.printedGain],['happy','幸福度',happiness,sheet.printedHappiness]]){
+   const field=node('span',signed(value),'common-value '+key);
+   field.setAttribute('aria-label',name+' '+signed(value));
+   if(value===printed)field.classList.add('as-printed');
+   if(sheet.printedHappiness<0&&value<0)field.classList.add('negative');
+   pane.paper.append(field);
+  }
+  pane.paper.append(pane.button('返回关系网',contacts,'relationship-secondary'));
+ }
  function receiptView(r){
   const pane=panel(r.outcomes.length===1?r.outcomes[0].scene:'做客记录',contacts);
+  const {sheets,endLabel}=nurseReceipts[r.kind]||{};
+  if(sheets&&r.outcomes.length===1&&window.HospitalCareers?.roleFor(state.job)==='nurse'){
+   const o=r.outcomes[0],sheet=sheets.get(o.scene),p=person(o.person);
+   if(sheet&&p)return nurseJournalReceipt(pane,p,o,r.happinessChange,sheet,endLabel);
+  }
   const forest=forestActivities.has(r.kind);
   pane.paper.classList.add('relationship-interaction','relationship-receipt','relationship-activity-paper');
   if(forest)pane.paper.classList.add('relationship-forest-activity');

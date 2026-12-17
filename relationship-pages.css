@@ -2759,3 +2759,30 @@
  overflow:auto;
  overscroll-behavior:contain;
 }
+
+
+/* Nurse chat receipts */
+.nurse-journal .journal-common {
+ body.room-settlement-available &{width:min(100vw,480px,(100dvh - var(--safe) - 40px) / 2);margin-bottom:40px}
+ &::after{display:none}
+ & .relationship-subtitle{left:3%;width:34%}
+ & .common-who{
+  position:absolute;inset:55% 42.5% 38% 13.5%;display:flex;align-items:center;gap:1.5cqw;
+  background:#fff1c8;border-radius:8cqw 0 0 8cqw;font:800 4.5cqw/1.25 sans-serif;
+ }
+ & .relationship-avatar{flex:none;width:12.8cqw;height:12.8cqw;box-sizing:border-box}
+ & .common-who strong{word-break:keep-all;text-align:center;font-size:4cqw;overflow-wrap:anywhere;max-height:100%;overflow:auto}
+ & :is(.common-status,.common-note,.common-value){position:absolute;display:grid;place-items:center;text-align:center}
+ & .common-status{inset:56% 13% 40% 60%;opacity:0}
+ & .common-note{inset:63% 15% 30%;opacity:0}
+ &.unsuccessful .common-status{opacity:1;background:#ffdeb0;border-radius:5cqw;color:#803915;font:800 3.6cqw sans-serif}
+ &.unsuccessful .common-note{opacity:1;background:#fff1ce;border-radius:2cqw;font:800 5cqw sans-serif}
+ &.unsuccessful .common-note.wide-note{inset-inline:12%}
+ & .common-value{top:76.4%;height:4.7%;width:22%;background:#ffedac;font:900 8cqw/1 sans-serif;border-radius:2cqw}
+ & .gain{left:23%}
+ & .happy{left:66%}
+ & .common-value.negative{color:#c94612}
+ & .as-printed{opacity:0}
+ & .relationship-secondary{inset:85% 10% auto;width:80%;height:8.5%;margin:0}
+ & button:focus-visible{outline:2px solid #164622}
+}
