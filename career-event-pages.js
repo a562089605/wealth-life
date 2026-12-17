@@ -23,10 +23,10 @@
   服务经验:'service', 幸福度:'happy', 加班工资:'coin', 额外小费:'tips',
   自由时间:'time', 奖金:'coin'
  };
+ const shiftCardsWithoutDefer=['training','schedule','complaint','acting','praise'];
  const shiftCardNotes = {
   schedule:{B:'交给两位同事先商量，之后查看协调结果。'},
-  complaint:{B:'让员工先尝试解决，之后查看处理结果。',C:'退款由门店承担。'},
-  acting:{A:'负责这一班的门店运营，之后查看代理结果。'}
+  complaint:{B:'让员工先尝试解决，之后查看处理结果。',C:'退款由门店承担。'}
  };
  const managerCardArt = {
   'manager-departure':'departure', 'manager-equipment':'equipment',
@@ -98,6 +98,7 @@
     row.prepend(img);
    }
    row.classList.toggle('shift-map-cost',label==='压力'?value.startsWith('+'):value.startsWith('−'));
+   if(['加班工资','额外小费'].includes(label))row.classList.add('shift-map-pay');
   }
  }
  function screen(artId,title,story){
@@ -243,7 +244,7 @@
   if(document.getElementById('tip-paper-key'))return;
   const filter=document.createElement('div');
   filter.style.cssText='position:absolute;width:0;height:0;overflow:hidden';
-  filter.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true"><filter id="tip-paper-key" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 -5.4 0 4.05" result="paperKey"/><feComposite in="SourceGraphic" in2="paperKey" operator="in"/></filter></svg>';
+  filter.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true"><filter id="tip-paper-key" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 -5.4 0 4.05" result="paperKey"/><feComposite in="SourceGraphic" in2="paperKey" operator="in"/></filter><filter id="shift-icon-paper-key" color-interpolation-filters="sRGB"><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 -2.5 -5.5 0 6.45" result="iconMask"/><feComposite in="SourceGraphic" in2="iconMask" operator="in"/></filter></svg>';
   document.body.append(filter);
  }
  function styleBaristaFollowup(box){
@@ -353,7 +354,38 @@
   if(r.eventId==='busy')box.querySelector('.career-event-option:not(:disabled)')?.focus({preventScroll:true});
   return true;
  }
- function renderShift(){const r=ensureShiftMonth();if(r.saveFailed){const b=screen(null,'暂未保存','本次职业安排尚未保存，请重试。');button(b,'重试',shift);return true;}if(!r.eventId)return normalWork();const d=D['shift-'+r.eventId];if(r.followGenerated){const f=r.follow,id=f.artId||'shift-'+r.eventId+'-'+(f.success?'success':'failure'),fd=D[id],b=screen(id,fd.title,fd.story||f.desc),receipt=r.receipts?.find(x=>x.phase==='follow');b.append(effects(receipt?{...receipt.effects,actualReceipt:true}:f.effects,id==='shift-schedule-failure'));if(f.settled)exit(b);else button(b,'确认结果',()=>settleShiftFollow(r.cycle,r.eventId));return true;}const b=screen(d.id,d.title,d.story||SHIFT_EVENTS[r.eventId].desc);if(r.status!=='pending'){const e=(r.receipts||[]).reduce((a,x)=>{for(const [k,v]of Object.entries(x.effects))if(typeof v==='number')a[k]=(a[k]||0)+v;return a;},{});b.append(effects({...e,actualReceipt:true},r.eventId==='schedule'||r.eventId==='acting'));button(b,r.eventId==='praise'?'开心接受':'继续',()=>{const result=E.transaction(state,()=>{r.presented=true;return {};},save);if(result.ok)finish();else message(result.reason);});return true;}for(let i=0;i<d.options.length;i++){const e=r.quotes?.[i]||{},miss=E.guard(state,e,CareerEventRuntime.options()),bn=button(b,(d.options.length>1?String.fromCharCode(65+i)+'  ':'')+(e.label||d.options[i].label),()=>resolveShiftEvent(r.cycle,r.eventId,i),!!miss);if((!e.label||e.label===d.options[i].label)&&d.options[i].description){const p=document.createElement('p');p.textContent=d.options[i].description;bn.append(p);}if(Object.keys(e).length)bn.append(effects(e,r.eventId==='schedule'&&i===2||r.eventId==='acting'&&i===0));if(miss){const n=document.createElement('small');n.textContent=miss;bn.append(n);}}button(b,'稍后决定',finish);return true;}
+ function renderShift(){const r=ensureShiftMonth();if(r.saveFailed){const b=screen(null,'暂未保存','本次职业安排尚未保存，请重试。');button(b,'重试',shift);return true;}if(!r.eventId)return normalWork();const d=D['shift-'+r.eventId];if(r.followGenerated){const f=r.follow,id=f.artId||'shift-'+r.eventId+'-'+(f.success?'success':'failure'),fd=D[id],b=screen(id,fd.title,fd.story||f.desc),receipt=r.receipts?.find(x=>x.phase==='follow');b.append(effects(receipt?{...receipt.effects,actualReceipt:true}:f.effects,id==='shift-schedule-failure'));
+  if(r.eventId==='acting'&&r.choiceIndex===0){
+   const main=r.receipts?.find(entry=>entry.phase==='main')?.effects;
+   const pay=effects({wages:main?.wages??r.extraWages,tips:main?.tips??r.extraTips});
+   if(pay.childElementCount){
+    for(const row of pay.children){
+     row.classList.add('shift-acting-income');
+     const icon=document.createElement('img');
+     icon.alt='';
+     icon.src='assets/shift-map-20261208/'+shiftCardIcons[row.firstElementChild.textContent]+'.webp';
+     row.prepend(icon);
+    }
+    pay.classList.add('shift-acting-result-pay');
+    b.append(pay);
+   }
+  }
+  if(f.settled)exit(b);else button(b,'确认结果',()=>settleShiftFollow(r.cycle,r.eventId));return true;}const b=screen(d.id,d.title,d.story||SHIFT_EVENTS[r.eventId].desc);if(r.status!=='pending'){
+  const overtimeResult=r.eventId==='schedule'&&r.choiceIndex===2;
+  if(overtimeResult){
+   b.closest('.event').classList.add('shift-overtime-result');
+   $('eventTitle').textContent='自己加班补上';
+   $('eventDesc').textContent='以下收入计入本月结算。';
+   $('actions').replaceChildren();
+  }
+  const e=(r.receipts||[]).reduce((a,x)=>{for(const [k,v]of Object.entries(x.effects))if(typeof v==='number')a[k]=(a[k]||0)+v;return a;},{});b.append(effects({...e,actualReceipt:true},r.eventId==='schedule'||r.eventId==='acting'));button(b,r.eventId==='praise'?'开心接受':overtimeResult?'确认结果':'继续',()=>{const result=E.transaction(state,()=>{r.presented=true;return {};},save);if(result.ok)finish();else message(result.reason);});return true;}for(let i=0;i<d.options.length;i++){const e=r.quotes?.[i]||{},miss=E.guard(state,e,CareerEventRuntime.options()),bn=button(b,(d.options.length>1?String.fromCharCode(65+i)+'  ':'')+(e.label||d.options[i].label),()=>resolveShiftEvent(r.cycle,r.eventId,i),!!miss);if((!e.label||e.label===d.options[i].label)&&d.options[i].description){const p=document.createElement('p');p.textContent=d.options[i].description;bn.append(p);}const scheduleOvertime=r.eventId==='schedule'&&i===2;
+  if(Object.keys(e).length){
+   const displayedEffects=scheduleOvertime||r.eventId==='acting'&&i===0?{...e,wages:0,tips:0}:e;
+   bn.append(effects(displayedEffects,scheduleOvertime||r.eventId==='acting'&&i===0));
+  }if(miss){const n=document.createElement('small');n.textContent=miss;bn.append(n);}}
+  if(!shiftCardsWithoutDefer.includes(r.eventId))button(b,'稍后决定',finish);
+  return true;
+ }
  function showApprovedTrainingFace(box,record){
   const options=[...box.querySelectorAll('[data-shift-option]')];
   const approved=D['shift-training'].options;
@@ -369,8 +401,8 @@
   const bounds=[[868,331],[1210,271]];
   options.forEach((option,index)=>{
    const [top,height]=bounds[index];
-   option.style.top=top/1536*100+'%';
-   option.style.height=height/1536*100+'%';
+   option.style.top=(top-16)/1484*100+'%';
+   option.style.height=height/1484*100+'%';
    for(const child of option.children)child.classList.add('c-hidden');
    art.append(option);
   });
@@ -400,6 +432,13 @@
   const face=follow?(follow.artId||'shift-'+record.eventId+'-'+(follow.success?'success':'failure')).slice(6):record.eventId;
   const bounds=approvedShiftBounds[face];
   if(!bounds)return;
+  const trim=['schedule','schedule-success','schedule-failure','complaint','praise'].includes(face);
+  const compactActing=face==='acting';
+  const actingPay=follow&&record.eventId==='acting'?box.querySelector('.shift-acting-result-pay'):null;
+  const payHeight=actingPay?(follow.success?156:116):0;
+  const cropOuter=trim||!!actingPay;
+  const removedStoryHeight=face==='schedule-failure'?124:0;
+  const artHeight=(cropOuter?1484:compactActing?1348:1536)+payHeight-removedStoryHeight;
   const definition=D['shift-'+face];
   const buttons=[...box.querySelectorAll(':scope > .career-event-option')];
   let quotes;
@@ -410,7 +449,7 @@
    quotes=[record.receipts?.find(receipt=>receipt.phase==='main')?.effects];
    if(!matchesShiftEffects(quotes[0],definition.options[0].effects))return;
   }else{
-   if(record.status!=='pending'||buttons.length!==definition.options.length+1)return;
+   if(record.status!=='pending'||buttons.length!==definition.options.length+(shiftCardsWithoutDefer.includes(face)?0:1))return;
    quotes=record.quotes;
    if(!quotes||definition.options.some((option,index)=>{
     const quote=quotes[index];
@@ -421,20 +460,58 @@
   const art=document.createElement('div');
   art.className='c-artboard shift-approved-face';
   art.dataset.shiftFace=face;
+  if(trim)art.classList.add('shift-trimmed-face');
   art.style.setProperty('--c-original-art','url("assets/shift-map-20261208/'+face+'-confirmed.png")');
+  if(actingPay){
+   baristaPaperFilter();
+   art.classList.add('shift-acting-result-face');
+   art.style.setProperty('--shift-result-pay-top',follow.success?1244:1166);
+   art.style.setProperty('--shift-result-pay-height',payHeight);
+   art.style.setProperty('--shift-result-height',artHeight);
+   art.style.setProperty('--shift-result-table-top',follow.success?895:996);
+   const outcomeEffects=box.querySelector(':scope > .career-event-effects:not(.shift-acting-result-pay)');
+   if(outcomeEffects){
+    for(const row of [...outcomeEffects.children]){
+     const label=row.querySelector('span')?.textContent;
+     const iconName=shiftCardIcons[label];
+     if(iconName&&!row.querySelector('img')){
+      const icon=document.createElement('img');
+      icon.alt='';
+      icon.src='assets/shift-map-20261208/'+iconName+'.webp';
+      row.prepend(icon);
+     }
+     row.classList.toggle('shift-map-cost',label==='压力'
+      ?row.querySelector('strong').textContent.startsWith('+')
+      :row.querySelector('strong').textContent.startsWith('−'));
+    }
+    const outcomeRows=[...outcomeEffects.children];
+    const bonus=outcomeRows.find(row=>row.querySelector('span')?.textContent==='奖金');
+    actingPay.prepend(...outcomeRows.filter(row=>row!==bonus),...(bonus?[bonus]:[]));
+   }
+   art.append(actingPay);
+  }
   const details=document.createElement('div');
   details.className='shift-approved-details';
   bounds.forEach(([x,y,width,height],index)=>{
    const button=buttons[index],quote=quotes[index];
    const note=button.querySelector(':scope > small');
-   const pay=rows(quote).filter(([label])=>label==='加班工资'||label==='额外小费');
+   if(face==='schedule-failure'){
+    const payTable=effects({wages:quote.wages,tips:quote.tips});
+    payTable.classList.add('shift-schedule-failure-pay');
+    art.append(payTable);
+   }
+   const payInResult=face==='schedule-failure'||face==='schedule'&&index===2||face==='acting'&&index===0;
+   const pay=payInResult?[]:rows(quote).filter(([label])=>label==='加班工资'||label==='额外小费');
    if(note||pay.length){
     const line=document.createElement('p');
     const prefix=bounds.length>1?String.fromCharCode(65+index)+'　':'';
     line.textContent=prefix+[...pay.map(([label,value])=>label+' '+value),note?.textContent].filter(Boolean).join(' · ');
     details.append(line);
    }
-   Object.assign(button.style,{left:x/1024*100+'%',top:y/1536*100+'%',width:width/1024*100+'%',height:height/1536*100+'%'});
+   const artWidth=cropOuter?960:1024;
+   const top=y+payHeight-removedStoryHeight-(cropOuter?16:compactActing&&index===1?156:0);
+   const optionHeight=height-(compactActing?(index===0?156:32):0);
+   Object.assign(button.style,{left:(x-(cropOuter?32:0))/artWidth*100+'%',top:top/artHeight*100+'%',width:width/artWidth*100+'%',height:optionHeight/artHeight*100+'%'});
    for(const child of button.children)child.classList.add('c-hidden');
    if(follow||face==='praise'&&record.status!=='pending'){
     button.setAttribute('aria-label',button.textContent);
@@ -738,7 +815,7 @@
    modal.classList.remove('partner-painted-card','partner-reference-card','order-reference-card','partner-approved-card','bakery-result-card','career-choice-required');
    delete modal.dataset.partnerEvent;
   }
-  modal.classList.remove('career-event-live','career-weekend-rush','career-choice-required','manager-career-card');
+  modal.classList.remove('career-event-live','career-weekend-rush','career-choice-required','manager-career-card','shift-overtime-result');
  }
  const previousShow=showEvent;
  showEvent=function(...args){restoreEventHeader();return previousShow(...args);};

@@ -1324,9 +1324,18 @@
  background: none;
  padding: 0;
 }
+#game .c-source-face:has(.shift-training-face,.shift-trimmed-face) #actions:empty {
+ display: none;
+}
+#game .c-source-face :is(.shift-training-face,.shift-trimmed-face) {
+ aspect-ratio: 960 / 1484;
+ background-size: calc(1024 / 960 * 100%) calc(1536 / 1484 * 100%);
+ background-position: center calc(16 / 52 * 100%);
+ border-radius: 14px;
+}
 #game .shift-map-card.c-source-face .shift-training-face > .career-event-option {
- left: 6.25%;
- width: 87.5%;
+ left: calc(32 / 960 * 100%);
+ width: calc(896 / 960 * 100%);
  border-radius: 4cqw;
 }
 
@@ -1394,4 +1403,318 @@
  width: 38%;
  height: 9%;
  font-size: 0;
+}
+
+#game > .event.event-active.c-source-face:has(.shift-trimmed-face) {
+ background: none !important;
+}
+
+.shift-approved-face[data-shift-face="schedule"]::before {
+ content: "";
+ position: absolute;
+ left: 46.9%;
+ top: 84%;
+ width: 46.1%;
+ height: 3.6%;
+ background: #fbe6c5;
+ mask-image: radial-gradient(ellipse 100% 100%, #000 67%, transparent 100%);
+ pointer-events: none;
+}
+
+#game > .event.event-active.shift-overtime-result {
+ padding: 5px;
+ border: 0 !important;
+ border-radius: 16px !important;
+ background: #dcb47e url("assets/shift-map-20261208/edge.webp") !important;
+}
+#game .shift-overtime-result > .row {
+ position: absolute;
+ z-index: 1;
+ top: 12px;
+ inset-inline: 12px;
+ pointer-events: none;
+}
+#game .shift-overtime-result #eventMonth {
+ padding: 3px 8px;
+ border-radius: 999px;
+ background: #f6e8c6;
+ color: #38452c;
+}
+#game .shift-overtime-result #eventData {
+ padding: 0;
+ margin-bottom: 0;
+ background: none;
+}
+#game .shift-overtime-result .career-event-hero {
+ margin: 0;
+ aspect-ratio: 1.93;
+}
+#game .shift-overtime-result .shift-map-story {
+ margin: -6px 6px 4px;
+ padding: 4px;
+ border: 0;
+ background: #fff1d6 url("assets/shift-map-20261208/paper.webp");
+}
+#game .shift-overtime-result #eventTitle {
+ margin: 1px 15px 3px;
+ color: #29291e;
+ font-size: clamp(24px, 8vw, 34px);
+ -webkit-text-stroke: .45px currentColor;
+}
+#game .shift-overtime-result #eventDesc {
+ padding: 2px 5px;
+ border: 1px solid #e8c386;
+ border-radius: 10px;
+}
+#game .shift-overtime-result .career-event-effects {
+ gap: 1px 8px;
+ margin: 0 6px;
+ padding: 3px 7px;
+ border: 3px solid #fae6b6;
+ border-radius: 13px;
+ background:
+  url("assets/shift-map-20261208/green.webp") center top / 100% 6px no-repeat,
+  #fff1d6 url("assets/shift-map-20261208/paper.webp");
+ padding-top: 8px;
+}
+#game .shift-overtime-result .career-event-effects > div {
+ min-height: 22px;
+ padding: 0;
+}
+#game .shift-overtime-result .career-event-effects > .shift-map-pay {
+ grid-template-columns: minmax(0,1fr) auto;
+ padding: 3px 0 4px;
+ border-bottom: 1px solid #e3bd7d;
+ border-radius: 0;
+}
+#game .shift-overtime-result .shift-map-pay img { display: none; }
+#game .shift-overtime-result .shift-map-pay strong {
+ font-size: 15px;
+ white-space: normal;
+}
+#game .shift-map-card.shift-overtime-result #eventData > .career-event-option {
+ width: 60%;
+ aspect-ratio: 612 / 155;
+ margin: 6px auto 2px;
+ padding: 0;
+ color: transparent;
+ border: 0;
+ border-radius: 999px;
+ background: url("assets/shift-map-20261208/schedule-success-confirmed.png")
+  50% calc(1311 / 1381 * 100%) / calc(1024 / 612 * 100%) calc(1536 / 155 * 100%) no-repeat !important;
+}
+#game .shift-overtime-result #actions:empty { display: none; }
+#game .c-source-face:has(.shift-trimmed-face) #eventMonth {
+ padding: 3px 8px;
+ color: #3d4a2d;
+ background: #f4e8cd;
+ border-radius: 999px;
+}
+#game .c-source-face .shift-approved-face[data-shift-face="acting"] {
+ aspect-ratio: 1024 / 1348;
+ background-size: 100% calc(1536 / 1348 * 100%);
+ background-position: center calc(156 / 188 * 100%);
+ border-radius: 14px;
+ overflow: hidden;
+}
+.shift-approved-face[data-shift-face="acting"]::before,
+.shift-approved-face[data-shift-face="acting"]::after {
+ content: "";
+ position: absolute;
+ inset-inline: 0;
+ pointer-events: none;
+}
+.shift-approved-face[data-shift-face="acting"]::before {
+ top: 0;
+ height: calc(1036 / 1348 * 100%);
+ background: var(--c-original-art) center top / 100% calc(1536 / 1036 * 100%) no-repeat;
+ mask-image: linear-gradient(#000 calc(100% - .75cqw), transparent);
+}
+.shift-approved-face[data-shift-face="acting"]::after {
+ bottom: 0;
+ height: calc(100 / 1348 * 100%);
+ background: var(--c-original-art) center bottom / 100% calc(1536 / 100 * 100%) no-repeat;
+ mask-image: linear-gradient(transparent, #000 1.5cqw);
+}
+#game .shift-map-card.c-source-face:has([data-shift-face="acting"]) #actions:empty {
+ display: none;
+}
+#game .shift-map-card .shift-acting-result-pay {
+ margin: 4px 8px;
+ padding: 4px 7px;
+ border: 2px solid #f5dca7;
+ border-radius: 12px;
+ background: #fff1d6 url("assets/shift-map-20261208/paper.webp");
+}
+#game > .event.event-active.c-source-face:has(.shift-acting-result-face) {
+ background: none !important;
+}
+#game .c-source-face:has(.shift-acting-result-face) #eventMonth {
+ padding: 3px 8px;
+ color: #3d4a2d;
+ background: #f4e8cd;
+ border-radius: 999px;
+}
+#game .c-source-face .shift-acting-result-face {
+ aspect-ratio: 960 / var(--shift-result-height);
+ overflow: hidden;
+ border-radius: 14px;
+ background:
+  linear-gradient(to right,
+   #fce4bd 0 1%, #f1ba76 1% 3%, #fce5bf 3% 5%, #fee8c6 5% 95%,
+   #fce5bf 95% 97%, #f1ba76 97% 99%, #fce4bd 99%);
+}
+#game .c-source-face [data-shift-face="acting-failure"].shift-acting-result-face {
+ background:
+  linear-gradient(to right,
+   #fce4bd 0 1%, #efb16a 1% 3%, #fce8c8 3% 4.6%, #aab8bd 4.6% 5.1%,
+   #fee8c6 5.1% 95%, #aab8bd 95% 95.4%, #fce8c8 95.4% 97%, #efb16a 97% 99%, #fce4bd 99%);
+}
+.shift-acting-result-face::before,
+.shift-acting-result-face::after {
+ content: "";
+ position: absolute;
+ inset-inline: 0;
+ pointer-events: none;
+ background-image: var(--c-original-art);
+ background-repeat: no-repeat;
+}
+.shift-acting-result-face::before {
+ --slice-height: calc(var(--shift-result-pay-top) - 16);
+ top: 0;
+ height: calc(var(--slice-height) / var(--shift-result-height) * 100%);
+ background-size: calc(1024 / 960 * 100%) calc(1536 / var(--slice-height) * 100%);
+ background-position: center calc(16 / (1536 - var(--slice-height)) * 100%);
+}
+.shift-acting-result-face::after {
+ --slice-height: calc(1500 - var(--shift-result-pay-top));
+ bottom: 0;
+ height: calc(var(--slice-height) / var(--shift-result-height) * 100%);
+ background-size: calc(1024 / 960 * 100%) calc(1536 / var(--slice-height) * 100%);
+ background-position: center calc(var(--shift-result-pay-top) / (1536 - var(--slice-height)) * 100%);
+}
+#game .shift-acting-result-face > .shift-acting-result-pay {
+ position: absolute;
+ z-index: 1;
+ inset: calc((var(--shift-result-table-top) - 16) / var(--shift-result-height) * 100%) 6% auto;
+ height: calc((var(--shift-result-pay-top) - var(--shift-result-table-top) + var(--shift-result-pay-height)) / var(--shift-result-height) * 100%);
+ margin: 0;
+ padding: 0;
+ border: 0;
+ border-radius: 0;
+ box-sizing: border-box;
+ display: grid;
+ grid-template-columns: 1fr;
+ gap: 0;
+ isolation: isolate;
+ background: #fee8c6;
+ color: #302c22;
+ font: 750 clamp(11px,4.3cqw,19px)/1.15 system-ui,sans-serif;
+}
+.shift-acting-result-face .shift-acting-result-pay::before {
+ content: "";
+ position: absolute;
+ z-index: -1;
+ inset: 0 auto 0 50%;
+ width: 100cqw;
+ transform: translateX(-50%);
+ background: var(--c-original-art)
+  center calc((var(--shift-result-pay-top) - 4) / 1528 * 100%) /
+  calc(1024 / 960 * 100%) calc(1536 / 8 * 100%) no-repeat;
+ pointer-events: none;
+}
+#game .shift-acting-result-face .shift-acting-result-pay > div {
+ display: grid;
+ grid-template-columns: 8cqw minmax(0,1fr) auto;
+ align-items: center;
+ gap: 5px;
+ padding: 0 6%;
+ border: 0;
+ border-radius: 0;
+ background: none;
+ min-width: 0;
+}
+#game .shift-acting-result-face .shift-acting-result-pay > div + div {
+ border-top: 1px solid #edc889;
+}
+.shift-acting-result-face .shift-acting-result-pay img {
+ width: 8cqw;
+ height: 8cqw;
+ object-fit: contain;
+ filter: url("#shift-icon-paper-key");
+}
+.shift-acting-result-face .shift-acting-result-pay strong {
+ color: #167050;
+ font: 800 clamp(12px,4.6cqw,21px)/1.1 system-ui,sans-serif;
+ font-variant-numeric: tabular-nums;
+}
+.shift-acting-result-face .shift-acting-result-pay .shift-map-cost strong {
+ color: #ab3528;
+}
+#game .c-source-face:has(.shift-acting-result-face) #actions:empty {
+ display: none;
+}
+.shift-acting-result-face .shift-acting-result-pay::after {
+ content: "";
+ position: absolute;
+ z-index: -1;
+ inset: 0;
+ background: #fee8c6 url("assets/shift-map-20261208/paper.webp") center;
+ opacity: .7;
+ pointer-events: none;
+}
+.shift-acting-result-face .shift-acting-result-pay img[src$="/coin.webp"] {
+ transform: scale(1.15);
+}
+.shift-acting-result-face .shift-acting-result-pay img[src$="/tips.webp"] {
+ transform: scale(1.23);
+}
+#game .c-source-face .shift-trimmed-face[data-shift-face="schedule-failure"] {
+ aspect-ratio: 960 / 1360;
+ background-size: calc(1024 / 960 * 100%) calc(1536 / 1360 * 100%);
+ background-position: center calc(140 / 176 * 100%);
+ overflow: hidden;
+}
+.shift-trimmed-face[data-shift-face="schedule-failure"]::before {
+ content: "";
+ position: absolute;
+ inset: 0 0 auto;
+ height: calc(676 / 1360 * 100%);
+ background: var(--c-original-art) center calc(16 / 860 * 100%) /
+  calc(1024 / 960 * 100%) calc(1536 / 676 * 100%) no-repeat;
+ mask-image: linear-gradient(#000 calc(100% - .65cqw), transparent);
+ pointer-events: none;
+}
+#game .shift-schedule-failure-pay {
+ position: absolute;
+ z-index: 1;
+ inset: calc(1098 / 1360 * 100%) 7% auto;
+ height: calc(65 / 1360 * 100%);
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0,1fr));
+ gap: 0;
+ margin: 0;
+ padding: 0;
+ background: #f7dfa9 url("assets/shift-map-20261208/paper.webp") center;
+ border-radius: 11px;
+ color: #302c22;
+ font: 700 clamp(10px,3.5cqw,16px)/1.15 system-ui,sans-serif;
+}
+#game .shift-schedule-failure-pay > div {
+ display: flex;
+ justify-content: center;
+ align-items: center;
+ gap: 4px;
+ padding: 0 2px;
+ border: 0;
+ border-radius: 0;
+ background: none;
+}
+#game .shift-schedule-failure-pay > div + div {
+ border-left: 1px solid #e8bc7d;
+}
+.shift-schedule-failure-pay strong {
+ color: #167050;
+ font: 800 clamp(11px,3.8cqw,17px)/1.1 system-ui,sans-serif;
+ white-space: nowrap;
 }
