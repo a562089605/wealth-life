@@ -1,5 +1,5 @@
 const SMALL_OPPORTUNITY_CARDS={
- "dryer-partnership":{"main":{"title":"合伙添置烘干机","action":"确认合伙","art":"dryer-partnership-approved.png","approved":[9,55,86,96]},"success":{"title":"合伙添置烘干机已确认","body":"次月起开始结算。","rows":[["已支付","$500","cash"],["次月起每月收入","$40","cash"]]}},
+ "dryer-partnership":{"main":{"title":"合伙添置烘干机","action":"确认合伙","art":"dryer-partnership-approved.png","approved":[9,55,86,96],"body":"一到雨天，街角洗衣店的烘干机前就排起长队。店主想再添一台，问你愿不愿意出资合伙。店主负责日常运营和维护，你从下个月起每月拿一笔分成。","rows":[["一次性出资","$500"],["次月起每月分成","+$40"],["分成期限","无固定期限"]]},"success":{"title":"合伙添置烘干机已确认","body":"新烘干机已装好，店主试机后开放给顾客。下月开始收到分成。","rows":[["已支付","$500.00","cash"],["次月起每月分成","+$40.00","cash"],["分成期限","无固定期限"]]}},
  "community-lockers":{"main":{"title":"社区储物柜出租","action":"买入并出租","art":"community-lockers-approved.png","approved":[6,55,86,96]},"success":{"title":"社区储物柜出租已确认","body":"次月起开始结算。","rows":[["已支付","$360","cash"],["次月起每月收入","$25","cash"],["本次耗时","2 小时","hours"]]}},
  "apartment-coffee":{"main":{"title":"公寓自助咖啡机","action":"开设咖啡点","art":"apartment-coffee-approved.png","approved":[8,56,87,97]},"success":{"title":"公寓自助咖啡机已确认","body":"次月起开始结算。","rows":[["已支付","$600","cash"],["次月起每月收入","$55","cash"],["每月经营时间","3 小时","hours"]]}},
  "market-tents":{"main":{"title":"农贸市场帐篷出租","action":"订购并出租","art":"market-tents-approved.png","approved":[10,56,86,95]},"success":{"title":"农贸市场帐篷出租已确认","body":"次月起开始结算。","rows":[["已支付","$6,000","cash"],["次月起每月收入","$1,000","cash"],["本次耗时","8 小时","hours"]]}},
@@ -31,7 +31,7 @@ const REVIEWED_OPPORTUNITIES={
  'dog-walk':{stages:'main success pause closed',action:'开办服务',mainArt:'dog-walk-paired.webp',pair:[[3.7,84.7,45.7,10.7],[51,84.7,45.5,10.7]]},
  'apartment-coffee':{stages:'main success pause closed',action:'开设咖啡点',mainArt:'apartment-coffee-paired.webp',pair:[[3.7,85,45.7,10.4],[51,85,45.5,10.4]]},
  'parcel-pickup':{stages:'main success',action:'购置设备',mainArt:'parcel-pickup-paired.webp',pair:[[3.7,84.7,45.7,10.7],[51,84.7,45.5,10.7]]},
- 'dryer-partnership':{stages:'main success',action:'确认合伙',mainArt:'dryer-partnership-paired.webp',pair:[[3.6,80.2,45.8,11.5],[51,80.2,45.7,11.5]]},
+ 'dryer-partnership':{stages:'main success',action:'确认合伙',mainArt:'dryer-partnership-offer.webp',resultArt:'dryer-partnership-receipt.webp',resultButton:[21,85.8,58,10.8],pair:[[3.6,83.5,45.8,11],[51,83.5,45.7,11]]},
  'ice-cream-freezer':{stages:'main success',action:'买入并出租',mainArt:'ice-cream-freezer-paired.webp',pair:[[3.7,85,45.7,10.4],[51,85,45.5,10.4]]},
  'market-tents':{stages:'main success',action:'订购并出租',single:[5,88,90,10]},
  craft:{stages:'main success failure',action:'购机并试机',resultButton:[27,86.3,46,10],mainArt:'craft-paired.webp',chanceCell:[57.3,70.5,36,5.3],pair:[[7.1,88.8,42.2,7.7],[50.7,88.8,41.8,7.7]]},

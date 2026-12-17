@@ -241,11 +241,15 @@ function openSmallOpportunity(move,offer,project,message=''){
    else reopen();
   };
   const data=$('eventData');
-  if(rules.coffee){
+  if(rules.coffee||id==='dryer-partnership'){
    loan.textContent='贷款';
-   const choices=data.querySelector('.coffee-option-row');
+   const choices=data.querySelector(rules.coffee?'.coffee-option-row':'.dryer-option-row');
    if(choices){
     choices.insertBefore(loan,choices.lastElementChild);
+    if(id==='dryer-partnership'){
+     gap.className='dryer-funding-gap';
+     choices.before(gap);
+    }
     return;
    }
   }
@@ -422,7 +426,8 @@ function reviewedOpportunityCard(id,stage,card){
  if(!layout?.stages.split(' ').includes(stage))return card;
  const resultButton=stage==='success'||stage==='failure'?layout.resultButton:null;
  return {...card,reviewed:{
-  art:'reviewed/'+(stage==='main'&&layout.mainArt?layout.mainArt:id+'-'+stage+'.webp'),
+  art:'reviewed/'+((stage==='main'?layout.mainArt:layout.resultArt)??id+'-'+stage+'.webp'),
+  dryer:id==='dryer-partnership'?stage:null,
   floating:id==='weekend-coffee'||(stage==='main'&&(!!layout.mainArt||!!layout.floating))||!!resultButton,
   chanceCell:stage==='main'?(id==='weekend-coffee'?[58.7,63.05,34.1,3.9]:layout.chanceCell):null,
   coffeeChance:id==='weekend-coffee',
@@ -459,17 +464,50 @@ function reviewedValue(frame,text,position){
 function showReviewedOpportunity(card,message){
  const data=$('eventData');
  const buttons=[...$('actions').querySelectorAll('button')];
- const description=[card.title,...(card.values??[]).map(([value])=>value)].filter(Boolean).join('。');
+ const description=[card.title,...(card.reviewed.dryer==='success'?[card.body,...card.rows.map(([label,value])=>label+' '+value)]:[]),...(card.values??[]).map(([value])=>value)].filter(Boolean).join('。');
  const frame=reviewedFrame(card.reviewed.art,description);
  if(card.reviewed.floating)frame.classList.add('reviewed-floating-card');
  if(card.reviewed.coffeeChance)frame.classList.add('reviewed-coffee-card');
  const positions=card.reviewed.buttons;
+ if(card.reviewed.dryer){
+  frame.classList.add('town-market-floating','dryer-reviewed-card');
+  const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
+  close.onclick=()=>$('eventClose').click();
+  if(card.reviewed.dryer==='success'){
+   placeReviewedAction(frame,close,[86.5,2.6,10,7.4]);
+  }else{
+   close.className='dryer-close';
+   close.textContent='×';
+   close.setAttribute('aria-label','关闭');
+   frame.append(close);
+   const copy=document.createElement('p');
+   copy.className='dryer-offer-copy';
+   copy.textContent=card.body;
+   frame.append(copy);
+   const table=document.createElement('table');
+   table.className='dryer-offer-table';
+   const body=table.createTBody();
+   for(const [label,value] of card.rows){
+    const row=body.insertRow();
+    const heading=document.createElement('th');
+    heading.scope='row';
+    heading.textContent=label;
+    row.append(heading);
+    row.insertCell().textContent=value;
+   }
+   frame.append(table);
+   const choices=document.createElement('div');
+   choices.className='dryer-option-row';
+   choices.append(...buttons);
+   frame.append(choices);
+  }
+ }
  if(card.reviewed.coffeeChance&&positions.length===2){
   const row=document.createElement('div');
   row.className='coffee-option-row';
   row.append(buttons[0],buttons.at(-1));
   frame.append(row);
- }else{
+ }else if(card.reviewed.dryer!=='main'){
   placeReviewedAction(frame,buttons[0],positions[0]);
   if(positions.length>1)placeReviewedAction(frame,buttons.at(-1),positions[1]);
  }
