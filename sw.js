@@ -285,7 +285,7 @@ ASSETS.push("./assets/confirmed-20261128/partner-beans-full.png", "./assets/conf
 ASSETS.push("./assets/confirmed-20261128/partner-machine-full.png", "./assets/confirmed-20261128/partner-order-full.png", "./assets/confirmed-20261128/partner-bakery-full.png", "./assets/confirmed-20261128/partner-bakery-result-full.png");
 ASSETS.push("./assets/small-opportunities/reviewed/fast-track-welcome.webp");
 
-ASSETS.push("./assets/small-opportunities/reviewed/fast-track-holdings.webp");
+ASSETS.push("./assets/small-opportunities/reviewed/fast-track-holdings.webp","./assets/fast-track/parking-quote-approved.webp");
 
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(CACHE).then(c=>c.addAll(Array.from(new Set(ASSETS.map(path=>new URL(path,self.location.href).href))))))});
 self.addEventListener('activate',e=>e.waitUntil(Promise.all([caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('wealth-life-')&&k!==CACHE).map(k=>caches.delete(k)))),self.clients.claim()])));
