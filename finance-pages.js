@@ -40,7 +40,7 @@
   delete eventCard.dataset.etfDetail;
   eventCard.classList.remove('finance-reviewed-transaction');
   eventCard.style.removeProperty('--etf-history-art');
-  eventCard.classList.remove('finance-original','finance-original-bills','finance-original-assets','finance-approved-tall','finance-approved-savings','finance-approved-debt','finance-approved-insurance','finance-home','dream-fund','finance-bill','finance-bill-current','finance-debt','finance-assets','finance-savings','finance-approved-emergency-overview','finance-approved-emergency-deposit','finance-approved-emergency-withdrawal','finance-emergency-compact','finance-cd','finance-etf','finance-etf-share-history','finance-etf-history-art','finance-sp500','finance-etf-buy','finance-etf-receipt','finance-etf-sell','finance-etf-settings','finance-parchment','retirement-home-painted','retirement-home-withdrawals','retirement-option-painted','retirement-option-ira','retirement-option-planning','retirement-transaction');
+  eventCard.classList.remove('finance-original','finance-original-bills','finance-original-assets','finance-approved-tall','finance-approved-savings','finance-approved-debt','finance-approved-insurance','finance-home','dream-fund','finance-bill','finance-bill-current','finance-debt','finance-assets','finance-savings','finance-approved-emergency-overview','finance-approved-emergency-deposit','finance-approved-emergency-withdrawal','finance-emergency-compact','finance-emergency-ledger','finance-cd','finance-etf','finance-etf-share-history','finance-etf-history-art','finance-sp500','finance-etf-buy','finance-etf-receipt','finance-etf-sell','finance-etf-settings','finance-parchment','retirement-home-painted','retirement-home-withdrawals','retirement-option-painted','retirement-option-ira','retirement-option-planning','retirement-transaction');
   $('eventMonth').classList.remove('retirement-home-sample-date','emergency-compact-printed');
   $('eventData').removeAttribute('tabindex');
   $('eventData').removeAttribute('aria-label');
@@ -180,6 +180,17 @@
   showEvent('资产明细',title,'',[],[[backLabel,back,false]]);
   if($('eventTitle').textContent!==title)return;
   window.modalReturn=back;
+  if(kind==='应急金'){
+   const balance=state.emergencyFund||0;
+   const printed=balance===124.75?' emergency-compact-printed':'';
+   approvedTallCard('emergency-ledger',
+    '<div class="emergency-ledger-balance'+printed+'" aria-label="应急金余额">'+priceText(balance)+'</div>'+
+    '<div class="finance-original-scroll emergency-ledger-records" role="region" aria-label="资金记录" tabindex="0">'+
+     (transactions||empty('暂无资金记录'))+'</div>',
+    [[199,1282,628,198]],art+'emergency-compact/ledger.webp');
+   eventCard.classList.add('finance-emergency-compact','finance-emergency-ledger');
+   return;
+  }
   const summary=ledgerKinds?'':'<div class="cd-ledger-summary"><span>持有 '+lots.length+' 笔</span><strong>总市值 '+priceText(lots.reduce((sum,asset)=>sum+(asset.value??asset.face??asset.cost??0),0))+'</strong></div>';
   const ledger=document.createElement('section');
   ledger.className='cd-ledger';

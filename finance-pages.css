@@ -4263,3 +4263,48 @@
  backdrop-filter:saturate(1.45) contrast(1.08);
  border-radius:999px;
 }
+
+#game > .event.finance-emergency-ledger #eventMonth {display:none}
+.emergency-ledger-balance {
+ position:absolute;
+ inset:44.3% 13% auto 49%;
+ height:5.8%;
+ display:grid;
+ align-items:center;
+ padding-inline:2%;
+ text-align:right;
+ background:#e5e8ae;
+ color:#35431c;
+ font:700 5.5cqw/1 system-ui,sans-serif;
+}
+.emergency-ledger-records {
+ position:absolute;
+ inset:61% 6% 19% 6%;
+ box-sizing:border-box;
+ padding:0 6px;
+ background:#faedcb url("./assets/finance/paper.webp") center;
+}
+#game > .event .emergency-ledger-records .cd-ledger-row {
+ margin:0;
+ min-height:50%;
+ align-content:center;
+ gap:2px;
+ border-radius:0;
+ cursor:default;
+ box-sizing:border-box;
+ padding:1cqw 0;
+ border:0;
+ border-bottom:1px solid #d1ab54;
+ background:none;
+}
+#game > .event .emergency-ledger-records .cd-ledger-row:last-child {border-bottom:0}
+.emergency-ledger-records .cd-ledger-row-head {
+ display:flex;
+ justify-content:space-between;
+ gap:.4em;
+ font:700 4.5cqw/1.12 system-ui,sans-serif;
+}
+.emergency-ledger-records .cd-ledger-row-date {
+ color:#536042;
+ font:500 3.5cqw/1.23 system-ui,sans-serif;
+}
