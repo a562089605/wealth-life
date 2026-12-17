@@ -1718,3 +1718,17 @@
  font: 800 clamp(11px,3.8cqw,17px)/1.1 system-ui,sans-serif;
  white-space: nowrap;
 }
+
+#game .event:has(.partner-bakery-result-face) .row:has(> #eventMonth) {
+ display: none;
+}
+.partner-bakery-loss-face::before {
+ content: "";
+ position: absolute;
+ inset: calc(270 / 1536 * 100%) 0 auto;
+ height: calc(642 / 1536 * 100%);
+ background: url("assets/confirmed-20261128/partner-bakery-loss-expressions.webp")
+  center calc(270 / 894 * 100%) / 100% calc(1536 / 642 * 100%) no-repeat;
+ mask-image: linear-gradient(transparent, #000 2%, #000 98%, transparent);
+ pointer-events: none;
+}

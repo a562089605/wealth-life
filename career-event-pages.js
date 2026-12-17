@@ -652,10 +652,6 @@
   art.style.setProperty('--c-original-art','url("assets/confirmed-20261128/'+cardId+'-full.png")');
   const extra=[];
   if(cardId==='partner-machine'&&E.machineLoanDue(state))extra.push($('eventDesc').textContent);
-  if(cardId==='partner-order'){
-   const {wages,storeNet}=options[0].effects;
-   extra.push('自己加班接单 · 加班费 '+money(wages)+' · 门店净增 '+money(roundCash(storeNet-wages)));
-  }
   const notes=[];
   box.querySelectorAll(':scope > .career-event-option').forEach((button,index)=>{
    const [top,height]=bounds[index];
@@ -749,6 +745,7 @@
   modal.classList.add('c-source-face');
   const face=document.createElement('div');
   face.className='c-artboard partner-full-face partner-bakery-result-face';
+  if(net<0)face.classList.add('partner-bakery-loss-face');
   face.style.setProperty('--c-original-art','url("assets/confirmed-20261128/partner-bakery-result-full.png")');
   const summary=document.createElement('div');
   summary.className='partner-bakery-result-outcome';
