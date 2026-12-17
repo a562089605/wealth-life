@@ -244,15 +244,17 @@ function openTownProjectOffer(move,id){
    project?.status==='waiting'?'可在小镇「地图资产」查看进度。':'月末结算，可在小镇「地图资产」查看。';
   showEvent('大机会',note,text,[],[['继续',finish,true]]);
   const advertising=id==='advertising'&&project&&cost===3600&&project.due-project.started===12&&project.monthly===330;
-  if(id==='orchard'||advertising){
+  const postoffice=id==='postoffice'&&project?.status==='waiting'&&cost===21000&&project.due-project.started===2;
+  if(id==='orchard'||advertising||postoffice){
    const data=$('eventData');
    const button=$('actions').querySelector('button');
-   const frame=reviewedFrame('reviewed/'+id+'-invested.webp',note+'。'+p.name+'。'+
-    (advertising?'本次投入 '+priceText(cost)+'，合同期限 12个月，每月净收入 '+priceText(project.monthly)+'。':'')+text);
+   const summary=postoffice?'本次投入 '+priceText(cost)+'，预计完工 2 个月后。':
+    advertising?'本次投入 '+priceText(cost)+'，合同期限 12个月，每月净收入 '+priceText(project.monthly)+'。':'';
+   const frame=reviewedFrame('reviewed/'+id+'-invested.webp',note+'。'+p.name+'。'+summary+text);
    frame.classList.add('reviewed-floating-card','town-market-floating','school-flat-quote');
    const date=$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · ');
-   reviewedValue(frame,date,advertising?[31.5,16.2,37,4.1]:[32,16.4,36,3.55]).classList.add('school-flat-quote-date');
-   const receiptRows=advertising?[]:[
+   reviewedValue(frame,date,postoffice?[31.5,15.3,37,4.1]:advertising?[31.5,16.2,37,4.1]:[32,16.4,36,3.55]).classList.add('school-flat-quote-date');
+   const receiptRows=id!=='orchard'?[]:[
     ['本次投入',priceText(cost)],
     ['自由时间','−'+p.hours+' 小时'],
     ['结算时间',(project.due-project.started)+' 个月后']
@@ -263,10 +265,10 @@ function openTownProjectOffer(move,id){
    }
    const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
    close.onclick=()=>$('eventClose').click();
-   placeReviewedAction(frame,close,advertising?[87,3.7,7,5]:[87.8,4,5.2,4.5]);
+   placeReviewedAction(frame,close,postoffice?[88,4,7,5]:advertising?[87,3.7,7,5]:[87.8,4,5.2,4.5]);
    frame.querySelector('img').addEventListener('load',()=>{
     if(!$('actions').contains(button))return;
-    placeReviewedAction(frame,button,advertising?[24,86,52,10]:[24,86,52,9.7]);
+    placeReviewedAction(frame,button,postoffice?[23.5,83.5,52,11.5]:advertising?[24,86,52,10]:[24,86,52,9.7]);
     $('eventDesc').textContent='';
     data.replaceChildren(frame);
     data.style.display='block';
