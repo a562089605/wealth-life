@@ -59,9 +59,10 @@ window.HospitalCareers=(()=>{
  const rooms={
   "doctor": {
    family: [978, 1608, [218, 26], [870, 44], [20, 609], [125, 242], [81, 947], [818, 728], [391, 962], [785, 1100], [380, 1150], [184, 1464]],
-   shared: [978, 1608, [218, 57], [865, 81], [206, 1035], [14, 535], [220, 544], [773, 661], [514, 1063], [781, 1284], [51, 1372, "bottom"], [185, 1480]],
-   studio: [1001, 1572, [229, 42], [891, 64], [35, 733], [235, 428], [609, 474], [832, 668], [25, 1012], [792, 1118], [460, 1370, "bottom"], [196, 1453]],
-   rent1: [1013, 1553, [236, 41], [902, 65], [176, 681], [209, 465], [568, 451], [844, 665], [58, 1366, "bottom"], [836, 1147], [443, 1306], [202, 1448]],
+   // Live labels use center coordinates on the redrawn apartment.
+   shared: [978, 1956, null, null, [310,1170], [108,490], [366,511], [859,494], [670,1170], [835,1586], [414,1780]],
+   studio: [1001, 1572, null, null, [116,762], [282,469], [698,507], [889,703], [106,1040], [884,1148], [536,1384]],
+   rent1: [887, 1774, null, null, [239,924], [286,692], [564,654], [787,940], [151,1663], [786,1415], [489,1675]],
   },
   "nurse": {
    family: [1001, 1572, [229, 26], [894, 44], [37, 571], [240, 252], [40, 857], [835, 490], [429, 941], [424, 400], [273, 1150], [196, 1433]],
@@ -273,15 +274,26 @@ window.HospitalCareers=(()=>{
   const id=roleFor(job),layout=rooms[id]?.[housing];
   if(!layout)return null;
   const [width,height,...positions]=layout;
-  return {art:path(id,housing),width,height,positions};
+  const liveLabels=id==='doctor'&&housing!=='family';
+  return {id,housing,liveLabels,art:path(id,liveLabels?housing+'-home':housing),width,height,positions};
  }
  function positionRoom(box,room){
+  const extendedRoom=room?.id==='doctor';
+  box.classList.toggle('room-doctor-extended',extendedRoom);
   const target=key=>key==='calendar'?box.querySelector('.room-date'):box.querySelector('[data-room="'+key+'"]');
   // Inline coordinates take precedence over the existing housing-specific hit areas.
   Object.entries(controls).forEach(([key,[width,height]],index)=>{
-   const style=target(key).style;
-   if(!room){
+   const button=target(key),style=button.style;
+   // The footer grid positions its own buttons independently of the illustration.
+   const footer=button.closest('.room-month-actions');
+   if(footer)footer.style.removeProperty('top');
+   if(!room||footer||(extendedRoom&&(key==='calendar'||key==='menu'))){
     for(const prop of ['left','right','top','bottom','width','height'])style.removeProperty(prop);
+    return;
+   }
+   if(room.liveLabels){
+    const [x,y]=room.positions[index];
+    Object.assign(style,{left:x/room.width*100+'%',top:y/room.height*100+'%',right:'auto',bottom:'auto',width:'17%',height:'44px'});
     return;
    }
    const [x,y,anchor,hitWidth=width]=room.positions[index];

@@ -213,18 +213,19 @@
  left:var(--room-anchor-x);top:var(--room-anchor-y);right:auto;
  width:66px;transform:translate(-50%,-50%)
 }
+#roomView.room-doctor-extended:is(.room-shared,.room-studio,.room-apartment) .room-hotspot::after,
 #roomView.room-restaurant-chef :is(.room-menu,.room-hotspot):not(.room-leave)::after{
  content:"";position:absolute;left:50%;top:50%;width:clamp(60px,17cqw,80px);
  aspect-ratio:200/128;transform:translate(-50%,-50%);pointer-events:none;
  background:url("assets/career/restaurant/chef-room-labels.webp") center var(--room-label-offset)/100% 800% no-repeat
 }
-#roomView.room-restaurant-chef .room-work{--room-label-offset:0%}
-#roomView.room-restaurant-chef .room-study{--room-label-offset:14.285714%}
-#roomView.room-restaurant-chef .room-rest{--room-label-offset:28.571429%}
-#roomView.room-restaurant-chef .room-life{--room-label-offset:42.857143%}
-#roomView.room-restaurant-chef .room-relations{--room-label-offset:57.142857%}
-#roomView.room-restaurant-chef .room-finance{--room-label-offset:71.428571%}
-#roomView.room-restaurant-chef .room-pets{--room-label-offset:85.714286%}
+#roomView:is(.room-restaurant-chef,.room-doctor-extended:is(.room-shared,.room-studio,.room-apartment)) .room-work{--room-label-offset:0%}
+#roomView:is(.room-restaurant-chef,.room-doctor-extended:is(.room-shared,.room-studio,.room-apartment)) .room-study{--room-label-offset:14.285714%}
+#roomView:is(.room-restaurant-chef,.room-doctor-extended:is(.room-shared,.room-studio,.room-apartment)) .room-rest{--room-label-offset:28.571429%}
+#roomView:is(.room-restaurant-chef,.room-doctor-extended:is(.room-shared,.room-studio,.room-apartment)) .room-life{--room-label-offset:42.857143%}
+#roomView:is(.room-restaurant-chef,.room-doctor-extended:is(.room-shared,.room-studio,.room-apartment)) .room-relations{--room-label-offset:57.142857%}
+#roomView:is(.room-restaurant-chef,.room-doctor-extended:is(.room-shared,.room-studio,.room-apartment)) .room-finance{--room-label-offset:71.428571%}
+#roomView:is(.room-restaurant-chef,.room-doctor-extended:is(.room-shared,.room-studio,.room-apartment)) .room-pets{--room-label-offset:85.714286%}
 #roomView.room-restaurant-chef .room-canvas .room-leave{
  top:auto;bottom:4.5%;left:17%;right:17%;
  background:url("assets/career/restaurant/chef-room-exit.webp") center/contain no-repeat
@@ -451,6 +452,104 @@
 #game > .event:has(.month-leave-approved) #actions > button:focus-visible {
  outline:3px solid #36562f;
  outline-offset:2px;
+}
+
+/* Keep the extended doctor scenes and its hit targets in the same grid row.
+   The calendar and status strip stay at the top as the room moves down. */
+.room-screen #roomView.room-doctor-extended:not([hidden]){
+ mask-image:none;
+ padding-bottom:env(safe-area-inset-bottom,0px);
+ background:#fff0cc url("assets/finance/paper.webp") center;
+}
+#roomView.room-doctor-extended .room-canvas{
+ display:grid;
+ grid-template: 1fr auto auto / 100%;
+ min-height:100%;
+ aspect-ratio:auto;
+}
+#roomView.room-doctor-extended .room-canvas > :is(img,.room-hotspot){
+ grid-area:2/1/3/2;
+}
+#roomView.room-doctor-extended .room-canvas > img{
+ mask-image:linear-gradient(transparent 18.6cqw,black 23cqw);
+}
+#roomView.room-doctor-extended .room-canvas::before{
+ content:"";
+ grid-area:1/1/2/2;
+ margin-bottom:-24cqw;
+ background:url("assets/career/hospital/doctor/family-upper.webp") center top/100% 100% no-repeat;
+}
+#roomView.room-doctor-extended .room-date{
+ top:2.65cqw;left:22.29%;width:55.42%;height:15.34cqw;
+}
+#roomView.room-doctor-extended .room-canvas .room-menu{
+ top:4.4cqw;right:3%;width:13cqw;height:11cqw;
+ background:#fff0d5;color:#254b35;font:700 3.7cqw system-ui,sans-serif;
+ border-radius:50%;border:1px solid #ad834a;box-shadow:0 2px 2px #48261255;
+}
+#roomView.room-doctor-extended .room-status{top:19.8cqw}
+#roomView.room-doctor-extended .room-month-actions{
+ position:relative;
+ inset:auto;
+ grid-row:3;
+ /* Cover the painted exit strip, the last 152 pixels of the 978px-wide art. */
+ margin-top:-15.54cqw;
+}
+@media (min-height: 540px){
+ #roomView.room-doctor-extended .room-canvas{max-width:53dvh}
+}
+
+/* Shared and one-bedroom apartments use continuous paintings with live controls. */
+#roomView.room-doctor-extended:is(.room-shared,.room-apartment) .room-canvas{
+ grid-template-rows:0 minmax(0,1fr) auto;
+ height:100%;
+ max-width:51dvh;
+}
+#roomView.room-doctor-extended:is(.room-shared,.room-apartment) .room-canvas::before{content:none}
+#roomView.room-doctor-extended:is(.room-shared,.room-apartment) .room-canvas > img{
+ height:100%;object-fit:cover;mask-image:none;
+}
+#roomView.room-doctor-extended:is(.room-shared,.room-apartment) .room-month-actions{margin-top:0}
+#roomView.room-doctor-extended:is(.room-shared,.room-studio,.room-apartment) .room-hotspot::after{width:21cqw}
+#roomView.room-doctor-extended:is(.room-shared,.room-studio,.room-apartment) .room-hotspot{
+ transform:translate(-50%,-50%);
+}
+
+/* Draw equal panes from the sill up. Only the rain layer follows the viewport height. */
+#roomView.room-doctor-extended.room-family .room-canvas::after{
+ content:"";
+ position:absolute;
+ grid-area:1/1/2/2;
+ inset:20cqw 0 -55.73cqw 46.83%;
+ pointer-events:none;
+ --pane:13.8cqw;
+ background:
+  linear-gradient(to right,#7b3919,#b86a32 .18cqw,#91481f .79cqw,#703715 1.05cqw,transparent 1.06cqw) right -.53cqw bottom/var(--pane) 100% repeat-x,
+  linear-gradient(to top,#753713,#9c5225 .25cqw,#a95b27 .84cqw,#c28450 1.02cqw,transparent 1.07cqw) left bottom -.53cqw/100% var(--pane) repeat-y,
+  url("assets/career/hospital/doctor/family-rain.webp") center bottom/100% 100% no-repeat;
+ mask:url("assets/career/hospital/doctor/family-window.svg") center bottom/100% auto no-repeat;
+}
+#roomView.room-doctor-extended :is(.room-date,.room-status,.room-menu){z-index:1}
+
+/* Zoom the painting around the rug, leaving the controls inside the viewport. */
+#roomView.room-doctor-extended.room-studio .room-canvas{
+ overflow:clip;
+}
+#roomView.room-doctor-extended.room-studio .room-canvas::before{
+ margin-bottom:-37cqw;
+ background-size:100% 100%;
+ background-image:url("assets/career/hospital/doctor/studio-upper.webp");
+}
+#roomView.room-doctor-extended.room-studio .room-canvas > img{
+ width:115%;
+ max-width:none;
+ justify-self:center;
+ mask:linear-gradient(transparent 31cqw,black 37cqw),
+  radial-gradient(ellipse 49cqw 33cqw at 0 38cqw,black 72%,transparent 100%),
+  radial-gradient(ellipse 49cqw 33cqw at 100% 38cqw,black 72%,transparent 100%);
+}
+#roomView.room-doctor-extended.room-studio .room-month-actions{
+ margin-top:-14cqw;
 }
 
 /* Nurse, family home only. Keep the illustrated hotspots relative to the original canvas. */
