@@ -37,7 +37,7 @@ const REVIEWED_OPPORTUNITIES={
  craft:{stages:'main success failure',action:'购机并试机',resultButton:[27,86.3,46,10],mainArt:'craft-paired.webp',chanceCell:[57.3,70.5,36,5.3],pair:[[7.1,88.8,42.2,7.7],[50.7,88.8,41.8,7.7]]},
  resale:{stages:'main success',action:'确认出资',resultButton:[25.5,86.1,49,9.7],mainArt:'resale-paired.webp',pair:[[9.4,87.7,40,8.5],[50.8,87.7,39.5,8.5]]},
  'bakery-bulk':{stages:'main success pause closed',action:'接下这条配送线',pair:[[5,91,52,7],[59,91,36,7]]},
- 'swap-market':{floating:true,stages:'main success settlement pause closed',action:'开办集市',pair:[[8,88,44,10],[54,88,38,10]]},
+ 'swap-market':{floating:true,stages:'main success settlement pause closed',action:'开办集市',inlineOffer:true,resultArt:'swap-market-receipt.webp',pair:[[8,88,44,10],[54,88,38,10]]},
  photo:{stages:'main success failure pause closed',action:'确认参与',resultButton:[25,86,50,10.5],mainArt:'photo-paired.webp',chanceCell:[54.2,61.4,38,5],pair:[[9.5,89.8,40.1,7.2],[51.3,89.8,39.4,7.2]]},
  editing:{stages:'main success failure pause closed',action:'买软件并试剪',mainArt:'editing-paired.webp',chanceCell:[55.7,58.4,39,5.2],pair:[[9.4,88.4,40.5,8.4],[51.7,88.4,39,8.4]]},
  'pet-photos':{stages:'main success',action:'去帮忙布置',mainArt:'pet-photos-paired.webp',pair:[[4.4,88.6,45.3,9.2],[50.7,88.6,44.8,9.2]]},
@@ -56,7 +56,10 @@ Object.assign(SMALL_OPPORTUNITY_CARDS,{
   main:{title:'社区快递代收点',body:'便利店想开个快递代收点。你出资添置货架和取件设备，花两小时帮忙安装。店员负责日常收件、上架和核对取件码，便利店按月付你设备租金。',rows:[['设备投入','$360'],['本次自由时间','2 小时'],['次月起每月租金','+$25']]},
   success:{title:'代收点已开办',body:'货架和取件设备已交接，店员可以开始代收包裹。下月起按月收租。',rows:[['已付设备费','$360'],['本次扣除自由时间','2 小时'],['次月起每月租金','+$25']]}
  },
- 'swap-market':{main:{title:'社区闲置交换集市'},success:{title:'集市筹办完成'}}
+ 'swap-market':{
+  main:{title:'社区闲置交换集市',body:'从下个月起，你每月办一场闲置集市。居民可免费交换物品，卖出的物品按成交额收取服务费。',rows:[['一次性开办费','$120'],['每场筹办与收场','3 小时'],['每场场租','$100'],['成交服务费','5%'],['每场保本成交额','$2,000']],operatingNote:'月底结算。自由时间不足 3 小时，当月停办，无收入也不收场租。连续停办 3 个月，集市关闭。'},
+  success:{title:'集市筹办完成',body:'场地已订好。次月起每月办一场，居民可以免费交换物品。',rows:[['已付开办费','$120'],['每场筹办与收场','3 小时'],['每场场租','$100'],['成交服务费','5%']]}
+ }
 });
 Object.assign(SMALL_OPPORTUNITY_CARDS.repair,{
  main:{title:'二手健身器材转卖'},

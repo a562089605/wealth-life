@@ -1103,3 +1103,56 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  font-size:3.85cqw;
  font-weight:650;
 }
+
+.swap-opportunity-offer.apartment-coffee-offer::before {
+ inset:46.8% 1.65% 1.6%;
+ border-radius:0 0 2.8cqw 2.8cqw;
+}
+.swap-opportunity-offer.apartment-coffee-offer .dryer-offer-copy {
+ inset:47% 3.6% auto;
+ height:8.8%;
+ padding-top:1.6cqw;
+ font-size:3.5cqw;
+}
+.swap-opportunity-offer.apartment-coffee-offer .dryer-offer-table {
+ top:56.5%;
+ height:20%;
+ font-size:3.8cqw;
+}
+.swap-opportunity-offer .apartment-coffee-note {
+ inset:77.4% 5.8% auto;
+ font-size:3.4cqw;
+ line-height:1.36;
+}
+#game #eventData .swap-opportunity-offer .dryer-funding-gap {
+ top:86%;
+ height:3.3%;
+ font-size:3.4cqw;
+}
+#game #eventData .swap-opportunity-offer .dryer-option-row {
+ top:89.8%;
+ height:8%;
+}
+.swap-opportunity-offer.dog-walk-receipt::before {inset-block-start:57.7%}
+.swap-opportunity-offer.dog-walk-receipt .dryer-offer-copy {
+ inset:58.5% 3.6% auto;
+ height:9.5%;
+ padding:0 2.7cqw;
+ font-size:3.7cqw;
+}
+.swap-opportunity-offer.dog-walk-receipt .dryer-offer-table {
+ top:69%;
+ height:16.8%;
+ font-size:4.05cqw;
+}
+#game #eventData .swap-opportunity-offer.dog-walk-receipt .dryer-option-row {
+ top:88.5%;
+ height:8.8%;
+}
+.swap-opportunity-offer .dog-walk-receipt-badge {
+ inset:2.4% 35% auto;
+ height:4.7%;
+ background:none;
+ border:0;
+ font-size:4cqw;
+}

@@ -429,7 +429,8 @@ function reviewedOpportunityCard(id,stage,card){
  const layout=REVIEWED_OPPORTUNITIES[id];
  if(!layout?.stages.split(' ').includes(stage))return card;
  const parcelOffer=id==='parcel-pickup'&&(stage==='main'||stage==='success');
- const inlineReceipt=stage==='success'&&(id==='dog-walk'||parcelOffer);
+ const swapOffer=id==='swap-market'&&(stage==='main'||stage==='success');
+ const inlineReceipt=stage==='success'&&(id==='dog-walk'||parcelOffer||swapOffer);
  const resultButton=stage==='success'||(stage==='failure'&&!layout.resultArt)?layout.resultButton:null;
  return {...card,reviewed:{
   art:'reviewed/'+((stage==='main'?layout.mainArt:stage==='success'?layout.resultArt:null)??id+'-'+stage+'.webp'),
@@ -439,6 +440,7 @@ function reviewedOpportunityCard(id,stage,card){
   breakfastOffer:stage==='main'&&layout.breakfastOffer,
   dogWalkOffer:id==='dog-walk'&&(inlineReceipt||(stage==='main'&&layout.dogWalkOffer)),
   parcelOffer,
+  swapOffer,
   inlineReceipt,
   floating:inlineReceipt||id==='weekend-coffee'||(stage==='main'&&(!!layout.mainArt||!!layout.floating))||!!resultButton,
   chanceCell:stage==='main'?(id==='weekend-coffee'?[58.7,63.05,34.1,3.9]:layout.chanceCell):null,
@@ -485,9 +487,10 @@ function showReviewedOpportunity(card,message){
   frame.classList.add('town-market-floating','dryer-reviewed-card');
   if(card.reviewed.dogWalkOffer)frame.classList.add('dog-walk-opportunity-offer');
   if(card.reviewed.breakfastOffer)frame.classList.add('breakfast-opportunity-offer');
+  if(card.reviewed.swapOffer)frame.classList.add('swap-opportunity-offer');
   if(card.reviewed.parcelOffer)frame.classList.add('parcel-opportunity-offer');
   if(card.reviewed.freezerOffer)frame.classList.add('freezer-opportunity-offer');
-  if(card.reviewed.inlineOffer&&(card.operatingNote||card.reviewed.dogWalkOffer||card.reviewed.parcelOffer))frame.classList.add('apartment-coffee-offer');
+  if(card.reviewed.inlineOffer&&(card.operatingNote||card.reviewed.inlineReceipt||card.reviewed.dogWalkOffer||card.reviewed.parcelOffer))frame.classList.add('apartment-coffee-offer');
   const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
   close.onclick=()=>$('eventClose').click();
   if(card.reviewed.receiptClose){
