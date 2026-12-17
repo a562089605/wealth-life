@@ -212,14 +212,16 @@ function openTownProjectOffer(move,id){
   const text=id==='auction'?(note==='未中标'?'没有扣款。':'转卖净赚 '+priceText(p.payout-cost)+'。'):
    project?.status==='waiting'?'可在小镇「地图资产」查看进度。':'月末结算，可在小镇「地图资产」查看。';
   showEvent('大机会',note,text,[],[['继续',finish,true]]);
-  if(id==='orchard'){
+  const advertising=id==='advertising'&&project&&cost===3600&&project.due-project.started===12&&project.monthly===330;
+  if(id==='orchard'||advertising){
    const data=$('eventData');
    const button=$('actions').querySelector('button');
-   const frame=reviewedFrame('reviewed/orchard-invested.webp',note+'。'+p.name+'。'+text);
+   const frame=reviewedFrame('reviewed/'+id+'-invested.webp',note+'。'+p.name+'。'+
+    (advertising?'本次投入 '+priceText(cost)+'，合同期限 12个月，每月净收入 '+priceText(project.monthly)+'。':'')+text);
    frame.classList.add('reviewed-floating-card','town-market-floating','school-flat-quote');
    const date=$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · ');
-   reviewedValue(frame,date,[32,16.4,36,3.55]).classList.add('school-flat-quote-date');
-   const receiptRows=[
+   reviewedValue(frame,date,advertising?[31.5,16.2,37,4.1]:[32,16.4,36,3.55]).classList.add('school-flat-quote-date');
+   const receiptRows=advertising?[]:[
     ['本次投入',priceText(cost)],
     ['自由时间','−'+p.hours+' 小时'],
     ['结算时间',(project.due-project.started)+' 个月后']
@@ -230,10 +232,10 @@ function openTownProjectOffer(move,id){
    }
    const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
    close.onclick=()=>$('eventClose').click();
-   placeReviewedAction(frame,close,[87.8,4,5.2,4.5]);
+   placeReviewedAction(frame,close,advertising?[87,3.7,7,5]:[87.8,4,5.2,4.5]);
    frame.querySelector('img').addEventListener('load',()=>{
     if(!$('actions').contains(button))return;
-    placeReviewedAction(frame,button,[24,86,52,9.7]);
+    placeReviewedAction(frame,button,advertising?[24,86,52,10]:[24,86,52,9.7]);
     $('eventDesc').textContent='';
     data.replaceChildren(frame);
     data.style.display='block';
