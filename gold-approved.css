@@ -177,3 +177,13 @@ body:has(#game > .event.event-active .gold-approved) > .room-subpage-settle {
 }
 .gold-settings-entry::-webkit-inner-spin-button,
 .gold-settings-entry::-webkit-outer-spin-button {appearance:none;margin:0}
+
+.gold-receipt-live-quantity {
+ display:grid;
+ place-items:center;
+ text-align:center;
+ color:#293d1d;
+ font:700 5cqw/1.15 WealthHand,KaiTi,serif;
+ background:transparent;
+ overflow-wrap:anywhere;
+}

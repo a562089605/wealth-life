@@ -23,7 +23,7 @@
   data.append(marker);
   const image=new Image();
   image.alt='';
-  image.src=imageRoot+kind+'.webp'+(kind==='buy-receipt'?'?v=20261217-painted-title':'');
+  image.src=imageRoot+(kind==='buy-receipt'?'buy-receipt-live-quantity':kind)+'.webp';
   image.decode().then(()=>{
    if(!marker.isConnected||!data.closest('.event-active'))return;
    const frame=document.createElement('section');
@@ -82,7 +82,8 @@
   mount(kind,frame=>{
    const position=kind==='position';
    text(frame,(position?'黄金 · 当前持有 ':'本次买入 ')+value,
-    [17,45,66,7],'gold-approved-badge');
+    position?[17,45,66,7]:[24,45.6,52,6.7],
+    position?'gold-approved-badge':'gold-receipt-live-quantity');
    rows.forEach(([,value],index)=>text(frame,value,[54,55.3+index*8,41,6.4]));
    hit(frame,buttons[0],[4,83.3,48,10]);
    hit(frame,buttons[1],[53,83.3,43,10]);
