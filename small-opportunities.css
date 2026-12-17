@@ -1156,3 +1156,18 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  border:0;
  font-size:4cqw;
 }
+
+#game #eventData .fast-clinic-quote [role="status"] {
+ inset:83.7% 12% auto;
+ height:4.7%;
+ display:grid;
+ place-items:center;
+ background:#fff4d6 url("assets/finance/paper.webp") center/cover;
+}
+.fast-clinic-quote .fast-parking-actions {inset:85.5% 5% 5.5%; gap:1.4%}
+.fast-clinic-quote:has([role="status"]) .fast-parking-actions {inset:89.2% 4.4% 3.3%; gap:.8%}
+#game #eventData .fast-clinic-quote .fast-parking-actions button {opacity:0}
+#game #eventData .fast-clinic-quote .fast-parking-actions button:focus-visible {
+ opacity:1;
+ outline:2px solid #30431a;
+}
