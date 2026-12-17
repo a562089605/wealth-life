@@ -998,3 +998,10 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  padding:0 1.3cqw;
  background:none;
 }
+
+#game #eventData .fast-double-shops-quote [role="status"] {
+ top:85.2%;
+ color:#732f16;
+}
+.fast-double-shops-quote .fast-parking-actions {inset:87.7% 5% 4%}
+.fast-double-shops-quote:has([role="status"]) .fast-parking-actions {inset:90.3% 5% 4%}
