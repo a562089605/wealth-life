@@ -602,3 +602,11 @@ body.town-map #game:has(> .event-active .reviewed-floating-card:not(.reviewed-im
  justify-content: center;
  font-size: 3.9cqw;
 }
+
+#game #eventData .postoffice-offer button.reviewed-opportunity-action:disabled {
+ background: transparent;
+}
+#game #eventData .postoffice-funded button.reviewed-opportunity-action.primary {
+ color: #34411c;
+ font: 700 5.2cqw/1 "Finance Ink", serif;
+}
