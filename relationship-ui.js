@@ -322,6 +322,14 @@
   }
   pane.paper.append(pane.button('返回关系网',contacts,'relationship-secondary'));
  }
+ const directorActivityScenes=new Map([
+  ['聊聊近况','catch-up'],
+  ['共同爱好','shared-interests'],
+  ['意见分歧','disagreement'],
+  ['互相鼓励','encouragement'],
+  ['一起筹划周末','weekend'],
+  ['老照片与回忆','photos']
+ ]);
  function receiptView(r){
   const pane=panel(r.outcomes.length===1?r.outcomes[0].scene:'做客记录',contacts);
   const {sheets,endLabel}=nurseReceipts[r.kind]||{};
@@ -338,16 +346,22 @@
   const singleSchoolResult=schoolResult&&r.outcomes.length===1;
   if(everyday){
    pane.paper.classList.add('relationship-everyday-confirm');
-   if(r.kind==='visit'&&r.outcomes.length>1)pane.paper.classList.add('relationship-group-receipt');
-   const art=everydayArt(r.kind,r.outcomes.map(o=>person(o.person)),true);
+   const groupVisit=r.kind==='visit'&&r.outcomes.length>1;
+   if(groupVisit)pane.paper.classList.add('relationship-group-receipt');
+   const people=r.outcomes.map(o=>person(o.person));
+   const first=r.outcomes[0];
+   const directorResult=singleSchoolResult&&people[0]&&R.isSchoolDirector(people[0]);
+   const scene=directorResult&&(first.success?directorActivityScenes.get(first.scene):'awkward');
+   const dogPhoto=r.kind==='visit'&&scene==='photos'&&state.pets?.some(p=>petCareSpecies(p)==='dog');
+   const file=schoolResult&&groupVisit?'visit-group-result':dogPhoto?'visit-dog-result':
+    scene?r.kind+'-'+scene+'-result':null;
+   const art=file?illustration('/assets/relationships/school-director/'+file+'.webp'):everydayArt(r.kind,people,true);
    if(schoolLayout()){
-    if(singleSchoolResult){
-     pane.paper.classList.add('school-relationship-c','school-activity-notebook','school-single-result');
+    if(schoolResult){
+     pane.paper.classList.add('school-relationship-c','school-activity-board');
+     if(singleSchoolResult)pane.paper.classList.add('school-single-result');
      pane.paper.querySelector('header').remove();
-    }else{
-     schoolPaper(pane,contacts,'返回关系网');
-     if(schoolResult)pane.paper.classList.add('school-activity-notebook');
-    }
+    }else schoolPaper(pane,contacts,'返回关系网');
     if(singleSchoolResult){
      const o=r.outcomes[0],p=person(o.person);
      pane.paper.append(node('p',o.name+(p?' · '+R.contactTitle(p):''),'relationship-subtitle'));
@@ -379,7 +393,7 @@
   if(!forest)pane.paper.append(resources(r,true));
   const done=pane.button('返回关系网',contacts,'relationship-secondary');
   pane.paper.append(done);
-  if(singleSchoolResult)done.focus({preventScroll:true});
+  if(schoolResult)done.focus({preventScroll:true});
  }
  function execute(ctx,kind,ids,token){if(!ctx.valid())return;const result=R.confirm(state,kind,ids,token,{free:freeFor(kind),recovery:recovery(),outcome,save});if(!result.ok){let message=ctx.paper.querySelector('[role=status]');if(!message){message=node('p',null,'relationship-message');message.setAttribute('role','status');ctx.paper.append(message)}message.textContent=result.reason;return;}
   receiptView(result.receipt);
