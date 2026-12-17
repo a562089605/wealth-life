@@ -497,21 +497,26 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
     ...(receipt.periods?[['剩余期数',receipt.periods+' 期'],['到期月份',fastProjectMonthLabel(receipt.ends-1)]]:[])
   ];
   const parking=project.id==='fast-parking', doubleShops=project.id==='fast-double-shops';
+  const charging=project.id==='fast-charging';
   const title=project.returnsPrincipal?'认购回执':parking?FAST_PARKING_CARD_TITLE:project.name;
-  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking||doubleShops?'继续':'继续走格',back,true]]);
+  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking||doubleShops||charging?'继续':'继续走格',back,true]]);
   if(parking&&receipt?.success===true&&receipt.price===120000&&receipt.income===850&&receipt.starts===state.month){
     showApprovedPropertyReceipt(title,'parking-receipt-approved.webp?v=20261217-parking-matched-receipt1',receipt,[88.5,2.2,8.5,5.4],[27,84,46,10]);
   }else if(doubleShops&&receipt?.success===true&&receipt.price===180000&&receipt.income===1250&&receipt.starts===state.month){
     showApprovedPropertyReceipt(title,'double-shops-receipt-approved.webp',receipt,[87,2.7,10,6],[26.5,87.3,47,9.3]);
+  }else if(charging&&receipt?.success===true&&receipt.price===180000&&receipt.income===0&&receipt.starts===state.month+1&&project.cf===1800){
+    const summary='出资回执。已支付 $180,000，本月分账 $0，下月启用并在下月底首次分账，每月 $1,800。';
+    showApprovedPropertyReceipt(title,'charging-receipt-approved.webp',receipt,[87.5,2.8,9.5,6],[20,86,60,10],summary);
   }else{
     showFastProjectArt(project,'receipt',Object.fromEntries(details));
   }
 }
-function showApprovedPropertyReceipt(title,art,receipt,closePosition,nextPosition){
+function showApprovedPropertyReceipt(title,art,receipt,closePosition,nextPosition,summary){
+
   if($('eventTitle').textContent!==title)return;
   const data=$('eventData'),actions=$('actions'),next=actions.querySelector('button');
   const frame=reviewedFrame('../fast-track/'+art,
-    title+'。买入回执。已支付 '+money(receipt.price)+'，每月净收入 '+money(receipt.income)+'，首笔净租金本月底结算。');
+    title+'。'+(summary||('买入回执。已支付 '+money(receipt.price)+'，每月净收入 '+money(receipt.income)+'，首笔净租金本月底结算。')));
   frame.classList.add('reviewed-floating-card','fast-parking-receipt');
   const picture=frame.querySelector('img');
   const display=()=>{
