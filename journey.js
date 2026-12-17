@@ -572,7 +572,8 @@ function openFastBoardProjects(notice=''){
   const action=p.returnsPrincipal?'认购':p.id==='fast-cold-chain'?'订车':['fast-kitchen','fast-charging','fast-cooling','fast-rehab'].includes(p.id)?'出资':'买入';
   const shortfall=roundCash(p.cost-state.cash);
   const actions=[['确认'+action,()=>{if(valid())buyFastProject(p.id,finish,offers)},true,shortfall>0]];
-  if((p.id==='fast-parking'||p.id==='fast-double-shops')&&shortfall>0){
+  const approvedArt={'fast-parking':'parking','fast-double-shops':'double-shops','fast-charging':'charging'}[p.id];
+  if(approvedArt&&shortfall>0){
     actions.push(['申请贷款',()=>{
       if(!valid())return;
       const amount=roundCash(p.cost-state.cash);
@@ -584,11 +585,11 @@ function openFastBoardProjects(notice=''){
   actions.push(['暂不'+action,finish,false]);
   const parking=p.id==='fast-parking', doubleShops=p.id==='fast-double-shops';
   const title=parking?FAST_PARKING_CARD_TITLE:p.name;
-  const description=parking?'附近住户长期按月租用固定车位。原经营者准备退休，想把停车场的经营权连同现有租约一起转让。接手后，住户照常租用车位，物业继续代收租金、巡查和维护。首笔净租金在买入当月底结算。':doubleShops?'房东准备搬去外地，打算把两间沿街铺面一起出售。一间租给早餐店，另一间租给洗衣店。买下后，两家店按原租约继续营业，物业代收租金、安排维护。首笔净租金在买入当月底结算。':p.desc;
+  const description=p.id==='fast-charging'?'园区想增设充电站，物业提供12个车位，邀请你出资购买并安装充电桩。本月安装，下月启用。运营商负责收费和维护，你分取60%的可分配利润。':parking?'附近住户长期按月租用固定车位。原经营者准备退休，想把停车场的经营权连同现有租约一起转让。接手后，住户照常租用车位，物业继续代收租金、巡查和维护。首笔净租金在买入当月底结算。':doubleShops?'房东准备搬去外地，打算把两间沿街铺面一起出售。一间租给早餐店，另一间租给洗衣店。买下后，两家店按原租约继续营业，物业代收租金、安排维护。首笔净租金在买入当月底结算。':p.desc;
   showEvent('项目交易所',title,notice||description,rows,actions);
   if($('eventTitle').textContent!==title)return;
   const data=$('eventData');
-  if(!parking&&!doubleShops)showFastProjectArt(p,'quote');
+  if(!approvedArt)showFastProjectArt(p,'quote');
   const gap=document.createElement('p');
   gap.className='fast-project-details wl-panel';
   gap.setAttribute('role','status');
@@ -596,19 +597,19 @@ function openFastBoardProjects(notice=''){
     gap.textContent='现金不足，还差 '+money(shortfall);
     data.append(gap);
   }
-  if(parking||doubleShops)showApprovedPropertyQuote(title,description,notice,gap,doubleShops);
+  if(approvedArt)showApprovedPropertyQuote(title,description,notice,gap,approvedArt);
 }
-function showApprovedPropertyQuote(title,description,notice,gap,doubleShops){
+function showApprovedPropertyQuote(title,description,notice,gap,art){
   const data=$('eventData'),actions=$('actions'),buttons=[...actions.querySelectorAll('button')];
-  const frame=reviewedFrame('../fast-track/'+(doubleShops?'double-shops':'parking')+'-quote-approved.webp',title+'。'+description);
+  const frame=reviewedFrame('../fast-track/'+art+'-quote-approved.webp',title+'。'+description);
   frame.classList.add('reviewed-floating-card','fast-parking-quote');
-  if(doubleShops)frame.classList.add('fast-double-shops-quote');
+  if(art!=='parking')frame.classList.add('fast-'+art+'-quote');
   const picture=frame.querySelector('img');
   const display=()=>{
     if(!actions.contains(buttons[0])||$('eventTitle').textContent!==title)return;
     const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
     close.onclick=()=>$('eventClose').click();
-    placeReviewedAction(frame,close,doubleShops?[87,2.7,10,6]:[89,2.3,8,5.2]);
+    placeReviewedAction(frame,close,art==='double-shops'?[87,2.7,10,6]:art==='charging'?[88,2.9,8,5.4]:[89,2.3,8,5.2]);
     const controls=document.createElement('div');
     controls.className='fast-parking-actions';
     controls.append(...buttons);
