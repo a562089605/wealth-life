@@ -28,7 +28,7 @@ const SMALL_OPPORTUNITY_CARDS={
 // Complete approved card faces. Stages without a reviewed face use the existing renderer.
 const REVIEWED_OPPORTUNITIES={
  'breakfast-pickup':{stages:'main success pause closed',action:'开办自提点',mainArt:'breakfast-pickup-paired.webp',inlineOffer:true,breakfastOffer:true,resultArt:'breakfast-pickup-receipt.webp',resultButton:[18,85,63,11.8],receiptClose:[85.5,2.1,12,8],pair:[[3.7,84.7,45.7,10.7],[51,84.7,45.5,10.7]]},
- 'dog-walk':{stages:'main success pause closed',action:'开办服务',mainArt:'dog-walk-paired.webp',pair:[[3.7,84.7,45.7,10.7],[51,84.7,45.5,10.7]]},
+ 'dog-walk':{stages:'main success pause closed',action:'开办服务',mainArt:'dog-walk-delegated-cash.webp',resultArt:'dog-walk-delegated-cash.webp',inlineOffer:true,dogWalkOffer:true,pair:[[3.7,84.7,45.7,10.7],[51,84.7,45.5,10.7]]},
  'apartment-coffee':{stages:'main success pause closed',action:'开设咖啡点',mainArt:'apartment-coffee-paired.webp',inlineOffer:true,resultArt:'apartment-coffee-receipt.webp',resultButton:[19,86,61,11],receiptClose:[85.5,2.1,12,8],pair:[[3.7,85,45.7,10.4],[51,85,45.5,10.4]]},
  'parcel-pickup':{stages:'main success',action:'购置设备',mainArt:'parcel-pickup-paired.webp',pair:[[3.7,84.7,45.7,10.7],[51,84.7,45.5,10.7]]},
  'dryer-partnership':{stages:'main success',action:'确认合伙',mainArt:'dryer-partnership-offer.webp',resultArt:'dryer-partnership-receipt.webp',resultButton:[21,85.8,58,10.8],pair:[[3.6,83.5,45.8,11],[51,83.5,45.7,11]]},
@@ -51,7 +51,7 @@ const REVIEWED_OPPORTUNITIES={
  garden:{stages:'main success failure',action:'接下换季工作',mainArt:'garden-paired.webp',chanceCell:[44.7,67.1,47,6],pair:[[7.4,88.8,43.5,7.7],[52.1,88.8,40.6,7.7]]}
 };
 Object.assign(SMALL_OPPORTUNITY_CARDS,{
- 'dog-walk':{main:{title:'社区遛狗服务'},success:{title:'遛狗服务已开办'}},
+ 'dog-walk':{main:{title:'社区遛狗服务',body:'几户邻居想预约工作日遛狗。你请了一位信得过的宠物店店员兼职，由对方负责预约和上门遛狗。扣除兼职报酬后，你从下个月起每月净赚 $40。',rows:[['一次性开办费','$120'],['次月起每月净收入','+$40']]},success:{title:'遛狗服务已开办',body:'开办费已付。下月起，由你聘请的宠物店店员负责预约和上门遛狗。',rows:[['已付开办费','$120'],['次月起每月净收入','+$40']]}},
  'parcel-pickup':{main:{title:'社区快递代收点'},success:{title:'代收点已开办'}},
  'swap-market':{main:{title:'社区闲置交换集市'},success:{title:'集市筹办完成'}}
 });

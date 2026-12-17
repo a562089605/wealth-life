@@ -1027,3 +1027,44 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 #game #eventData .fast-laundry-quote [role="status"] {top:86.4%;color:#732f16}
 .fast-laundry-quote .fast-parking-actions {inset:88.4% 9% 4%}
 .fast-laundry-quote:has([role="status"]) .fast-parking-actions {inset:90.5% 7% 4%}
+
+.dog-walk-opportunity-offer::before {top:53.1%}
+.dog-walk-opportunity-offer.apartment-coffee-offer:has(> img[src$="/dog-walk-delegated-cash.webp"]) .dryer-offer-copy {
+ top:54.1%;
+ height:15%;
+}
+.dog-walk-opportunity-offer.apartment-coffee-offer:has(> img[src$="/dog-walk-delegated-cash.webp"]) .dryer-offer-table {
+ top:69.2%;
+ height:13.85%;
+}
+#game #eventData .dog-walk-opportunity-offer .dryer-option-row {
+ top:87.25%;
+ height:10.1%;
+}
+
+#game #eventData .dog-walk-opportunity-offer .dryer-funding-gap {
+ top:83.15%;
+ height:4.1%;
+}
+
+.dog-walk-receipt-badge {
+ position:absolute;
+ inset:1.6% 35% auto;
+ height:6%;
+ display:grid;
+ place-items:center;
+ border:1.5px solid #ac711e;
+ border-radius:1.6cqw;
+ background:#f9dea0;
+ color:#34421f;
+ font:700 4.2cqw/1 system-ui,sans-serif;
+}
+.dog-walk-receipt .dryer-offer-copy {
+ display:grid;
+ align-content:center;
+ padding-top:0;
+}
+#game #eventData .dog-walk-receipt .dryer-option-row {inset-inline:22%}
+#game #eventData .dog-walk-receipt .dryer-option-row button:last-child {
+ background-image:url("assets/small-opportunities/reviewed/dryer-partnership-button-gold.webp") !important;
+}

@@ -23,7 +23,7 @@ const SMALL_OPPORTUNITY_RULES={
  resale:{cost:600,monthly:40,certain:true,once:true},
  design:{cost:75,hours:3,energy:5,happiness:2,reward:210},
  sound:{cost:300,reward:500,recovery:200,deferred:true},
- 'dog-walk':{cost:120,monthly:40,workHours:2,certain:true,once:true,closeAfterMisses:true},
+ 'dog-walk':{cost:120,monthly:40,certain:true,once:true},
  'parcel-pickup':{cost:360,hours:2,monthly:25,certain:true,once:true},
  'swap-market':{cost:120,workHours:3,certain:true,once:true,closeAfterMisses:true,salesFee:.05,venueRent:100},
 };
@@ -428,14 +428,17 @@ function smallOpportunityForecast(s,{passiveOnly=false}={}){
 function reviewedOpportunityCard(id,stage,card){
  const layout=REVIEWED_OPPORTUNITIES[id];
  if(!layout?.stages.split(' ').includes(stage))return card;
+ const dogWalkReceipt=stage==='success'&&id==='dog-walk';
  const resultButton=stage==='success'||(stage==='failure'&&!layout.resultArt)?layout.resultButton:null;
  return {...card,reviewed:{
   art:'reviewed/'+((stage==='main'?layout.mainArt:stage==='success'?layout.resultArt:null)??id+'-'+stage+'.webp'),
-  receiptClose:stage==='success'&&layout.resultArt?(layout.receiptClose??[86.5,2.6,10,7.4]):null,
-  inlineOffer:stage==='main'&&(id==='dryer-partnership'||layout.inlineOffer),
+  receiptClose:stage==='success'&&layout.resultArt&&!dogWalkReceipt?(layout.receiptClose??[86.5,2.6,10,7.4]):null,
+  inlineOffer:dogWalkReceipt||(stage==='main'&&(id==='dryer-partnership'||layout.inlineOffer)),
   freezerOffer:stage==='main'&&layout.freezerOffer,
   breakfastOffer:stage==='main'&&layout.breakfastOffer,
-  floating:id==='weekend-coffee'||(stage==='main'&&(!!layout.mainArt||!!layout.floating))||!!resultButton,
+  dogWalkOffer:dogWalkReceipt||(stage==='main'&&layout.dogWalkOffer),
+  dogWalkReceipt,
+  floating:dogWalkReceipt||id==='weekend-coffee'||(stage==='main'&&(!!layout.mainArt||!!layout.floating))||!!resultButton,
   chanceCell:stage==='main'?(id==='weekend-coffee'?[58.7,63.05,34.1,3.9]:layout.chanceCell):null,
   coffeeChance:id==='weekend-coffee',
   buttons:stage==='main'?(layout.pair??[layout.single]):[resultButton??[8,87,84,11]]
@@ -478,9 +481,10 @@ function showReviewedOpportunity(card,message){
  const positions=card.reviewed.buttons;
  if(card.reviewed.receiptClose||card.reviewed.inlineOffer){
   frame.classList.add('town-market-floating','dryer-reviewed-card');
+  if(card.reviewed.dogWalkOffer)frame.classList.add('dog-walk-opportunity-offer');
   if(card.reviewed.breakfastOffer)frame.classList.add('breakfast-opportunity-offer');
   if(card.reviewed.freezerOffer)frame.classList.add('freezer-opportunity-offer');
-  if(card.reviewed.inlineOffer&&card.operatingNote)frame.classList.add('apartment-coffee-offer');
+  if(card.reviewed.inlineOffer&&(card.operatingNote||card.reviewed.dogWalkOffer))frame.classList.add('apartment-coffee-offer');
   const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
   close.onclick=()=>$('eventClose').click();
   if(card.reviewed.receiptClose){
@@ -520,6 +524,13 @@ function showReviewedOpportunity(card,message){
     notice.setAttribute('role','status');
     notice.textContent=card.entryNotice;
     frame.append(notice);
+   }
+   if(card.reviewed.dogWalkReceipt){
+    frame.classList.add('dog-walk-receipt');
+    const badge=document.createElement('span');
+    badge.className='dog-walk-receipt-badge';
+    badge.textContent='开办回执';
+    frame.append(badge);
    }
    choices.append(...buttons);
    frame.append(choices);
