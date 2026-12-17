@@ -2608,9 +2608,14 @@
 .emergency-live-5 { top:65.6%; left:54%; font-size:3.25cqw; }
 .emergency-housing-note { top:76%; left:4%; justify-content:flex-start; font-size:3.2cqw; font-weight:500; }
 #game > .event.finance-approved-emergency-overview #actions > button:nth-child(2):not(:disabled) {
- background:url("./assets/finance/emergency-withdraw-button-approved.webp") center / 100% 100% no-repeat !important;
+ /* Replace the entire printed button area, including its old outline. */
+ left:49.8046875% !important;
+ top:79.9479167% !important;
+ width:46.58203125% !important;
+ height:9.2447917% !important;
+ background:url("./assets/finance/emergency-withdraw-button-approved.webp?v=outline1") center / 100% 100% no-repeat !important;
  color:transparent;
- border-radius:999px;
+ border-radius:0;
 }
 #game > .event.finance-approved-emergency-overview #actions button:first-child:disabled,
 #game > .event.finance-approved-emergency-deposit #actions button:first-child:disabled {
