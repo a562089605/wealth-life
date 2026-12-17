@@ -498,8 +498,9 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
   ];
   const parking=project.id==='fast-parking', doubleShops=project.id==='fast-double-shops';
   const charging=project.id==='fast-charging', laundry=project.id==='fast-laundry', storage=project.id==='fast-storage';
+  const clinic=project.id==='fast-clinic-rental';
   const title=project.returnsPrincipal?'认购回执':parking?FAST_PARKING_CARD_TITLE:project.name;
-  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking||doubleShops||charging||laundry||storage?'继续':'继续走格',back,true]]);
+  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking||doubleShops||charging||laundry||storage||clinic?'继续':'继续走格',back,true]]);
   if(parking&&receipt?.success===true&&receipt.price===120000&&receipt.income===850&&receipt.starts===state.month){
     showApprovedPropertyReceipt(title,'parking-receipt-approved.webp?v=20261217-parking-matched-receipt1',receipt,[88.5,2.2,8.5,5.4],[27,84,46,10]);
   }else if(doubleShops&&receipt?.success===true&&receipt.price===180000&&receipt.income===1250&&receipt.starts===state.month){
@@ -512,6 +513,8 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
     showApprovedPropertyReceipt(title,'laundry-receipt-approved.webp',receipt,[87,3,9.5,6],[24,86,52,10],summary);
   }else if(storage&&receipt?.success===true&&receipt.price===260000&&receipt.income===1800&&receipt.starts===state.month){
     showApprovedPropertyReceipt(title,'storage-receipt-approved.webp',receipt,[88,3,8.5,6.5],[21.5,87,56.5,9.5]);
+  }else if(clinic&&receipt?.success===true&&receipt.price===340000&&receipt.income===2300&&receipt.starts===state.month){
+    showApprovedPropertyReceipt(title,'clinic-receipt-approved.webp',receipt,[87.7,3,8.5,6.5],[20.6,85.5,58.3,9.7]);
   }else{
     showFastProjectArt(project,'receipt',Object.fromEntries(details));
   }
