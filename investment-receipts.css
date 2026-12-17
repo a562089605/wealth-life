@@ -226,3 +226,97 @@ body #game > .event.event-active:has([data-cd-face]) {
  border:1px solid #9f984f;
  border-radius:11px;
 }
+
+#game > .event.event-active:has(#eventData .cd-approved) {
+ position:fixed !important;
+ inset:50% auto auto 50% !important;
+ transform:translate(-50%,-50%) !important;
+ width:min(calc(100vw - 16px),465px,calc((100dvh - 16px)*.7)) !important;
+ max-height:calc(100dvh - 16px) !important;
+ padding:0 !important;
+ overflow:auto !important;
+ border:0 !important;
+ border-radius:0 !important;
+ background:none !important;
+ box-shadow:none !important;
+}
+#game > .event:has(#eventData .cd-approved)::before,
+#game > .event:has(#eventData .cd-approved)::after,
+#game > .event:has(#eventData .cd-approved) > :not(#eventData) {display:none !important}
+#game > .event:has(#eventData .cd-approved) > #eventData {
+ display:block !important;
+ position:static !important;
+ margin:0 !important;
+ padding:0 !important;
+ background:none !important;
+}
+#game:has(> .event.event-active .cd-approved) > #eventBackdrop.active {
+ background:transparent !important;
+ backdrop-filter:none !important;
+}
+body:has(#game > .event.event-active .cd-approved) > .room-subpage-settle {display:none}
+.cd-approved {position:relative;container-type:inline-size;color:#183c23}
+.cd-approved > img {display:block;width:100%;height:auto;margin:0}
+.cd-approved-slot {position:absolute;box-sizing:border-box}
+.cd-approved-value,.cd-approved-payout,.cd-approved-summary,.cd-approved-date {
+ display:grid;
+ place-items:center;
+ background:#f9e9ca;
+ color:#183c23;
+ text-align:center;
+ white-space:nowrap;
+ font:700 4.55cqw/1 WealthHand,Georgia,serif;
+}
+.cd-approved-date {background:#fcdb86;font-size:4.1cqw}
+.cd-approved-summary,.cd-approved-payout {background:#ebecad}
+.cd-approved-summary {font-size:4.1cqw}
+.cd-approved-printed {opacity:0}
+#game .cd-approved button.cd-approved-hit {
+ position:absolute !important;
+ display:block;
+ margin:0;
+ padding:0;
+ border:0;
+ border-radius:12px;
+ min-height:0 !important;
+ background:transparent !important;
+ box-shadow:none !important;
+ color:transparent !important;
+}
+#game .cd-approved button.cd-approved-hit:disabled {background:#eee5c080 !important}
+#game .cd-approved button:focus-visible,.cd-approved-list:focus-visible {outline:2px solid #43582a;outline-offset:-3px}
+.cd-approved-list {
+ overflow:auto;
+ overscroll-behavior:contain;
+ scrollbar-width:thin;
+ scrollbar-color:#a27432 #f6e4bb;
+ padding:0 2%;
+ background:#faeacc;
+ color:#183c23;
+}
+#game .cd-approved-list .cd-ledger-row {
+ display:grid;
+ gap:.4em;
+ width:100%;
+ min-height:0;
+ margin:0;
+ padding:2cqw .6cqw;
+ border:0;
+ border-radius:0;
+ border-bottom:1px solid #cfa65e;
+ text-align:left;
+ color:inherit;
+ background:none;
+ box-shadow:none;
+ font:600 3.6cqw/1.2 system-ui,sans-serif;
+}
+.cd-approved-list .cd-ledger-row-head,.cd-approved-list .cd-ledger-row-meta {
+ display:flex;
+ justify-content:space-between;
+ gap:.45em;
+ flex-wrap:wrap;
+}
+.cd-approved-list .cd-ledger-row-link {text-align:right}
+.cd-approved-number {font-family:Georgia,serif}
+.cd-approved-maturity .cd-approved-value.cd-approved-number {font-size:6cqw}
+.cd-approved-maturity .cd-approved-payout.cd-approved-number {font-size:7.1cqw}

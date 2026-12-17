@@ -100,6 +100,7 @@ function openCDHoldings(back){
  });
  $('eventData').replaceChildren(ledger);
  $('eventData').style.display='block';
+ InvestmentReceipts.mountCD('holdings',{ledger,holdings,principal});
 }
 function previewCD(months,back){
  const rate=cdRate(months);
@@ -134,6 +135,11 @@ function previewCD(months,back){
  if($('eventTitle').textContent===title){
   $('eventData').lastElementChild?.classList.add('cd-confirm-total');
   window.modalReturn=back;
+  InvestmentReceipts.mountCD('confirm',{months,rows:[
+   ['存入本金',priceText(CD_PRINCIPAL)],['固定年利率',(rate*100).toFixed(2)+'%'],
+   ['到期时间',cdMaturityLabel(maturesAt)],['到期利息',priceText(interest)],
+   ['到期总额',priceText(CD_PRINCIPAL+interest)]
+  ]});
  }
 }
 function cdWithdrawalQuote(asset){
