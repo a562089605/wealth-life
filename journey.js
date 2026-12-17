@@ -578,10 +578,13 @@ function openFastBoardProjects(notice=''){
     },false]);
   }
   actions.push(['暂不'+action,finish,false]);
-  showEvent('项目交易所',p.name,notice||p.desc,rows,actions);
-  if($('eventTitle').textContent!==p.name)return;
+  const parking=p.id==='fast-parking';
+  const title=parking?'接手街区停车场经营权':p.name;
+  const description=parking?'附近住户长期按月租用固定车位。原经营者准备退休，想把停车场的经营权连同现有租约一起转让。接手后，住户照常租用车位，物业继续代收租金、巡查和维护。首笔净租金在买入当月底结算。':p.desc;
+  showEvent('项目交易所',title,notice||description,rows,actions);
+  if($('eventTitle').textContent!==title)return;
   const data=$('eventData');
-  if(p.id!=='fast-parking')showFastProjectArt(p,'quote');
+  if(!parking)showFastProjectArt(p,'quote');
   const gap=document.createElement('p');
   gap.className='fast-project-details wl-panel';
   gap.setAttribute('role','status');
@@ -589,15 +592,15 @@ function openFastBoardProjects(notice=''){
     gap.textContent='现金不足，还差 '+money(shortfall);
     data.append(gap);
   }
-  if(p.id==='fast-parking')showFastParkingQuote(p,notice,gap);
+  if(parking)showFastParkingQuote(title,description,notice,gap);
 }
-function showFastParkingQuote(project,notice,gap){
+function showFastParkingQuote(title,description,notice,gap){
   const data=$('eventData'),actions=$('actions'),buttons=[...actions.querySelectorAll('button')];
-  const frame=reviewedFrame('../fast-track/parking-quote-approved.webp',project.name+'。'+project.desc);
+  const frame=reviewedFrame('../fast-track/parking-quote-approved.webp',title+'。'+description);
   frame.classList.add('reviewed-floating-card','fast-parking-quote');
   const picture=frame.querySelector('img');
   const display=()=>{
-    if(!actions.contains(buttons[0])||$('eventTitle').textContent!==project.name)return;
+    if(!actions.contains(buttons[0])||$('eventTitle').textContent!==title)return;
     const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
     close.onclick=()=>$('eventClose').click();
     placeReviewedAction(frame,close,[89,2.3,8,5.2]);
