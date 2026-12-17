@@ -175,9 +175,6 @@ function openSmallOpportunity(move,offer,project,message=''){
   smallOpportunityDisplay(deckTitle,reviewedOpportunityCard(id,success?'success':'failure',base),[['继续',finish,true]]);
  };
  const actions=[[REVIEWED_OPPORTUNITIES[id]?.action??SMALL_OPPORTUNITY_CARDS[id].main.action??(id==='pet-photos'?'去帮忙布置':id==='bakery-bulk'?'接下这条配送线':id==='resale'?'确认出资':id==='sound'?'确认出资':'确认参与'),settle,true,shortfall>0||unavailable]];
- if(shortfall>0)actions.push(['申请贷款',()=>{
-  if(valid())openBankLoan(shortfall,{returnDirect:true,after:()=>{if(valid())openTownOpportunity();}});
- },false]);
  actions.push([REVIEWED_OPPORTUNITIES[id]?.pair||SMALL_OPPORTUNITY_CARDS[id].main.approved?'放弃机会':'不参与，保留现金',()=>{
   if(!valid())return;
   const result=CareerLearningRules.atomic(state,()=>{offer.resolved='未选择';return {};},save);
@@ -193,6 +190,22 @@ function openSmallOpportunity(move,offer,project,message=''){
  const missing=[time&&'自由时间',energy&&'能量'].filter(Boolean).join('和');
  const notice=missing?missing+'不足，仍可参与。完成后，本月探索结束并进入结算。':'';
  smallOpportunityDisplay(deckTitle,preview,actions,message||(unavailable?'已经持有该项目。':notice));
+ if(shortfall>0&&!unavailable&&$('eventTitle').textContent===preview.title){
+  const funding=document.createElement('section');
+  funding.className='town-purchase-funding';
+  const gap=document.createElement('p');
+  gap.textContent='现金不足，还差 '+priceText(shortfall);
+  const loan=Object.assign(document.createElement('button'),{type:'button',textContent:'申请贷款'});
+  const reopen=()=>{if(valid())openTownOpportunity();};
+  loan.onclick=()=>{
+   if(!valid())return;
+   const amount=roundCash(rules.cost-state.cash);
+   if(amount>0)openBankLoan(amount,{returnDirect:true,after:reopen});
+   else reopen();
+  };
+  funding.append(gap,loan);
+  $('eventData').append(funding);
+ }
 }
 function smallOpportunityCredit(s,settlement,id,amount,{passive=false}={}){
  townProjectCredit(s,id,amount,s.month,SMALL_OPPORTUNITY_CARDS[id].main.title);

@@ -481,7 +481,7 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
  function updateAvailability(){
   acceptButton.disabled=selling?amount()<0&&state.cash< -amount():alreadyOwned||state.cash<amount();
   if(purchaseFunding){
-   const show=quantity===1&&acceptButton.disabled;
+   const show=acceptButton.disabled;
    purchaseFunding.hidden=!show;
    if(show){
     purchaseFunding.firstElementChild.textContent='现金不足，还差 '+priceText(amount()-state.cash);
@@ -513,9 +513,9 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
   button.type='button';
   button.textContent='申请贷款';
   button.onclick=()=>{
-   if(!valid()||quantity!==1)return;
+   if(!valid())return;
    const gap=roundCash(amount()-state.cash);
-   const reopen=()=>{if(valid())openTownMarketTrade(move,dealId,null,1);};
+   const reopen=()=>{if(valid())openTownMarketTrade(move,dealId,null,quantity);};
    if(gap>0)openBankLoan(gap,{returnDirect:true,after:reopen});
    else reopen();
   };
