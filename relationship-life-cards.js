@@ -107,7 +107,8 @@
  }
  function schoolRentRenewal(s,p){
   const lease=s.housingLease;
-  return !!(root.SchoolCareer?.working(s)&&p.id===s.relationshipHome?.landlordId&&
+  const workingDoctor=!s.retired&&!s.unemployedMonths&&root.HospitalCareers?.roleFor(s.job)==='doctor';
+  return !!((root.SchoolCareer?.working(s)||workingDoctor)&&p.id===s.relationshipHome?.landlordId&&
    p.relation>=cards['school-landlord-renewal'].minIntimacy&&!s.pendingHousingMove&&
    ['shared','studio','rent1'].includes(s.housing)&&lease?.key===s.housing&&
    Number.isInteger(lease.startMonth)&&Number.isFinite(lease.monthly)&&
@@ -161,7 +162,10 @@
   return atomic(s,()=>{const r={id:s.month+':'+moveId+':'+kind,version:2,kind,month:s.month,moveId,personId:pid,personName:meeting?'咖啡厅常客':p.name,status:'pending',quotes:copy(c.options),art:c.art,title:c.title,boxes:c.boxes&&copy(c.boxes),role:c.role,studyProjectId:['同学','教师'].includes(c.role)?project(s):null,leaseKey:c.currentLandlord?s.relationshipHome?.leaseKey:null};
    if(c.story)r.story=c.story;
    if(c.schoolSupervisorJob)r.role=root.RelationshipHomeRules.schoolSupervisorTitle(c.schoolSupervisorJob);
-   if(c.schoolRentRenewal)r.leaseStartMonth=s.housingLease.startMonth;
+   if(c.schoolRentRenewal){
+    r.leaseStartMonth=s.housingLease.startMonth;
+    if(root.HospitalCareers?.roleFor(s.job)==='doctor')r.art='assets/career/hospital/doctor/landlord-renewal.png';
+   }
    if(meeting)r.newRegular=regularProfile(s,c.regular);
    if(c.role==='教师'){
     r.role=p.teacherLabel||'老师';
