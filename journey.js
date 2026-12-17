@@ -147,8 +147,36 @@ function enterFastTrack(){
     if(!persistDreamChange(snapshot,()=>openDreamFund(finish,'本次操作未保存，请重试。')))return;
     render();
   }else{save();render();}
-  showEvent('阶段升级','欢迎进入第二阶段','现有现金、资产和负债原值保留。你可以继续工作、生活，并选择更大的投资项目。',[['进入时被动收入',money(j.entryPassive)+'/月'],['进入时必要支出',money(j.entryExpenses)+'/月'],['本次收支','$0.00']],[['进入快车道地图',openFastProjects,true],['继续本月安排',finish,false]]);
+  const title='欢迎进入第二阶段';
+  const description='现有现金、资产和负债原值保留。你可以继续工作、生活，并选择更大的投资项目。';
+  const rows=[['进入时被动收入',money(j.entryPassive)+'/月'],['进入时必要支出',money(j.entryExpenses)+'/月'],['本次收支','$0.00']];
+  showEvent('阶段升级',title,description,rows,[['进入快车道地图',openFastProjects,true],['继续本月安排',finish,false]]);
+  if($('eventTitle').textContent!==title)return;
+  const data=$('eventData'), date=$('eventMonth').textContent.trim();
+  const [enter,stay]=$('actions').querySelectorAll('button');
+  const frame=reviewedFrame('reviewed/fast-track-welcome.webp','阶段升级。'+title+'。'+description);
+  frame.classList.add('fast-track-welcome','reviewed-floating-card');
+  const picture=frame.querySelector('img');
+  const display=()=>{
+    if(!$('actions').contains(enter)||$('eventTitle').textContent!==title)return;
+    const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
+    close.onclick=()=>$('eventClose').click();
+    placeReviewedAction(frame,enter,[6.5,74,87,9.3]);
+    placeReviewedAction(frame,stay,[6.5,84.7,87,9]);
+    placeReviewedAction(frame,close,[83,4.3,9.8,6.5]);
+    reviewedValue(frame,date,[49,3.1,31,5]);
+    rows.forEach(([label,value],index)=>{
+      const field=reviewedValue(frame,value,[41,50.3+index*6.7,50,5]);
+      field.classList.add('fast-track-amount');
+      field.setAttribute('aria-label',label+' '+value);
+    });
+    data.replaceChildren(frame);
+    data.style.display='block';
+  };
+  if(picture.complete&&picture.naturalWidth)display();
+  else picture.addEventListener('load',display,{once:true});
 }
+
 function openJourney(){
   const j=journeyState();
   if(j.win){showVictory();return}

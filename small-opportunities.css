@@ -654,3 +654,19 @@ body.town-map #game:has(> .event-active .reviewed-floating-card:not(.reviewed-im
  padding:8px;
 }
 #game #eventData .reviewed-image-unavailable .craft-funding-actions button {min-height:44px}
+
+.event:has(.fast-track-welcome) #eventMonth,
+.event:has(.fast-track-welcome) #eventClose,
+.event:has(.fast-track-welcome) #eventDesc {
+ display:none;
+}
+#game #eventData .fast-track-welcome .reviewed-opportunity-value {
+ justify-content:flex-end;
+ color:#203812;
+ white-space:nowrap;
+ font-size:3.8cqw;
+}
+#game #eventData .fast-track-welcome .fast-track-amount {
+ font-size:5cqw;
+ font-weight:800;
+}
