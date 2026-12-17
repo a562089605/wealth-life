@@ -549,15 +549,20 @@
   if(details.childElementCount)art.after(details);
   return true;
  }
- function showApprovedBeansFace(box,options){
-  const [monthly,prepaid]=options;
-  if(options.length!==2||monthly.label!=='继续按月采购'||prepaid.label!=='预付半年豆款'||
-   Object.values(monthly.effects).some(Boolean)||prepaid.effects.storeCost!==1200||
-   prepaid.effects.monthlySaving!==300||prepaid.effects.duration!==6)return;
+ function showApprovedPartnerFace(box,cardId,options){
+  if(!['partner-beans','partner-reserve'].includes(cardId)||options.length!==2)return;
+  const [first,second]=options;
+  if(Object.values(first.effects).some(Boolean))return;
+  const beans=cardId==='partner-beans';
+  const matches=beans
+   ? first.label==='继续按月采购'&&second.label==='预付半年豆款'&&
+     second.effects.storeCost===1200&&second.effects.monthlySaving===300&&second.effects.duration===6
+   : first.label==='照常领取'&&second.label==='延后领一部分'&&second.effects.deferDividend===true;
+  if(!matches)return;
   const art=document.createElement('div');
-  art.className='c-artboard partner-beans-face';
-  art.style.setProperty('--c-original-art','url("assets/confirmed-20261128/partner-beans-full.png")');
-  const bounds=[[908,210],[1123,388]];
+  art.className='c-artboard partner-full-face '+cardId+'-face';
+  art.style.setProperty('--c-original-art','url("assets/confirmed-20261128/'+cardId+'-full.png")');
+  const bounds=beans?[[908,210],[1123,388]]:[[960,220],[1188,328]];
   const notes=[];
   box.querySelectorAll(':scope > .career-event-option').forEach((button,index)=>{
    const [top,height]=bounds[index];
@@ -589,7 +594,7 @@
   b.querySelector('.career-event-hero').after(story);
  }else if(r.cardId==='partner-order'){
   b.closest('.event').classList.add('partner-reference-card','order-reference-card');
- }const options=E.eventOptions(state,r);for(let i=0;i<options.length;i++){const o=options[i],miss=E.optionGuard(state,r.cardId,o.effects,CareerEventRuntime.options()),bn=button(b,(options.length>1?String.fromCharCode(65+i)+'  ':'')+o.label,()=>{const out=E.choose(state,r.id,i,CareerEventRuntime.options());if(!out.ok)return message(out.reason);if(out.record.status==='followup')manager();else result(out.record,d);},!!miss);if(r.cardId.startsWith('partner-'))partnerOption(bn,o,i,r.cardId);else if(o.description){const p=document.createElement('p');p.textContent=o.description;bn.append(p);}if(Object.values(o.effects).some(Boolean)&&!r.cardId.startsWith('partner-'))bn.append(effects(o.effects,r.cardId==='manager-departure'&&i===0));if(miss){const n=document.createElement('small');n.textContent=miss;bn.append(n);}}if(!showApprovedManagerFace(b,d,options)&&Object.hasOwn(managerCardArt,r.cardId))styleManagerCard(b,r.cardId);if(r.cardId==='partner-beans')showApprovedBeansFace(b,options);if(!requiresChoice)button(b,'稍后决定',finish);return true;}
+ }const options=E.eventOptions(state,r);for(let i=0;i<options.length;i++){const o=options[i],miss=E.optionGuard(state,r.cardId,o.effects,CareerEventRuntime.options()),bn=button(b,(options.length>1?String.fromCharCode(65+i)+'  ':'')+o.label,()=>{const out=E.choose(state,r.id,i,CareerEventRuntime.options());if(!out.ok)return message(out.reason);if(out.record.status==='followup')manager();else result(out.record,d);},!!miss);if(r.cardId.startsWith('partner-'))partnerOption(bn,o,i,r.cardId);else if(o.description){const p=document.createElement('p');p.textContent=o.description;bn.append(p);}if(Object.values(o.effects).some(Boolean)&&!r.cardId.startsWith('partner-'))bn.append(effects(o.effects,r.cardId==='manager-departure'&&i===0));if(miss){const n=document.createElement('small');n.textContent=miss;bn.append(n);}}if(!showApprovedManagerFace(b,d,options)&&Object.hasOwn(managerCardArt,r.cardId))styleManagerCard(b,r.cardId);showApprovedPartnerFace(b,r.cardId,options);if(!requiresChoice)button(b,'稍后决定',finish);return true;}
  function partnerOption(button,option,index,cardId){
   const letter=document.createElement('span'),copy=document.createElement('span');
   letter.className='partner-option-letter';
