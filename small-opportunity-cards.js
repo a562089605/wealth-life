@@ -30,7 +30,7 @@ const REVIEWED_OPPORTUNITIES={
  'breakfast-pickup':{stages:'main success pause closed',action:'开办自提点',mainArt:'breakfast-pickup-paired.webp',inlineOffer:true,breakfastOffer:true,resultArt:'breakfast-pickup-receipt.webp',resultButton:[18,85,63,11.8],receiptClose:[85.5,2.1,12,8],pair:[[3.7,84.7,45.7,10.7],[51,84.7,45.5,10.7]]},
  'dog-walk':{stages:'main success pause closed',action:'开办服务',mainArt:'dog-walk-delegated-cash.webp',resultArt:'dog-walk-delegated-cash.webp',inlineOffer:true,dogWalkOffer:true,pair:[[3.7,84.7,45.7,10.7],[51,84.7,45.5,10.7]]},
  'apartment-coffee':{stages:'main success pause closed',action:'开设咖啡点',mainArt:'apartment-coffee-paired.webp',inlineOffer:true,resultArt:'apartment-coffee-receipt.webp',resultButton:[19,86,61,11],receiptClose:[85.5,2.1,12,8],pair:[[3.7,85,45.7,10.4],[51,85,45.5,10.4]]},
- 'parcel-pickup':{stages:'main success',action:'购置设备',mainArt:'parcel-pickup-paired.webp',pair:[[3.7,84.7,45.7,10.7],[51,84.7,45.5,10.7]]},
+ 'parcel-pickup':{stages:'main success',action:'购置设备',mainArt:'parcel-pickup-paired.webp',resultArt:'parcel-pickup-receipt.webp',inlineOffer:true,pair:[[3.7,84.7,45.7,10.7],[51,84.7,45.5,10.7]]},
  'dryer-partnership':{stages:'main success',action:'确认合伙',mainArt:'dryer-partnership-offer.webp',resultArt:'dryer-partnership-receipt.webp',resultButton:[21,85.8,58,10.8],pair:[[3.6,83.5,45.8,11],[51,83.5,45.7,11]]},
  'ice-cream-freezer':{stages:'main success',action:'买入并出租',mainArt:'ice-cream-freezer-paired.webp',inlineOffer:true,freezerOffer:true,resultArt:'ice-cream-freezer-receipt.webp',resultButton:[17,85.8,64,11.3],receiptClose:[85.5,2.4,12,8.4],pair:[[3.7,85,45.7,10.4],[51,85,45.5,10.4]]},
  'market-tents':{stages:'main success',action:'订购并出租',single:[5,88,90,10]},
@@ -52,7 +52,10 @@ const REVIEWED_OPPORTUNITIES={
 };
 Object.assign(SMALL_OPPORTUNITY_CARDS,{
  'dog-walk':{main:{title:'社区遛狗服务',body:'几户邻居想预约工作日遛狗。你请了一位信得过的宠物店店员兼职，由对方负责预约和上门遛狗。扣除兼职报酬后，你从下个月起每月净赚 $40。',rows:[['一次性开办费','$120'],['次月起每月净收入','+$40']]},success:{title:'遛狗服务已开办',body:'开办费已付。下月起，由你聘请的宠物店店员负责预约和上门遛狗。',rows:[['已付开办费','$120'],['次月起每月净收入','+$40']]}},
- 'parcel-pickup':{main:{title:'社区快递代收点'},success:{title:'代收点已开办'}},
+ 'parcel-pickup':{
+  main:{title:'社区快递代收点',body:'便利店想开个快递代收点。你出资添置货架和取件设备，花两小时帮忙安装。店员负责日常收件、上架和核对取件码，便利店按月付你设备租金。',rows:[['设备投入','$360'],['本次自由时间','2 小时'],['次月起每月租金','+$25']]},
+  success:{title:'代收点已开办',body:'货架和取件设备已交接，店员可以开始代收包裹。下月起按月收租。',rows:[['已付设备费','$360'],['本次扣除自由时间','2 小时'],['次月起每月租金','+$25']]}
+ },
  'swap-market':{main:{title:'社区闲置交换集市'},success:{title:'集市筹办完成'}}
 });
 Object.assign(SMALL_OPPORTUNITY_CARDS.repair,{

@@ -428,17 +428,19 @@ function smallOpportunityForecast(s,{passiveOnly=false}={}){
 function reviewedOpportunityCard(id,stage,card){
  const layout=REVIEWED_OPPORTUNITIES[id];
  if(!layout?.stages.split(' ').includes(stage))return card;
- const dogWalkReceipt=stage==='success'&&id==='dog-walk';
+ const parcelOffer=id==='parcel-pickup'&&(stage==='main'||stage==='success');
+ const inlineReceipt=stage==='success'&&(id==='dog-walk'||parcelOffer);
  const resultButton=stage==='success'||(stage==='failure'&&!layout.resultArt)?layout.resultButton:null;
  return {...card,reviewed:{
   art:'reviewed/'+((stage==='main'?layout.mainArt:stage==='success'?layout.resultArt:null)??id+'-'+stage+'.webp'),
-  receiptClose:stage==='success'&&layout.resultArt&&!dogWalkReceipt?(layout.receiptClose??[86.5,2.6,10,7.4]):null,
-  inlineOffer:dogWalkReceipt||(stage==='main'&&(id==='dryer-partnership'||layout.inlineOffer)),
+  receiptClose:stage==='success'&&layout.resultArt&&!inlineReceipt?(layout.receiptClose??[86.5,2.6,10,7.4]):null,
+  inlineOffer:inlineReceipt||(stage==='main'&&(id==='dryer-partnership'||layout.inlineOffer)),
   freezerOffer:stage==='main'&&layout.freezerOffer,
   breakfastOffer:stage==='main'&&layout.breakfastOffer,
-  dogWalkOffer:dogWalkReceipt||(stage==='main'&&layout.dogWalkOffer),
-  dogWalkReceipt,
-  floating:dogWalkReceipt||id==='weekend-coffee'||(stage==='main'&&(!!layout.mainArt||!!layout.floating))||!!resultButton,
+  dogWalkOffer:id==='dog-walk'&&(inlineReceipt||(stage==='main'&&layout.dogWalkOffer)),
+  parcelOffer,
+  inlineReceipt,
+  floating:inlineReceipt||id==='weekend-coffee'||(stage==='main'&&(!!layout.mainArt||!!layout.floating))||!!resultButton,
   chanceCell:stage==='main'?(id==='weekend-coffee'?[58.7,63.05,34.1,3.9]:layout.chanceCell):null,
   coffeeChance:id==='weekend-coffee',
   buttons:stage==='main'?(layout.pair??[layout.single]):[resultButton??[8,87,84,11]]
@@ -483,8 +485,9 @@ function showReviewedOpportunity(card,message){
   frame.classList.add('town-market-floating','dryer-reviewed-card');
   if(card.reviewed.dogWalkOffer)frame.classList.add('dog-walk-opportunity-offer');
   if(card.reviewed.breakfastOffer)frame.classList.add('breakfast-opportunity-offer');
+  if(card.reviewed.parcelOffer)frame.classList.add('parcel-opportunity-offer');
   if(card.reviewed.freezerOffer)frame.classList.add('freezer-opportunity-offer');
-  if(card.reviewed.inlineOffer&&(card.operatingNote||card.reviewed.dogWalkOffer))frame.classList.add('apartment-coffee-offer');
+  if(card.reviewed.inlineOffer&&(card.operatingNote||card.reviewed.dogWalkOffer||card.reviewed.parcelOffer))frame.classList.add('apartment-coffee-offer');
   const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
   close.onclick=()=>$('eventClose').click();
   if(card.reviewed.receiptClose){
@@ -525,7 +528,7 @@ function showReviewedOpportunity(card,message){
     notice.textContent=card.entryNotice;
     frame.append(notice);
    }
-   if(card.reviewed.dogWalkReceipt){
+   if(card.reviewed.inlineReceipt){
     frame.classList.add('dog-walk-receipt');
     const badge=document.createElement('span');
     badge.className='dog-walk-receipt-badge';
