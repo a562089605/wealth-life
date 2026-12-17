@@ -499,8 +499,9 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
   const parking=project.id==='fast-parking', doubleShops=project.id==='fast-double-shops';
   const charging=project.id==='fast-charging', laundry=project.id==='fast-laundry', storage=project.id==='fast-storage';
   const clinic=project.id==='fast-clinic-rental', solar=project.id==='fast-solar', kitchen=project.id==='fast-kitchen';
+  const coldChain=project.id==='fast-cold-chain';
   const title=project.returnsPrincipal?'认购回执':parking?FAST_PARKING_CARD_TITLE:project.name;
-  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking||doubleShops||charging||laundry||storage||clinic||solar||kitchen?'继续':'继续走格',back,true]]);
+  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking||doubleShops||charging||laundry||storage||clinic||solar||kitchen||coldChain?'继续':'继续走格',back,true]]);
   if(parking&&receipt?.success===true&&receipt.price===120000&&receipt.income===850&&receipt.starts===state.month){
     showApprovedPropertyReceipt(title,'parking-receipt-approved.webp?v=20261217-parking-matched-receipt1',receipt,[88.5,2.2,8.5,5.4],[27,84,46,10]);
   }else if(doubleShops&&receipt?.success===true&&receipt.price===180000&&receipt.income===1250&&receipt.starts===state.month){
@@ -521,6 +522,9 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
   }else if(kitchen&&receipt?.success===true&&receipt.price===300000&&receipt.income===0&&receipt.starts===state.month+1&&project.cf===3000){
     const summary='出资回执。已支付 $300,000，本月分账 $0，下月开始供餐，下月底首次分账，下月起每月分账 $3,000。';
     showApprovedPropertyReceipt(title,'kitchen-receipt-approved.webp',receipt,[87.7,3,8.5,6.5],[20.4,85.5,59,10],summary);
+  }else if(coldChain&&receipt?.success===true&&receipt.price===280000&&receipt.income===0&&receipt.starts===state.month+1&&receipt.periods===24&&project.cf===3600){
+    const summary='订车回执。已支付 $280,000，本月收入 $0。四辆冷藏车下月交付后开始计租，租期两年，每月净收入 $3,600，首笔净租金在下月底结算。';
+    showApprovedPropertyReceipt(title,'cold-chain-receipt-approved.webp',receipt,[87.7,3,8.5,6.5],[20.4,85.5,59,10],summary);
   }else{
     showFastProjectArt(project,'receipt',Object.fromEntries(details));
   }
