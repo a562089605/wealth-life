@@ -822,9 +822,3 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  background:#f3bf4c;
 }
 #game #eventData .fast-parking-actions button:disabled {opacity:.62}
-.fast-parking-quote + .fast-project-details {
- padding:0 12px;
- border-radius:12px;
- background:#fff3d8;
- color:#344626;
-}

@@ -87,12 +87,17 @@ function showFastProjectArt(project, stage, values={}){
     controls.append(button);
   }
   frame.append(controls);
-  const details=document.createElement('details');
-  details.className='fast-project-details';
-  const summary=document.createElement('summary');
-  summary.textContent='查看交易明细';
-  details.append(summary,...data.children);
-  data.append(frame,details);
+  if(stage==='sale'&&!FAST_SALE_ROWS[id]){
+    data.prepend(frame);
+  }else{
+    data.replaceChildren(frame);
+    if(stage==='sale'&&values['出售后预计收入覆盖']==='低于必要支出'){
+      const warning=document.createElement('p');
+      warning.className='fast-project-details wl-panel';
+      warning.textContent='出售后预计月净收入 '+values['出售后预计月净收入']+'，低于必要支出。';
+      data.append(warning);
+    }
+  }
   data.style.display='block';
 }
 function fastProjectMonthLabel(month){
@@ -558,7 +563,7 @@ function openFastBoardProjects(notice=''){
   gap.setAttribute('role','status');
   if(shortfall>0){
     gap.textContent='现金不足，还差 '+money(shortfall);
-    data.insertBefore(gap,data.querySelector('details.fast-project-details'));
+    data.append(gap);
   }
   if(p.id==='fast-parking')showFastParkingQuote(p,notice,gap);
 }
@@ -577,12 +582,7 @@ function showFastParkingQuote(project,notice,gap){
     controls.append(...buttons);
     if(gap.textContent)frame.append(gap);
     frame.append(controls);
-    const details=document.createElement('details');
-    details.className='fast-project-details';
-    const summary=document.createElement('summary');
-    summary.textContent='查看交易明细';
-    details.append(summary,...data.children);
-    data.replaceChildren(frame,details);
+    data.replaceChildren(frame);
     if(notice){
       const message=document.createElement('p');
       message.textContent=notice;
