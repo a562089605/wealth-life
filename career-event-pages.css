@@ -1355,3 +1355,39 @@
  background: none;
 }
 #game .c-source-face .partner-full-face > .career-event-option { border-radius: 5cqw; }
+
+.partner-bakery-result-description,
+.partner-bakery-result-outcome {
+ position: absolute;
+ display: grid;
+ place-items: center;
+ text-align: center;
+ margin: 0;
+ color: #173412;
+ font-family: WealthHand, serif;
+}
+.partner-bakery-result-description {
+ inset: 60.7% 3.2% auto;
+ height: 6.5%;
+ padding: 0 2%;
+ background: #f9e7c7;
+ font-size: 4.3cqw;
+ line-height: 1.2;
+}
+.partner-bakery-result-outcome {
+ inset: 70.9% 5.2% auto 34.1%;
+ height: 7%;
+ border-radius: 3cqw;
+ background: #fff0c8;
+ font-size: 6.3cqw;
+ font-weight: bold;
+ white-space: nowrap;
+}
+.partner-bakery-result-outcome[data-sign="-1"] { color: #962c20; }
+#game .c-source-face .partner-bakery-result-face > .partner-bakery-result-next {
+ top: 88%;
+ left: 31%;
+ width: 38%;
+ height: 9%;
+ font-size: 0;
+}

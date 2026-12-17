@@ -549,20 +549,34 @@
   if(details.childElementCount)art.after(details);
   return true;
  }
- function showApprovedPartnerFace(box,cardId,options){
-  if(!['partner-beans','partner-reserve'].includes(cardId)||options.length!==2)return;
-  const [first,second]=options;
-  if(Object.values(first.effects).some(Boolean))return;
-  const beans=cardId==='partner-beans';
-  const matches=beans
-   ? first.label==='继续按月采购'&&second.label==='预付半年豆款'&&
-     second.effects.storeCost===1200&&second.effects.monthlySaving===300&&second.effects.duration===6
-   : first.label==='照常领取'&&second.label==='延后领一部分'&&second.effects.deferDividend===true;
+ const partnerFaceBounds={
+  'partner-beans':[[908,210],[1123,388]],
+  'partner-reserve':[[960,220],[1188,328]],
+  'partner-machine':[[908,229],[1143,370]],
+  'partner-order':[[896,224],[1121,207],[1332,183]],
+  'partner-bakery':[[909,208],[1120,202],[1324,189]]
+ };
+ function showApprovedPartnerFace(box,record,options){
+  const cardId=record.cardId,bounds=partnerFaceBounds[cardId];
+  if(!bounds||options.length!==bounds.length)return;
+  const expected=D[cardId].options;
+  const matches=options.every((option,index)=>{
+   const original=expected[index];
+   const effects=E.quote(state,original.effects,record.quoteContext);
+   return option.label===original.label&&
+    [...new Set([...Object.keys(effects),...Object.keys(option.effects)])].every(key=>
+     JSON.stringify(effects[key])===JSON.stringify(option.effects[key]));
+  });
   if(!matches)return;
   const art=document.createElement('div');
   art.className='c-artboard partner-full-face '+cardId+'-face';
   art.style.setProperty('--c-original-art','url("assets/confirmed-20261128/'+cardId+'-full.png")');
-  const bounds=beans?[[908,210],[1123,388]]:[[960,220],[1188,328]];
+  const extra=[];
+  if(cardId==='partner-machine'&&E.machineLoanDue(state))extra.push($('eventDesc').textContent);
+  if(cardId==='partner-order'){
+   const {wages,storeNet}=options[0].effects;
+   extra.push('自己加班接单 · 加班费 '+money(wages)+' · 门店净增 '+money(roundCash(storeNet-wages)));
+  }
   const notes=[];
   box.querySelectorAll(':scope > .career-event-option').forEach((button,index)=>{
    const [top,height]=bounds[index];
@@ -575,12 +589,15 @@
    art.append(button);
   });
   box.querySelector('.career-event-hero').classList.add('c-hidden');
-  box.querySelector('.partner-approved-story').classList.add('c-hidden');
+  box.querySelector('.partner-approved-story')?.classList.add('c-hidden');
+  $('eventTitle').classList.add('c-hidden');
+  $('eventDesc').classList.add('c-hidden');
   box.closest('.event').classList.add('c-source-face');
   box.prepend(art);
-  if(notes.length){
+  if(notes.length||extra.length){
    const details=document.createElement('div');
    details.className='shift-approved-details';
+   for(const text of extra){const line=document.createElement('p');line.textContent=text;details.append(line);}
    details.append(...notes);
    art.after(details);
   }
@@ -594,7 +611,7 @@
   b.querySelector('.career-event-hero').after(story);
  }else if(r.cardId==='partner-order'){
   b.closest('.event').classList.add('partner-reference-card','order-reference-card');
- }const options=E.eventOptions(state,r);for(let i=0;i<options.length;i++){const o=options[i],miss=E.optionGuard(state,r.cardId,o.effects,CareerEventRuntime.options()),bn=button(b,(options.length>1?String.fromCharCode(65+i)+'  ':'')+o.label,()=>{const out=E.choose(state,r.id,i,CareerEventRuntime.options());if(!out.ok)return message(out.reason);if(out.record.status==='followup')manager();else result(out.record,d);},!!miss);if(r.cardId.startsWith('partner-'))partnerOption(bn,o,i,r.cardId);else if(o.description){const p=document.createElement('p');p.textContent=o.description;bn.append(p);}if(Object.values(o.effects).some(Boolean)&&!r.cardId.startsWith('partner-'))bn.append(effects(o.effects,r.cardId==='manager-departure'&&i===0));if(miss){const n=document.createElement('small');n.textContent=miss;bn.append(n);}}if(!showApprovedManagerFace(b,d,options)&&Object.hasOwn(managerCardArt,r.cardId))styleManagerCard(b,r.cardId);showApprovedPartnerFace(b,r.cardId,options);if(!requiresChoice)button(b,'稍后决定',finish);return true;}
+ }const options=E.eventOptions(state,r);for(let i=0;i<options.length;i++){const o=options[i],miss=E.optionGuard(state,r.cardId,o.effects,CareerEventRuntime.options()),bn=button(b,(options.length>1?String.fromCharCode(65+i)+'  ':'')+o.label,()=>{const out=E.choose(state,r.id,i,CareerEventRuntime.options());if(!out.ok)return message(out.reason);if(out.record.status==='followup')manager();else result(out.record,d);},!!miss);if(r.cardId.startsWith('partner-'))partnerOption(bn,o,i,r.cardId);else if(o.description){const p=document.createElement('p');p.textContent=o.description;bn.append(p);}if(Object.values(o.effects).some(Boolean)&&!r.cardId.startsWith('partner-'))bn.append(effects(o.effects,r.cardId==='manager-departure'&&i===0));if(miss){const n=document.createElement('small');n.textContent=miss;bn.append(n);}}if(!showApprovedManagerFace(b,d,options)&&Object.hasOwn(managerCardArt,r.cardId))styleManagerCard(b,r.cardId);showApprovedPartnerFace(b,r,options);if(!requiresChoice)button(b,'稍后决定',finish);return true;}
  function partnerOption(button,option,index,cardId){
   const letter=document.createElement('span'),copy=document.createElement('span');
   letter.className='partner-option-letter';
@@ -647,30 +664,33 @@
   const stories=r.choice===0
    ? ['少量试卖没达到预期。','几位熟客试了试，刚好收回成本。','套餐很受熟客欢迎，还有人问下周能不能再买到。']
    : ['宣传做了，销量却没跟上。','推广带来了一些订单，刚好收回成本。','推出套餐后，多了不少顾客来店里吃早餐。'];
-  const b=screen('partner-bakery','早餐套餐卖得怎么样？',stories[Math.sign(net)+1]);
-  b.querySelector('.career-event-hero img').src='assets/career-events-20261116/partner-bakery-result.webp';
-  b.closest('.event').classList.add('bakery-result-card');
-  const panel=document.createElement('div'),art=document.createElement('img');
-  panel.className='bakery-result-summary';
-  art.src='assets/career-events-20261116/bakery-result-pastry.webp';
-  art.alt='';
-  const outcome=document.createElement('strong'),amount=document.createElement('b');
-  outcome.textContent=net===0?'收支打平':net>0?'门店净赚 ':'门店净亏 ';
-  if(net!==0){
-   amount.textContent=money(Math.abs(net));
-   outcome.append(amount);
-  }
-  const note=document.createElement('span');
-  note.textContent='已扣除原料和启动费用';
-  panel.append(art,outcome,note);
-  b.append(panel);
-  requireEventChoice(b);
-  button(b,'继续',()=>{
+  const story=stories[Math.sign(net)+1];
+  const box=screen('partner-bakery','早餐套餐卖得怎么样？',story);
+  const modal=box.closest('.event');
+  modal.classList.add('c-source-face');
+  const face=document.createElement('div');
+  face.className='c-artboard partner-full-face partner-bakery-result-face';
+  face.style.setProperty('--c-original-art','url("assets/confirmed-20261128/partner-bakery-result-full.png")');
+  const summary=document.createElement('div');
+  summary.className='partner-bakery-result-outcome';
+  summary.dataset.sign=Math.sign(net);
+  summary.textContent=net===0?'收支打平':(net>0?'门店净赚 ':'门店净亏 ')+money(Math.abs(net));
+  const description=document.createElement('p');
+  description.className='partner-bakery-result-description';
+  description.textContent=story;
+  face.append(description,summary);
+  box.prepend(face);
+  box.querySelector('.career-event-hero').classList.add('c-hidden');
+  $('eventTitle').classList.add('c-hidden');
+  $('eventDesc').classList.add('c-hidden');
+  requireEventChoice(box);
+  const next=button(face,'继续',()=>{
    const out=E.acknowledgeBakeryResult(state,r.id,save);
    if(!out.ok)return message(out.reason);
    clearModals();
    settleMonth();
   });
+  next.classList.add('partner-bakery-result-next');
  }
  function result(r,d){
   const receipt={...r.receipts.at(-1).effects,actualReceipt:true};
