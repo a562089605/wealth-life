@@ -2779,9 +2779,22 @@
 }
 
 
-/* Nurse chat receipts */
-.nurse-journal .journal-common {
- body.room-settlement-available &{width:min(100vw,480px,(100dvh - var(--safe) - 40px) / 2);margin-bottom:40px}
+/* Float nurse chat, meal and walk receipts over the current home. */
+.relationship-overlay.nurse-journal:has(.journal-common){
+ background:rgba(36,24,12,.33);
+ -webkit-backdrop-filter:blur(2px);
+ backdrop-filter:blur(2px);
+ touch-action:pinch-zoom;
+}
+body:has(.nurse-journal .journal-common) #roomView{
+ pointer-events:none;
+ interactivity:inert;
+}
+.nurse-journal .nurse-journal-page.journal-common {
+ width:min(90vw,480px,(100dvh - var(--safe) - 36px) / 2);
+ border-radius:18px;
+ overflow:hidden;
+ box-shadow:0 12px 35px #24180070,0 2px 6px #25180540;
  &::after{display:none}
  & .relationship-subtitle{left:3%;width:34%}
  & .common-who{
