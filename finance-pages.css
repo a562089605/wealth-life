@@ -4041,3 +4041,31 @@
 .finance-approved-emergency-withdrawal #emergencyPreview {
  background:none;
 }
+
+.gold-ledger-scroll-wrap {position:relative;padding-inline-end:10px}
+.asset-ledger .gold-ledger-holdings-scroll {
+ max-height:min(45cqw,25dvh);
+ overflow:auto;
+ overscroll-behavior:contain;
+ border-top:1px solid #ba8540;
+ scrollbar-width:none;
+}
+.asset-ledger .gold-ledger-holdings-scroll:focus-visible {
+ outline:2px solid #557443;
+ outline-offset:2px;
+}
+
+.gold-ledger-scroll-track {
+ position:absolute;
+ inset:3px 1px 3px auto;
+ width:5px;
+ border-radius:8px;
+ background:#ecddb4;
+ pointer-events:none;
+}
+.gold-ledger-scroll-track > span {
+ position:absolute;
+ inset-inline:0;
+ border-radius:inherit;
+ background:#a78248;
+}

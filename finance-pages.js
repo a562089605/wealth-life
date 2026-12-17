@@ -183,7 +183,10 @@
   const summary=ledgerKinds?'':'<div class="cd-ledger-summary"><span>持有 '+lots.length+' 笔</span><strong>总市值 '+priceText(lots.reduce((sum,asset)=>sum+(asset.value??asset.face??asset.cost??0),0))+'</strong></div>';
   const ledger=document.createElement('section');
   ledger.className='cd-ledger';
-  ledger.innerHTML=summary+'<h3 class="asset-ledger-holdings-title"><span>当前持仓</span></h3>'+holdings+
+  const holdingDetails=kind==='黄金'&&lots.length>2
+   ?'<div class="gold-ledger-scroll-wrap"><div class="gold-ledger-holdings-scroll" role="region" aria-label="当前持仓明细" tabindex="0">'+holdings+'</div><div class="gold-ledger-scroll-track" aria-hidden="true"><span></span></div></div>'
+   :holdings;
+  ledger.innerHTML=summary+'<h3 class="asset-ledger-holdings-title"><span>当前持仓</span></h3>'+holdingDetails+
    (supportsPlans?'<h3 class="asset-ledger-plan-title"><span>当前定投计划</span></h3>'+(plans||empty('暂无启用的定投计划'))+'<h3 class="asset-ledger-history-title"><span>定投执行记录</span></h3>'+(auto||empty('暂无定投执行记录')):'')+
    (ledgerKinds?'<h3 class="asset-ledger-history-title"><span>资金记录</span></h3>'+(transactions||empty('暂无资金记录')):'');
   if(manage){
@@ -196,6 +199,20 @@
    ledger.insertBefore(control,next);
   }
   mountAssetLedger(ledger,title);
+  const scroll=ledger.querySelector('.gold-ledger-holdings-scroll');
+  if(scroll){
+   const track=scroll.nextElementSibling;
+   const thumb=track.firstElementChild;
+   const update=()=>{
+    const {clientHeight,scrollHeight,scrollTop}=scroll;
+    track.hidden=scrollHeight<=clientHeight;
+    if(track.hidden)return;
+    thumb.style.height=(clientHeight/scrollHeight*100)+'%';
+    thumb.style.top=(scrollTop/scrollHeight*100)+'%';
+   };
+   scroll.addEventListener('scroll',update,{passive:true});
+   update();
+  }
  }
  function mountAssetLedger(ledger,title){
   const banner=document.createElement('div');
