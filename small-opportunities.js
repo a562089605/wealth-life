@@ -12,7 +12,7 @@ const SMALL_OPPORTUNITY_RULES={
  photo:{cost:900,hours:3,energy:4,fixedChance:.75,monthly:50,workHours:2,workEnergy:2},
  editing:{cost:300,hours:3,energy:5,chance:.8,monthly:95,workHours:3,workEnergy:5},
  rental:{cost:800,stress:2,monthly:40,workHours:2},
- 'weekend-coffee':{cost:240,hours:4,energy:6,reward:360,recovery:120,coffee:true},
+ 'weekend-coffee':{cost:240,hours:4,energy:6,reward:360,recovery:120,fixedChance:.75,coffee:true},
  'pet-photos':{cost:0,hours:2,energy:2,stress:1,reward:80,certain:true},
  'bakery-bulk':{cost:0,monthly:400,workHours:16,workEnergy:8,workStress:8,stressLimit:72,certain:true},
  tutor:{cost:80,hours:3,energy:5,reward:260,failure:{hours:0,energy:1}},
@@ -33,6 +33,7 @@ const APPROVED_OPPORTUNITY_OFFERS=Object.entries(SMALL_OPPORTUNITY_CARDS)
 const RETIRED_SMALL_OFFERS=new Set(['flower-stand','community-lockers','rental']);
 const SMALL_ART='assets/small-opportunities/';
 function smallOpportunityAvailable(id,s=state){
+ if(id==='weekend-coffee'&&s.weekendCoffeeCompleted)return false;
  return !SMALL_OPPORTUNITY_RULES[id]?.once ||
   !(s.smallOpportunityContracts||[]).some(contract=>contract.id===id);
 }
@@ -143,9 +144,11 @@ function openSmallOpportunity(move,offer,project,message=''){
  const settle=()=>{
   if(!valid()||(rules.cost>0&&state.cash<rules.cost)||!smallOpportunityAvailable(id))return;
   const {time,energy}=shortage();
+  if(rules.coffee&&(time||energy))return;
   const chance=smallOpportunityChance(project,rules);
   const success=chance===1||Math.random()<chance;
   const income=(success?rules.reward:rules.recovery)||0;
+  let coffeeXp;
   const result=CareerLearningRules.atomic(state,()=>{
    if(rules.cost&&!spendConfirmed('opportunity',rules.cost,{offer:id}))return false;
    smallOpportunityEffects(state,{...rules,...(success?rules.success:rules.failure)});
@@ -156,7 +159,10 @@ function openSmallOpportunity(move,offer,project,message=''){
     if(energy)reasons.add('能量低于20');
     state.forcedTimeReturn={month:state.month,id:prior?.id||'opportunity-'+id,debt:prior?.debt||0,reasons:[...reasons]};
    }
-   if(rules.coffee)smallCoffeeXp(success);
+   if(rules.coffee){
+    coffeeXp=smallCoffeeXp(success);
+    state.weekendCoffeeCompleted=true;
+   }
    if(success&&(rules.monthly||rules.salesFee)){
     (state.smallOpportunityContracts??=[]).push({id,start:state.month+(rules.immediate?0:1),misses:0});
    }
@@ -172,9 +178,35 @@ function openSmallOpportunity(move,offer,project,message=''){
   if(!result.ok){openTownOpportunity(result.reason);return;}
   if(rules.deferred){finish();return;}
   const base=SMALL_OPPORTUNITY_CARDS[id][success?'success':'failure'];
-  smallOpportunityDisplay(deckTitle,reviewedOpportunityCard(id,success?'success':'failure',base),[['继续',finish,true]]);
+  const resultCard=reviewedOpportunityCard(id,success?'success':'failure',base);
+  const experience=coffeeXp?[
+   ['手冲经验',coffeeXp.gain],['服务经验',coffeeXp.service]
+  ].filter(([,gain])=>gain>0):[];
+  if(coffeeXp){
+   const count=experience.length;
+   if(count){
+    resultCard.reviewed.art=resultCard.reviewed.art.replace('.webp',count===2?'-two-experience.webp':'-experience.webp');
+    resultCard.reviewed.buttons=[[29,count===2?87.2:86.5,42,10]];
+   }
+   const artHeight=1536+count*73;
+   resultCard.coffeeTable={
+    position:[5.1, (success?893:887)*100/artHeight,90.3,(403+count*73)*100/artHeight],
+    rows:[
+     ['售出',Math.round(income/6)+' 杯'],
+     ['营业额',priceText(income)],
+     ['摊位、设备和材料支出',priceText(rules.cost)],
+     [success?'本次净赚':'本次净亏',priceText(Math.abs(income-rules.cost))],
+     ['出摊消耗',rules.hours+' 小时、'+rules.energy+' 点能量'],
+     ...experience.map(([label,gain])=>[label,'+'+gain+' XP'])
+    ]
+   };
+  }
+  smallOpportunityDisplay(deckTitle,resultCard,[['继续',finish,true]]);
  };
- const actions=[[REVIEWED_OPPORTUNITIES[id]?.action??SMALL_OPPORTUNITY_CARDS[id].main.action??(id==='pet-photos'?'去帮忙布置':id==='bakery-bulk'?'接下这条配送线':id==='resale'?'确认出资':id==='sound'?'确认出资':'确认参与'),settle,true,shortfall>0||unavailable]];
+ const {time,energy}=shortage();
+ const resourceBlocked=rules.coffee&&(time||energy);
+ const fundingAvailable=shortfall>0&&!unavailable&&!resourceBlocked;
+ const actions=[[REVIEWED_OPPORTUNITIES[id]?.action??SMALL_OPPORTUNITY_CARDS[id].main.action??(id==='pet-photos'?'去帮忙布置':id==='bakery-bulk'?'接下这条配送线':id==='resale'?'确认出资':id==='sound'?'确认出资':'确认参与'),settle,true,shortfall>0||unavailable||resourceBlocked]];
  actions.push([REVIEWED_OPPORTUNITIES[id]?.pair||SMALL_OPPORTUNITY_CARDS[id].main.approved?'放弃机会':'不参与，保留现金',()=>{
   if(!valid())return;
   const result=CareerLearningRules.atomic(state,()=>{offer.resolved='未选择';return {};},save);
@@ -186,11 +218,16 @@ function openSmallOpportunity(move,offer,project,message=''){
  if(preview.reviewed&&!rules.certain){
   preview.chance={actual:smallOpportunityChance(project,rules),base:rules.chance??project.chance,fixed:rules.fixedChance!=null};
  }
- const {time,energy}=shortage();
+ if(rules.coffee){
+  const gap=[time?'自由时间还差 '+roundCash(rules.hours-currentCareerTime().free)+' 小时':'',
+   energy?'能量还差 '+(rules.energy-state.energy)+' 点':''].filter(Boolean).join(' · ');
+  const note=unavailable?'这次出摊机会已用过。':gap||(fundingAvailable?'现金还差 '+priceText(shortfall):'集市只开放这一次出摊机会。');
+  preview.values=[[note,[11,76.7,78,7.2],'coffee-note']];
+ }
  const missing=[time&&'自由时间',energy&&'能量'].filter(Boolean).join('和');
- const notice=missing?missing+'不足，仍可参与。完成后，本月探索结束并进入结算。':'';
- smallOpportunityDisplay(deckTitle,preview,actions,message||(unavailable?'已经持有该项目。':notice));
- if(shortfall>0&&!unavailable&&$('eventTitle').textContent===preview.title){
+ const notice=missing&&!rules.coffee?missing+'不足，仍可参与。完成后，本月探索结束并进入结算。':'';
+ smallOpportunityDisplay(deckTitle,preview,actions,message||(unavailable&&!rules.coffee?'已经持有该项目。':notice));
+ if(fundingAvailable&&$('eventTitle').textContent===preview.title){
   const funding=document.createElement('section');
   funding.className='town-purchase-funding';
   const gap=document.createElement('p');
@@ -204,6 +241,14 @@ function openSmallOpportunity(move,offer,project,message=''){
    else reopen();
   };
   const data=$('eventData');
+  if(rules.coffee){
+   loan.textContent='贷款';
+   const choices=data.querySelector('.coffee-option-row');
+   if(choices){
+    choices.insertBefore(loan,choices.lastElementChild);
+    return;
+   }
+  }
   const frame=id==='craft'?data.querySelector('.reviewed-opportunity'):null;
   if(frame){
    const buttons=frame.querySelectorAll('.reviewed-opportunity-action');
@@ -417,13 +462,38 @@ function showReviewedOpportunity(card,message){
  const description=[card.title,...(card.values??[]).map(([value])=>value)].filter(Boolean).join('。');
  const frame=reviewedFrame(card.reviewed.art,description);
  if(card.reviewed.floating)frame.classList.add('reviewed-floating-card');
+ if(card.reviewed.coffeeChance)frame.classList.add('reviewed-coffee-card');
  const positions=card.reviewed.buttons;
- placeReviewedAction(frame,buttons[0],positions[0]);
- if(positions.length>1)placeReviewedAction(frame,buttons.at(-1),positions[1]);
+ if(card.reviewed.coffeeChance&&positions.length===2){
+  const row=document.createElement('div');
+  row.className='coffee-option-row';
+  row.append(buttons[0],buttons.at(-1));
+  frame.append(row);
+ }else{
+  placeReviewedAction(frame,buttons[0],positions[0]);
+  if(positions.length>1)placeReviewedAction(frame,buttons.at(-1),positions[1]);
+ }
  data.replaceChildren(frame);
+ if(card.coffeeTable){
+  const table=document.createElement('table');
+  table.className='reviewed-coffee-result-table';
+  table.setAttribute('aria-label','周末咖啡摊结算');
+  positionReviewedControl(table,card.coffeeTable.position);
+  const body=table.createTBody();
+  for(const [label,value] of card.coffeeTable.rows){
+   const row=body.insertRow();
+   const heading=document.createElement('th');
+   heading.scope='row';
+   heading.textContent=label;
+   row.append(heading);
+   row.insertCell().textContent=value;
+  }
+  frame.append(table);
+ }
  for(const [value,position,kind] of card.values??[]){
   const field=reviewedValue(frame,value,position);
   if(kind==='resume-field')field.classList.add('reviewed-resume-field');
+  if(kind==='coffee-note')field.classList.add('reviewed-'+kind);
   if(kind==='reason')field.classList.add('reviewed-opportunity-reason');
  }
  if(card.chance){
@@ -434,7 +504,7 @@ function showReviewedOpportunity(card,message){
   chanceLine.textContent=fixed?'本次成功率 '+format(actual)+'（固定）':
    '本次成功率 '+format(actual)+' · 基础 '+format(base);
   if(card.reviewed.coffeeChance&&card.reviewed.chanceCell){
-   const label=reviewedValue(frame,'客流好概率',[10.55,63.05,36,3.9]);
+   const label=reviewedValue(frame,'客流好概率',[10.55,card.reviewed.chanceCell[1],36,card.reviewed.chanceCell[3]]);
    label.classList.add('reviewed-coffee-chance','reviewed-coffee-chance-label');
    const field=reviewedValue(frame,format(actual),card.reviewed.chanceCell);
    field.setAttribute('aria-label','本次客流好概率 '+format(actual));
