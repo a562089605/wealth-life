@@ -168,7 +168,7 @@ function showTownProject(id,title,description,rows,actions,firstOffer=false){
    if(data.firstElementChild!==original||!$('actions').contains(buttons[0]))return;
    placeReviewedAction(frame,buttons[0],advertising?[7.6,85.6,42.5,10]:[6.1,85.5,43.3,10]);
    placeReviewedAction(frame,buttons[1],advertising?[52.6,85.6,40,10]:[51,85.5,43,10]);
-   if($('eventDesc').textContent===description)$('eventDesc').textContent='';
+   if($('eventDesc').firstChild?.nodeValue===description)$('eventDesc').firstChild.remove();
    data.replaceChildren(frame);
   },{once:true});
  }
@@ -176,10 +176,12 @@ function showTownProject(id,title,description,rows,actions,firstOffer=false){
 function openTownProjectOffer(move,id){
  const p=TOWN_PROJECTS[id],offer=move.offers,owner=state,chosenSlot=slot;
  const active=()=>state===owner&&slot===chosenSlot&&townOpportunityMove()===move&&move.offers===offer&&!offer.resolved;
- const ready=(cost)=>active()&&state.cash>=cost&&(id!=='orchard'||currentCareerTime().free>=p.hours);
+ const ready=(cost)=>active()&&state.cash>=cost;
+ const timeShort=()=>id==='orchard'&&currentCareerTime().free<p.hours;
  function choose(cost,chance){
   const accepted=cost!==null;
   if(!active()||(accepted&&!ready(cost)))return;
+  const endMonth=accepted&&timeShort();
   let note='已放弃';
   const result=CareerLearningRules.atomic(state,()=>{
    const win=id!=='auction'||townMarketRoll(move)%100<chance*100;
@@ -203,6 +205,12 @@ function openTownProjectOffer(move,id){
    move.resolved=true;
    move.completedMonth=state.month;
    townState().history.push({id:move.id,die:move.die,to:move.to,month:state.month,type:townMoveType(move),offerId:id,outcome:note});
+   if(endMonth){
+    const prior=state.forcedTimeReturn?.month===state.month?state.forcedTimeReturn:null;
+    const reasons=[...new Set([...(prior?.reasons||[]),'本月自由时间已用完'])];
+    state.forcedTimeReturn={month:state.month,id:prior?.id||'opportunity-'+id,debt:prior?.debt||0,reasons};
+    move.landingRecorded=true;
+   }
    return {};
   },save);
   if(!result.ok){openTownOpportunity(result.reason);$('eventDesc').textContent=result.reason;return;}
@@ -284,6 +292,12 @@ function openTownProjectOffer(move,id){
  }
  actions.push([({chamber:'不认购',vending:'不买'})[id]||'放弃',()=>choose(null),false]);
  showTownProject(id,p.name,p.description,rows,actions,true);
+ if(timeShort()){
+  const notice=document.createElement('p');
+  notice.setAttribute('role','status');
+  notice.textContent='自由时间不足，仍可参与。完成后，本月探索结束并进入结算。';
+  $('eventDesc').append(notice);
+ }
 }
 function openTownProjectDecision(item){
  const p=TOWN_PROJECTS[item.id],owner=state,chosenSlot=slot,status=item.status,month=state.month;
