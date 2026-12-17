@@ -1045,7 +1045,7 @@
      ],[['继续',back,true]]);
      if($('eventTitle').textContent==='资产已出售'){
       $('eventType').textContent='出售回执';
-      $('eventData').querySelector('.confirmed-finance-illustration')?.classList.add('gold-sale-receipt-art');
+      GoldApproved.saleReceipt(priceText(sale.proceeds));
      }
      window.modalReturn=back;
      render();
@@ -1060,6 +1060,7 @@
     <div><label for="goldSaleProceeds">预计到账</label><output id="goldSaleProceeds" for="goldSaleShares" aria-live="polite"></output></div>
    </div>`);
    const input=$('goldSaleShares');
+   const confirm=$('actions').firstElementChild;
    input.max=available;
    input.value=Math.min(1,available);
    function readSale(){
@@ -1072,10 +1073,11 @@
    const update=()=>{
     const sale=readSale();
     $('goldSaleProceeds').textContent=sale?priceText(sale.proceeds):'—';
-    $('actions').firstElementChild.disabled=!sale;
+    confirm.disabled=!sale;
    };
    input.addEventListener('input',update);
    update();
+   GoldApproved.sell(input,available.toLocaleString('en-US',{maximumFractionDigits:12})+' 份',$('goldSaleProceeds'));
   }
 
   function goldBuy(back,draftAmount){
@@ -1128,17 +1130,19 @@
    data.style.display='block';
    data.querySelector('.wl-chart').setAttribute('preserveAspectRatio','none');
    const input=$('goldAmount');
+   const confirm=$('actions').firstElementChild;
    input.max=state.cash;
    input.value=draftAmount??Math.min(200,state.cash);
    const update=()=>{
     const amount=input.valueAsNumber;
     const valid=input.checkValidity();
-    $('actions').firstElementChild.disabled=!valid;
+    confirm.disabled=!valid;
     $('goldPreview').textContent=valid?'预计买入 '+(amount/quoteFor('gold').price).toFixed(6)+
      ' 份 · 剩余现金 '+priceText(state.cash-amount):'请输入可负担且最多两位小数的金额。';
    };
    input.oninput=update;
    update();
+   GoldApproved.buy(input,quote,shares,value,cost);
   }
 
   function debt(){

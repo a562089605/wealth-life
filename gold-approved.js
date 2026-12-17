@@ -35,7 +35,7 @@
    close.type='button';
    close.textContent='关闭';
    close.onclick=()=>$('eventClose').click();
-   hit(frame,close,kind==='overview'?[85.5,2,11,6]:[86.5,2,11,7]);
+   hit(frame,close,kind==='overview'?[85.5,2,11,6]:[86,1,10,9]);
    data.replaceChildren(frame);
    data.style.display='block';
   },()=>marker.remove());
@@ -82,10 +82,10 @@
   mount(kind,frame=>{
    const position=kind==='position';
    text(frame,(position?'黄金 · 当前持有 ':'本次买入 ')+value,
-    position?[18,45.5,64,6.5]:[24,45.5,52,6.5],'gold-approved-badge');
-   rows.forEach(([,value],index)=>text(frame,value,[51,55.1+index*8.05,42,6.25]));
-   hit(frame,buttons[0],[4.1,83.3,47,10]);
-   hit(frame,buttons[1],[52.8,83.3,43,10]);
+    [17,45,66,7],'gold-approved-badge');
+   rows.forEach(([,value],index)=>text(frame,value,[54,55.3+index*8,41,6.4]));
+   hit(frame,buttons[0],[4,83.3,48,10]);
+   hit(frame,buttons[1],[53,83.3,43,10]);
   });
  }
  function settings(input){
@@ -93,12 +93,12 @@
   const date=$('eventMonth').textContent;
   mount('settings',frame=>{
    const warning=$('eventDesc').textContent;
-   text(frame,date,[30,14,40,4.7],'gold-approved-badge');
-   if(warning.includes('未保存'))text(frame,warning,[10,46,80,10],'gold-approved-notice');
+   text(frame,date,[23,2,53,6],'gold-approved-badge');
+   if(warning.includes('未保存'))text(frame,warning,[8,47,84,8],'gold-approved-notice');
    input.setAttribute('aria-label','每月买入金额（美元，填 0 停止）');
-   place(frame,input,[8.5,67,83,8.1],'gold-approved-input');
-   hit(frame,save,[3.9,85,47,10]);
-   hit(frame,back,[52,85,44,10]);
+   place(frame,input,[10,66.5,81,7.9],'gold-approved-input');
+   hit(frame,save,[4,83,46,10]);
+   hit(frame,back,[51,83,44,10]);
   });
  }
  function saved(amount,back){
@@ -112,12 +112,55 @@
   const button=$('actions').firstElementChild;
   mount('saved',frame=>{
    if(!enabled){
-    text(frame,title,[16,7.1,68,8],'gold-approved-stopped-title');
-    text(frame,'已停止每月自动买入黄金',[10,62.6,80,17],'gold-approved-notice');
+    text(frame,title,[16,6,68,11],'gold-approved-stopped-title');
+    text(frame,'已停止每月自动买入黄金',[11,60.5,78,18],'gold-approved-notice');
    }
-   text(frame,priceText(amount),[59,51.7,32,6.7]);
-   hit(frame,button,[15,83.1,70,11.5]);
+   text(frame,priceText(amount),[59,49.6,31,7.8]);
+   hit(frame,button,[13,80,72,12]);
   });
  }
- window.GoldApproved={overview,investment,settings,saved};
+ function buy(input,quote,shares,value,cost){
+  const buttons=[...$('actions').children];
+  const date=$('eventMonth').textContent;
+  const chart=$('eventData').querySelector('.gold-price-chart');
+  const status=$('goldPreview');
+  mount('buy',frame=>{
+   text(frame,date,[25,1.7,49,3.8],'gold-approved-date');
+   text(frame,priceText(quote.price)+' / 份',[49,28.8,44,4.9]);
+   const chartPanel=document.createElement('div');
+   chartPanel.setAttribute('aria-label','金价走势');
+   chartPanel.append(chart.querySelector('svg'),chart.lastElementChild);
+   place(frame,chartPanel,[7,38.3,85,8.7],'gold-approved-chart');
+   const values=[shares.toLocaleString('en-US',{maximumFractionDigits:6})+' 份',
+    priceText(state.cash),priceText(value),priceText(cost),priceText(value-cost)];
+   values.forEach((amount,index)=>text(frame,amount,[52,48.55+index*3.15,41,3.12]));
+   place(frame,input,[24,69.4,52,4.7],'gold-approved-input');
+   place(frame,status,[8,75,84,7.2],'gold-approved-buy-preview');
+   hit(frame,buttons[0],[4,83.8,45,7]);
+   hit(frame,buttons[1],[50,83.8,45,7]);
+   hit(frame,buttons[2],[30,91.8,40,6]);
+  });
+ }
+ function sell(input,available,proceeds){
+  const buttons=[...$('actions').children];
+  const date=$('eventMonth').textContent;
+  mount('sell',frame=>{
+   text(frame,date,[23,2,53,6],'gold-approved-date');
+   text(frame,available,[51,49.8,43,6.4]);
+   place(frame,input,[54,60.1,40,5.7],'gold-approved-input');
+   place(frame,proceeds,[50,69.3,44,7],'gold-approved-value');
+   hit(frame,buttons[0],[4,82,46,12]);
+   hit(frame,buttons[1],[51,82,45,12]);
+  });
+ }
+ function saleReceipt(proceeds){
+  const button=$('actions').firstElementChild;
+  const date=$('eventMonth').textContent;
+  mount('sale-receipt',frame=>{
+   text(frame,date,[23,3.5,53,6],'gold-approved-date');
+   text(frame,proceeds,[47,68.5,46,7.5]);
+   hit(frame,button,[17,82.7,64,13]);
+  });
+ }
+ window.GoldApproved={overview,investment,settings,saved,buy,sell,saleReceipt};
 })();
