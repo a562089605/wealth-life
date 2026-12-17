@@ -277,7 +277,13 @@ function showTownPaydayArtwork(){
   frame.append(art,date,note,details,total,settle);
   if(allocation)frame.append(allocation);
   frame.append(loans);
-  data.replaceChildren(frame);
+  if(allocation) data.replaceChildren(frame);
+  else {
+   const compact=document.createElement('div');
+   compact.className='town-payday-compact';
+   compact.append(frame);
+   data.replaceChildren(compact);
+  }
  },()=>{}); // The standard settlement preview remains usable if the card cannot load.
 }
 function resolveTownMove(){
@@ -537,9 +543,10 @@ townPaydayStyles.textContent=`
 }
 
 #game > .event.event-active[data-town-payday]:has(.town-payday-art) {
- padding:0;
+ padding:0 !important;
  border:0 !important;
- background:#fff3d6 !important;
+ background:transparent !important;
+ box-shadow:none !important;
  scrollbar-width:thin;
  scrollbar-color:#ac7842 transparent;
 }
@@ -557,7 +564,8 @@ townPaydayStyles.textContent=`
  container-type:inline-size;
  color:#3e5128;
 }
-.town-payday-art > img {display:block;width:100%;height:auto}
+.town-payday-art > img {display:block;width:100%;height:auto;border-radius:12px}
+.town-payday-compact {border-radius:12px}
 .town-payday-reader {
  position:absolute;
  width:1px;
@@ -633,14 +641,19 @@ townPaydayStyles.textContent=`
  color:#3e5128 !important;
  font:700 4.75cqw/1.1 WealthHand,KaiTi,serif;
 }
-.town-payday-no-allocation::after {
+.town-payday-compact {
+ aspect-ratio:1024 / 1432;
+ overflow:hidden;
+}
+.town-payday-no-allocation > img {clip-path:inset(0 0 16.75% 0)}
+.town-payday-no-allocation::before {
  content:"";
  position:absolute;
- inset:83.55% 5.2% 10.2%;
- background:#fff0d1 url("assets/finance/paper.webp") center;
- border-radius:999px;
+ inset:83.25% 0 6.75%;
+ background:url("assets/confirmed-20261209/town-payday.png") center bottom / 100% auto no-repeat;
  pointer-events:none;
 }
+#eventData .town-payday-no-allocation .town-payday-loans {inset:83.75% 6% 10.85%}
 #eventData .town-payday-art :is(button,[tabindex]):focus-visible {
  outline:2px solid #526134;
  outline-offset:-2px;
