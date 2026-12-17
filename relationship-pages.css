@@ -2586,3 +2586,117 @@
  .relationship-guests input{width:5cqw;height:5cqw;flex:none}
  :is(.relationship-message,.relationship-reason){position:absolute;bottom:54%;left:5%;width:90%;background:#fff5df;color:#813715}
 }
+.relationship-paper.relationship-detail.school-relationship-c.school-detail-board {
+ container-type:inline-size;
+ width:min(100%,400px);
+ min-height:0;
+ aspect-ratio:9/16;
+ display:flex;
+ flex-direction:column;
+ align-items:stretch;
+ padding:19% 7% 17%;
+ padding:clamp(55px,18vw,74px) clamp(23px,7vw,35px) clamp(50px,14vw,62px);
+ border:0;
+ border-radius:10px;
+ outline:0;
+ background:#fdf0d3 url("assets/relationships/school-director/contact-board.webp") center / 100% 100% no-repeat;
+ background-blend-mode:normal;
+}
+.relationship-paper.school-detail-board.school-relationship-c > header {
+ padding:0;
+ margin:0 0 10px;
+ border:0;
+}
+.relationship-paper.school-detail-board .school-relationship-back {
+ padding:0 4px;
+ font-size:clamp(13px,4.6cqw,18px);
+}
+.relationship-paper.relationship-detail.school-detail-board.school-relationship-c .relationship-detail-hero {
+ grid-template-columns:32% minmax(0,1fr);
+ column-gap:12px;
+ margin:0 0 12px;
+ padding:3px 1px 10px;
+ border-bottom:1px solid #82915c;
+ border-radius:0;
+}
+.relationship-paper.relationship-detail.school-detail-board.school-relationship-c .relationship-detail-hero > .relationship-avatar.large {
+ width:100%;
+ height:auto;
+ aspect-ratio:1;
+ margin:0;
+ border:1px solid #c9a466;
+ border-radius:11px;
+ box-shadow:none;
+}
+.relationship-paper.school-detail-board .relationship-detail-hero .relationship-avatar img {
+ width:100%;
+ height:100%;
+ object-fit:cover;
+}
+.relationship-paper.relationship-detail.school-detail-board .relationship-detail-identity h1 {
+ font-size:clamp(23px,9.3cqw,38px);
+}
+.school-detail-board .relationship-detail-identity .relationship-track i {background:#e8b746}
+.relationship-paper.relationship-detail.school-detail-board.school-relationship-c .relationship-profile {
+ width:100%;
+ box-sizing:border-box;
+ gap:5px;
+ margin:0 0 8px;
+ padding:0 0 12px;
+ border:0;
+ border-bottom:1px solid #82915c;
+ border-radius:0;
+ background:none;
+}
+.relationship-paper.relationship-detail.school-detail-board.school-relationship-c .relationship-profile > div {
+ border:0;
+ grid-template-columns:5.6em minmax(0,1fr);
+}
+.relationship-paper.school-detail-board.school-relationship-c .relationship-detail-actions-heading {
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:6px;
+ margin:5px 0 8px;
+}
+.relationship-paper.school-detail-board.school-relationship-c .relationship-detail-actions-heading .relationship-note {
+ margin:0;
+ padding:0;
+ border-radius:0;
+ background:none;
+ font:700 clamp(9px,3.7cqw,14px)/1.2 system-ui,sans-serif;
+ text-align:right;
+}
+.relationship-paper.relationship-detail.school-detail-board.school-relationship-c .relationship-contact-options {
+ gap:8px;
+}
+.relationship-paper.relationship-detail.school-detail-board.school-relationship-c .relationship-contact-options .relationship-option {
+ border-color:#858d59;
+ background:#e6edbf;
+}
+.relationship-paper.relationship-detail.school-detail-board.school-relationship-c .relationship-contact-options .relationship-option:disabled {
+ border-color:#a4987d;
+ background:#f1e6d0;
+}
+.school-detail-board .relationship-option > span:first-child {
+ display:flex;
+ align-items:center;
+ gap:7px;
+}
+.school-detail-board .school-option-lock {
+ position:relative;
+ width:10px;
+ height:8px;
+ flex:0 0 10px;
+ margin-top:3px;
+ border-radius:2px;
+ background:#938568;
+}
+.school-detail-board .school-option-lock::before {
+ content:"";
+ position:absolute;
+ inset:-5px 2px auto;
+ height:6px;
+ border:1.5px solid #938568;
+ border-radius:4px 4px 0 0;
+}

@@ -323,13 +323,18 @@
    ctx.paper.append(art,node('p',relationshipDate(),'relationship-subtitle'));
   }else ctx.paper.classList.add('relationship-detail','relationship-interaction','relationship-crayon','relationship-forest-detail','relationship-paper-detail','relationship-contact-grid');
   const school=schoolLayout();
-  if(school)schoolPaper(ctx,contacts,'返回关系网');
+  if(school){
+   schoolPaper(ctx,contacts,'返回关系网');
+   ctx.paper.classList.add('school-detail-board');
+  }
   if(p.relationshipRole==='teacher'&&p.name==='周老师')ctx.paper.classList.add('relationship-zhou-redraw');
   const heading=ctx.paper.querySelector('h1'),hero=node('div',null,'relationship-detail-hero');
   const identity=node('div',null,'relationship-detail-identity');
   heading.before(hero);
   identity.append(heading,node('p',label(p),'relationship-ribbon'));
-  hero.append(avatar(p,true),identity);
+  const portrait=avatar(p,true);
+  if(school&&R.isSchoolDirector(p))portrait.querySelector('img').src='assets/relationships/school-director/contact-morgan.webp';
+  hero.append(portrait,identity);
   if(school)identity.append(meter(p));
   profile(p,ctx.paper,school);
   if(journal){
@@ -353,6 +358,11 @@
    arrow.setAttribute('aria-hidden','true');
    text.append(node('strong',name));
    if(school){
+    if(disabled){
+     const lock=node('span',null,'school-option-lock');
+     lock.setAttribute('aria-hidden','true');
+     text.prepend(lock);
+    }
     button.append(text,node('small',reason||summary,'school-option-summary'));
     if(!disabled)button.append(arrow);
    }else{
