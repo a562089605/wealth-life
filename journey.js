@@ -497,9 +497,9 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
     ...(receipt.periods?[['剩余期数',receipt.periods+' 期'],['到期月份',fastProjectMonthLabel(receipt.ends-1)]]:[])
   ];
   const parking=project.id==='fast-parking', doubleShops=project.id==='fast-double-shops';
-  const charging=project.id==='fast-charging';
+  const charging=project.id==='fast-charging', laundry=project.id==='fast-laundry';
   const title=project.returnsPrincipal?'认购回执':parking?FAST_PARKING_CARD_TITLE:project.name;
-  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking||doubleShops||charging?'继续':'继续走格',back,true]]);
+  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking||doubleShops||charging||laundry?'继续':'继续走格',back,true]]);
   if(parking&&receipt?.success===true&&receipt.price===120000&&receipt.income===850&&receipt.starts===state.month){
     showApprovedPropertyReceipt(title,'parking-receipt-approved.webp?v=20261217-parking-matched-receipt1',receipt,[88.5,2.2,8.5,5.4],[27,84,46,10]);
   }else if(doubleShops&&receipt?.success===true&&receipt.price===180000&&receipt.income===1250&&receipt.starts===state.month){
@@ -507,6 +507,9 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
   }else if(charging&&receipt?.success===true&&receipt.price===180000&&receipt.income===0&&receipt.starts===state.month+1&&project.cf===1800){
     const summary='出资回执。已支付 $180,000，本月分账 $0，下月启用并在下月底首次分账，每月 $1,800。';
     showApprovedPropertyReceipt(title,'charging-receipt-approved.webp',receipt,[87.5,2.8,9.5,6],[20,86,60,10],summary);
+  }else if(laundry&&receipt?.success===true&&receipt.price===220000&&receipt.income===0&&receipt.starts===state.month+1&&project.cf===1700){
+    const summary='买入回执。已支付 $220,000，本月收入 $0，下月开业、下月底首次结算，每月净收入 $1,700。';
+    showApprovedPropertyReceipt(title,'laundry-receipt-approved.webp',receipt,[87,3,9.5,6],[24,86,52,10],summary);
   }else{
     showFastProjectArt(project,'receipt',Object.fromEntries(details));
   }
