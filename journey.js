@@ -537,18 +537,63 @@ function openFastBoardProjects(notice=''){
   if(p.delayMonths==null)rows.push(['整合成功率',Math.round(p.chance*100)+'%']);
   else rows.push(['首次结算月份',fastProjectMonthLabel(month+p.delayMonths)]);
   const action=p.returnsPrincipal?'认购':p.id==='fast-cold-chain'?'订车':['fast-kitchen','fast-charging','fast-cooling','fast-rehab'].includes(p.id)?'出资':'买入';
-  showEvent('项目交易所',p.name,notice||p.desc,rows,[['确认'+action,()=>{if(valid())buyFastProject(p.id,finish,offers)},true,state.cash<p.cost],['暂不'+action,finish,false]]);
-  showFastProjectArt(p,'quote');
   const shortfall=roundCash(p.cost-state.cash);
-  if(shortfall>0&&$('eventTitle').textContent===p.name){
-    const data=$('eventData');
-    const gap=document.createElement('p');
-    gap.className='fast-project-details wl-panel';
-    gap.setAttribute('role','status');
+  const actions=[['确认'+action,()=>{if(valid())buyFastProject(p.id,finish,offers)},true,shortfall>0]];
+  if(p.id==='fast-parking'&&shortfall>0){
+    actions.push(['申请贷款',()=>{
+      if(!valid())return;
+      const amount=roundCash(p.cost-state.cash);
+      const reopen=()=>{if(valid())openFastBoardProjects();};
+      if(amount>0)openBankLoan(amount,{returnDirect:true,after:reopen});
+      else reopen();
+    },false]);
+  }
+  actions.push(['暂不'+action,finish,false]);
+  showEvent('项目交易所',p.name,notice||p.desc,rows,actions);
+  if($('eventTitle').textContent!==p.name)return;
+  const data=$('eventData');
+  if(p.id!=='fast-parking')showFastProjectArt(p,'quote');
+  const gap=document.createElement('p');
+  gap.className='fast-project-details wl-panel';
+  gap.setAttribute('role','status');
+  if(shortfall>0){
     gap.textContent='现金不足，还差 '+money(shortfall);
     data.insertBefore(gap,data.querySelector('details.fast-project-details'));
   }
+  if(p.id==='fast-parking')showFastParkingQuote(p,notice,gap);
 }
+function showFastParkingQuote(project,notice,gap){
+  const data=$('eventData'),actions=$('actions'),buttons=[...actions.querySelectorAll('button')];
+  const frame=reviewedFrame('../fast-track/parking-quote-approved.webp',project.name+'。'+project.desc);
+  frame.classList.add('reviewed-floating-card','fast-parking-quote');
+  const picture=frame.querySelector('img');
+  const display=()=>{
+    if(!actions.contains(buttons[0])||$('eventTitle').textContent!==project.name)return;
+    const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
+    close.onclick=()=>$('eventClose').click();
+    placeReviewedAction(frame,close,[89,2.3,8,5.2]);
+    const controls=document.createElement('div');
+    controls.className='fast-parking-actions';
+    controls.append(...buttons);
+    if(gap.textContent)frame.append(gap);
+    frame.append(controls);
+    const details=document.createElement('details');
+    details.className='fast-project-details';
+    const summary=document.createElement('summary');
+    summary.textContent='查看交易明细';
+    details.append(summary,...data.children);
+    data.replaceChildren(frame,details);
+    if(notice){
+      const message=document.createElement('p');
+      message.textContent=notice;
+      data.append(message);
+    }
+    data.style.display='block';
+  };
+  if(picture.complete&&picture.naturalWidth)display();
+  else picture.addEventListener('load',display,{once:true});
+}
+
 function openFastMaturity(back){
   const item=state.lastSettlement?.fastProjectMaturities?.find(entry=>!entry.seen);
   if(!item)return false;
