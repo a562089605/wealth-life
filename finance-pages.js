@@ -199,8 +199,10 @@
    ledger.insertBefore(control,next);
   }
   mountAssetLedger(ledger,title);
-  const scroll=ledger.querySelector('.gold-ledger-holdings-scroll');
-  if(scroll){
+  bindDetailScroll(ledger);
+ }
+ function bindDetailScroll(root){
+  for(const scroll of root.querySelectorAll('.gold-ledger-holdings-scroll')){
    const track=scroll.nextElementSibling;
    const thumb=track.firstElementChild;
    const update=()=>{
@@ -330,9 +332,11 @@
   }
 
   function section(title,rows,empty='暂无明细',headingArt=''){
-   const heading=headingArt?'<h3 class="finance-asset-heading"><img src="'+art+'asset-'+headingArt+'.webp" alt="'+title+'"></h3>':'<h3>'+title+'</h3>';
+   const heading=headingArt&&headingArt!=='scroll'?'<h3 class="finance-asset-heading"><img src="'+art+'asset-'+headingArt+'.webp" alt="'+title+'"></h3>':'<h3>'+title+'</h3>';
    return '<section class="finance-bill-section">'+heading+
-    (rows.length?lines(rows):'<p>'+empty+'</p>')+'</section>';
+    (rows.length?(headingArt==='scroll'&&rows.length>2
+     ?'<div class="gold-ledger-scroll-wrap"><div class="gold-ledger-holdings-scroll" role="region" aria-label="'+batchEscape(title)+'" tabindex="0">'+lines(rows)+'</div><div class="gold-ledger-scroll-track" aria-hidden="true"><span></span></div></div>'
+     :lines(rows)):'<p>'+empty+'</p>')+'</section>';
   }
 
   function illustration(name){
@@ -428,9 +432,13 @@
     'assets/confirmed-20261128/finance-'+(bills?'ledger':'assets')+'-character.webp';
    const scene='<img class="scene" src="'+scenePath+'" alt="">';
    data.style.display='block';
-   data.innerHTML='<div class="finance-overview '+(bills?'bill':kind==='emergency'?'emergency':'asset')+'-overview'+'">'+
-    '<h1 aria-hidden="true">'+title+'</h1><div class="overview-month">'+month+'</div>'+
-    (bills?'<div class="bill-scene">'+scene+'</div>':scene)+content+'</div>';
+   const approved=kind==='bills'||kind==='assets';
+   const header=approved
+    ?'<header class="approved-overview-header"><img src="assets/finance/overview-approved/'+kind+'.webp" alt=""><div class="overview-month">'+month+'</div></header>'
+    :'<h1 aria-hidden="true">'+title+'</h1><div class="overview-month">'+month+'</div>'+scene;
+   data.innerHTML='<div class="finance-overview '+(bills?'bill':kind==='emergency'?'emergency':'asset')+'-overview'+
+    (approved?' approved-overview approved-overview-'+kind:'')+'">'+header+content+'</div>';
+   if(kind==='assets')bindDetailScroll(data);
    eventCard.scrollTop=0;
   }
   function overviewBalance(label,amount,kind){
@@ -465,14 +473,18 @@
    const expenses=totalFor(-1)+forecastExpenses;
    const incomeRows=lines([['已收及转入',totalFor(1)],...forecastRows,['当前现金',state.cash]]);
    const expenseRows=lines([['已付及转出',totalFor(-1)],['其中：已付经常支出',metrics.prepaidExpenses],
-    ...FinanceLedger.forecastExpenses(),...investing.expenses,['预计月末现金',investing.cash]])+
-    section('本月逐笔流水',detailRows(entries),'本月尚无已记账流水。')+
+    ...FinanceLedger.forecastExpenses(),...investing.expenses])+
     ((!state.housing||state.housing==='unselected')?'<p>住房待选，暂未计入住房费用。</p>':'')+
     (investing.skipped.length?section('预计跳过的定投',investing.skipped):'');
    overviewCard('bills',overviewSection('income','本月收入','收入',incomeRows,income,['income-icon'])+
     overviewSection('expenses','本月支出','支出',expenseRows,expenses,['expenses-icon'])+
     '<div class="balance-total"><i class="overview-icon balance-icon" aria-hidden="true"></i><span>本月收支结余</span><strong>'+
     priceText(income-expenses)+'</strong></div>');
+   const overview=$('eventData').querySelector('.approved-overview');
+   overview.insertAdjacentHTML('beforeend',
+    '<div class="balance-total projected-cash"><span>预计月末现金</span><strong>'+priceText(investing.cash)+'</strong></div>'+
+    section('本月逐笔流水',detailRows(entries),'本月尚无已记账流水。','scroll'));
+   bindDetailScroll(overview);
    const buttons=$('actions');
    const optionalButtons=Array.from(buttons.children).slice(1,-1);
    if(optionalButtons.length){
@@ -555,8 +567,8 @@
    const deposit=heldHousingDeposit();
    const depositNote=deposit?section('其他款项',[['可退住房押金',deposit,'游戏现行净资产口径未计入押金']]):'';
    const holdings=section('现金与储蓄',cash)+
-    (investments.length||!funds.length?section('投资持仓',investments,'暂无投资持仓。'):'')+
-    (funds.length?section('基金持仓',funds):'')+
+    (investments.length||!funds.length?section('投资持仓',investments,'暂无投资持仓。','scroll'):'')+
+    (funds.length?section('基金持仓',funds,'暂无基金持仓。','scroll'):'')+
     section('实物资产',property,'暂无实物资产。')+section('长期账户',longTerm)+depositNote;
    const debts=Object.entries(state.debt||{}).filter(([,amount])=>amount>0);
    if(state.homeMortgage>0)debts.push(['住房按揭',state.homeMortgage]);

@@ -4069,3 +4069,83 @@
  border-radius:inherit;
  background:#a78248;
 }
+
+/* Use the approved painted header around the live finance rows. */
+#game > .card.event.event-active:has(.approved-overview) {
+ padding:8px 10px 10px !important;
+ border:1px solid #bd8b30 !important;
+ border-radius:14px !important;
+ scrollbar-width:thin;
+}
+.approved-overview-header {
+ position:relative;
+ aspect-ratio:400/187;
+ overflow:hidden;
+ margin:-5px -7px 3px;
+}
+.approved-overview-assets .approved-overview-header {aspect-ratio:380/178}
+.approved-overview-header img {
+ display:block;
+ width:100%;
+ max-height:none;
+ pointer-events:none;
+}
+.finance-overview .approved-overview-header .overview-month {
+ position:absolute;
+ top:24%;
+ left:31%;
+ width:38%;
+ box-sizing:border-box;
+ margin:0;
+ padding:0;
+ border-radius:999px;
+ background:#e7e5ab;
+ text-align:center;
+ font:700 clamp(11px,4.2vw,17px)/1.2 WealthHand,serif;
+}
+#game > .event:has(.approved-overview) > #eventClose {
+ top:6px !important;
+ right:8px !important;
+ width:36px !important;
+ height:36px !important;
+ min-height:0!important;
+ color:transparent!important;
+ background:transparent!important;
+ border:0!important;
+ box-shadow:none!important;
+}
+.approved-overview .asset-block {margin-top:6px}
+.approved-overview .asset-block h2 {padding-block:3px}
+.approved-overview .finance-bill-lines > div {padding-block:2px}
+.approved-overview .finance-bill-section {margin-block:3px}
+.approved-overview .finance-bill-lines small {display:inline;margin-left:.35em}
+.approved-overview .gold-ledger-holdings-scroll {
+ max-height:68px;
+ overflow:auto;
+ scrollbar-width:none;
+ overscroll-behavior:contain;
+}
+.approved-overview-bills > .finance-bill-section {
+ margin-top:6px;
+ padding:4px 8px;
+ border:1px solid #c99d46;
+ border-radius:10px;
+}
+.approved-overview-bills .balance-total {margin-top:5px;padding-block:3px}
+.approved-overview-bills .projected-cash {background:#f7e9b5}
+#game > .event:has(.approved-overview) #actions {margin-top:7px}
+#game > .card.event.event-active:has(.approved-overview) #actions button {
+ flex:1 1 0!important;
+ min-height:38px;
+ background:#f3cd65;
+ color:#35431d;
+ border-color:#b88a35;
+ padding-inline:5px;
+ font-size:clamp(13px,4.6vw,20px);
+}
+#game > .card.event.event-active:has(.approved-overview-bills) #actions button:last-child {background:#f9efcc}
+#game > .card.event.event-active:has(.approved-overview-assets) #actions button {flex:0 1 65%!important}
+#game > .card.event.event-active:has(.approved-overview) #actions button:first-child {
+ background:#f3cd65 !important;
+ color:#35431d !important;
+}
