@@ -41,7 +41,6 @@ function smallOpportunityProject(project){
  return rules?{...project,cost:rules.cost}:project;
 }
 function smallOpportunityBlock(rules){
- if((rules.hours||0)>0&&currentCareerTime().free<rules.hours)return '自由时间不足';
  if(state.energy<Math.max(rules.energy||0,rules.success?.energy||0))return '能量不足';
  return '';
 }
@@ -139,15 +138,22 @@ function openSmallOpportunity(move,offer,project,message=''){
  const deckTitle=offer.deck==='big'?'大机会':'小机会';
  const valid=()=>owner===state&&chosenSlot===slot&&townOpportunityMove()===move&&move.offers===offer&&!offer.resolved;
  const shortfall=rules.cost>0?roundCash(rules.cost-state.cash):0,block=smallOpportunityBlock(rules);
+ const timeShort=()=>currentCareerTime().free<(rules.hours||0);
  const unavailable=!smallOpportunityAvailable(id);
  const settle=()=>{
   if(!valid()||(rules.cost>0&&state.cash<rules.cost)||smallOpportunityBlock(rules)||!smallOpportunityAvailable(id))return;
+  const endMonth=timeShort();
   const chance=smallOpportunityChance(project,rules);
   const success=chance===1||Math.random()<chance;
   const income=(success?rules.reward:rules.recovery)||0;
   const result=CareerLearningRules.atomic(state,()=>{
    if(rules.cost&&!spendConfirmed('opportunity',rules.cost,{offer:id}))return false;
    smallOpportunityEffects(state,{...rules,...(success?rules.success:rules.failure)});
+   if(endMonth){
+    const prior=state.forcedTimeReturn?.month===state.month?state.forcedTimeReturn:null;
+    const reasons=[...new Set([...(prior?.reasons||[]),'本月自由时间已用完'])];
+    state.forcedTimeReturn={month:state.month,id:prior?.id||'opportunity-'+id,debt:prior?.debt||0,reasons};
+   }
    if(rules.coffee)smallCoffeeXp(success);
    if(success&&(rules.monthly||rules.salesFee)){
     (state.smallOpportunityContracts??=[]).push({id,start:state.month+(rules.immediate?0:1),misses:0});
@@ -181,7 +187,7 @@ function openSmallOpportunity(move,offer,project,message=''){
  if(preview.reviewed&&!rules.certain){
   preview.chance={actual:smallOpportunityChance(project,rules),base:rules.chance??project.chance,fixed:rules.fixedChance!=null};
  }
- smallOpportunityDisplay(deckTitle,preview,actions,message||block||(unavailable?'已经持有该项目。':''));
+ smallOpportunityDisplay(deckTitle,preview,actions,message||block||(unavailable?'已经持有该项目。':'')||(timeShort()?'自由时间不足，仍可参与。完成后，本月探索结束并进入结算。':''));
 }
 function smallOpportunityCredit(s,settlement,id,amount,{passive=false}={}){
  townProjectCredit(s,id,amount,s.month,SMALL_OPPORTUNITY_CARDS[id].main.title);
