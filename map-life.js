@@ -47,17 +47,13 @@
     volunteer: card('活动这天', '你到社区报到，和志愿者们一起布置场地，认识了一位邻居。',
       option('完成义工活动', {hours:3, energy:-3, happiness:4, contact:'邻居', forced:true}))
   };
+  const initialContactRelation = 10;
   const lateFallback = option('先通知店里会迟到', {stress:4});
   const mainCards = ['coffee','books','late','phone','stoodUp','tooth','community','movie','cake','paving'];
   const art = new Set([...mainCards,'photo','selected','email','oldFriend','reader','today','noSlot','booking','volunteer']);
   // Button bounds in the approved 1024 × 1536 artwork.
   const fullCards = {
     books: {file:'books-crayon-card.webp', bounds:[[59,895,900,177],[59,1088,900,181],[59,1287,900,181]]},
-    photo: {file:'photo-card.webp', bounds:[[26,975,970,161],[26,1153,970,158],[26,1332,970,148]]},
-    selected: {file:'selected-card.webp', bounds:[[56,1198,910,221]]},
-    email: {file:'email-card.webp', bounds:[[60,1113,900,195],[60,1331,900,151]]},
-    reader: {file:'reader-contact-card.webp', size:[1093,1439], bounds:[[25,966,1040,431]]},
-    volunteer: {file:'volunteer-contact-card.webp', size:[1039,1514], bounds:[[23,966,990,509]]}
   };
   const pick = items => items[Math.floor(Math.random() * items.length)];
   const people = () => (state.people || []).filter(person => person && person.id != null);
@@ -113,7 +109,7 @@
     if (state.people.some(person => person.id === id)) return;
     const name = NPC_NAMES.find(name => !state.people.some(person => person.name === name)) || kind;
     state.people.push({id, name, age:state.age || 22, job:kind, city:state.city,
-      status:'朋友', origin:'map-life', relation:10, lastInteractionMonth:state.month,
+      status:'朋友', origin:'map-life', relation:initialContactRelation, lastInteractionMonth:state.month,
       ...(kind === '摄影爱好者' ? {interests:['摄影']} : {})});
   }
 
@@ -209,7 +205,7 @@
     if (notice) showNotice(notice);
   }
 
-  function paintFullCard({file, bounds, size:[imageWidth,imageHeight]=[1024,1536]}, list, options, alt, {date=false, story=''}={}){
+  function paintFullCard({file, bounds, size:[imageWidth,imageHeight]=[1024,1536]}, list, options, alt, {date=false, story='', floating=false}={}){
     const data = $('eventData');
     const buttons = list ? [...list.children].slice(0,bounds.length) : [];
     if (buttons.length !== bounds.length) return;
@@ -221,6 +217,7 @@
       if (!list.isConnected || buttons.some(button => button.parentElement !== list)) return;
       const frame = document.createElement('div');
       frame.className = 'map-life-full-card';
+      if (floating) frame.classList.add('map-life-floating-art');
       frame.append(picture);
       if (date) {
         const label = document.createElement('span');
@@ -255,7 +252,7 @@
 
   function loadFullCard(stage, entry, options) {
     paintFullCard(fullCards[stage], $('eventData').querySelector('.map-life-story-options'),
-      options, entry.title + '。' + entry.body, {date:stage === 'books' && state.month !== 0});
+      options, entry.title + '。' + entry.body, {date:stage === 'books' && state.month !== 0, floating:true});
   }
 
   window.showWorkContactArt = function(role,text){
@@ -273,8 +270,18 @@
   const dailyArt = 'assets/map-life-daily-20261208/';
   const dailyIcons = {
     coffee:['coffee-pair','wave'], late:['bus','taxi','notify'],
-    phone:['repair','new-phone','old-phone'], stoodUp:['home','walk','book','tea'],
-    tooth:['medical','wait'], community:['gloves','envelope'],
+    phone:['repair','new-phone','old-phone'],
+    photo:['assets/hobby-review/photography-icon.webp','envelope','old-phone'], stoodUp:['home','walk','book','tea'],
+    selected:['assets/confirmed-20261128/effect-cash.webp'],
+    email:['envelope','book'],
+    oldFriend:['walk'],
+    rejoinedFriend:['walk'],
+    soloWalk:['walk'],
+    reader:['book'],
+    today:['medical'],
+    noSlot:['wait'],
+    booking:['medical'],
+    tooth:['medical','wait'], community:['gloves','envelope'], volunteer:['gloves'],
     movie:['screen','skip'], cake:['cake'], paving:['shoes']
   };
 
@@ -289,7 +296,8 @@
     let panel = story;
     if (icons) {
       story.classList.add('map-life-daily');
-      story.style.setProperty('--daily-scene', 'url("' + dailyArt + stage + '.webp")');
+      if (['tooth','late','phone','photo','selected','email','stoodUp','oldFriend','rejoinedFriend','soloWalk','reader','today','noSlot','booking','community','volunteer','movie','cake','paving','coffee'].includes(stage)) story.classList.add('map-life-books-style');
+      if (stage === 'cake' || stage === 'paving') story.classList.add('map-life-books-single');
       panel = document.createElement('div');
       panel.className = 'map-life-daily-paper';
       const header = document.createElement('header');
@@ -305,7 +313,8 @@
       body.textContent = cards[stage].body;
       const picture = document.createElement('img');
       picture.className = 'map-life-daily-scene';
-      picture.src = dailyArt + stage + '.webp';
+      const scene = stage === 'rejoinedFriend' ? 'oldFriend' : stage;
+      picture.src = (['photo','selected','email','oldFriend','soloWalk','reader','volunteer'].includes(scene) ? 'assets/map-life/' : dailyArt) + scene + '.webp';
       picture.alt = '';
       panel.append(header, title, body, picture);
       story.append(panel);
@@ -327,7 +336,8 @@
       if (icons) {
         const icon = document.createElement('img');
         icon.className = 'map-life-daily-action-art';
-        icon.src = dailyArt + 'icons/' + icons[index] + '.png';
+        const artwork = icons[index];
+        icon.src = artwork.startsWith('assets/') ? artwork : dailyArt + 'icons/' + artwork + '.png';
         icon.alt = '';
         copy = document.createElement('span');
         copy.className = 'map-life-daily-action-copy';
@@ -372,11 +382,12 @@
       for (const [key, label] of [['energy','能量'],['happiness','幸福度'],['stress','压力'],['intimacy','亲密度']]) {
         if (q[key]) effects.push({icon:key,text:label + ' ' + (q[key] > 0 ? '+' : '−') + Math.abs(q[key])});
       }
+      if ((stage === 'reader' || stage === 'volunteer') && q.contact) effects.push({icon:'intimacy',text:'初始亲密度 ' + initialContactRelation});
       return {q, effects, amount:cost(q)};
     });
     const actions = options.map(({q, amount}, index) =>
       [q.label, () => accept(move, stage, step, q), q === lateFallback || index === 0, unavailable(q, amount)]);
-    if (options.some(({amount}) => amount < 0 && state.cash < -amount && typeof showFundingOptions === 'function')) {
+    if (stage !== 'late' && options.some(({amount}) => amount < 0 && state.cash < -amount && typeof showFundingOptions === 'function')) {
       const need = Math.min(...options.filter(({amount}) => amount < 0 && state.cash < -amount).map(({amount}) => -amount));
       actions.push(['查看资金处理', () => showFundingOptions(need, () => { if (movement() === move && !move.resolved) openCard(move); }), false]);
     }

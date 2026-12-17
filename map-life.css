@@ -119,7 +119,7 @@
 .map-life-confirmed-effects > span {display:inline-flex;align-items:center;gap:.2rem}
 .map-life-confirmed-effects img {width:1.45em;height:1.45em;object-fit:contain;mix-blend-mode:multiply}
 
-#game > .event.event-active:has(.map-life-daily) {
+#game > .event.event-active:has(.map-life-daily,.map-life-floating-art) {
   width:min(380px,calc(100% - 12px));
   padding:0 !important;
   border:0 !important;
@@ -129,10 +129,10 @@
 #game > .event:has(.map-life-daily) :is(#eventTitle,#eventDesc,#eventType,#eventMonth) {
   display:none;
 }
-#game > .event:has(.map-life-daily) > #eventData {
+#game > .event:has(.map-life-daily,.map-life-floating-art) > #eventData {
   padding:0;
 }
-#game > .event:has(.map-life-daily) > #actions:not(:empty) {
+#game > .event:has(.map-life-daily,.map-life-floating-art) > #actions:not(:empty) {
   margin:0;
   padding:8px;
   background:#fff2d7;
@@ -140,10 +140,6 @@
 }
 .map-life-daily {
   box-sizing:border-box;
-  padding:11px;
-  border:9px solid #fff2d7;
-  border-radius:22px;
-  background:linear-gradient(#f5e8b83d,#d5c59153),var(--daily-scene) center/cover;
   font-family:WealthHand,"Finance Ink",serif;
   color:#424a29;
 }
@@ -236,4 +232,58 @@
  font:700 4.3cqw/1.22 WealthHand,system-ui,sans-serif;
  text-align:center;
  overflow-wrap:anywhere;
+}
+
+.map-life-books-style .map-life-daily-paper {
+  padding:10px 10px 11px;
+  border:1px solid #d2ad69a8;
+  border-radius:17px 16px 18px 16px;
+}
+.map-life-books-style h2 {
+  padding-bottom:4px;
+  background:radial-gradient(ellipse at center,#d5bb67aa,transparent 72%) center bottom / 48% 5px no-repeat;
+}
+.map-life-books-style .map-life-story-options { gap:5px; }
+#game > .event.event-active .map-life-books-style .map-life-story-option {
+  grid-template-columns:51px minmax(0,1fr);
+  min-height:47px;
+  padding:6px 8px;
+  border:1px solid #c8b16d60;
+  border-radius:12px 14px 11px 14px;
+  background:var(--books-option-paper,#edf0c6) url("./assets/finance/paper.webp") center !important;
+  background-blend-mode:multiply;
+}
+#game > .event.event-active .map-life-books-style .map-life-story-option:nth-child(2) {
+  --books-option-paper:#fbe5bb;
+  border-color:#ddba735f;
+}
+#game > .event.event-active .map-life-books-style .map-life-story-option:nth-child(3) {
+  --books-option-paper:#fae5a3;
+  border-color:#d5b46174;
+}
+#game > .event.event-active .map-life-books-style .map-life-story-option:nth-child(4) {
+  --books-option-paper:#edf0c6;
+}
+.map-life-books-style .map-life-daily-action-art {
+  width:49px;
+  height:43px;
+}
+
+#game > .event.event-active .map-life-books-single .map-life-story-option {
+  grid-template-columns:65px minmax(0,1fr);
+  min-height:64px;
+  gap:10px;
+  border-color:#b4b16b42;
+  border-radius:17px 16px 15px 17px;
+}
+.map-life-books-single .map-life-daily-action-art {
+  width:62px;
+  height:48px;
+}
+#game > .event .map-life-books-single .map-life-daily-action-copy > strong {
+  color:#344a28;
+  font-weight:700;
+}
+#game > .event .map-life-books-single .map-life-confirmed-effects {
+  font-weight:500;
 }
