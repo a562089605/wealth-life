@@ -1,7 +1,7 @@
 const SMALL_OPPORTUNITY_CARDS={
  "dryer-partnership":{"main":{"title":"合伙添置烘干机","action":"确认合伙","art":"dryer-partnership-approved.png","approved":[9,55,86,96],"body":"一到雨天，街角洗衣店的烘干机前就排起长队。店主想再添一台，问你愿不愿意出资合伙。店主负责日常运营和维护，你从下个月起每月拿一笔分成。","rows":[["一次性出资","$500"],["次月起每月分成","+$40"],["分成期限","无固定期限"]]},"success":{"title":"合伙添置烘干机已确认","body":"新烘干机已装好，店主试机后开放给顾客。下月开始收到分成。","rows":[["已支付","$500.00","cash"],["次月起每月分成","+$40.00","cash"],["分成期限","无固定期限"]]}},
  "community-lockers":{"main":{"title":"社区储物柜出租","action":"买入并出租","art":"community-lockers-approved.png","approved":[6,55,86,96]},"success":{"title":"社区储物柜出租已确认","body":"次月起开始结算。","rows":[["已支付","$360","cash"],["次月起每月收入","$25","cash"],["本次耗时","2 小时","hours"]]}},
- "apartment-coffee":{"main":{"title":"公寓自助咖啡机","action":"开设咖啡点","art":"apartment-coffee-approved.png","approved":[8,56,87,97],"body":"在公寓大堂放一台自助咖啡机。住户扫码点单，你负责补货、清洗和对账。","rows":[["一次性开办费","$600"],["次月起每月自由时间","3 小时"],["正常经营后月底净收入","+$55"]],"operatingNote":"当月自由时间不足，暂停营业，无收入。连续三个月不足，咖啡点关闭。"},"success":{"title":"公寓自助咖啡机已确认","body":"次月起开始结算。","rows":[["已支付","$600","cash"],["次月起每月收入","$55","cash"],["每月经营时间","3 小时","hours"]]}},
+ "apartment-coffee":{"main":{"title":"公寓自助咖啡机","action":"开设咖啡点","art":"apartment-coffee-approved.png","approved":[8,56,87,97],"body":"在公寓大堂放一台自助咖啡机。住户扫码点单，你负责补货、清洗和对账。","rows":[["一次性开办费","$600"],["次月起每月自由时间","3 小时"],["正常经营后月底净收入","+$55"]],"operatingNote":"当月自由时间不足，暂停营业，无收入。连续三个月不足，咖啡点关闭。"},"success":{"title":"公寓自助咖啡机已确认","body":"咖啡机装好了，试出第一杯咖啡。下月开始营业。","rows":[["已支付开办费","$600.00","cash"],["次月起每月自由时间","3 小时","hours"],["正常经营后月底净收入","+$55.00","cash"]],"operatingNote":"当月自由时间不足，暂停营业，无收入。连续三个月不足，咖啡点关闭。"}},
  "market-tents":{"main":{"title":"农贸市场帐篷出租","action":"订购并出租","art":"market-tents-approved.png","approved":[10,56,86,95]},"success":{"title":"农贸市场帐篷出租已确认","body":"次月起开始结算。","rows":[["已支付","$6,000","cash"],["次月起每月收入","$1,000","cash"],["本次耗时","8 小时","hours"]]}},
 
  "ice-cream-freezer":{"main":{"title":"网红雪糕冷柜出租","action":"买入并出租","art":"ice-cream-freezer-approved.png","approved":[7,49,86.5,95]},"success":{"title":"网红雪糕冷柜出租已确认","body":"次月起开始结算。","rows":[["已支付","$240","cash"],["次月起每月收入","$20","cash"],["本次耗时","2 小时","hours"]]}},
@@ -29,7 +29,7 @@ const SMALL_OPPORTUNITY_CARDS={
 const REVIEWED_OPPORTUNITIES={
  'breakfast-pickup':{stages:'main success pause closed',action:'开办自提点',mainArt:'breakfast-pickup-paired.webp',pair:[[3.7,84.7,45.7,10.7],[51,84.7,45.5,10.7]]},
  'dog-walk':{stages:'main success pause closed',action:'开办服务',mainArt:'dog-walk-paired.webp',pair:[[3.7,84.7,45.7,10.7],[51,84.7,45.5,10.7]]},
- 'apartment-coffee':{stages:'main success pause closed',action:'开设咖啡点',mainArt:'apartment-coffee-paired.webp',inlineOffer:true,pair:[[3.7,85,45.7,10.4],[51,85,45.5,10.4]]},
+ 'apartment-coffee':{stages:'main success pause closed',action:'开设咖啡点',mainArt:'apartment-coffee-paired.webp',inlineOffer:true,resultArt:'apartment-coffee-receipt.webp',resultButton:[19,86,61,11],receiptClose:[85.5,2.1,12,8],pair:[[3.7,85,45.7,10.4],[51,85,45.5,10.4]]},
  'parcel-pickup':{stages:'main success',action:'购置设备',mainArt:'parcel-pickup-paired.webp',pair:[[3.7,84.7,45.7,10.7],[51,84.7,45.5,10.7]]},
  'dryer-partnership':{stages:'main success',action:'确认合伙',mainArt:'dryer-partnership-offer.webp',resultArt:'dryer-partnership-receipt.webp',resultButton:[21,85.8,58,10.8],pair:[[3.6,83.5,45.8,11],[51,83.5,45.7,11]]},
  'ice-cream-freezer':{stages:'main success',action:'买入并出租',mainArt:'ice-cream-freezer-paired.webp',pair:[[3.7,85,45.7,10.4],[51,85,45.5,10.4]]},

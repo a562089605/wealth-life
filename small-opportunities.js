@@ -424,10 +424,10 @@ function smallOpportunityForecast(s,{passiveOnly=false}={}){
 function reviewedOpportunityCard(id,stage,card){
  const layout=REVIEWED_OPPORTUNITIES[id];
  if(!layout?.stages.split(' ').includes(stage))return card;
- const resultButton=stage==='success'||stage==='failure'?layout.resultButton:null;
+ const resultButton=stage==='success'||(stage==='failure'&&!layout.resultArt)?layout.resultButton:null;
  return {...card,reviewed:{
-  art:'reviewed/'+((stage==='main'?layout.mainArt:layout.resultArt)??id+'-'+stage+'.webp'),
-  dryer:id==='dryer-partnership'?stage:null,
+  art:'reviewed/'+((stage==='main'?layout.mainArt:stage==='success'?layout.resultArt:null)??id+'-'+stage+'.webp'),
+  receiptClose:stage==='success'&&layout.resultArt?(layout.receiptClose??[86.5,2.6,10,7.4]):null,
   inlineOffer:stage==='main'&&(id==='dryer-partnership'||layout.inlineOffer),
   floating:id==='weekend-coffee'||(stage==='main'&&(!!layout.mainArt||!!layout.floating))||!!resultButton,
   chanceCell:stage==='main'?(id==='weekend-coffee'?[58.7,63.05,34.1,3.9]:layout.chanceCell):null,
@@ -465,18 +465,18 @@ function reviewedValue(frame,text,position){
 function showReviewedOpportunity(card,message){
  const data=$('eventData');
  const buttons=[...$('actions').querySelectorAll('button')];
- const description=[card.title,...(card.reviewed.dryer==='success'?[card.body,...card.rows.map(([label,value])=>label+' '+value)]:[]),...(card.values??[]).map(([value])=>value)].filter(Boolean).join('。');
+ const description=[card.title,...(card.reviewed.receiptClose?[card.body,...card.rows.map(([label,value])=>label+' '+value),card.operatingNote]:[]),...(card.values??[]).map(([value])=>value)].filter(Boolean).join('。');
  const frame=reviewedFrame(card.reviewed.art,description);
  if(card.reviewed.floating)frame.classList.add('reviewed-floating-card');
  if(card.reviewed.coffeeChance)frame.classList.add('reviewed-coffee-card');
  const positions=card.reviewed.buttons;
- if(card.reviewed.dryer||card.reviewed.inlineOffer){
+ if(card.reviewed.receiptClose||card.reviewed.inlineOffer){
   frame.classList.add('town-market-floating','dryer-reviewed-card');
-  if(card.operatingNote)frame.classList.add('apartment-coffee-offer');
+  if(card.reviewed.inlineOffer&&card.operatingNote)frame.classList.add('apartment-coffee-offer');
   const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
   close.onclick=()=>$('eventClose').click();
-  if(card.reviewed.dryer==='success'){
-   placeReviewedAction(frame,close,[86.5,2.6,10,7.4]);
+  if(card.reviewed.receiptClose){
+   placeReviewedAction(frame,close,card.reviewed.receiptClose);
   }else{
    close.className='dryer-close';
    close.textContent='×';
