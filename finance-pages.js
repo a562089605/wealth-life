@@ -40,8 +40,8 @@
   delete eventCard.dataset.etfDetail;
   eventCard.classList.remove('finance-reviewed-transaction');
   eventCard.style.removeProperty('--etf-history-art');
-  eventCard.classList.remove('finance-original','finance-original-bills','finance-original-assets','finance-approved-tall','finance-approved-savings','finance-approved-debt','finance-approved-insurance','finance-home','dream-fund','finance-bill','finance-bill-current','finance-debt','finance-assets','finance-savings','finance-approved-emergency-overview','finance-approved-emergency-deposit','finance-approved-emergency-withdrawal','finance-cd','finance-etf','finance-etf-share-history','finance-etf-history-art','finance-sp500','finance-etf-buy','finance-etf-receipt','finance-etf-sell','finance-etf-settings','finance-parchment','retirement-home-painted','retirement-home-withdrawals','retirement-option-painted','retirement-option-ira','retirement-option-planning','retirement-transaction');
-  $('eventMonth').classList.remove('retirement-home-sample-date');
+  eventCard.classList.remove('finance-original','finance-original-bills','finance-original-assets','finance-approved-tall','finance-approved-savings','finance-approved-debt','finance-approved-insurance','finance-home','dream-fund','finance-bill','finance-bill-current','finance-debt','finance-assets','finance-savings','finance-approved-emergency-overview','finance-approved-emergency-deposit','finance-approved-emergency-withdrawal','finance-emergency-compact','finance-cd','finance-etf','finance-etf-share-history','finance-etf-history-art','finance-sp500','finance-etf-buy','finance-etf-receipt','finance-etf-sell','finance-etf-settings','finance-parchment','retirement-home-painted','retirement-home-withdrawals','retirement-option-painted','retirement-option-ira','retirement-option-planning','retirement-transaction');
+  $('eventMonth').classList.remove('retirement-home-sample-date','emergency-compact-printed');
   $('eventData').removeAttribute('tabindex');
   $('eventData').removeAttribute('aria-label');
   return previousShow(...args);
@@ -720,8 +720,8 @@
      try{if(save()===false)throw Error('save failed')}catch(error){
       state=previous;
       emergencyTransfer(deposit);
-      $('emergencyPreview').classList.remove('emergency-preview-valid');
       $('emergencyPreview').textContent='转账未保存，请重试。';
+      $('emergencyPreview').classList.add('emergency-preview-error');
       return;
      }
      emergency();
@@ -733,11 +733,14 @@
    const data=$('eventData');
    const inputMarkup='<input aria-label="转账金额（美元）" id="emergencyAmount" type="number" inputmode="decimal" min="0.01" step="0.01" required>';
    const preview='<div id="emergencyPreview" aria-live="polite"></div>';
-   if(deposit)approvedTallCard('emergency-deposit',inputMarkup+preview,[[52,1229,449,136],[516,1229,459,136]]);
-   else{
-    approvedTallCard('emergency-deposit',inputMarkup+preview,[[51,1229,452,139],[517,1229,470,139]],art+'emergency-20261209/withdrawal.webp');
-    eventCard.classList.add('finance-approved-emergency-withdrawal');
-   }
+   const limitText='可转账上限 '+priceText(limit)+'。';
+   const sample=deposit?7353.40:200;
+   const limitMarkup='<p class="emergency-compact-limit'+(limit===sample?' emergency-compact-printed':'')+'">'+batchEscape(limitText)+'</p>';
+   approvedTallCard('emergency-deposit',inputMarkup+limitMarkup+preview,
+    [[47,1139,461,168],[518,1139,461,168]],art+'emergency-compact/'+(deposit?'deposit':'withdrawal')+'.webp');
+   eventCard.classList.add('finance-emergency-compact');
+   const date=$('eventMonth');
+   date.classList.toggle('emergency-compact-printed',date.textContent.replace(/\s/g,'')==='第2年·第6月');
    data.style.display='block';
    const input=$('emergencyAmount');
    input.max=limit;
@@ -747,11 +750,12 @@
     $('actions').firstElementChild.disabled=!valid;
     const previewNode=$('emergencyPreview');
     previewNode.classList.toggle('emergency-preview-valid',valid);
+    previewNode.classList.remove('emergency-preview-error');
     previewNode.innerHTML=valid?lines([
      ['转账后可用现金',priceText(state.cash-delta)],
      ['转账后应急金',priceText(balance+delta)],
      ['预留已知必要待付款后',priceText(state.cash-delta-pending)]
-    ]):'可转账上限 '+priceText(limit)+'。';
+    ]):'';
    };
    input.oninput=update;
    update();

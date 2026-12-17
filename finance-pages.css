@@ -4199,3 +4199,67 @@
 }
 .finance-overview-print dt small {display:inline;margin-left:.35em;font:inherit}
 .finance-overview-print dd {margin:0;font-weight:700}
+
+#game > .card.event.event-active.finance-emergency-compact {
+ width:min(440px,calc(100vw - 12px),calc((100dvh - 24px)*.8));
+}
+#game > .event.finance-emergency-compact #eventMonth {
+ inset:12.25% 30% auto;
+ width:40%;
+ height:5.35%;
+ border-radius:999px;
+ background:#e8e5af;
+}
+#game > .event.finance-emergency-compact #eventMonth.emergency-compact-printed,
+.finance-emergency-compact .emergency-compact-printed {
+ background:none;
+ color:transparent;
+}
+#game > .event.finance-emergency-compact #eventClose {
+ inset:2.2% 3.5% auto auto;
+ width:8%;
+ height:7.5%;
+}
+.finance-emergency-compact #emergencyAmount {
+ top:55.75%;
+ left:54.55%;
+ width:39.5%;
+ height:6.55%;
+ border:0;
+ border-radius:7px;
+ background:transparent;
+ font-size:4.8cqw;
+}
+.finance-emergency-compact #emergencyAmount:focus-visible {
+ outline:2px solid #63804b;
+ outline-offset:-1px;
+}
+.emergency-compact-limit {
+ position:absolute;
+ inset:65.75% 6% auto 6%;
+ display:flex;
+ align-items:center;
+ min-height:4.7%;
+ padding:0;
+ margin:0;
+ background:#faedcb url("./assets/finance/paper.webp") center;
+ color:#35431c;
+ font:700 4.15cqw/1.15 WealthHand,serif;
+}
+.finance-emergency-compact #emergencyPreview {
+ inset:86.1% 5.5% 2.8%;
+ padding:0;
+ border-radius:7px;
+ font:650 3.5cqw/1.2 system-ui,sans-serif;
+}
+.finance-emergency-compact #emergencyPreview:not(.emergency-preview-valid):not(.emergency-preview-error) {
+ background:none;
+}
+.finance-emergency-compact #emergencyPreview.emergency-preview-error {
+ display:grid;
+ place-items:center;
+}
+#game > .event.finance-emergency-compact #actions > button:first-child:not(:disabled) {
+ backdrop-filter:saturate(1.45) contrast(1.08);
+ border-radius:999px;
+}
