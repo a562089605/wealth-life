@@ -200,7 +200,7 @@
   for(const panel of box.querySelectorAll(':scope > .career-event-effects'))formatBaristaEffects(panel,id);
  }
  const fullBaristaFaces={
-  busy:{height:450,values:[[87,259,94,24],[191,259,94,24],[76,301,56,18],[203,301,51,18],[73,339,51,24],[198,345.5,68,17]],buttons:[[365,36],[403,36]]},
+  busy:{height:450,values:[[87,259,94,24],[191,259,94,24],[76,301,56,18],[203,301,51,18],[73,339,51,24],[198,345.5,68,17,"+1 XP"]],buttons:[[365,36],[403,36]]},
   staff:{height:450,values:[[89,260,95,20],[199,260,81,20],[75,295,54,20],[213,298,51,16],[77,329.5,44,17],[199,332,61,16],[163,352,54,23]],buttons:[[379,33],[412,33]]},
   departure:{height:450,values:[[90,258,96,22],[191,258,83,22],[65,295,65,20],[203,298,58,16],[73,328,46,19],[200,327,68,21],[163,352,55,22]],buttons:[[379,33],[412,33]]},
   cut:{height:434,values:[[89,277,93,22],[185,275,105,25],[55,315,49,23],[151,315,41,23],[241,314,44,23]],buttons:[[346,41],[391,34]]}
@@ -218,7 +218,8 @@
   art.style.setProperty('--c-original-art','url("assets/barista-painted/'+id+'.webp")');
   const percent=(value,total)=>100*value/total+'%';
   amounts.forEach((amount,index)=>{
-   const [x,y,w,h]=layout.values[index],value=amount.textContent.trim();
+   const [x,y,w,h,paintedValue]=layout.values[index],value=amount.textContent.trim();
+   if(value===paintedValue)return;
    const label=document.createElement('span');
    label.className='c-value';label.textContent=value;label.setAttribute('aria-hidden','true');
    Object.assign(label.style,{left:percent(x,300),top:percent(y,layout.height),width:percent(w,300),
