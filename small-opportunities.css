@@ -1240,3 +1240,16 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 }
 
 #game #eventData :is(.fast-cold-chain-quote,.fast-cooling-quote) [role="status"] {top:83%}
+
+.fast-cooling-receipt-month {
+ position:absolute;
+ inset:68.55% 7.3% 27.4% 59.1%;
+ display:flex;
+ align-items:center;
+ justify-content:flex-end;
+ padding-inline:0 1%;
+ background:#fff2d4 url("assets/finance/paper.webp") center/cover;
+ color:#263b16;
+ font:750 3.8cqw system-ui,sans-serif;
+ white-space:nowrap;
+}
