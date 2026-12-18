@@ -341,7 +341,7 @@ function supportsAutoInvest(item){
  return item.kind==='股票'||item.kind==='基金'||item.id==='gold'||
   (item.kind==='ETF'&&Object.hasOwn(ETF_YIELDS,item.id));
 }
-function openInvestSettings(id,after=finish){
+function openInvestSettings(id,after=finish,onSaved=after){
  const item=V26_INSTRUMENTS.find(instrument=>instrument.id===id);
  if(!item||!supportsAutoInvest(item))return;
  ensureInvestSettings();
@@ -367,7 +367,7 @@ function openInvestSettings(id,after=finish){
     return;
    }
    if(id==='gold')GoldApproved.saved(amount,after);
-   else after();
+   else onSaved();
   },true],['返回详情',after,false]
  ]);
  if($('eventTitle').textContent!==title)return;

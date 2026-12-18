@@ -693,3 +693,66 @@
  font:700 clamp(9px,3.1vw,15px)/1.2 system-ui,sans-serif;
 }
 .etf-share-record dd { text-align:right; overflow-wrap:anywhere; }
+#game > .event.event-active:has(#eventData .etf-settings-saved) {
+ position:fixed !important;
+ inset:50% auto auto 50% !important;
+ transform:translate(-50%,-50%) !important;
+ width:min(calc(100vw - 16px),465px,calc((100dvh - 20px)*.78)) !important;
+ max-height:calc(100dvh - 16px) !important;
+ padding:0 !important;
+ border:0 !important;
+ background:none !important;
+ box-shadow:none !important;
+ overflow:auto !important;
+}
+#game > .event:has(#eventData .etf-settings-saved)::before,
+#game > .event:has(#eventData .etf-settings-saved)::after,
+#game > .event:has(#eventData .etf-settings-saved) > :not(#eventData) {display:none !important}
+#game > .event:has(#eventData .etf-settings-saved) > #eventData {
+ display:block !important;
+ position:static !important;
+ margin:0 !important;
+ padding:0 !important;
+ background:none !important;
+}
+#game:has(> .event.event-active .etf-settings-saved) > #eventBackdrop.active {
+ background:transparent !important;
+ backdrop-filter:none !important;
+}
+body:has(#game > .event.event-active .etf-settings-saved) > .room-subpage-settle {display:none}
+.etf-settings-saved {position:relative;container-type:inline-size;color:#183d20}
+.etf-settings-saved > img {display:block;width:100%;height:auto;margin:0}
+.etf-settings-saved :is(.etf-saved-amount,.etf-saved-dividend,.etf-saved-schedule) {
+ position:absolute;
+ display:flex;
+ align-items:center;
+ justify-content:flex-end;
+ padding:0 1%;
+ color:inherit;
+ background:#f6e8ba;
+ font:700 5.4cqw/1 WealthHand,KaiTi,serif;
+ white-space:nowrap;
+}
+.etf-settings-saved .etf-saved-amount {inset:52.6% 9.8% 42.2% 53%;font-family:Georgia,serif}
+.etf-settings-saved .etf-saved-dividend {inset:61.1% 9.8% 33.4% 56%}
+.etf-settings-saved .etf-saved-schedule {
+ inset:69.15% 15% 26% 15%;
+ justify-content:center;
+ background:#fae9c4;
+}
+.etf-settings-saved .etf-saved-printed {opacity:0}
+#game .etf-settings-saved :is(.etf-saved-return,.etf-saved-close) {
+ position:absolute;
+ display:block;
+ min-height:0 !important;
+ margin:0;
+ padding:0;
+ border:0;
+ border-radius:999px;
+ background:transparent !important;
+ box-shadow:none !important;
+ color:transparent !important;
+}
+#game .etf-settings-saved .etf-saved-return {inset:80.5% 14% 6.3% 13%}
+#game .etf-settings-saved .etf-saved-close {inset:2.9% 5.4% 89.5% 84.7%}
+#game .etf-settings-saved button:focus-visible {outline:2px solid #4c632f;outline-offset:-3px}

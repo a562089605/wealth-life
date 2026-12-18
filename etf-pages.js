@@ -441,12 +441,61 @@
   update();
  }
 
+ function showSettingsSaved(id,back){
+  const title='定投与分红设置已保存';
+  const amount=state.autoInvest[id].amount;
+  const cashDividend=!state.dividendReinvest;
+  const dividend=cashDividend?'留在现金':'自动再投资';
+  const schedule=amount>0?'现金充足时，月末自动买入':'已停止每月定投';
+  showEvent('ETF 设置',title,schedule+'。保存时不扣款。',[
+   ['每月定投金额',priceText(amount)],['分红去向',dividend]
+  ],[['返回详情',back,true]]);
+  if($('eventTitle').textContent!==title)return;
+  window.modalReturn=back;
+  const data=$('eventData');
+  const marker=document.createElement('span');
+  marker.hidden=true;
+  data.append(marker);
+  const returnButton=$('actions').firstElementChild;
+  const img=new Image();
+  img.alt='';
+  img.src='assets/etf/us500-settings-saved.webp';
+  img.decode().then(()=>{
+   if(!marker.isConnected||!data.closest('.event-active'))return;
+   const card=document.createElement('section');
+   card.className='etf-settings-saved';
+   card.setAttribute('aria-label','国内标普500 ETF · '+title);
+   card.append(img);
+   const fields=[
+    ['amount','每月定投金额',priceText(amount),amount===200],
+    ['dividend','分红去向',dividend,cashDividend],
+    ['schedule','执行方式',schedule,amount>0]
+   ];
+   for(const [field,label,value,printed] of fields){
+    const node=document.createElement('span');
+    node.className='etf-saved-'+field;
+    if(printed)node.classList.add('etf-saved-printed');
+    node.textContent=value;
+    node.setAttribute('aria-label',label+' '+value);
+    card.append(node);
+   }
+   returnButton.classList.add('etf-saved-return');
+   const close=document.createElement('button');
+   close.type='button';
+   close.className='etf-saved-close';
+   close.textContent='关闭';
+   close.onclick=()=>$('eventClose').click();
+   card.append(returnButton,close);
+   data.replaceChildren(card);
+   data.style.display='block';
+  },()=>marker.remove());
+ }
  const settings = openInvestSettings;
  openInvestSettings = function (id,back) {
   const item = etfs().find(item => item.id === id);
   if (!item) return settings(id,back);
   const returnToDetail = back || (() => showDetail(item));
-  settings(id, returnToDetail);
+  settings(id, returnToDetail,id==='us500'?()=>showSettingsSaved(id,returnToDetail):returnToDetail);
   const amount = $('batchAutoAmount');
   const reinvest = $('batchDrip');
   if (!amount || !reinvest) return;
