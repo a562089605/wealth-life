@@ -351,7 +351,7 @@
   height: 7.59%;
 }
 #game > .event.finance-original:has(.stock-approved-buy-approved) #actions > button:nth-child(even) { left: 50.96%; }
-#game > .event.finance-original:has(.stock-approved-buy-approved) #actions > button:nth-child(n + 3) { top: 88.25%; }
+#game > .event.finance-original:has(.stock-approved-buy-approved) #actions > button:nth-child(3) { top: 88.25%; left: 28.37%; }
 #game > .event.finance-original:has(.stock-approved-buy-approved) #actions > button:first-child:disabled {
   backdrop-filter: grayscale(.85);
   border-radius: 999px !important;
@@ -992,3 +992,141 @@
  transform: rotate(-12deg);
  color: #64380d;
 }
+
+/* Shared illustrated stock cards keep all numbers and controls as live text. */
+body #game > .card.event.event-active:has(.stock-unified) {
+ width: min(440px, calc(100% - 24px)) !important;
+ max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+ overflow: auto;
+ padding: 16px 14px 14px !important;
+ background: #faedcb url("assets/finance/paper.webp") center / cover !important;
+ border: 1px solid #a77732 !important;
+ border-radius: 17px !important;
+ color: #203b24 !important;
+ box-shadow: none !important;
+}
+#game > .card.event:has(.stock-unified) :is(#eventType,#eventMonth),
+#game > .card.event:has(.stock-unified[data-stage="reduce"],.stock-unified[data-stage="clear"],.stock-unified[data-stage="sale"]) #eventTitle {
+ display: none;
+}
+#game > .card.event:has(.stock-unified) #eventClose {
+ inset: 9px 9px auto auto;
+ width: 30px !important;
+ height: 30px !important;
+ min-height: 0;
+ padding: 0 !important;
+ display: grid;
+ place-items: center;
+ border: 1px solid #956826 !important;
+ border-radius: 50%;
+ background: transparent !important;
+ color: #203b24 !important;
+ box-shadow: none !important;
+}
+#game > .card.event:has(.stock-unified) #eventTitle,
+.stock-unified h2 {
+ margin: 4px 26px 8px;
+ text-align: center;
+ font: clamp(25px, 7.2vw, 35px)/1.1 WealthHand, serif;
+ color: #203b24 !important;
+}
+.stock-unified { display: grid; gap: 8px !important; }
+.stock-unified > img {
+ width: 100%;
+ height: auto;
+ display: block;
+ border-radius: 12px !important;
+}
+.stock-unified-name {
+ margin: 0 30px;
+ font: clamp(22px, 6vw, 31px)/1.12 WealthHand, serif;
+ text-align: center;
+ overflow-wrap: anywhere;
+}
+.stock-unified :is(.stock-unified-date, .stock-unified-note, .stock-unified-amount) {
+ margin: 0;
+ text-align: center;
+}
+.stock-unified-amount { font: clamp(34px, 10vw, 48px)/1.1 WealthHand, serif; }
+.stock-unified .stat,
+.stock-unified .investment-receipt-content dl > div {
+ display: grid;
+ grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+ align-items: baseline;
+ gap: 6px;
+ padding: 5px 2px;
+ border: 0 !important;
+ border-bottom: 1px solid #b8924d !important;
+ border-radius: 0 !important;
+ margin: 0 !important;
+ background: transparent !important;
+ color: inherit;
+}
+.stock-unified :is(.value, dd) { text-align: end; margin: 0; overflow-wrap: anywhere; }
+.stock-unified .stock-form { margin: 0; }
+.stock-unified :is(.stock-form, .investment-plan-form) {
+ display: grid;
+ gap: 5px;
+}
+.stock-unified :is(#stockTradeAmount, #batchAutoAmount) {
+ width: 100%;
+ border: 1px solid #ad8246;
+ border-radius: 8px;
+ background: #fff2ce;
+ text-align: center;
+}
+.stock-unified .stock-form p { margin: 0; }
+.stock-unified .fund-reduce-estimate-label { font-weight: 700; }
+.stock-unified .stock-form p > span { display: block; }
+#game > .card.event:has(.stock-unified) #actions {
+ display: flex !important;
+ justify-content: center;
+ gap: 8px !important;
+ margin-block-start: 12px;
+ padding: 0 !important;
+ background: transparent !important;
+}
+#game > .card.event:has(.stock-unified) #actions > button {
+ flex: 1 1 0 !important;
+ min-width: 0;
+ min-height: 42px !important;
+ padding: 6px;
+ border: 1px solid #a36c2b !important;
+ border-radius: 12px !important;
+ background: url("assets/finance/paper.webp") center / cover, #efbe58 !important;
+ background-blend-mode: multiply !important;
+ color: #203b24 !important;
+ font: clamp(15px, 4.1vw, 20px)/1.12 WealthHand, serif;
+ box-shadow: none !important;
+ white-space: normal;
+}
+#game > .card.event:has(.stock-unified) #actions > button:only-child { max-width: 72%; }
+#game > .card.event:has(.stock-unified) #actions > button:disabled { filter: grayscale(.8); opacity: .7; }
+
+.stock-unified-badge {
+ justify-self: start;
+ margin-bottom: -4px;
+ padding: 2px 8px;
+ border-radius: 999px;
+ background: #f1dda2;
+ font: 14px/1.2 WealthHand, serif;
+}
+#game > .card.event:has(.stock-unified) #actions > button { width: auto !important; }
+#game > .card.event:has(.stock-unified) #eventClose {
+ border-radius: 50% !important;
+ font-size: 18px !important;
+}
+#game > .card.event:has(.stock-unified) #actions {
+ flex-direction: row !important;
+ flex-wrap: nowrap !important;
+}
+#game > .card.event:has(.stock-unified) #eventClose {
+ min-width: 30px !important;
+ max-width: 30px !important;
+ min-height: 30px !important;
+ max-height: 30px !important;
+}
+#game > .card.event:has(.stock-unified) .stock-unified .stat {
+ padding: 5px 2px !important;
+}
+.stock-unified .label { color: inherit; }

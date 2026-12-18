@@ -361,12 +361,13 @@ function openInvestSettings(id,after=finish,onSaved=after){
    try{if(save()===false)throw Error('save failed');}
    catch{
     state=previous;
-    openInvestSettings(id,after);
+    openInvestSettings(id,after,onSaved);
     $('batchAutoAmount').value=amount;
     $('eventDesc').textContent='设置未保存，请重试。';
     return;
    }
    if(id==='gold')GoldApproved.saved(amount,after);
+   else if(window.StockPages?.isIllustratedStock(id))StockPages.showAutoSaved(item,amount,onSaved);
    else onSaved();
   },true],['返回详情',after,false]
  ]);
@@ -381,6 +382,7 @@ function openInvestSettings(id,after=finish,onSaved=after){
  window.modalReturn=after;
  data.style.display='block';
  if(id==='gold')GoldApproved.settings(input);
+ else if(window.StockPages?.isIllustratedStock(id))StockPages.decorateTradeCard(item,'settings');
  else if(!etf)showAutoInvestArt(item,input,description);
 }
 function showAutoInvestArt(item,input,description){

@@ -59,6 +59,74 @@
   return data;
  }
 
+ function decorateTradeCard(item,stage,title){
+  if(!illustratedStocks.has(item.id))return null;
+  const data=$('eventData');
+  const frame=document.createElement('section');
+  frame.className='stock-unified';
+  frame.dataset.stage=stage;
+  const name=document.createElement('p');
+  name.className='stock-unified-name';
+  name.textContent=item.name;
+  const novaArt=item.id==='nova'&&(stage==='sale'?(title==='全部卖出成功'?'sold':'reduced'):['reduce','clear'].includes(stage)&&stage);
+  const art=new Image(923,novaArt?310:266);
+  art.src=stockCardAssets+item.id+(novaArt?'-'+novaArt:'')+'-banner.webp';
+  art.alt='';
+  data.querySelector(':scope > .stock-header')?.remove();
+  frame.append(name);
+  if(stage==='settings'){
+   const date=document.createElement('p');
+   date.className='stock-unified-date';
+   date.textContent=$('eventMonth').textContent;
+   frame.append(date);
+  }
+  frame.append(art);
+  if(stage==='reduce'||stage==='clear'||stage==='sale'){
+   const badge=document.createElement('span');
+   badge.className='stock-unified-badge';
+   badge.textContent='股票投资';
+   frame.prepend(badge);
+   const heading=document.createElement('h2');
+   heading.textContent=title;
+   frame.append(heading);
+  }
+  const description=$('eventDesc').textContent;
+  $('eventDesc').textContent='';
+  if(description&&description!==title){
+   const note=document.createElement('p');
+   note.className='stock-unified-note';
+   note.textContent=stage==='sale'&&description.startsWith('卖出成功 · ')?'已记入收支账单':description;
+   frame.append(note);
+  }
+  const receipt=data.querySelector('.investment-receipt-content');
+  if(receipt){
+   receipt.querySelector('.investment-receipt-art')?.remove();
+   receipt.querySelector('.investment-receipt-name')?.remove();
+   frame.append(receipt);
+  }else frame.append(...data.childNodes);
+  data.replaceChildren(frame);
+  data.style.display='block';
+  return frame;
+ }
+
+ function showAutoSaved(item,amount,back){
+  const title='定投保存成功';
+  showEvent('股票定投',title,'',[],[['返回详情',back,false]]);
+  if($('eventTitle').textContent!==title)return;
+  window.modalReturn=back;
+  const frame=decorateTradeCard(item,'saved');
+  const label=document.createElement('p');
+  label.className='stock-unified-note';
+  label.textContent='每月定投金额';
+  const value=document.createElement('strong');
+  value.className='stock-unified-amount';
+  value.textContent=priceText(amount);
+  const note=document.createElement('p');
+  note.className='stock-unified-note';
+  note.textContent=amount===0?'已停止定投。':'月末按游戏报价自动买入，现金不足时跳过当月。';
+  frame.append(label,value,note);
+ }
+
  function open(back=finish,extraActions=[]){
   const market=()=>open(back,extraActions);
   const holdings=()=>showHoldings(market);
@@ -302,6 +370,12 @@
   const paper=document.createElement('template');
   paper.innerHTML=`<svg class="stock-approved-buy-paper" viewBox="0 0 1038 1515" aria-hidden="true">
     ${stockCardHeader(item)}
+    <svg x="58" y="1338" width="922" height="111" viewBox="58 1309 922 29" preserveAspectRatio="none">
+      <image href="${art.src}" width="1038" height="1515"/>
+    </svg>
+    <svg x="287" y="1338" width="464" height="111" viewBox="58 1338 464 111">
+      <image href="${art.src}" width="1038" height="1515"/>
+    </svg>
     <clipPath id="stockApprovedBuyLiveInk">
       <rect x="330" y="541" width="380" height="109"/>
       <rect data-field="date" x="584" y="27" width="236" height="52"/>
@@ -342,41 +416,6 @@
   return {frame,setLiveInk};
  }
 
- function illustrateNovaReduce(data,form,item,price,position){
-  const frame=document.createElement('div');
-  frame.className='nova-reduce-reviewed';
-  frame.innerHTML=`<img class="finance-original-art" width="1024" height="1536" alt=""
-   src="${stockCardAssets}nova-reduce-reviewed.webp">`;
-  const rows=[
-   ['当前价格',priceText(price),'$100.00',54.6],
-   ['当前持有',formatShares(item,position.shares),'3.05 股',59.5],
-   ['持仓成本',priceText(position.cost),'$305.00',64.5],
-   ['预计到账','','$100.00',75.2],
-   ['预计剩余持有','','2.05 股',80.4]
-  ];
-  const setters=rows.map(([label,value,sample,top])=>{
-   const field=document.createElement('span');
-   field.className='nova-reduce-value';
-   field.style.top=top+'%';
-   frame.append(field);
-   const update=text=>{
-    field.textContent=text;
-    field.setAttribute('aria-label',label+' '+text);
-    field.classList.toggle('nova-reduce-sample',text===sample);
-   };
-   update(value);
-   return update;
-  });
-  frame.append(form);
-  data.closest('.event').classList.add('finance-original','finance-approved-tall');
-  data.replaceChildren(frame);
-  data.style.display='block';
-  return (amount,remaining)=>{
-   setters[3](amount);
-   setters[4](remaining);
-  };
- }
-
  function trade(item,market,holdings,mode){
   const sharesText=shares=>formatShares(item,shares);
   const shareLabel=item.kind==='基金'?'份额':'股数';
@@ -392,7 +431,7 @@
   if(!selling)rows.push(['可用现金',priceText(state.cash)]);
   if(all)rows.push(['预计到账',priceText(proceeds)],['预计实现盈亏',priceText(roundCash(proceeds-p.cost))],
    ['卖出后持有',sharesText(0)],['卖出后现金',priceText(roundCash(state.cash+proceeds))]);
-  if(all&&item.id==='nova')rows.push(['持仓成本',priceText(p.cost)]);
+  if(all&&illustratedStocks.has(item.id))rows.push(['持仓成本',priceText(p.cost)]);
   if(mode==='buy')rows.push(['较上月',signedPercent(price/quote.previous-1)],
    ['持仓市值',priceText(p.value)],['持仓成本',priceText(p.cost)],['浮动盈亏',priceText(p.profit)]);
   const artwork=mode==='buy'&&illustratedStocks.has(item.id);
@@ -432,11 +471,11 @@
    done=true;
    showReceipt(item,market,holdings,mode,transaction,price);
   },true,!all],[mode==='buy'?'返回股票品种':'返回持仓',back,false],
-   ...(mode==='buy'?[['取消',finish,false],['定投设置',()=>openInvestSettings(item.id,reopen),false]]:[])],back,item,true,item.kind,mode==='sell'?'reduce':mode);
+   ...(mode==='buy'?[...(artwork?[]:[['取消',finish,false]]),['定投设置',()=>openInvestSettings(item.id,reopen),false]]:[])],back,item,true,item.kind,mode==='sell'?'reduce':mode);
   if(!data)return;
   if(all){
    if(item.kind==='基金')illustratePositionDetail(data,item,'sell-all');
-   else if(item.id==='nova')illustrateNovaSale(data,'preview');
+   else decorateTradeCard(item,'clear','全部卖出');
    return;
   }
   const approved=artwork?illustrateApprovedBuy(data,item):null;
@@ -451,8 +490,8 @@
    '" step="'+(selling?'0.000001':'0.01')+'"><p role="status"></p>';
   const addCard=adding&&(item.kind==='基金'||illustratedStocks.has(item.id))?illustratePositionDetail(data,item,'add'):null;
   const reduceCard=selling&&item.kind==='基金'?illustratePositionDetail(data,item,'reduce'):null;
-  const novaReduce=mode==='sell'&&item.id==='nova'?illustrateNovaReduce(data,form,item,price,p):null;
-  if(!novaReduce)(approved?.frame||addCard||reduceCard||data).append(form);
+  const stockReduce=mode==='sell'?decorateTradeCard(item,'reduce','减仓'):null;
+  (approved?.frame||addCard||reduceCard||stockReduce||data).append(form);
   input=form.querySelector('input');
   estimate=form.querySelector('p');
   input.value=selling?(p.shares>1?1:Math.floor(p.shares*500000)/1000000).toFixed(6):Math.max(0,Math.min(adding?100:200,state.cash)).toFixed(2);
@@ -483,20 +522,12 @@
     const matchesSample=result?.shares===2&&p.shares===0&&roundCash(state.cash-result.amount)===9800;
     approved.setLiveInk('estimate',estimate,!matchesSample);
    }
-   if(novaReduce){
-    novaReduce(result?priceText(result.amount):'—',result?sharesText(p.shares-result.shares):'—');
-    input.classList.toggle('nova-reduce-sample',input.valueAsNumber===1);
-    if(result){
-     estimate.textContent='预计实现盈亏 '+priceText(roundCash(result.amount-result.cost));
-     return;
-    }
-   }
    if(!result){
     estimate.textContent=selling?'请输入小于当前持仓的'+shareLabel+'。清仓请使用「全部卖出」。':'请输入可负担且最多两位小数的正金额。';
     return;
    }
    const {amount,shares,cost}=result;
-   if(reduceCard){
+   if(reduceCard||stockReduce){
     estimate.replaceChildren(...[
      ['预计到账',priceText(amount)],
      ['减仓后持有',sharesText(p.shares-shares)],
@@ -574,59 +605,6 @@
   data.style.display='block';
  }
 
- function illustrateNovaSale(data,stage){
-  const preview=stage==='preview';
-  const fullReceipt=stage==='all';
-  const frame=document.createElement('div');
-  frame.className='nova-reduce-receipt-reviewed';
-  if(preview)frame.classList.add('nova-sell-all-reviewed');
-  if(fullReceipt)frame.classList.add('nova-sell-all-receipt-reviewed');
-  const asset=preview?'nova-sell-all-reviewed.webp':
-   fullReceipt?'nova-sell-all-receipt-reviewed.webp':'nova-reduce-receipt-reviewed.webp';
-  frame.innerHTML=`<img class="finance-original-art" width="1024" height="1536" alt=""
-    src="${stockCardAssets}${asset}">`;
-  const rows=[...data.querySelectorAll(':scope > .stat')];
-  const ink=preview?[
-   [0,'$100.00',52.55],[1,'3.05 股',57.7],[6,'$305.00',62.75],
-   [2,'$305.00',67.9],[4,'0 股',73.1],[3,'$0.00',78.55]
-  ]:fullReceipt?[
-   [0,'$100.00',52.2],[1,'3.05 股',57.55],[2,'$305.00',62.9],
-   [3,'$10,000.00',68.2],[4,'0 股',73.6],[5,'$0.00',79]
-  ]:[
-   [0,'$100.00',50.7],[1,'1 股',56.4],[2,'$100.00',62.1],
-   [3,'$9,795.00',67.7],[4,'2.05 股',73.3],[5,'$0.00',79.1]
-  ];
-  for(const [index,sample,top] of ink){
-   const row=rows[index];
-   const value=row.querySelector('.value').textContent;
-   row.classList.add('nova-reduce-receipt-value');
-   row.style.top=top+'%';
-   row.classList.toggle('nova-reduce-sample',value===sample);
-   frame.append(row);
-  }
-  if(preview){
-   rows[5].classList.add('nova-sell-all-cash');
-   frame.append(rows[5]);
-   const notice=document.createElement('p');
-   notice.className='nova-sell-all-error';
-   notice.setAttribute('role','status');
-   frame.append(notice);
-  }
-  data.closest('.event').classList.add('finance-original','finance-approved-tall');
-  data.replaceChildren(frame);
-  data.style.display='block';
- }
-
- function showApprovedFundBuyReceipt(item,amount,price,shares,viewHoldings,market){
-  const holding=position(item);
-  const data=page('买入成功',item.name+' · 已记入收支账单',[
-   ['成交价格',priceText(price)],['买入份额',formatShares(item,shares)],
-   ['本次成交金额',priceText(amount)],['成交后现金',priceText(state.cash)],
-   ['持仓市值',priceText(holding.value)],['浮动盈亏',priceText(holding.profit)]
-  ],[['查看持仓',viewHoldings,true],['返回基金品种',market,false]],market,item,false);
-  if(data)illustrateApprovedFundReceipt(data,item,false);
- }
-
  function illustrateApprovedFundReceipt(data,item,sold){
   const frame=document.createElement('div');
   frame.className='blend-buy-receipt-reviewed';
@@ -669,9 +647,14 @@
   const {amount,shares,cost}=transaction;
   if(mode==='buy'||mode==='add'){
    const manage=()=>showPosition(item,market,holdings);
+   const stockBuy=mode==='buy'&&illustratedStocks.has(item.id);
+   const renderPosition=stockBuy?args=>{InvestmentReceipts.show(args);
+    if($('eventTitle').textContent===args.title)decorateTradeCard(item,'held');
+   }:undefined;
    const renderReceipt=mode==='buy'&&item.kind==='基金'
     ?(viewHoldings,back)=>showApprovedFundBuyReceipt(item,amount,price,shares,viewHoldings,back):undefined;
-   return InvestmentReceipts.buy(item,amount,price,shares,manage,mode==='add'?manage:market,renderReceipt);
+   return InvestmentReceipts.buy(item,amount,price,shares,manage,mode==='add'?manage:market,renderReceipt,renderPosition,
+    stockBuy?()=>decorateTradeCard(item,'buy'):undefined);
   }
   const p=position(item);
   const sharesText=shares=>formatShares(item,shares);
@@ -681,7 +664,7 @@
    ['剩余持有',sharesText(p.shares)],['实现盈亏',priceText(roundCash(amount-cost))]
   ],[[item.kind==='基金'?'管理基金持仓':'管理投资持仓',holdings,true],['返回'+item.kind+'品种',market,false]],holdings,item,true);
   if(result&&item.kind==='基金'&&mode==='all')illustrateApprovedFundReceipt(result,item,true);
-  else if(result&&item.id==='nova')illustrateNovaSale(result,mode);
+  else if(result&&illustratedStocks.has(item.id))decorateTradeCard(item,'sale',mode==='all'?'全部卖出成功':'减仓成功');
   else if(item.kind==='基金'&&mode==='sell'&&result)illustrateStockReceipt(result,item,mode);
   else result?.querySelector('.stock-header')?.classList.add('stock-receipt');
  }
@@ -691,5 +674,5 @@
   showReceipt(item,market,holdings,'buy',{amount,shares:amount/price},price);
  }
 
- window.StockPages={open,showFundBuyReceipt,showFundHoldings:market=>showHoldings(market,'基金')};
+ window.StockPages={open,decorateTradeCard,showAutoSaved,isIllustratedStock:id=>illustratedStocks.has(id),showFundBuyReceipt,showFundHoldings:market=>showHoldings(market,'基金')};
 })();
