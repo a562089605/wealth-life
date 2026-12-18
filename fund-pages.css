@@ -474,3 +474,58 @@ body #game > .event.event-active:has(.fund-market-floating) {
  outline:2px solid #365731;
  outline-offset:2px;
 }
+
+.fund-redraw.fund-buy-stacked {
+  aspect-ratio: 1024 / 1680;
+}
+
+.fund-buy-stacked > .fund-card-original {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(0 0 15.2% 0);
+}
+
+.fund-buy-stacked::before {
+  content: '';
+  position: absolute;
+  inset: 75% 1% .45%;
+  border: 1px solid #cb8b37;
+  border-radius: 0 0 5cqw 5cqw;
+  background: #fce9bc url('assets/finance/paper.webp') center / 100cqw auto;
+  background-blend-mode: multiply;
+  box-shadow: inset 0 0 0 .55cqw #fadd9d;
+}
+
+.fund-redraw .fund-buy-footer {
+  display: grid;
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  place-content: stretch;
+  gap: 1.4cqw;
+}
+
+#eventData .fund-buy-footer > button {
+  position: relative;
+  isolation: isolate;
+  min-height: 0 !important;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 5cqw;
+  background: url('assets/finance/fund-redraw-20261209/blend.png')
+    50% 91.42% / 110.58% 1505.88% no-repeat !important;
+  color: #244119;
+  font: 5.3cqw WealthHand, 'Ma Shan Zheng', serif;
+}
+
+.fund-buy-footer > button::before {
+  content: '';
+  position: absolute;
+  inset: 12% 32% 13%;
+  z-index: -1;
+  background: url('assets/finance/fund-redraw-20261209/blend.png')
+    84.4% 90.6% / 1463% 2008% no-repeat;
+  mask-image:
+    linear-gradient(to right, transparent, #000 8%, #000 92%, transparent),
+    linear-gradient(to bottom, transparent, #000 8%, #000 92%, transparent);
+  mask-composite: intersect;
+}

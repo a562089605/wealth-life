@@ -617,22 +617,33 @@
   data.style.display='block';
  }
 
- function showBlendBuyReceipt(item,amount,price,shares,viewHoldings,market){
+ function showApprovedFundBuyReceipt(item,amount,price,shares,viewHoldings,market){
   const holding=position(item);
   const data=page('买入成功',item.name+' · 已记入收支账单',[
    ['成交价格',priceText(price)],['买入份额',formatShares(item,shares)],
    ['本次成交金额',priceText(amount)],['成交后现金',priceText(state.cash)],
    ['持仓市值',priceText(holding.value)],['浮动盈亏',priceText(holding.profit)]
   ],[['查看持仓',viewHoldings,true],['返回基金品种',market,false]],market,item,false);
-  if(data)illustrateBlendReceipt(data,item,false);
+  if(data)illustrateApprovedFundReceipt(data,item,false);
  }
 
- function illustrateBlendReceipt(data,item,sold){
+ function illustrateApprovedFundReceipt(data,item,sold){
   const frame=document.createElement('div');
   frame.className='blend-buy-receipt-reviewed';
   if(sold)frame.classList.add('blend-all-receipt-reviewed');
   const art=sold?'blend-all-receipt-reviewed.webp':'blend-buy-receipt-reviewed.webp';
-  frame.innerHTML=`<img class="finance-original-art" width="1024" height="1536" alt="平衡型基金 · 已记入收支账单" src="assets/finance/fund-approved/${art}">`;
+  frame.innerHTML=`<img class="finance-original-art" width="1024" height="1536" alt="" src="assets/finance/fund-approved/${art}">`;
+  frame.querySelector('img').alt=item.name+' · 已记入收支账单';
+  if(item.id!=='blend'){
+   const title=document.createElement('span');
+   title.className='approved-fund-receipt-name';
+   title.classList.toggle('approved-fund-receipt-long-name',item.id==='income');
+   title.textContent=item.name;
+   const cover=title.cloneNode(true);
+   cover.classList.add('approved-fund-receipt-cover');
+   cover.setAttribute('aria-hidden','true');
+   frame.append(title,cover);
+  }
   const date=document.createElement('span');
   date.className='blend-buy-receipt-date';
   date.textContent=$('eventMonth').textContent;
@@ -658,8 +669,8 @@
   const {amount,shares,cost}=transaction;
   if(mode==='buy'||mode==='add'){
    const manage=()=>showPosition(item,market,holdings);
-   const renderReceipt=mode==='buy'&&item.id==='blend'
-    ?(viewHoldings,back)=>showBlendBuyReceipt(item,amount,price,shares,viewHoldings,back):undefined;
+   const renderReceipt=mode==='buy'&&item.kind==='基金'
+    ?(viewHoldings,back)=>showApprovedFundBuyReceipt(item,amount,price,shares,viewHoldings,back):undefined;
    return InvestmentReceipts.buy(item,amount,price,shares,manage,mode==='add'?manage:market,renderReceipt);
   }
   const p=position(item);
@@ -669,7 +680,7 @@
    ['实际到账',priceText(amount)],['成交后现金',priceText(state.cash)],
    ['剩余持有',sharesText(p.shares)],['实现盈亏',priceText(roundCash(amount-cost))]
   ],[[item.kind==='基金'?'管理基金持仓':'管理投资持仓',holdings,true],['返回'+item.kind+'品种',market,false]],holdings,item,true);
-  if(result&&item.id==='blend'&&mode==='all')illustrateBlendReceipt(result,item,true);
+  if(result&&item.kind==='基金'&&mode==='all')illustrateApprovedFundReceipt(result,item,true);
   else if(result&&item.id==='nova')illustrateNovaSale(result,mode);
   else if(item.kind==='基金'&&mode==='sell'&&result)illustrateStockReceipt(result,item,mode);
   else result?.querySelector('.stock-header')?.classList.add('stock-receipt');

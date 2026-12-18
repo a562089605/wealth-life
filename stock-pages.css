@@ -948,3 +948,47 @@
 #game > .card.event:has(.blend-all-receipt-reviewed) #actions > button { width:44%; }
 #game > .card.event:has(.blend-all-receipt-reviewed) #actions > button:first-child { left:4.4%; }
 #game > .card.event:has(.blend-all-receipt-reviewed) #actions > button:last-child { left:51.4%; }
+
+.blend-buy-receipt-reviewed { container-type: inline-size; }
+
+.approved-fund-receipt-name {
+ position: absolute;
+ inset: 6.7% 24.4% auto 24.6%;
+ height: 7.4%;
+ display: flex;
+ align-items: center;
+ justify-content: center;
+ isolation: isolate;
+ white-space: nowrap;
+ color: #2c431d;
+ font: 8.2cqw/1 'Ma Shan Zheng', serif;
+}
+.approved-fund-receipt-name::before {
+ content: '';
+ position: absolute;
+ inset: 0;
+ z-index: -1;
+ background: linear-gradient(#fff3d4,#fff1cd);
+ mask-image: linear-gradient(90deg,transparent,#000 2.5%,#000 97.5%,transparent),
+  linear-gradient(transparent,#000 5%,#000 95%,transparent);
+ mask-composite: intersect;
+}
+.approved-fund-receipt-long-name { font-size: 7cqw; }
+.approved-fund-receipt-name.approved-fund-receipt-cover {
+ inset: 18.05% 37.3% auto 37.7%;
+ height: 4.35%;
+ transform: rotate(-7deg);
+ color: #254c26;
+ font-size: 4.1cqw;
+ background: #ffecb1 url('./assets/finance/paper.webp') center/cover;
+ background-blend-mode: multiply;
+ border-radius: 10%;
+}
+.approved-fund-receipt-cover::before { content: none; }
+.approved-fund-receipt-cover.approved-fund-receipt-long-name { font-size: 3.1cqw; }
+.blend-all-receipt-reviewed .approved-fund-receipt-cover {
+ inset: 18.1% 47.9% auto 27.1%;
+ height: 4.2%;
+ transform: rotate(-12deg);
+ color: #64380d;
+}

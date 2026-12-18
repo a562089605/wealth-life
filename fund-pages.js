@@ -16,7 +16,7 @@
  // Coordinates are measured on the confirmed 1024 × 1536 originals.
  function place(frame,node,x,y,width,height){
   node.classList.add('fund-art-overlay');
-  const crop=frame.classList.contains('fund-market-floating')?marketCrop:{x:0,y:0,width:1024,height:1536};
+  const crop=frame.classList.contains('fund-market-floating')?marketCrop:{x:0,y:0,width:1024,height:frame.classList.contains('fund-buy-stacked')?1680:1536};
   Object.assign(node.style,{
    left:(x-crop.x)/crop.width*100+'%',top:(y-crop.y)/crop.height*100+'%',
    width:width/crop.width*100+'%',height:height/crop.height*100+'%'
@@ -35,6 +35,7 @@
    if(!data.contains(anchor)||!data.closest('.event-active'))return;
    const frame=document.createElement('div');
    frame.className='fund-redraw';
+   if(id!=='market')frame.classList.add('fund-buy-stacked');
    if(id==='market'){
     frame.classList.add('fund-market-floating');
     const {x,y,width,height}=marketCrop;
@@ -122,9 +123,10 @@
    });
    const message=panel.querySelector('[data-invest-preview]');
    place(frame,message,60,1262,904,44);
-   action(frame,buttons[0],[49,1311,926,102]);
-   action(frame,buttons[1],[47,1424,454,75]);
-   action(frame,buttons[2],[520,1424,455,75]);
+   const footer=document.createElement('div');
+   footer.className='fund-buy-footer';
+   footer.append(...buttons);
+   place(frame,footer,49,1310,926,335);
   });
  }
 
