@@ -421,6 +421,7 @@ sellAsset=function(i,back=finish,extraRows=[]){
    ['取消',back,false]
   ]);
  if(back!==finish)window.modalReturn=back;
+ if(asset.kind==='bond'&&amount>=0&&!extraRows.length&&$('eventTitle').textContent===asset.name)BondApproved.mount('sell',{name:asset.name,rows:[['预计到账',priceText(amount)]]});
  window.FundPages?.decorate('sell',fund,asset);
 };
 // Keep monetary previews explicit in retained modules without a second duplicate list.

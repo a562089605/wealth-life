@@ -531,6 +531,7 @@ function showMyBonds(back){
  ],actions,market);
  if($('eventTitle').textContent!=='我的债券')return;
  globalThis.showRedrawnEventArt?.('我的债券','bond');
+ BondApproved.mount('manage',{holdings,rows:[['持有本金',priceText(principal)],['预计每月票息',priceText(coupon)]]});
  const buttons=[...$('actions').children];
  holdings.forEach((bond,index)=>{
   const note=document.createElement('small');
@@ -658,6 +659,8 @@ function showBondHolding(bond,back,purchased=false){
   priceText(roundCash(bond.face+monthly*term))+'<small>本金＋全期票息</small>']);
  showBondPage('债券持仓',bond.name+' · 持有中','每月月末付息，到期返还本金。',rows,
   [['返回我的债券',holdings,true]],holdings);
+ if($('eventTitle').textContent===bond.name+' · 持有中')BondApproved.mount('details',{name:bond.name,
+  rows:rows.map(([label,value])=>[label,value.split('<small>')[0]])});
 }
 function etfDistributionPerShare(id,price=quoteFor(id).price){
  return roundCash(price*ETF_YIELDS[id]/12);
@@ -681,7 +684,7 @@ function activeAutoInvestPlans(){
 function settleInvestingBatch(settlement,month,inflation=state.annualInflation??.025){ensureInvestSettings();
  const budget=settlement.investmentIncomeBudget||0;
  if(budget){state.cash=roundCash(state.cash-budget);settlement.netCF=roundCash(settlement.netCF-budget);settlement.passive=roundCash(settlement.passive-budget)}
-settlement.dividends=0;settlement.dividendReinvested=0;settlement.autoPurchases=[];settlement.bondInterest=0;settlement.bondPrincipal=0;
+settlement.dividends=0;settlement.dividendReinvested=0;settlement.autoPurchases=[];settlement.bondInterest=0;settlement.bondPrincipal=0;settlement.bondMaturities=[];
  for(const id of Object.keys(ETF_YIELDS)){
   const quote=quoteFor(id);
   const perShare=etfDistributionPerShare(id,quote.price);
@@ -700,7 +703,7 @@ settlement.dividends=0;settlement.dividendReinvested=0;settlement.autoPurchases=
    settlement.dividendReinvested=roundCash(settlement.dividendReinvested+total);
   }
  }
- state.assets=state.assets.filter(a=>{if(a.kind!=='bond')return true;const interest=bondCouponCash(a);state.cash=roundCash(state.cash+interest);settlement.bondInterest=roundCash(settlement.bondInterest+interest);state.financeLedger.push({kind:'bondInterest',month:month-1,amount:interest,assetId:a.id});if(month>=a.maturesAt){state.cash=roundCash(state.cash+a.face);settlement.bondPrincipal=roundCash(settlement.bondPrincipal+a.face);state.financeLedger.push({kind:'bondMaturity',month:month-1,amount:a.face,assetId:a.id});return false}const n=a.maturesAt-month;a.value=bondPrice(a,n,bondYield(n,inflation));return true});
+ state.assets=state.assets.filter(a=>{if(a.kind!=='bond')return true;const interest=bondCouponCash(a);state.cash=roundCash(state.cash+interest);settlement.bondInterest=roundCash(settlement.bondInterest+interest);state.financeLedger.push({kind:'bondInterest',month:month-1,amount:interest,assetId:a.id});if(month>=a.maturesAt){state.cash=roundCash(state.cash+a.face);settlement.bondPrincipal=roundCash(settlement.bondPrincipal+a.face);settlement.bondMaturities.push({name:a.name,principal:a.face,interest});state.financeLedger.push({kind:'bondMaturity',month:month-1,amount:a.face,assetId:a.id});return false}const n=a.maturesAt-month;a.value=bondPrice(a,n,bondYield(n,inflation));return true});
  for(const [id,plan] of activeAutoInvestPlans()){const ok=buyUnits(id,plan.amount,'autoInvest');settlement.autoPurchases.push({instrument:id,amount:plan.amount,status:ok?'purchased':'skippedInsufficientCash'});}
 }
 function completeCashAudit(s){

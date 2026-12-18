@@ -200,6 +200,13 @@ sellAsset=function(i,back=finish){
   window.modalReturn=back;
   return;
  }
+ if(a.kind==='bond'){
+  const rows=[['实际到账',priceText(proceeds)]];
+  InvestmentReceipts.show({kind:'债券',title:'政府债券出售成功',name:a.name,description:'出售款已计入现金。',rows,actions:[['继续',back,true]],back});
+  if($('eventTitle').textContent==='政府债券出售成功')BondApproved.mount('sold',{name:a.name,rows});
+  render();
+  return;
+ }
  showEvent('SALE','资产已出售',a.kind==='rental'?'出售款已计入现金；投资房贷款已随出售清偿。':'出售款已计入现金。',[
   ['现金变化',money(proceeds)]
  ],[['继续',back,true]]);
@@ -301,7 +308,7 @@ function settleMonthUnsafe(){
  if(!offWork&&!globalThis.SchoolCareer?.role(s.job)&&!window.HospitalCareers?.roleFor(s.job))applyCareerProgression();if(recoveryTreatment){completeTreatment(s,{id:recoveryTreatment.id,completedMonth:month-1,monthEffectsComplete:true});settlement.recoveryTreatmentId=recoveryTreatment.id;}if(typeof applyCoffeeSalaryForNextMonth==='function')applyCoffeeSalaryForNextMonth(settlement);if(typeof deliverAcceptedJob==='function')deliverAcceptedJob(s,settlement);
  globalThis.HospitalCareers?.syncNurse?.(s);
  globalThis.SchoolCareer?.reconcileAnnualAwards(s);
- s.turn={month:s.month,index:0,startCash:s.cash};if(isMonthOnLeave(s))s.monthLeave.hours=scheduledCareerWeeklyHours(s)*4;if(typeof applyPriorityRest==='function')applyPriorityRest(s);if(typeof prepareSmallOpportunityMonth==='function')prepareSmallOpportunityMonth(s,settlement);if(save()===false)throw Error('Monthly settlement save failed');render();const showSettlementAudit=()=>{if(typeof showMonthlyAudit==='function')showMonthlyAudit(settlement);else showEvent('MONTH END','第 '+month+' 月结算完成','本月已结算。',[['当前现金',money(s.cash)]],[['继续',()=>{clearModals();monthlyEvent()},true]]);};const showAudit=()=>allocateSlowLane&&canAllocateSlowLane()?openSlowLaneAllocation(settlement,showSettlementAudit):showSettlementAudit();const showPromotion=()=>{if(!globalThis.CareerPages?.showReadySchoolPromotion(showAudit))showAudit();};const showNext=()=>{if(settlement.schoolCampusProject)SchoolMapCards.showCampusProject(settlement.schoolCampusProject,showPromotion);else showPromotion();};const showReview=()=>{if(settlement.schoolReview&&globalThis.CareerPages?.schoolReviewResult)CareerPages.schoolReviewResult(settlement.schoolReview,showNext);else showNext();};const showResult=()=>typeof showSmallOpportunityNotices==='function'?showSmallOpportunityNotices(settlement,showReview):showReview();const showMaturities=()=>typeof showCDMaturityNotices==='function'?showCDMaturityNotices(settlement,showResult):showResult();if(typeof showPetDeathNotice==='function'&&showPetDeathNotice(showMaturities))return;showMaturities();
+ s.turn={month:s.month,index:0,startCash:s.cash};if(isMonthOnLeave(s))s.monthLeave.hours=scheduledCareerWeeklyHours(s)*4;if(typeof applyPriorityRest==='function')applyPriorityRest(s);if(typeof prepareSmallOpportunityMonth==='function')prepareSmallOpportunityMonth(s,settlement);if(save()===false)throw Error('Monthly settlement save failed');render();const showSettlementAudit=()=>{if(typeof showMonthlyAudit==='function')showMonthlyAudit(settlement);else showEvent('MONTH END','第 '+month+' 月结算完成','本月已结算。',[['当前现金',money(s.cash)]],[['继续',()=>{clearModals();monthlyEvent()},true]]);};const showAudit=()=>allocateSlowLane&&canAllocateSlowLane()?openSlowLaneAllocation(settlement,showSettlementAudit):showSettlementAudit();const showPromotion=()=>{if(!globalThis.CareerPages?.showReadySchoolPromotion(showAudit))showAudit();};const showNext=()=>{if(settlement.schoolCampusProject)SchoolMapCards.showCampusProject(settlement.schoolCampusProject,showPromotion);else showPromotion();};const showReview=()=>{if(settlement.schoolReview&&globalThis.CareerPages?.schoolReviewResult)CareerPages.schoolReviewResult(settlement.schoolReview,showNext);else showNext();};const showResult=()=>typeof showSmallOpportunityNotices==='function'?showSmallOpportunityNotices(settlement,showReview):showReview();const showBondNotices=()=>BondApproved.showMaturities(settlement,showResult);const showMaturities=()=>typeof showCDMaturityNotices==='function'?showCDMaturityNotices(settlement,showBondNotices):showBondNotices();if(typeof showPetDeathNotice==='function'&&showPetDeathNotice(showMaturities))return;showMaturities();
 }
 // Settlement owns its synchronous lock; a stale event flag cannot strand the month.
 let settlementInProgress=false;
