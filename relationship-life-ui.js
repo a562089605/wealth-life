@@ -21,6 +21,37 @@
   'manager-extra-shifts':[[3,51,94,38],[3,90,94,8]]
  };
  const managerEffects=['hours','energy','intimacy','happiness','stress','cash'];
+ const doctorCoworkerCards={
+  'coworker-job':{
+   title:'社区健康讲座',
+   story:'一位关系不错的同事联系你，他认识的社区中心正在筹办一场健康科普讲座，想邀请你去做分享，并提供一笔讲课报酬。',
+   labels:['好啊，我去试试！','最近没空，谢谢你想着我。'],
+   boxes:[[2,59.5,96,25.6],[2,86.5,96,11.5]]
+  },
+  'moving-meal':{
+   title:'同事的答谢',
+   story:'忙完了家里的事，同事特意给你带来了一份热腾腾的晚餐：“今天多亏有你，这顿我请！”',
+   labels:['那我就不客气啦！'],
+   boxes:[[2,66.8,96,31.8]]
+  },
+  'coworker-bookshelf':{
+   title:'同事请你帮忙顶班',
+   story:'同事家里临时有急事，想请你帮忙顶半天班。他有些不好意思地问：“今天能不能麻烦你替我顶一下？”',
+   labels:['没问题，你先去忙吧！','抱歉，我今天也有安排。'],
+   boxes:[[2,59.3,96,26],[2,86.6,96,11.6]]
+  },
+  'coworker-chat':{
+   story:'忙碌了一整天，刚交完班，同事笑着叫住了你：“医院附近新开了家餐厅，要不要一起去尝尝？”',
+   labels:['好啊，一起去！','今天有点累，下次吧。'],
+   boxes:[[2,61.9,96,24],[2,87,96,11]]
+  },
+  'coworker-snack':{
+   title:'同事的及时相助',
+   story:'今天的工作格外繁忙。正当你忙得不可开交时，同事主动走了过来：“有什么我能帮忙的吗？”',
+   labels:['来得正好，麻烦你了！'],
+   boxes:[[1.5,66.4,97,32.4]]
+  }
+ };
  const coworkerArtBoxes={
   'coworker-chat':[[2.2,55.2,95.6,34],[2.4,90.4,95.2,7.7]],
   'coworker-snack':[[2.2,64,95.6,33.5]],
@@ -101,11 +132,16 @@
   close();clearModals();window.PetPages?.close();window.RelationshipPages?.close();const owner=state,chosen=slot,id=r.id,phase=r.status,def=C.cards[r.kind];if(!def)return false;
   const f=phase==='followup'?r.followup:null,options=f?f.options:r.quotes,boxes=f?f.boxes:r.boxes||(r.version===1?[[3,52,94,20],[3,72.5,94,23]]:def.boxes);
   const redrawKey=f?.key||r.kind;
-  const coworkerBoxes=!f&&coworkerArtBoxes[r.kind];
+  const mealOption=options[0];
+  const useConfirmedMeal=f?.key==='moving-meal'&&options.length===1&&
+   mealOption.label==='那我就不客气啦！'&&mealOption.energy===4&&mealOption.intimacy===2&&
+   mealOption.happiness===3&&mealOption.stress===-2&&!mealOption.hours&&!mealOption.cash;
+  const doctorCoworker=(!f||useConfirmedMeal)&&window.HospitalCareers?.roleFor(state.job)==='doctor'&&doctorCoworkerCards[redrawKey];
+  const coworkerBoxes=doctorCoworker?doctorCoworker.boxes:!f&&coworkerArtBoxes[r.kind];
   const petfriendBoxes=!f&&petfriendArtBoxes[r.kind];
   const regularBoxes=!f&&regularArtBoxes[r.kind];
   const doctorExperience=!f&&r.kind==='manager-experience'&&options[0]?.doctorCoordinationXP===1;
-  const doctorIllustrated=doctorExperience||(!f&&def.doctorOnly);
+  const doctorIllustrated=doctorExperience||(!f&&(def.doctorOnly||r.doctorBirthday));
   const managerBoxes=!f&&!doctorIllustrated&&managerArtBoxes[r.kind];
   const useManagerArt=managerBoxes&&options.length===def.options.length&&options.every((option,i)=>{
    const approved=def.options[i];
@@ -115,14 +151,10 @@
   const doctorManager=useManagerArt&&window.HospitalCareers?.roleFor(state.job)==='doctor';
   const doctorCare=doctorManager&&r.kind==='manager-care';
   const doctorBonus=doctorManager&&r.kind==='manager-bonus';
-  const title=doctorCare?'上司关心近况':f?f.title:r.title||def.title;
+  const title=doctorCoworker?.title|| (doctorCare?'上司关心近况':f?f.title:r.title||def.title);
   const node=el('section',null,'relationship-life-overlay');active=node;node.setAttribute('role','dialog');node.setAttribute('aria-modal','true');node.setAttribute('aria-label',title);document.body.append(node);document.body.classList.add('relationship-card-open');
-  const mealOption=options[0];
-  const useConfirmedMeal=f?.key==='moving-meal'&&options.length===1&&
-   mealOption.label==='那我就不客气啦！'&&mealOption.energy===4&&mealOption.intimacy===2&&
-   mealOption.happiness===3&&mealOption.stress===-2&&!mealOption.hours&&!mealOption.cash;
-  const illustratedBoxes=(doctorIllustrated&&boxes)||(useConfirmedMeal&&[[2.4,61,95.2,35.5]])||
-   coworkerBoxes||petfriendBoxes||regularBoxes||(useManagerArt&&managerBoxes);
+  const illustratedBoxes=(doctorIllustrated&&boxes)||coworkerBoxes||(useConfirmedMeal&&[[2.4,61,95.2,35.5]])||
+   petfriendBoxes||regularBoxes||(useManagerArt&&managerBoxes);
   const mentorScene=r.schoolMentor&&mentorStories[redrawKey];
   const teacherStory=mentorScene||(f?.key==='teacher-manager-offer'
    ? '当月按原岗位结算，下月到新店担任店长。小费和奖金按店长原规则计算。'
@@ -130,7 +162,7 @@
   const redraw=!illustratedBoxes&&((!f&&r.story)||redraws[redrawKey]);
   const cardArtFolder='assets/relationships/cards/';
   const nurseCoworkerArt=!f&&['coworker-chat','coworker-snack','coworker-order'].includes(r.kind)&&window.HospitalCareers?.roleFor(state.job)==='nurse';
-  const art=doctorIllustrated?r.art:(doctorCare||doctorBonus)?'assets/career/hospital/doctor/'+r.kind+'.png':
+  const art=doctorIllustrated?r.art:(doctorCare||doctorBonus||doctorCoworker)?'assets/career/hospital/doctor/'+redrawKey+'.png':
    nurseCoworkerArt?'assets/career/hospital/nurse/'+r.kind+'.png':useConfirmedMeal?cardArtFolder+'coworker-moving-meal-confirmed.webp':useManagerArt?cardArtFolder+r.kind+'-archived.webp':illustratedBoxes?cardArtFolder+r.kind+(regularBoxes?'-confirmed.webp':petfriendBoxes?'-style-a.webp':'-style-c.webp'):f?f.art:def.introduction&&!r.nurseIntroduction?def.art:r.art;
   const outcomeArt={
    [cardArtFolder+'success-20261113.webp']:{file:'success-20261113-art.webp',bottom:56.5},
@@ -138,10 +170,10 @@
   }[art];
   const visualBoxes=doctorBonus?[[2,61.3,96,35.1]]:doctorCare?[[2,63.1,96,17.1],[2,81.3,96,17.1]]:illustratedBoxes||(def.introduction?def.boxes:boxes);
   if(useManagerArt)node.classList.add('relationship-manager-original');
-  const optionLabel=(q,i)=>doctorCare&&i===1?'谢谢关心，我还应付得来':q.label;
-  const managerStory=doctorBonus?'最近，你收到了好几封患者和家属写来的感谢信。上司特意找到你，转达了医院的表扬，并送上了一份小额奖励。':
+  const optionLabel=(q,i)=>doctorCoworker?doctorCoworker.labels[i]:doctorCare&&i===1?'谢谢关心，我还应付得来':q.label;
+  const cardStory=doctorCoworker?doctorCoworker.story:doctorBonus?'最近，你收到了好几封患者和家属写来的感谢信。上司特意找到你，转达了医院的表扬，并送上了一份小额奖励。':
    doctorCare?'结束了一天的工作，上司叫住了你。“最近工作挺忙的，还好吗？有什么困难，可以跟我聊聊。”':'';
-  const wrap=el('div',null,'relationship-life-wrap'),canvas=el('div',null,'relationship-life-canvas'),img=el('img');img.src=art;img.alt=title+'。'+managerStory+(regularBoxes||doctorIllustrated?(r.story||def.story||''):'')+(def.introduction?(r.nurseIntroduction?'我认识另一家医院的资深护士，可以介绍你们认识。认识资深护士，初始亲密度':'我认识另一家咖啡店的合伙人，可以介绍你们认识。认识咖啡店合伙人，初始亲密度')+r.newIndustryContact?.relation+'。':'')+(def.schoolRentRenewal?'现任房东亲密度达到 80，租约临近到期，每个存档限一次。续租后次月起，每月房租减 $100，搬离这套住房时优惠结束。':'')+options.map((q,i)=>optionLabel(q,i)+'：'+(q.newRegular?'熟客加入关系网，初始亲密度10。':'')+[['hours','自由时间−'],['freeHours','自由时间'],['cash','金钱'],['energy','能量'],['stress','压力'],['happiness','幸福'],['intimacy','亲密度'],['studyMonths','学习剩余时间−'],['doctorCoordinationXP','沟通协调经验'],['doctorClinicalXP','临床判断经验'],['careCoupons','免费外出护理次数＋']].filter(([k])=>q[k]).map(([k,label])=>label+(q[k]>0&&!['hours','studyMonths'].includes(k)?'+':'')+q[k]+(['hours','freeHours'].includes(k)?'小时':k==='studyMonths'?'个月':'')).join('，')).join('；');
+  const wrap=el('div',null,'relationship-life-wrap'),canvas=el('div',null,'relationship-life-canvas'),img=el('img');img.src=art;img.alt=title+'。'+cardStory+(regularBoxes||doctorIllustrated?(r.story||def.story||''):'')+(def.introduction?(r.nurseIntroduction?'我认识另一家医院的资深护士，可以介绍你们认识。认识资深护士，初始亲密度':'我认识另一家咖啡店的合伙人，可以介绍你们认识。认识咖啡店合伙人，初始亲密度')+r.newIndustryContact?.relation+'。':'')+(def.schoolRentRenewal?'现任房东亲密度达到 80，租约临近到期，每个存档限一次。续租后次月起，每月房租减 $100，搬离这套住房时优惠结束。':'')+options.map((q,i)=>optionLabel(q,i)+'：'+(q.newRegular?'熟客加入关系网，初始亲密度10。':'')+[['hours','自由时间−'],['freeHours','自由时间'],['cash','金钱'],['energy','能量'],['stress','压力'],['happiness','幸福'],['intimacy','亲密度'],['studyMonths','学习剩余时间−'],['doctorCoordinationXP','沟通协调经验'],['doctorClinicalXP','临床判断经验'],['careCoupons','免费外出护理次数＋']].filter(([k])=>q[k]).map(([k,label])=>label+(q[k]>0&&!['hours','studyMonths'].includes(k)?'+':'')+q[k]+(['hours','freeHours'].includes(k)?'小时':k==='studyMonths'?'个月':'')).join('，')).join('；');
   if(teacherStory){
    wrap.classList.add('relationship-teacher-wrap');
    canvas.classList.add('relationship-redraw','relationship-teacher-card');
@@ -172,21 +204,27 @@
      'relationship-redraw-note'));
    }
   }else canvas.append(img);
+  if(doctorCoworker&&redrawKey==='coworker-bookshelf'){
+   const heading=el('span',title,'doctor-cover-title');
+   heading.setAttribute('aria-hidden','true');
+   canvas.append(heading);
+  }
   if(doctorCare){
    canvas.classList.add('doctor-manager-care');
    canvas.style.backgroundImage='url("'+art+'")';
   }
-  if(!f&&r.kind==='coworker-bookshelf'&&coworkerBoxes){
+  if(!doctorCoworker&&r.kind==='coworker-bookshelf'&&coworkerBoxes){
    canvas.classList.add('moving-main');
    canvas.style.backgroundImage='url("'+art+'")';
   }
-  // Extend A only when time is short. Both original illustrations are 1178×1335.
+  // Extend A only when time is short, using the printed card dimensions.
   let timeWarning='';
-  if(!f&&coworkerBoxes&&['coworker-chat','coworker-bookshelf'].includes(r.kind)){
+  if(!f&&coworkerBoxes&&(['coworker-chat','coworker-bookshelf'].includes(r.kind)||(doctorCoworker&&r.kind==='coworker-job'))){
    const free=currentCareerTime().free, debt=options[0].hours-free;
    if(debt>0){
     timeWarning='仅剩'+free+'小时，将欠时'+debt+'小时并强制回家';
     canvas.classList.add('coworker-overtime');
+    if(doctorCoworker)canvas.classList.add('doctor-coworker-warning');
     canvas.style.backgroundImage='url("'+art+'")';
    }
   }
@@ -230,11 +268,11 @@
     }
     ['left','top','width','height'].forEach((k,j)=>b.style[k]=box[j]+'%');
     if(timeWarning){
-     const base=r.kind==='coworker-bookshelf'?1265:1335, extra=100;
+     const base=doctorCoworker?1536:r.kind==='coworker-bookshelf'?1265:1335, extra=doctorCoworker?112:100;
      b.style.top=(box[1]*base+(i?100*extra:0))/(base+extra)+'%';
      b.style.height=(box[3]*base+(i?0:100*extra))/(base+extra)+'%';
      if(i===0){
-      b.setAttribute('aria-label',q.label+'。'+timeWarning);
+      b.setAttribute('aria-label',label+'。'+timeWarning);
       b.append(el('span',timeWarning,'coworker-time-warning'));
      }
     }

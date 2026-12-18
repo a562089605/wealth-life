@@ -2994,3 +2994,30 @@ body:has(.nurse-journal[aria-label="我的关系网"],.nurse-journal :is(.nurse-
  color:white;
  font:bold 5.9cqw Arial,sans-serif;
 }
+
+/* Insert the time warning in the blank strip below the doctor coworker effects. */
+.relationship-life-canvas.coworker-overtime.doctor-coworker-warning {aspect-ratio:1024/1648}
+.relationship-life-canvas.coworker-overtime.doctor-coworker-warning > img:first-child {
+ height:93.2039%;
+ clip-path:inset(0 0 15.7%);
+}
+.coworker-overtime.doctor-coworker-warning::before {
+ top:78.45%;
+ height:7.1%;
+ background-position:center 84.45%;
+}
+
+/* Align the live title with the original artwork, including the extended time-warning layout. */
+.doctor-cover-title {
+ position:absolute;
+ top:57.4cqw;
+ left:13%;
+ width:74%;
+ text-align:center;
+ white-space:nowrap;
+ font:900 8.6cqw/11cqw "Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+ color:#092504;
+ background:linear-gradient(90deg,transparent,#ffe69f 2%,#ffedac 50%,#ffe69f 98%,transparent);
+ mask-image:linear-gradient(transparent,#000 9% 91%,transparent);
+ pointer-events:none;
+}

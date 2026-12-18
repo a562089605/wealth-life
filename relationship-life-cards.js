@@ -162,6 +162,16 @@
   const meeting=c?.regularMeet&&pid===regularId(c.regular)&&!p&&coffeeRole(s)&&!s.retired&&!s.unemployedMonths&&!used(s,pid,kind);if(!m||m.id!==moveId||m.resolved||m.relationshipLifeCard||m.month!==s.month||((m.opened||petEvent)&&!afterPetDraw)||(!meeting&&!eligible(s,p,c,opts))||typeof opts?.save!=='function')return null;
   return atomic(s,()=>{const r={id:s.month+':'+moveId+':'+kind,version:2,kind,month:s.month,moveId,personId:pid,personName:meeting?'咖啡厅常客':p.name,status:'pending',quotes:copy(c.options),art:c.art,title:c.title,boxes:c.boxes&&copy(c.boxes),role:c.role,studyProjectId:['同学','教师'].includes(c.role)?project(s):null,leaseKey:c.currentLandlord?s.relationshipHome?.leaseKey:null};
    if(c.story)r.story=c.story;
+   // Freeze the doctor variant at draw time so pending group orders keep their original effects.
+   if(kind==='coworker-order'&&root.HospitalCareers?.roleFor(s.job)==='doctor'){
+    r.doctorBirthday=true;
+    r.title='科室的生日惊喜';
+    r.story='同事悄悄告诉你，明天是科室一位老同事的生日，大家打算凑钱准备一份生日礼物，问你要不要一起参加。';
+    r.art='assets/career/hospital/doctor/coworker-birthday.png';
+    r.boxes=[[2,59.5,96,25.6],[2,86.5,96,11.5]];
+    Object.assign(r.quotes[0],{label:'当然，算我一份！',energy:0,intimacy:3});
+    r.quotes[1].label='我就不参加了，谢谢。';
+   }
    if(kind==='manager-experience'&&root.HospitalCareers?.roleFor(s.job)==='doctor'){
     r.title='上司分享行医经验';
     r.role='上司';
