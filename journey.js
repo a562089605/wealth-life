@@ -500,9 +500,9 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
   const charging=project.id==='fast-charging', laundry=project.id==='fast-laundry', storage=project.id==='fast-storage';
   const clinic=project.id==='fast-clinic-rental', solar=project.id==='fast-solar', kitchen=project.id==='fast-kitchen';
   const coldChain=project.id==='fast-cold-chain', cooling=project.id==='fast-cooling', rehab=project.id==='fast-rehab';
-  const equipmentFinancing=project.id==='fast-equipment-financing', apartments=project.id==='fast-apartments';
+  const equipmentFinancing=project.id==='fast-equipment-financing', apartments=project.id==='fast-apartments', shops=project.id==='fast-shops';
   const title=project.returnsPrincipal?'认购回执':parking?FAST_PARKING_CARD_TITLE:project.name;
-  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking||doubleShops||charging||laundry||storage||clinic||solar||kitchen||coldChain||cooling||rehab||equipmentFinancing||apartments?'继续':'继续走格',back,true]]);
+  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking||doubleShops||charging||laundry||storage||clinic||solar||kitchen||coldChain||cooling||rehab||equipmentFinancing||apartments||shops?'继续':'继续走格',back,true]]);
   if(parking&&receipt?.success===true&&receipt.price===120000&&receipt.income===850&&receipt.starts===state.month){
     showApprovedPropertyReceipt(title,'parking-receipt-approved.webp?v=20261217-parking-matched-receipt1',receipt,[88.5,2.2,8.5,5.4],[27,84,46,10]);
   }else if(doubleShops&&receipt?.success===true&&receipt.price===180000&&receipt.income===1250&&receipt.starts===state.month){
@@ -552,6 +552,14 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
   }else if(apartments&&receipt?.success===true&&receipt.price===400000&&receipt.income===3200){
     const summary='买入回执。已支付 $400,000，资产当前价值 $400,000，新增月净收入 $3,200。';
     showApprovedPropertyReceipt(title,'apartments-receipt-approved.webp',receipt,[88,2.7,8.6,5.8],[18.1,86,62.5,9.4],summary);
+  }else if(shops&&receipt?.price===600000){
+    if(receipt.success===true&&receipt.income===5000){
+      const summary='整合成功。已支付 $600,000，资产当前价值 $600,000，新增月净收入 $5,000。';
+      showApprovedPropertyReceipt(title,'shops-success-approved.webp',receipt,[88,2.7,8.6,5.8],[18.1,86.4,62.5,9.2],summary);
+    }else if(receipt.success===false&&receipt.income===0&&project.salvage===.5){
+      const summary='整合失败。已支付 $600,000，可出售残值 $300,000，新增月净收入 $0。';
+      showApprovedPropertyReceipt(title,'shops-failure-approved.webp',receipt,[88,2.7,8.6,5.8],[18.1,86.1,62.5,9.3],summary);
+    }
   }else{
     showFastProjectArt(project,'receipt',Object.fromEntries(details));
   }
