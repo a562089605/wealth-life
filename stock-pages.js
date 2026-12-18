@@ -523,7 +523,9 @@
     approved.setLiveInk('estimate',estimate,!matchesSample);
    }
    if(!result){
-    estimate.textContent=selling?'请输入小于当前持仓的'+shareLabel+'。清仓请使用「全部卖出」。':'请输入可负担且最多两位小数的正金额。';
+    estimate.textContent=selling?'请输入小于当前持仓的'+shareLabel+'。清仓请使用「全部卖出」。':adding&&item.kind==='基金'&&window.FundPages
+     ?FundPages.amountHint(input.valueAsNumber,state.cash,input.validity.stepMismatch)
+     :'请输入可负担且最多两位小数的正金额。';
     return;
    }
    const {amount,shares,cost}=result;

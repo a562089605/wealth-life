@@ -236,5 +236,12 @@
    if(value)value.textContent=priceText(holdingValue(asset));
   });
  };
- window.FundPages={market,decorate,decorateManagement,isFund};
+ function amountHint(value,cash,exceedsPrecision){
+  if(!Number.isFinite(value)||value<=0)return '请输入大于 $0.00 的金额。';
+  if(exceedsPrecision)return '金额最多保留两位小数。';
+  if(value>cash)return '现金不足，请调低投入金额。';
+  return '请输入有效的投入金额。';
+ }
+
+ window.FundPages={market,decorate,decorateManagement,isFund,amountHint};
 })();

@@ -263,7 +263,9 @@ function openInstrument(id,back){const cfg=V26_INSTRUMENTS.find(i=>i.id===id);if
  data.style.display='block';
  const confirmBuy=$('actions').firstElementChild;
  function update(){
-  const amt=Number($('v26InvestAmount').value),valid=Number.isFinite(amt)&&amt>0&&amt<=state.cash&&Math.abs(Math.round(amt*100)-amt*100)<.00001;
+  const amt=Number($('v26InvestAmount').value);
+  const centsAligned=Math.abs(Math.round(amt*100)-amt*100)<.00001;
+  const valid=Number.isFinite(amt)&&amt>0&&amt<=state.cash&&centsAligned;
   confirmBuy.disabled=!valid;
   const shares=valid?(amt/q.price).toFixed(6)+' 份':'',cash=valid?priceText(roundCash(state.cash-amt)):'';
   const message=data.querySelector('[data-invest-preview]');
@@ -271,7 +273,7 @@ function openInstrument(id,back){const cfg=V26_INSTRUMENTS.find(i=>i.id===id);if
    data.querySelector('[data-fund-shares]').textContent=shares||'—';
    data.querySelector('[data-fund-cash]').textContent=cash||'—';
   }
-  message.textContent=valid?(fund?'':'预计买入 '+shares+' · 剩余现金 '+cash):'请输入可负担且最多两位小数的正金额';
+  message.textContent=valid?(fund?'':'预计买入 '+shares+' · 剩余现金 '+cash):fund&&window.FundPages?FundPages.amountHint(amt,state.cash,!centsAligned):'请输入可负担且最多两位小数的正金额';
  }
  $('v26InvestAmount').oninput=update;
  update();
