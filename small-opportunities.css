@@ -1157,17 +1157,17 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  font-size:4cqw;
 }
 
-#game #eventData :is(.fast-clinic-quote,.fast-solar-quote,.fast-kitchen-quote,.fast-cold-chain-quote,.fast-cooling-quote) [role="status"] {
+#game #eventData :is(.fast-clinic-quote,.fast-solar-quote,.fast-kitchen-quote,.fast-cold-chain-quote,.fast-cooling-quote,.fast-rehab-quote) [role="status"] {
  inset:83.7% 12% auto;
  height:4.7%;
  display:grid;
  place-items:center;
  background:#fff4d6 url("assets/finance/paper.webp") center/cover;
 }
-:is(.fast-clinic-quote,.fast-solar-quote,.fast-kitchen-quote,.fast-cold-chain-quote,.fast-cooling-quote) .fast-parking-actions {inset:85.5% 5% 5.5%; gap:1.4%}
-:is(.fast-clinic-quote,.fast-solar-quote,.fast-kitchen-quote,.fast-cold-chain-quote,.fast-cooling-quote):has([role="status"]) .fast-parking-actions {inset:89.2% 4.4% 3.3%; gap:.8%}
-#game #eventData :is(.fast-clinic-quote,.fast-solar-quote,.fast-kitchen-quote,.fast-cold-chain-quote,.fast-cooling-quote) .fast-parking-actions button {opacity:0}
-#game #eventData :is(.fast-clinic-quote,.fast-solar-quote,.fast-kitchen-quote,.fast-cold-chain-quote,.fast-cooling-quote) .fast-parking-actions button:focus-visible {
+:is(.fast-clinic-quote,.fast-solar-quote,.fast-kitchen-quote,.fast-cold-chain-quote,.fast-cooling-quote,.fast-rehab-quote) .fast-parking-actions {inset:85.5% 5% 5.5%; gap:1.4%}
+:is(.fast-clinic-quote,.fast-solar-quote,.fast-kitchen-quote,.fast-cold-chain-quote,.fast-cooling-quote,.fast-rehab-quote):has([role="status"]) .fast-parking-actions {inset:89.2% 4.4% 3.3%; gap:.8%}
+#game #eventData :is(.fast-clinic-quote,.fast-solar-quote,.fast-kitchen-quote,.fast-cold-chain-quote,.fast-cooling-quote,.fast-rehab-quote) .fast-parking-actions button {opacity:0}
+#game #eventData :is(.fast-clinic-quote,.fast-solar-quote,.fast-kitchen-quote,.fast-cold-chain-quote,.fast-cooling-quote,.fast-rehab-quote) .fast-parking-actions button:focus-visible {
  opacity:1;
  outline:2px solid #30431a;
 }
@@ -1235,11 +1235,11 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  clip-path:inset(.55% 1.15% 3.15% 1% round 7.3% / 5%);
 }
 
-:is(.fast-kitchen-quote,.fast-cold-chain-quote,.fast-cooling-quote):not(.reviewed-image-unavailable) {
+:is(.fast-kitchen-quote,.fast-cold-chain-quote,.fast-cooling-quote,.fast-rehab-quote):not(.reviewed-image-unavailable) {
  clip-path:inset(.55% 1.15% .85% 1% round 7.3% / 5%);
 }
 
-#game #eventData :is(.fast-cold-chain-quote,.fast-cooling-quote) [role="status"] {top:83%}
+#game #eventData :is(.fast-cold-chain-quote,.fast-cooling-quote,.fast-rehab-quote) [role="status"] {top:83%}
 
 .fast-cooling-receipt-month {
  position:absolute;
@@ -1253,3 +1253,7 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  font:750 3.8cqw system-ui,sans-serif;
  white-space:nowrap;
 }
+
+#game #eventData .fast-rehab-quote [role="status"] {top:85.4%}
+.fast-rehab-quote .fast-parking-actions {inset-block:86.9% 4.3%}
+.fast-rehab-quote:has([role="status"]) .fast-parking-actions {inset-block:90.5% 2.9%}
