@@ -40,7 +40,7 @@
   delete eventCard.dataset.etfDetail;
   eventCard.classList.remove('finance-reviewed-transaction');
   eventCard.style.removeProperty('--etf-history-art');
-  eventCard.classList.remove('finance-original','finance-original-bills','finance-original-assets','finance-approved-tall','finance-approved-savings','finance-approved-debt','finance-approved-insurance','finance-home','dream-fund','finance-bill','finance-bill-current','finance-debt','finance-assets','finance-savings','finance-approved-emergency-overview','finance-approved-emergency-deposit','finance-approved-emergency-withdrawal','finance-emergency-compact','finance-emergency-ledger','finance-cd','finance-etf','finance-etf-share-history','finance-etf-history-art','finance-sp500','finance-etf-buy','finance-etf-receipt','finance-etf-sell','finance-etf-settings','finance-parchment','retirement-home-painted','retirement-home-withdrawals','retirement-overview','retirement-option-painted','retirement-option-ira','retirement-option-planning','retirement-transaction');
+  eventCard.classList.remove('finance-original','finance-original-bills','finance-original-assets','finance-approved-tall','finance-approved-savings','finance-approved-debt','finance-approved-insurance','finance-home','dream-fund','finance-bill','finance-bill-current','finance-debt','finance-assets','finance-savings','finance-approved-emergency-overview','finance-approved-emergency-deposit','finance-approved-emergency-withdrawal','finance-emergency-compact','finance-emergency-ledger','finance-cd','finance-etf','finance-etf-share-history','finance-etf-history-art','finance-sp500','finance-etf-buy','finance-etf-receipt','finance-etf-sell','finance-etf-settings','finance-parchment','retirement-home-painted','retirement-home-withdrawals','retirement-overview','retirement-overview-full','retirement-option-painted','retirement-option-ira','retirement-option-planning','retirement-transaction');
   $('eventMonth').classList.remove('retirement-home-sample-date','emergency-compact-printed');
   $('eventData').removeAttribute('tabindex');
   $('eventData').removeAttribute('aria-label');
@@ -875,7 +875,38 @@
     </details>
     <p class="retirement-age"><span>计划退休年龄</span><strong>${state.retirementAge||67} 岁</strong></p>`;
    data.style.display='block';
-   $('actions').children[state.retired?4:2].classList.add('retirement-overview-planning');
+   const buttons=[...$('actions').children];
+   buttons.at(-3).classList.add('retirement-overview-planning');
+   const fallback=data.firstElementChild;
+   const frame=document.createElement('div');
+   frame.className='retirement-full-art';
+   const art=new Image(1122,1402);
+   art.src='assets/finance/retirement-overview-full-review.webp';
+   art.alt='';
+   frame.append(art);
+   const field=(className,text,sample,label)=>{
+    const node=document.createElement('span');
+    node.className='retirement-art-field '+className;
+    node.classList.toggle('retirement-art-sample',text.replace(/\s/g,'')===sample);
+    node.textContent=text;
+    if(label)node.setAttribute('aria-label',label+' '+text);
+    frame.append(node);
+   };
+   field('retirement-art-date',$('eventMonth').textContent,'第1年·第1月');
+   field('retirement-art-401',priceText(account.k401Balance||0),'$0.00','401(k) 余额');
+   field('retirement-art-ira',priceText(account.iraBalance||0),'$0.00','IRA 余额');
+   field('retirement-art-age',`${state.retirementAge||67} 岁`,'67岁','计划退休年龄');
+   art.decode().then(()=>{
+    if(!eventCard.classList.contains('event-active')||!data.contains(fallback))return;
+    const positions=['setup','ira','planning','ledger','back'];
+    [buttons[0],buttons[1],...buttons.slice(-3)].forEach((button,index)=>{
+     button.classList.add('retirement-art-button','retirement-art-'+positions[index]);
+     frame.append(button);
+    });
+    data.replaceChildren(frame);
+    eventCard.classList.add('retirement-overview-full');
+   }).catch(()=>{});
+
   }
 
   function retirementOptionCard(kind,content,targets){
