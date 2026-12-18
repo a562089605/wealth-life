@@ -2895,3 +2895,102 @@ body:has(.nurse-journal[aria-label="我的关系网"],.nurse-journal :is(.nurse-
  font-weight: 700;
 }
 .school-activity-portrait small {font-weight: 500}
+
+/* Doctor care: skip the printed eligibility strip (rows 906–985 of 1536). */
+.relationship-life-canvas.doctor-manager-care {
+ aspect-ratio:1024 / 1456;
+ background:no-repeat center bottom / 100% auto;
+ border-radius:5%;
+ overflow:hidden;
+}
+.relationship-life-canvas.doctor-manager-care:not(.relationship-redraw) > img:first-child {
+ height:100%;
+ object-fit:cover;
+ object-position:top;
+ border-radius:0;
+ clip-path:inset(0 0 37.78%);
+}
+
+/* Keep the floral border and display only the invitation response. */
+.doctor-lecture-decline {
+ clip-path:polygon(5% 0,95% 0,100% 24%,100% 70%,94% 100%,6% 100%,0 70%,0 24%);
+ position:absolute;
+ inset:4% 11% 5%;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:2cqw;
+ background:linear-gradient(180deg,#bbeca1,#b3e99b 55%,#b9eda3);
+ mask-image:linear-gradient(to right,transparent,#000 1% 99%,transparent);
+ color:#111;
+ font:900 5.1cqw/1.2 "Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+ white-space:nowrap;
+ pointer-events:none;
+}
+.doctor-lecture-decline b {
+ display:grid;
+ place-items:center;
+ width:7.4cqw;
+ height:7.4cqw;
+ border-radius:50%;
+ background:linear-gradient(#23740e,#58a72e);
+ color:white;
+ font:bold 5.8cqw Arial,sans-serif;
+}
+/* Keep the illustration unchanged and tint the printed paper through the floral edges. */
+.relationship-life-canvas:has(> .relationship-life-hit .doctor-lecture-decline) {
+ isolation:isolate;
+ clip-path:inset(.25% .55% 2.45% round 5% / 3.35%);
+}
+.relationship-life-canvas:has(.doctor-lecture-decline)::after {
+ content:"";
+ position:absolute;
+ inset:.25% .55% 2.45%;
+ border-radius:5% / 3.35%;
+ box-shadow:inset 0 0 0 .55cqw #e3962c;
+ pointer-events:none;
+}
+.relationship-life-canvas:has(.doctor-lecture-decline) {
+ background:linear-gradient(transparent 32%,#ffe7b7 37%,#ffe5b2 59%,#ffedb4 61% 83%,#ffdfa1 84%,#caf2b2 85% 96%,#ffdfa1 97%);
+}
+.relationship-life-canvas:has(.doctor-lecture-decline) > img:first-child {
+ mix-blend-mode:multiply;
+ border-radius:0;
+}
+
+/* Extend the leave card below the printed A option for the live B button. */
+.relationship-life-canvas.doctor-leave-card {
+ aspect-ratio:100/166;
+ background:linear-gradient(90deg,#ce7713,#ffdf71 1%,#ffedb4 2% 98%,#ffdf71 99%,#ce7713);
+ border-radius:8% / 5%;
+ box-shadow:inset 0 -4px #db8721;
+ overflow:hidden;
+}
+.relationship-life-canvas.doctor-leave-card > img:first-child {
+ border-radius:0;
+ clip-path:inset(0 0 1.85% round 0 0 7% 7% / 0 0 4.6% 4.6%);
+}
+.doctor-leave-card .relationship-life-hit.doctor-leave-decline {
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:1.4cqw;
+ padding:0;
+ box-sizing:border-box;
+ background:linear-gradient(110deg,#bcf197,#e1ffbf,#bcf197)!important;
+ border:.65cqw solid #528329!important;
+ border-radius:5cqw;
+ color:#101c0b!important;
+ font:900 4.9cqw/1.2 "Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+ white-space:nowrap;
+}
+.doctor-leave-decline b {
+ display:grid;
+ place-items:center;
+ width:7.6cqw;
+ height:7.6cqw;
+ border-radius:50%;
+ background:linear-gradient(#257009,#56a633);
+ color:white;
+ font:bold 5.9cqw Arial,sans-serif;
+}

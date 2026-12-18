@@ -116,7 +116,7 @@
  }
  const nurseIntroduction=s=>!s.retired&&!s.unemployedMonths&&root.HospitalCareers?.roleFor(s.job)==='nurse';
  function eligible(s,p,c,opts={}){
-  if(!p||!c||role(p)!==c.role||!Number.isFinite(p.relation)||p.relation<c.minIntimacy||used(s,p.id,c.id))return false;
+  if(!p||!c||role(p)!==c.role||!Number.isFinite(p.relation)||(c.exclusiveMin?p.relation<=c.minIntimacy:p.relation<c.minIntimacy)||used(s,p.id,c.id))return false;
   if(c.role==='经理'){
    const schoolSupervisor=root.RelationshipHomeRules?.schoolSupervisorTitle(s.job);
    if(c.schoolSupervisorJob){
@@ -137,6 +137,7 @@
   if(c.role==='教师'&&(!s.study||s.study.paused||p.studyProjectId!==project(s)))return false;
   if(c.role==='同学'&&(!s.study||s.study.paused||!project(s)))return false;
   if(c.role==='经理'&&(!s.job||s.retired||s.unemployedMonths||p.id!==s.relationshipHome?.currentManagerId))return false;
+  if(c.doctorOnly&&root.HospitalCareers?.roleFor(s.job)!=='doctor')return false;
   if(c.coffeeOnly&&!coffeeRole(s))return false;
   if(c.introduction&&!coffeeRole(s)&&!nurseIntroduction(s))return false;
   if(c.contactPets&&!contactPet(s))return false;
@@ -161,6 +162,15 @@
   const meeting=c?.regularMeet&&pid===regularId(c.regular)&&!p&&coffeeRole(s)&&!s.retired&&!s.unemployedMonths&&!used(s,pid,kind);if(!m||m.id!==moveId||m.resolved||m.relationshipLifeCard||m.month!==s.month||((m.opened||petEvent)&&!afterPetDraw)||(!meeting&&!eligible(s,p,c,opts))||typeof opts?.save!=='function')return null;
   return atomic(s,()=>{const r={id:s.month+':'+moveId+':'+kind,version:2,kind,month:s.month,moveId,personId:pid,personName:meeting?'咖啡厅常客':p.name,status:'pending',quotes:copy(c.options),art:c.art,title:c.title,boxes:c.boxes&&copy(c.boxes),role:c.role,studyProjectId:['同学','教师'].includes(c.role)?project(s):null,leaseKey:c.currentLandlord?s.relationshipHome?.leaseKey:null};
    if(c.story)r.story=c.story;
+   if(kind==='manager-experience'&&root.HospitalCareers?.roleFor(s.job)==='doctor'){
+    r.title='上司分享行医经验';
+    r.role='上司';
+    r.story='午休时，上司聊起了自己曾经遇到的一位棘手患者，以及如何赢得患者和家属的信任。';
+    r.art='assets/career/hospital/doctor/manager-experience.png';
+    r.boxes=[[2,62.4,96,16.7],[2,80.2,96,16.2]];
+    r.quotes[0].label='留下来听听，交流经验';
+    r.quotes[0].doctorCoordinationXP=1;
+   }
    if(c.schoolSupervisorJob)r.role=root.RelationshipHomeRules.schoolSupervisorTitle(c.schoolSupervisorJob);
    if(c.schoolRentRenewal){
     r.leaseStartMonth=s.housingLease.startMonth;
@@ -251,6 +261,7 @@
   if(def?.strictResources&&opts.free<q.hours)return {ok:false,reason:'time'};
   if(s.energy+q.energy<0)return {ok:false,reason:'energy'};
   if(r.kind==='regular-oat-taste'&&!workingInCoffee(s))return {ok:false,reason:'job'};
+  if(def?.doctorOnly&&index===0&&(root.HospitalCareers?.roleFor(s.job)!=='doctor'||s.retired||s.unemployedMonths||p.id!==s.relationshipHome?.currentManagerId))return {ok:false,reason:'job'};
   if(def?.coffeeOnly&&(!coffeeRole(s)||s.retired||s.unemployedMonths||p.id!==s.relationshipHome?.currentManagerId||r.sourceJob&&r.sourceJob!==s.job))return {ok:false,reason:'job'};
   if(def?.contactPets&&!(s.pets||[]).some(p=>JSON.stringify([p.careId,p.id,p.species,p.type,p.adoptMonth])===r.petIdentity))return {ok:false,reason:'pet'};
   if(r.version===2){if(r.studyProjectId&&project(s)!==r.studyProjectId)return {ok:false,reason:'study'};if(r.leaseKey&&s.relationshipHome?.leaseKey!==r.leaseKey)return {ok:false,reason:'lease'};}
@@ -263,7 +274,17 @@
     root.HobbyLearning?.generate(contact);
     s.people.push(contact);
    }
-   if(def?.introduction){if(!r.newIndustryContact||s.people.some(p=>p.id===r.newIndustryContact.id))throw Error('contact');s.people.push(copy(r.newIndustryContact));}apply(s,p,q);d.hours[s.month]=(d.hours[s.month]||0)+usedHours;
+   if(def?.introduction){if(!r.newIndustryContact||s.people.some(p=>p.id===r.newIndustryContact.id))throw Error('contact');s.people.push(copy(r.newIndustryContact));}
+   if(index!==1||!['doctor-manager-lecture','doctor-manager-leave'].includes(r.kind)){
+    apply(s,p,q);
+    d.hours[s.month]=(d.hours[s.month]||0)+usedHours;
+    if(q.freeHours){
+     d.bonusHours??={};
+     d.bonusHours[s.month]=(d.bonusHours[s.month]||0)+q.freeHours;
+    }
+   }
+   if(q.doctorClinicalXP)root.DoctorMapCards.gainXP('clinicalJudgment',q.doctorClinicalXP,s);
+   if(q.doctorCoordinationXP)root.DoctorMapCards.gainXP('coordination',q.doctorCoordinationXP,s);
    if(q.instruction)gainSchoolSkill(s,'instruction',q.instruction);
    if(q.communication)gainSchoolSkill(s,'communication',q.communication);
    if(q.administration)gainSchoolSkill(s,'administration',q.administration);

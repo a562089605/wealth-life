@@ -220,14 +220,14 @@
   if(state.energy<card.energyCost)return '能量不足 '+card.energyCost+' 点';
   return '';
  }
- function gainXP(skill,amount){
-  const remaining=Math.max(0,HospitalCareers.doctorSkillMaxXP-HospitalCareers.doctorSkillXP(state,skill));
-  HospitalCareers.grantDoctorSkillXP(state,skill,amount);
+ function gainXP(skill,amount,recipient=state){
+  const remaining=Math.max(0,HospitalCareers.doctorSkillMaxXP-HospitalCareers.doctorSkillXP(recipient,skill));
+  HospitalCareers.grantDoctorSkillXP(recipient,skill,amount);
   if(amount<=remaining)return;
   // Pool unused event XP across doctor skills and months within this save.
-  const overflow=(state.doctorEventXpRemainder??0)+amount-remaining;
-  state.doctorEventXpRemainder=overflow%5;
-  state.happiness=Math.min(100,state.happiness+Math.floor(overflow/5));
+  const overflow=(recipient.doctorEventXpRemainder??0)+amount-remaining;
+  recipient.doctorEventXpRemainder=overflow%5;
+  recipient.happiness=Math.min(100,recipient.happiness+Math.floor(overflow/5));
  }
  function settle(move,card,choice){
   const draw=state.residentDraw;
@@ -465,5 +465,5 @@
   };
   return true;
  }
- window.DoctorMapCards={open};
+ window.DoctorMapCards={open,gainXP};
 })();

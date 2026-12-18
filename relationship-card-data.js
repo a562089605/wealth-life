@@ -1092,6 +1092,22 @@ data.cards.push({
  art:'assets/relationships/cards/school-landlord-renewal.webp',boxes:[[2,68,96,30]],
  options:[{label:'好，谢谢你。那我们续租吧。',hours:0,energy:0,intimacy:0,happiness:0,stress:0,cash:0,rentDiscount:100}]
 });
+data.cards.push({
+ id:'doctor-manager-lecture',title:'上司邀请你参加医学讲座',role:'经理',minIntimacy:50,doctorOnly:true,
+ story:'医院邀请了一位知名医学专家举办专题讲座。上司特意给你留了一个名额，问你有没有兴趣参加。',
+ art:'assets/career/hospital/doctor/manager-lecture.png',boxes:[[2,60.3,96,22.9],[2,84.3,96,12]],
+ options:[
+  {label:'参加讲座，学习新知识',hours:2,energy:-2,doctorClinicalXP:10,intimacy:3,happiness:0,stress:0,cash:0},
+  {label:'谢谢邀请，这次先不去了',hours:0,energy:0,intimacy:0,happiness:0,stress:0,cash:0}
+ ]
+});
+data.cards.push({
+ id:'doctor-manager-leave',title:'上司给你安排了额外休假',role:'经理',minIntimacy:80,exclusiveMin:true,doctorOnly:true,
+ story:'最近科室的工作安排比较宽松，上司想到你平时的辛苦，特意协调排班，让你多休息一天。',
+ art:'assets/career/hospital/doctor/manager-leave.png',boxes:[[2,59,96,29.5],[2,89.4,96,9]],
+ options:[{label:'终于可以好好放松一下了！',hours:0,freeHours:8,energy:10,happiness:5,stress:-10,cash:0,intimacy:0},
+  {label:'谢谢，不过我手头还有不少工作。',hours:0,energy:0,happiness:0,stress:0,cash:0,intimacy:0}]
+});
 const schoolLeadershipCards=[
  {
   id:'school-lead-grade-support',job:'年级组长',title:'先给哪个班搭把手？',

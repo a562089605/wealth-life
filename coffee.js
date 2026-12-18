@@ -49,15 +49,20 @@ function activeLeaveHours(s,scheduledHours){
  return ['doctor','nurse'].includes(window.HospitalCareers?.roleFor(s.job))?scheduledHours:(s.monthLeave.hours??scheduledHours);
 }
 function currentCareerTime(){
- if(!state?.job||state.retired||state.unemployedMonths)return careerTimeBudget(0);
- const weekly=scheduledCareerWeeklyHours(state),leave=isMonthOnLeave(state);
- const time=careerTimeBudget(weekly,leave?0:coffeeRecord()?.workHoursDelta||0);
+ // Credit this month's earned leave before practice, recovery checks and activity deductions.
+ const bonus=state?.relationshipLife?.bonusHours?.[state.month]||0;
+ const working=state?.job&&!state.retired&&!state.unemployedMonths;
+ const weekly=working?scheduledCareerWeeklyHours(state):0,leave=working&&isMonthOnLeave(state);
+ const time=careerTimeBudget(weekly,!working||leave?0:coffeeRecord()?.workHoursDelta||0);
  if(leave){
   time.leaveHours=activeLeaveHours(state,time.baseMonthlyWork);
   time.baseFree+=time.leaveHours;
   time.free=time.baseFree;
   time.weeklyHours=time.baseMonthlyWork=time.monthlyWork=0;
  }
+ time.baseFree+=bonus;
+ time.free+=bonus;
+ if(!working)return time;
  if(['小学教师','资深小学教师','年级组长'].includes(state.job))return time;
  const hospital=window.HospitalCareers;
  const practiceHours=hospital?.doctorPracticeHours(state)??0;
