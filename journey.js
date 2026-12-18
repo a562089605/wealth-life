@@ -500,9 +500,9 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
   const charging=project.id==='fast-charging', laundry=project.id==='fast-laundry', storage=project.id==='fast-storage';
   const clinic=project.id==='fast-clinic-rental', solar=project.id==='fast-solar', kitchen=project.id==='fast-kitchen';
   const coldChain=project.id==='fast-cold-chain', cooling=project.id==='fast-cooling', rehab=project.id==='fast-rehab';
-  const equipmentFinancing=project.id==='fast-equipment-financing';
+  const equipmentFinancing=project.id==='fast-equipment-financing', apartments=project.id==='fast-apartments';
   const title=project.returnsPrincipal?'认购回执':parking?FAST_PARKING_CARD_TITLE:project.name;
-  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking||doubleShops||charging||laundry||storage||clinic||solar||kitchen||coldChain||cooling||rehab||equipmentFinancing?'继续':'继续走格',back,true]]);
+  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking||doubleShops||charging||laundry||storage||clinic||solar||kitchen||coldChain||cooling||rehab||equipmentFinancing||apartments?'继续':'继续走格',back,true]]);
   if(parking&&receipt?.success===true&&receipt.price===120000&&receipt.income===850&&receipt.starts===state.month){
     showApprovedPropertyReceipt(title,'parking-receipt-approved.webp?v=20261217-parking-matched-receipt1',receipt,[88.5,2.2,8.5,5.4],[27,84,46,10]);
   }else if(doubleShops&&receipt?.success===true&&receipt.price===180000&&receipt.income===1250&&receipt.starts===state.month){
@@ -549,6 +549,9 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
     }
     const summary='园区设备融资。已支付 $320,000，首笔利息 $2,400，首次付息 '+firstMonth+'，到期 '+lastMonth+'，剩余 24 期。到期前不可提前退出，到期返还本金及最后一期利息。';
     showApprovedPropertyReceipt(title,'equipment-financing-receipt-approved.webp',receipt,[88,2.7,8.6,5.8],[18.1,86,62.5,9.4],summary,dates);
+  }else if(apartments&&receipt?.success===true&&receipt.price===400000&&receipt.income===3200){
+    const summary='买入回执。已支付 $400,000，资产当前价值 $400,000，新增月净收入 $3,200。';
+    showApprovedPropertyReceipt(title,'apartments-receipt-approved.webp',receipt,[88,2.7,8.6,5.8],[18.1,86,62.5,9.4],summary);
   }else{
     showFastProjectArt(project,'receipt',Object.fromEntries(details));
   }
