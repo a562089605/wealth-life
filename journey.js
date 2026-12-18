@@ -499,9 +499,9 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
   const parking=project.id==='fast-parking', doubleShops=project.id==='fast-double-shops';
   const charging=project.id==='fast-charging', laundry=project.id==='fast-laundry', storage=project.id==='fast-storage';
   const clinic=project.id==='fast-clinic-rental', solar=project.id==='fast-solar', kitchen=project.id==='fast-kitchen';
-  const coldChain=project.id==='fast-cold-chain', cooling=project.id==='fast-cooling';
+  const coldChain=project.id==='fast-cold-chain', cooling=project.id==='fast-cooling', rehab=project.id==='fast-rehab';
   const title=project.returnsPrincipal?'认购回执':parking?FAST_PARKING_CARD_TITLE:project.name;
-  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking||doubleShops||charging||laundry||storage||clinic||solar||kitchen||coldChain||cooling?'继续':'继续走格',back,true]]);
+  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking||doubleShops||charging||laundry||storage||clinic||solar||kitchen||coldChain||cooling||rehab?'继续':'继续走格',back,true]]);
   if(parking&&receipt?.success===true&&receipt.price===120000&&receipt.income===850&&receipt.starts===state.month){
     showApprovedPropertyReceipt(title,'parking-receipt-approved.webp?v=20261217-parking-matched-receipt1',receipt,[88.5,2.2,8.5,5.4],[27,84,46,10]);
   }else if(doubleShops&&receipt?.success===true&&receipt.price===180000&&receipt.income===1250&&receipt.starts===state.month){
@@ -531,6 +531,12 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
     const date=Object.assign(document.createElement('span'),{className:'fast-cooling-receipt-month',textContent:month});
     date.setAttribute('aria-hidden','true');
     showApprovedPropertyReceipt(title,'cooling-receipt-approved.webp',receipt,[87.7,2.7,8.6,5.8],[18.8,85.5,61.5,9.5],summary,date);
+  }else if(rehab&&receipt?.success===true&&receipt.price===360000&&receipt.income===0&&receipt.starts===state.month+2&&project.cf===4000){
+    const month=fastProjectMonthLabel(receipt.starts);
+    const summary='出资回执。已支付 $360,000，当前装修中，预计 '+month+' 开业。筹备期分账 $0，开业后每月分账 $4,000，首笔在开业当月底结算。';
+    const date=Object.assign(document.createElement('span'),{className:'fast-rehab-receipt-month',textContent:month});
+    date.setAttribute('aria-hidden','true');
+    showApprovedPropertyReceipt(title,'rehab-receipt-approved.webp',receipt,[88,2.7,8.6,5.8],[18.6,86,62,9.2],summary,date);
   }else{
     showFastProjectArt(project,'receipt',Object.fromEntries(details));
   }

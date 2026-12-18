@@ -1241,7 +1241,7 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 
 #game #eventData :is(.fast-cold-chain-quote,.fast-cooling-quote,.fast-rehab-quote) [role="status"] {top:83%}
 
-.fast-cooling-receipt-month {
+:is(.fast-cooling-receipt-month,.fast-rehab-receipt-month) {
  position:absolute;
  inset:68.55% 7.3% 27.4% 59.1%;
  display:flex;
@@ -1257,3 +1257,5 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 #game #eventData .fast-rehab-quote [role="status"] {top:85.4%}
 .fast-rehab-quote .fast-parking-actions {inset-block:86.9% 4.3%}
 .fast-rehab-quote:has([role="status"]) .fast-parking-actions {inset-block:90.5% 2.9%}
+
+.fast-rehab-receipt-month {inset:69.5% 7.3% 26.4% 57%}
