@@ -2,6 +2,12 @@ window.NurseUI=(()=>{
  'use strict';
  const root='assets/career/hospital/nurse/';
  const degree=()=>({bachelor:"本科",master:"硕士",doctorate:"博士",professional:"专业学位"}[state.education]||"本科");
+ const dollars=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2});
+ function doctoratePay(){
+  const {active,extra,base,total}=HospitalCareers.nursePay(state);
+  const when=active?'已生效':state.education==='doctorate'?'下月生效':'毕业次月起';
+  return {when,monthly:dollars(extra/12),annual:dollars(extra),decade:dollars(extra*10),base:dollars(base),total:dollars(total)};
+ }
  function study(p){
   p.section.classList.add('doctor-study-menu');
   const paper=p.section.querySelector('.career-paper');
@@ -92,10 +98,12 @@ window.NurseUI=(()=>{
     field(Math.max(12,24-i*6-(full?6:0))+'个月',x,1255,width,74,style+' rl-count');
    });
    const note=full?'协调满级已计入':bonus===12?'已达最短年限':'协调满级减6个月';
-   field(note+' · 最短12个月 · 博士任护士长次月+10%',135,934,754,42,'rl-note');
+   field(note+' · 最短12个月 · 博士各岗加薪10%',135,934,754,42,'rl-note');
    action('申请竞聘',promote,11.5,89.8,76.8,8.3,'rn-cta rl-apply').disabled=!eligible;
    return;
   }
+  const pay=doctoratePay();
+  label('博士津贴 +10% · '+pay.when+' · 每月多 '+pay.monthly,6,18.95,88,3.8,'rn-pay-strip');
   label(state.job,74,9.3,22,3.1);
   label(degree(),74,12.2,22,3);
   label(state.licenses?.includes('RN')?'RN':'未取得',74,15.2,22,2.9);
@@ -117,7 +125,7 @@ window.NurseUI=(()=>{
   }else{
    label('护士长 · 已达到最高岗位',5,66,90,6,'rn-bold');
    label('税前年薪 $'+state.annualSalary.toLocaleString('en-US'),5,72,90,5);
-   label(state.nurseDoctorateStart<=state.month?'博士津贴 +10% 已生效':state.nurseDoctorateStart?'下月起发放博士津贴 +10%':'取得博士学位后，次月起加薪 10%',5,77,90,5);
+   label('按现薪估算，博士津贴每年 '+pay.annual+' · 10 年 '+pay.decade,4,77,92,5);
   }
   action('查看其他工作机会',nav.opportunities,5,85,46,5);
   action('申请辞职',nav.resignation,51,85,44,5);
@@ -129,15 +137,36 @@ window.NurseUI=(()=>{
   if(!['enroll','progress','graduation'].includes(mode))return;
   // Retain the full contract/financing screens whenever an extra decision is needed.
   if(mode==='progress'&&(!E.current(st)||st.paused||st.pending||funding||E.due(st)>state.cash||isRecoveryMonth(state)))return;
-  if(!highest&&mode==='enroll'&&(state.cash<E.routes[target].cost/E.routes[target].months.fast||isRecoveryMonth(state)))return;
+  if(!highest&&mode==='enroll'&&(state.cash<E.routes[target].cost/E.routes[target].months.fast||isRecoveryMonth(state))){
+   if(target==='doctorate'){
+    const note=document.createElement('p'),pay=doctoratePay();
+    note.className='rn-pay-notice';
+    note.textContent='博士毕业次月起，护士各岗位加薪 10%。按当前岗位每月多 '+pay.monthly+'，每年多 '+pay.annual+'。';
+    paper.querySelector('.education-enrollment-fees')?.append(note);
+   }
+   return;
+  }
   const key=highest?'degree':mode==='enroll'?target:mode==='progress'?'progress':target+'-done';
   const {put,label}=card(section,key),master=target==='master';
   const buttons=[...actions.querySelectorAll('button')];
   const full=NurseSkills.progress('coordination').level===5;
   const manager=state.job==='护士长';
   const title=master?'硕士':'博士';
+  if(!master&&mode!=='progress'){
+   const pay=doctoratePay(),enroll=!highest&&mode==='enroll';
+   const y=enroll?71.3:highest?77.7:75.8;
+   const x=enroll?26.5:highest?30:27;
+   const panel=label('',x,y,96-x,(enroll?83.6:89.4)-y,'rn-pay-panel');
+   for(const text of ['博士津贴 +10% · '+pay.when,'本岗年薪 '+pay.base+' → '+pay.total,'月增 '+pay.monthly+' · 年增 '+pay.annual]){
+    const row=document.createElement('span');
+    row.textContent=text;
+    panel.append(row);
+   }
+  }
+  if(manager&&(highest||mode==='graduation'&&!master)){
+   label('已担任护士长，无需竞聘',27,68.5,69,highest?8.8:7.2,'rn-pay-limit');
+  }
   if(highest){
-   if(manager)label(state.nurseDoctorateStart<=state.month?'博士津贴已生效':'博士津贴下月生效',32,84,60,4);
    put(buttons[0],8,90,84,9,'rn-hit');
   }else if(mode==='graduation'){
    if(master&&(full||manager))label(manager?'已担任护士长': '硕士与当班协调满级叠加，任职满 12 个月可竞聘',5,62,90,18);
@@ -151,8 +180,10 @@ window.NurseUI=(()=>{
    put(actions,5,master?83:84,90,master?11:10,'rn-enroll');
    put(actions.querySelector('.education-enrollment-footer button'),11,94.5,78,5.5,'rn-hit');
    confirm.className='rn-confirm';
-   if(full||manager){
-    label(manager?'已担任护士长，无需竞聘':master?'当班协调满级 · 硕士毕业后任职满 12 个月可竞聘':'已达最短任职要求 12 个月',5,master?65:58,90,master?17:13);
+   if(!master&&(full||manager)){
+    label(manager?'已担任护士长':'竞聘年限已达最短 12 个月',26,62,70,9,'rn-pay-limit');
+   }else if(master&&(full||manager)){
+    label(manager?'已担任护士长，无需竞聘':'当班协调满级 · 硕士毕业后任职满 12 个月可竞聘',5,65,90,17);
    }
   }else{
    // Coordinates follow the 1024 × 1536 original. Keep its frames, labels and icons visible.
@@ -182,11 +213,11 @@ window.NurseUI=(()=>{
    });
    if(!master)field('博士毕业后',351,1077,330,47,'rp-heading');
    if(manager||full||!master){
-    const benefit=manager?(master?'已担任护士长':'护士长博士津贴 +10%'):master?'24个月 → 12个月':'18个月 → 12个月';
+    const benefit=manager?(master?'已担任护士长':'博士津贴 +10%'):master?'24个月 → 12个月':full?'已达最短 12 个月':'18个月 → 12个月';
     if(manager)field('当前岗位',303,1127,585,41,'rp-note');
     field(benefit,302,1179,449,51,'rp-benefit');
-    field(manager?(master?'无需竞聘':'次月生效'):master?'合计减12个月':'提前6个月',786,1178,178,50,'rp-badge');
-    field(manager?(master?'可继续攻读博士学位':'博士毕业次月起发放津贴'):master?'已计入当班协调满级加成，最短12个月':'任护士长并取得博士学位后，次月起加薪10%',293,1238,667,36,'rp-note');
+    field(manager?(master?'无需竞聘':'次月生效'):master?'合计减12个月':full?'不再缩短':'提前6个月',786,1178,178,50,'rp-badge');
+    field(manager?(master?'可继续攻读博士学位':'博士毕业次月起发放津贴'):master?'已计入当班协调满级加成，最短12个月':'博士毕业次月起，所有护士岗位加薪10%',293,1238,667,36,'rp-note');
    }
    // Keep the original payment handler, disabled state and accessible name.
    const pay=put(buttons[0],10.8,84.2,77.9,8,'rp-pay');

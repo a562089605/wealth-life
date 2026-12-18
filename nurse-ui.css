@@ -101,3 +101,17 @@ body .rn-leadership .rl-note{font-size:2.76cqw;letter-spacing:-.08cqw}
 body .rn-leadership .rl-apply{font-size:5.3cqw}
 body .rn-leadership .rl-apply[data-confirm]{font-size:4.2cqw}
 body .rn-leadership .rl-apply:disabled{background:transparent;border:0;color:transparent}
+
+body .rn-card .rn-pay-strip,body .rn-card .rn-pay-panel,.rn-pay-notice{
+ background:linear-gradient(#fff5bc,#ffdf78);border:1px solid #d59b37;color:#583309;
+ font-weight:800;font-variant-numeric:tabular-nums
+}
+body .rn-card .rn-pay-strip{font-size:3.65cqw;border-radius:8cqw}
+body .rn-card .rn-pay-panel{
+ flex-direction:column;font-size:3.45cqw;line-height:1.43;white-space:nowrap;
+ border-radius:2.6cqw
+}
+body .rn-pay-panel span:first-child{font-size:4cqw;color:#753804}
+body .rn-pay-panel span:last-child{color:#295111}
+body .rn-card .rn-pay-limit{background:#f5f5bd;font-size:4cqw}
+.rn-pay-notice{padding:6px 10px;border-radius:10px;margin:5px auto}

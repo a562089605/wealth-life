@@ -138,22 +138,38 @@ window.HospitalCareers=(()=>{
     ['bachelor','master','professional','doctorate'].includes(s.education);
   return {index,skill,degree,full,cut,required,eligible,base:nurseSalaries[index],hours:index===3?40:36};
  }
+ // Salaries in saves already include any applied allowance. Keep annual raises and
+ // pay adjustments, and reapply only when an appointment replaces the pay scale.
+ function nursePay(s){
+  const active=s.education==='doctorate'&&s.nurseDoctorateStart!=null&&s.nurseAllowanceApplied===s.nurseDoctorateStart;
+  const monthlyCents=Math.round(s.salary*100);
+  const annual=Math.round(s.annualSalary*100/12)===monthlyCents?s.annualSalary:monthlyCents*12/100;
+  const base=active?Math.round(annual*100/1.1)/100:annual;
+  const extra=Math.round(base*10)/100;
+  return {active,base,extra,total:Math.round((base+extra)*100)/100};
+ }
  function syncNurse(s,promoted=false){
   const plan=nursePlan(s);
-  if(!plan||s.retired||s.unemployedMonths){delete s.nurseDoctorateStart;return;}
+  if(!plan){delete s.nurseDoctorateStart;return;}
+  if(s.retired||s.unemployedMonths)return;
   s.licenses??=[];
   if(!s.licenses.includes('RN'))s.licenses.push('RN');
-  if(plan.index===3&&s.education==='doctorate')s.nurseDoctorateStart??=s.month+1;
-  else delete s.nurseDoctorateStart;
-  // Keep existing pay adjustments. Apply each appointment and allowance just once.
   if(promoted&&plan.base){
    s.annualSalary=plan.base;
    s.salary=Math.round(plan.base*100/12)/100;
+   delete s.nurseAllowanceApplied;
   }
-  if(s.nurseDoctorateStart<=s.month&&s.nurseAllowanceApplied!==s.nurseDoctorateStart){
-   s.annualSalary=137500;
-   s.salary=Math.round(s.annualSalary*100/12)/100;
-   s.nurseAllowanceApplied=s.nurseDoctorateStart;
+  if(s.education==='doctorate'){
+   // Existing graduates (including transfers) qualify on their first active payroll.
+   s.nurseDoctorateStart??=s.nurseAllowanceApplied??s.month;
+   if(s.nurseDoctorateStart<=s.month&&s.nurseAllowanceApplied!==s.nurseDoctorateStart&&s.salary>0){
+    s.annualSalary=nursePay(s).total;
+    s.salary=Math.round(s.annualSalary*100/12)/100;
+    s.nurseAllowanceApplied=s.nurseDoctorateStart;
+   }
+  }else{
+   delete s.nurseDoctorateStart;
+   delete s.nurseAllowanceApplied;
   }
   s.workHoursPerWeek=plan.hours;
  }
@@ -305,5 +321,5 @@ window.HospitalCareers=(()=>{
     width:hitWidth/room.width*100+'%',height:height/room.height*100+'%'});
   });
  }
- return {nursePlan,syncNurse,byId,roleFor,path,roomFor,positionRoom,stageFor,syncService,recordWorkMonth,advance,sameTrack,syncDoctorCredentials,syncDoctorTerms,doctorWeeklyHours,doctorLeadershipStatus,applyForDoctorLeadership,declineDoctorLeadership,doctorSkills,doctorSkillMaxXP,doctorSkillXPPerLevel,doctorSkillPracticeXP,doctorEarlyReviewMonths,doctorSkillXP,doctorSkillLevel,doctorPracticeHours,doctorSkillBenefitLevel,grantDoctorSkillXP,doctorPracticeBlock,practiceDoctorSkill,doctorEarlyReviewStatus,requestDoctorEarlyReview};
+ return {nursePlan,nursePay,syncNurse,byId,roleFor,path,roomFor,positionRoom,stageFor,syncService,recordWorkMonth,advance,sameTrack,syncDoctorCredentials,syncDoctorTerms,doctorWeeklyHours,doctorLeadershipStatus,applyForDoctorLeadership,declineDoctorLeadership,doctorSkills,doctorSkillMaxXP,doctorSkillXPPerLevel,doctorSkillPracticeXP,doctorEarlyReviewMonths,doctorSkillXP,doctorSkillLevel,doctorPracticeHours,doctorSkillBenefitLevel,grantDoctorSkillXP,doctorPracticeBlock,practiceDoctorSkill,doctorEarlyReviewStatus,requestDoctorEarlyReview};
 })();
