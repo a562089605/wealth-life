@@ -4584,3 +4584,129 @@ body:has(#game > .event.event-active .my-gold-floating) > .room-subpage-settle {
  font-weight:800;
  white-space:nowrap;
 }
+
+/* The retirement overview grows with its buttons and scrolls on short screens. */
+body #game > .card.event.event-active.retirement-overview {
+ width: min(440px, calc(100vw - 24px)) !important;
+ height: auto !important;
+ max-height: calc(100dvh - 24px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) !important;
+ padding: 13px clamp(10px, 3vw, 17px) 14px !important;
+ overflow: auto !important;
+ border: 1px solid #af7d31 !important;
+ border-radius: 17px !important;
+ background: #f9ebc9 url("assets/finance/paper.webp") center / cover !important;
+ color: #254323;
+ box-shadow: none;
+}
+#game > .event.retirement-overview > .row {
+ display: flex !important;
+ justify-content: center;
+ position: static !important;
+ min-height: 20px;
+}
+#game > .event.retirement-overview #eventType,
+#game > .event.retirement-overview .retirement-guide {
+ display: none !important;
+}
+#game > .event.retirement-overview #eventMonth {
+ font: clamp(15px, 4.5vw, 21px)/1.1 WealthHand, serif;
+ color: inherit;
+}
+#game > .event.retirement-overview #eventTitle {
+ margin: 3px 29px 7px;
+ text-align: center;
+ color: inherit;
+ font: clamp(31px, 9vw, 45px)/1.06 WealthHand, serif;
+}
+#game > .event.retirement-overview #eventClose {
+ position: absolute !important;
+ inset: 9px 9px auto auto !important;
+ width: 30px !important;
+ height: 30px !important;
+ min-width: 30px !important;
+ min-height: 30px !important;
+ max-height: 30px !important;
+ padding: 0 !important;
+ border: 1px solid #8f682d !important;
+ border-radius: 50% !important;
+ background: transparent !important;
+ color: #254323;
+ box-shadow: none;
+}
+#game > .event.retirement-overview #eventData { margin: 0; }
+.retirement-overview .retirement-art {
+ display: block;
+ width: 100%;
+ height: auto;
+ aspect-ratio: 3 / 1;
+ object-fit: cover;
+ border-radius: 12px;
+ margin: 0 0 8px;
+}
+.retirement-overview .retirement-accounts {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 7px;
+}
+.retirement-overview .retirement-accounts section {
+ min-width: 0;
+ padding: 5px;
+ text-align: center;
+ border: 1px solid #a0a069;
+ border-radius: 10px;
+ background: transparent;
+}
+.retirement-overview .retirement-accounts :is(h3,p) {
+ margin: 0;
+ font: clamp(14px, 4.1vw, 20px)/1.2 WealthHand, serif;
+}
+.retirement-overview .retirement-accounts h3 { font-size: clamp(21px, 6vw, 28px); }
+.retirement-overview :is(.retirement-balance,.retirement-age) {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: baseline;
+ justify-content: space-between;
+ gap: 2px 6px;
+ padding: 4px 5px;
+ margin: 6px 0 0;
+ font: clamp(14px, 4.2vw, 21px)/1.2 WealthHand, serif;
+}
+.retirement-overview .retirement-balance { border-top: 1px solid #a0a069; }
+.retirement-overview .retirement-age {
+ border-radius: 8px;
+ background: #d9dda7;
+}
+.retirement-overview :is(.retirement-balance,.retirement-age) strong {
+ overflow-wrap: anywhere;
+ font-size: inherit;
+}
+#game > .event.retirement-overview #actions {
+ display: grid !important;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ gap: 6px !important;
+ padding: 0 !important;
+ margin: 8px 0 0;
+ background: transparent !important;
+}
+#game > .event.retirement-overview #actions > button {
+ width: auto !important;
+ min-width: 0;
+ min-height: 35px !important;
+ padding: 4px 3px !important;
+ border: 1px solid #ad7628 !important;
+ border-radius: 9px !important;
+ background: url("assets/finance/paper.webp") center / cover, #efbe59 !important;
+ background-blend-mode: multiply;
+ color: #254323 !important;
+ box-shadow: none !important;
+ font: clamp(14px, 4.1vw, 20px)/1.15 WealthHand, serif;
+ white-space: normal;
+}
+#game > .event.retirement-overview #actions > .retirement-overview-planning { grid-column: 1 / -1; }
+#game > .event.retirement-overview #actions > button:disabled { opacity: .55; filter: grayscale(.7); }
+#game > .event.retirement-overview #eventClose {
+ display: grid !important;
+ place-items: center;
+ line-height: 1 !important;
+ font-size: 19px !important;
+}
