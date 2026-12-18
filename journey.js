@@ -502,8 +502,9 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
   const coldChain=project.id==='fast-cold-chain', cooling=project.id==='fast-cooling', rehab=project.id==='fast-rehab';
   const equipmentFinancing=project.id==='fast-equipment-financing', apartments=project.id==='fast-apartments', shops=project.id==='fast-shops';
   const logistics=project.id==='fast-logistics', digital=project.id==='fast-digital';
+  const clinicEquity=project.id==='fast-clinic';
   const title=project.returnsPrincipal?'认购回执':parking?FAST_PARKING_CARD_TITLE:project.name;
-  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking||doubleShops||charging||laundry||storage||clinic||solar||kitchen||coldChain||cooling||rehab||equipmentFinancing||apartments||shops||logistics||digital?'继续':'继续走格',back,true]]);
+  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking||doubleShops||charging||laundry||storage||clinic||solar||kitchen||coldChain||cooling||rehab||equipmentFinancing||apartments||shops||logistics||digital||clinicEquity?'继续':'继续走格',back,true]]);
   if(parking&&receipt?.success===true&&receipt.price===120000&&receipt.income===850&&receipt.starts===state.month){
     showApprovedPropertyReceipt(title,'parking-receipt-approved.webp?v=20261217-parking-matched-receipt1',receipt,[88.5,2.2,8.5,5.4],[27,84,46,10]);
   }else if(doubleShops&&receipt?.success===true&&receipt.price===180000&&receipt.income===1250&&receipt.starts===state.month){
@@ -562,6 +563,12 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
   }else if(digital&&receipt?.price===900000&&receipt.success===false&&receipt.income===0&&project.salvage===.4){
     const summary='整合失败。已支付 $900,000，可出售残值 $360,000，新增月净收入 $0。';
     showApprovedPropertyReceipt(title,'digital-failure-approved.webp',receipt,[88,2.7,8.6,5.8],[17.7,85.5,65,10],summary);
+  }else if(clinicEquity&&receipt?.price===1500000&&receipt.success===true&&receipt.income===12500){
+    const summary='整合成功。已支付 $1,500,000，资产当前价值 $1,500,000，新增月净收入 $12,500。';
+    showApprovedPropertyReceipt(title,'clinic-equity-success-approved.webp',receipt,[88,2.7,8.6,5.8],[17.7,84.5,64.5,9.7],summary);
+  }else if(clinicEquity&&receipt?.price===1500000&&receipt.success===false&&receipt.income===0&&project.salvage===.6){
+    const summary='整合失败。已支付 $1,500,000，可出售残值 $900,000，新增月净收入 $0。';
+    showApprovedPropertyReceipt(title,'clinic-equity-failure-approved.webp',receipt,[88,2.7,8.6,5.8],[17.7,85.5,65,10],summary);
   }else if(shops&&receipt?.price===600000){
     if(receipt.success===true&&receipt.income===5000){
       const summary='整合成功。已支付 $600,000，资产当前价值 $600,000，新增月净收入 $5,000。';
