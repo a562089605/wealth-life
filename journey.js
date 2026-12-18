@@ -500,8 +500,9 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
   const charging=project.id==='fast-charging', laundry=project.id==='fast-laundry', storage=project.id==='fast-storage';
   const clinic=project.id==='fast-clinic-rental', solar=project.id==='fast-solar', kitchen=project.id==='fast-kitchen';
   const coldChain=project.id==='fast-cold-chain', cooling=project.id==='fast-cooling', rehab=project.id==='fast-rehab';
+  const equipmentFinancing=project.id==='fast-equipment-financing';
   const title=project.returnsPrincipal?'认购回执':parking?FAST_PARKING_CARD_TITLE:project.name;
-  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking||doubleShops||charging||laundry||storage||clinic||solar||kitchen||coldChain||cooling||rehab?'继续':'继续走格',back,true]]);
+  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking||doubleShops||charging||laundry||storage||clinic||solar||kitchen||coldChain||cooling||rehab||equipmentFinancing?'继续':'继续走格',back,true]]);
   if(parking&&receipt?.success===true&&receipt.price===120000&&receipt.income===850&&receipt.starts===state.month){
     showApprovedPropertyReceipt(title,'parking-receipt-approved.webp?v=20261217-parking-matched-receipt1',receipt,[88.5,2.2,8.5,5.4],[27,84,46,10]);
   }else if(doubleShops&&receipt?.success===true&&receipt.price===180000&&receipt.income===1250&&receipt.starts===state.month){
@@ -537,6 +538,17 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
     const date=Object.assign(document.createElement('span'),{className:'fast-rehab-receipt-month',textContent:month});
     date.setAttribute('aria-hidden','true');
     showApprovedPropertyReceipt(title,'rehab-receipt-approved.webp',receipt,[88,2.7,8.6,5.8],[18.6,86,62,9.2],summary,date);
+  }else if(equipmentFinancing&&receipt?.success===true&&receipt.price===320000&&receipt.income===2400&&receipt.starts===state.month&&receipt.periods===24&&receipt.ends===receipt.starts+24){
+    const dates=document.createDocumentFragment();
+    const firstMonth=fastProjectMonthLabel(receipt.starts);
+    const lastMonth=fastProjectMonthLabel(receipt.ends-1);
+    for(const [position,month] of [['first',firstMonth],['last',lastMonth]]){
+      const date=Object.assign(document.createElement('span'),{className:'fast-equipment-financing-month '+position,textContent:month});
+      date.setAttribute('aria-hidden','true');
+      dates.append(date);
+    }
+    const summary='园区设备融资。已支付 $320,000，首笔利息 $2,400，首次付息 '+firstMonth+'，到期 '+lastMonth+'，剩余 24 期。到期前不可提前退出，到期返还本金及最后一期利息。';
+    showApprovedPropertyReceipt(title,'equipment-financing-receipt-approved.webp',receipt,[88,2.7,8.6,5.8],[18.1,86,62.5,9.4],summary,dates);
   }else{
     showFastProjectArt(project,'receipt',Object.fromEntries(details));
   }
@@ -608,7 +620,7 @@ function openFastBoardProjects(notice=''){
   const action=p.returnsPrincipal?'认购':p.id==='fast-cold-chain'?'订车':['fast-kitchen','fast-charging','fast-cooling','fast-rehab'].includes(p.id)?'出资':'买入';
   const shortfall=roundCash(p.cost-state.cash);
   const actions=[['确认'+action,()=>{if(valid())buyFastProject(p.id,finish,offers)},true,shortfall>0]];
-  const approvedArt={'fast-parking':'parking','fast-double-shops':'double-shops','fast-charging':'charging','fast-laundry':'laundry','fast-storage':'storage','fast-clinic-rental':'clinic','fast-solar':'solar','fast-kitchen':'kitchen','fast-cold-chain':'cold-chain','fast-cooling':'cooling','fast-rehab':'rehab'}[p.id];
+  const approvedArt={'fast-parking':'parking','fast-double-shops':'double-shops','fast-charging':'charging','fast-laundry':'laundry','fast-storage':'storage','fast-clinic-rental':'clinic','fast-solar':'solar','fast-kitchen':'kitchen','fast-cold-chain':'cold-chain','fast-cooling':'cooling','fast-rehab':'rehab','fast-equipment-financing':'equipment-financing'}[p.id];
   if(approvedArt&&shortfall>0){
     actions.push(['申请贷款',()=>{
       if(!valid())return;
@@ -626,6 +638,7 @@ function openFastBoardProjects(notice=''){
     parking:'附近住户长期按月租用固定车位。原经营者准备退休，想把停车场的经营权连同现有租约一起转让。接手后，住户照常租用车位，物业继续代收租金、巡查和维护。首笔净租金在买入当月底结算。',
     'double-shops':'房东准备搬去外地，打算把两间沿街铺面一起出售。一间租给早餐店，另一间租给洗衣店。买下后，两家店按原租约继续营业，物业代收租金、安排维护。首笔净租金在买入当月底结算。',
     laundry:'附近公寓住户多，共用洗衣机常要排队。正好有一间临街空铺出售，你可以把它改成扫码自助洗衣房。本月买铺、改装和安装设备，下月开业，下月底首次结算。',
+    'equipment-financing':'园区包装厂想添置生产设备，向银行申请了设备贷款。你通过银行认购其中一部分，从本月底起每月收息，共24期。到期返还本金和最后一期利息，合计到账 $322,400。到期前无法提前退出。',
     rehab:'社区康复中心的预约已满，想增设康复训练室。你出资改造场地、添置设备，康复机构负责手续、人员和运营。本月装修，下月验收，再下月营业，营业当月底首次分账。',
     cooling:'园区新建两栋办公楼，现有供冷站需要扩容。你出资购买并安装制冷设备，运营商负责调试和日常运维，投运后按月支付设备使用费。本月安装，下月调试，再下月投运，投运当月底首次结算。',
     'cold-chain':'生鲜配送公司需要四辆冷藏车。你本月向厂家订车，下月交付后租给配送公司，租期两年。对方负责司机和油费，你承担保险和保养。首笔净租金在下月底结算。',
@@ -649,7 +662,7 @@ function openFastBoardProjects(notice=''){
 }
 function showApprovedPropertyQuote(title,description,notice,gap,art){
   const data=$('eventData'),actions=$('actions'),buttons=[...actions.querySelectorAll('button')];
-  const artwork=['clinic','solar','kitchen','cold-chain','cooling','rehab'].includes(art)&&gap.textContent?art+'-loan':art+'-quote';
+  const artwork=['clinic','solar','kitchen','cold-chain','cooling','rehab','equipment-financing'].includes(art)&&gap.textContent?art+'-loan':art+'-quote';
   const frame=reviewedFrame('../fast-track/'+artwork+'-approved.webp',title+'。'+description);
   frame.classList.add('reviewed-floating-card','fast-parking-quote');
   if(art!=='parking')frame.classList.add('fast-'+art+'-quote');
@@ -658,7 +671,7 @@ function showApprovedPropertyQuote(title,description,notice,gap,art){
     if(!actions.contains(buttons[0])||$('eventTitle').textContent!==title)return;
     const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
     close.onclick=()=>$('eventClose').click();
-    placeReviewedAction(frame,close,{'double-shops':[87,2.7,10,6],charging:[88,2.9,8,5.4],laundry:[87.5,2,9,6],storage:[87,2.7,10,6],clinic:[88,2.7,8,5.5],solar:[88,2.7,8,5.5],kitchen:[88,2.7,8,5.5],'cold-chain':[88,2.7,8,5.5],cooling:[88,2.7,8,5.5],rehab:[88,2.7,8,5.5]}[art]||[89,2.3,8,5.2]);
+    placeReviewedAction(frame,close,{'double-shops':[87,2.7,10,6],charging:[88,2.9,8,5.4],laundry:[87.5,2,9,6],storage:[87,2.7,10,6],clinic:[88,2.7,8,5.5],solar:[88,2.7,8,5.5],kitchen:[88,2.7,8,5.5],'cold-chain':[88,2.7,8,5.5],cooling:[88,2.7,8,5.5],rehab:[88,2.7,8,5.5],'equipment-financing':[88,2.7,8,5.5]}[art]||[89,2.3,8,5.2]);
     const controls=document.createElement('div');
     controls.className='fast-parking-actions';
     controls.append(...buttons);
