@@ -441,9 +441,9 @@
   update();
  }
 
- function showSettingsSaved(id,back){
+ function showSettingsSaved(item,back){
   const title='定投与分红设置已保存';
-  const amount=state.autoInvest[id].amount;
+  const amount=state.autoInvest[item.id].amount;
   const cashDividend=!state.dividendReinvest;
   const dividend=cashDividend?'留在现金':'自动再投资';
   const schedule=amount>0?'现金充足时，月末自动买入':'已停止每月定投';
@@ -459,12 +459,12 @@
   const returnButton=$('actions').firstElementChild;
   const img=new Image();
   img.alt='';
-  img.src='assets/etf/us500-settings-saved.webp';
+  img.src='assets/etf/'+item.id+'-settings-saved.webp';
   img.decode().then(()=>{
    if(!marker.isConnected||!data.closest('.event-active'))return;
    const card=document.createElement('section');
    card.className='etf-settings-saved';
-   card.setAttribute('aria-label','国内标普500 ETF · '+title);
+   card.setAttribute('aria-label',item.name+' · '+title);
    card.append(img);
    const fields=[
     ['amount','每月定投金额',priceText(amount),amount===200],
@@ -495,7 +495,7 @@
   const item = etfs().find(item => item.id === id);
   if (!item) return settings(id,back);
   const returnToDetail = back || (() => showDetail(item));
-  settings(id, returnToDetail,id==='us500'?()=>showSettingsSaved(id,returnToDetail):returnToDetail);
+  settings(id, returnToDetail,()=>showSettingsSaved(item,returnToDetail));
   const amount = $('batchAutoAmount');
   const reinvest = $('batchDrip');
   if (!amount || !reinvest) return;
