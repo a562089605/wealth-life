@@ -26,7 +26,8 @@ const FAST_PROJECTS = [
   {"id":"fast-rehab", "name":"合伙增建社区康复中心", "cost":360000, "revenue":42000, "operating":32000, "cf":4000, "chance":1, "salvage":1, "kind":"business", "delayMonths":2, "desc":"本月装修，下月验收，再下月营业。你分取 40% 的可分配利润。"},
   {"id":"fast-equipment-financing", "name":"园区设备融资", "cost":320000, "revenue":2400, "operating":0, "cf":2400, "chance":1, "salvage":1, "kind":"business", "delayMonths":0, "desc":"认购包装厂的设备贷款份额。本月底起每月收息，共 24 期，到期归还本金，到期前无法退出。", "incomeMonths":24, "returnsPrincipal":true},
   {id:'fast-breakfast',name:'社区早餐档口',cost:80000,revenue:4800,operating:4200,cf:600,chance:1,salvage:1,kind:'business',delayMonths:0,desc:'摊主准备退休，愿意转让早餐档口和现有设备。接手后由店员继续经营，扣除食材、人工和摊位费后，每月结算净收入。'},
-  {id:'fast-campus-print',name:'校园快印设备出租',cost:95000,revenue:1050,operating:350,cf:700,chance:1,salvage:1,kind:'business',delayMonths:1,desc:'校门口的快印店订单增加，需要添置两台数码印刷机。你买下设备租给店主，由店主负责操作和耗材，你承担设备维护费。'}
+  {id:'fast-campus-print',name:'校园快印设备出租',cost:95000,revenue:1050,operating:350,cf:700,chance:1,salvage:1,kind:'business',delayMonths:1,desc:'校门口的快印店订单增加，需要添置两台数码印刷机。你买下设备租给店主，由店主负责操作和耗材，你承担设备维护费。'},
+  {id:'fast-water-station',name:'社区自助净水站',cost:65000,revenue:1400,operating:900,cf:500,chance:1,salvage:1,kind:'business',delayMonths:0,desc:'社区的自助净水站已有固定客源，原经营者准备转让设备和经营权。接手后由维护商定期换滤芯、检修，居民照常付费取水。'}
 ];
 // Sale cells are aligned to the rows on each approved illustration.
 const FAST_SALE_ROWS={
@@ -505,9 +506,9 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
   const equipmentFinancing=project.id==='fast-equipment-financing', apartments=project.id==='fast-apartments', shops=project.id==='fast-shops';
   const logistics=project.id==='fast-logistics', digital=project.id==='fast-digital';
   const clinicEquity=project.id==='fast-clinic', commercial=project.id==='fast-commercial', breakfast=project.id==='fast-breakfast';
-  const campusPrint=project.id==='fast-campus-print';
+  const campusPrint=project.id==='fast-campus-print', waterStation=project.id==='fast-water-station';
   const title=project.returnsPrincipal?'认购回执':parking?FAST_PARKING_CARD_TITLE:project.name;
-  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking||doubleShops||charging||laundry||storage||clinic||solar||kitchen||coldChain||cooling||rehab||equipmentFinancing||apartments||shops||logistics||digital||clinicEquity||commercial||breakfast||campusPrint?'继续':'继续走格',back,true]]);
+  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking||doubleShops||charging||laundry||storage||clinic||solar||kitchen||coldChain||cooling||rehab||equipmentFinancing||apartments||shops||logistics||digital||clinicEquity||commercial||breakfast||campusPrint||waterStation?'继续':'继续走格',back,true]]);
   if(parking&&receipt?.success===true&&receipt.price===120000&&receipt.income===850&&receipt.starts===state.month){
     showApprovedPropertyReceipt(title,'parking-receipt-approved.webp?v=20261217-parking-matched-receipt1',receipt,[88.5,2.2,8.5,5.4],[27,84,46,10]);
   }else if(doubleShops&&receipt?.success===true&&receipt.price===180000&&receipt.income===1250&&receipt.starts===state.month){
@@ -557,6 +558,9 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
   }else if(apartments&&receipt?.success===true&&receipt.price===400000&&receipt.income===3200){
     const summary='买入回执。已支付 $400,000，资产当前价值 $400,000，新增月净收入 $3,200。';
     showApprovedPropertyReceipt(title,'apartments-receipt-approved.webp',receipt,[88,2.7,8.6,5.8],[18.1,86,62.5,9.4],summary);
+  }else if(waterStation&&receipt?.success===true&&receipt.price===65000&&receipt.income===500&&receipt.starts===state.month){
+    const summary='买入回执。已支付 $65,000，每月净收入 $500，首笔净收入本月底结算。';
+    showApprovedPropertyReceipt(title,'water-station-receipt-approved.webp',receipt,[88,2.7,8.6,5.8],[18,86,63,9.4],summary);
   }else if(campusPrint&&receipt?.success===true&&receipt.price===95000&&receipt.income===0&&receipt.starts===state.month+1&&project.cf===700){
     const summary='买入回执。已支付 $95,000，本月净租金 $0，下月启用、下月底首次结算，每月净租金 $700。';
     showApprovedPropertyReceipt(title,'campus-print-receipt-approved.webp',receipt,[88,2.7,8.6,5.8],[18,86.3,63,9],summary);
@@ -660,7 +664,7 @@ function openFastBoardProjects(notice=''){
   const action=p.returnsPrincipal?'认购':p.id==='fast-cold-chain'?'订车':['fast-kitchen','fast-charging','fast-cooling','fast-rehab'].includes(p.id)?'出资':'买入';
   const shortfall=roundCash(p.cost-state.cash);
   const actions=[['确认'+action,()=>{if(valid())buyFastProject(p.id,finish,offers)},true,shortfall>0]];
-  const approvedArt={'fast-parking':'parking','fast-double-shops':'double-shops','fast-charging':'charging','fast-laundry':'laundry','fast-storage':'storage','fast-clinic-rental':'clinic','fast-solar':'solar','fast-kitchen':'kitchen','fast-cold-chain':'cold-chain','fast-cooling':'cooling','fast-rehab':'rehab','fast-equipment-financing':'equipment-financing','fast-apartments':'apartments','fast-shops':'shops','fast-logistics':'logistics','fast-digital':'digital','fast-clinic':'clinic-equity','fast-commercial':'commercial','fast-breakfast':'breakfast','fast-campus-print':'campus-print'}[p.id];
+  const approvedArt={'fast-parking':'parking','fast-double-shops':'double-shops','fast-charging':'charging','fast-laundry':'laundry','fast-storage':'storage','fast-clinic-rental':'clinic','fast-solar':'solar','fast-kitchen':'kitchen','fast-cold-chain':'cold-chain','fast-cooling':'cooling','fast-rehab':'rehab','fast-equipment-financing':'equipment-financing','fast-apartments':'apartments','fast-shops':'shops','fast-logistics':'logistics','fast-digital':'digital','fast-clinic':'clinic-equity','fast-commercial':'commercial','fast-breakfast':'breakfast','fast-campus-print':'campus-print','fast-water-station':'water-station'}[p.id];
   if(approvedArt&&shortfall>0){
     actions.push(['申请贷款',()=>{
       if(!valid())return;
@@ -707,7 +711,7 @@ function openFastBoardProjects(notice=''){
 }
 function showApprovedPropertyQuote(title,description,notice,gap,art){
   const data=$('eventData'),actions=$('actions'),buttons=[...actions.querySelectorAll('button')];
-  const artwork=['clinic','solar','kitchen','cold-chain','cooling','rehab','equipment-financing','apartments','shops','logistics','digital','clinic-equity','commercial','breakfast','campus-print'].includes(art)&&gap.textContent?art+'-loan':art+'-quote';
+  const artwork=['clinic','solar','kitchen','cold-chain','cooling','rehab','equipment-financing','apartments','shops','logistics','digital','clinic-equity','commercial','breakfast','campus-print','water-station'].includes(art)&&gap.textContent?art+'-loan':art+'-quote';
   const frame=reviewedFrame('../fast-track/'+artwork+'-approved.webp',title+'。'+description);
   frame.classList.add('reviewed-floating-card','fast-parking-quote');
   if(art!=='parking')frame.classList.add('fast-'+art+'-quote');
