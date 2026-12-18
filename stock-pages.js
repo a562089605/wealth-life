@@ -605,13 +605,17 @@
   data.style.display='block';
  }
 
- function illustrateApprovedFundReceipt(data,item,sold){
-  const frame=document.createElement('div');
-  frame.className='blend-buy-receipt-reviewed';
-  if(sold)frame.classList.add('blend-all-receipt-reviewed');
-  const art=sold?'blend-all-receipt-reviewed.webp':'blend-buy-receipt-reviewed.webp';
-  frame.innerHTML=`<img class="finance-original-art" width="1024" height="1536" alt="" src="assets/finance/fund-approved/${art}">`;
-  frame.querySelector('img').alt=item.name+' · 已记入收支账单';
+ function showApprovedFundBuyReceipt(item,amount,price,shares,viewHoldings,market){
+  const holding=position(item);
+  const data=page('买入成功',item.name+' · 已记入收支账单',[
+   ['成交价格',priceText(price)],['买入份额',formatShares(item,shares)],
+   ['本次成交金额',priceText(amount)],['成交后现金',priceText(state.cash)],
+   ['持仓市值',priceText(holding.value)],['浮动盈亏',priceText(holding.profit)]
+  ],[['查看持仓',viewHoldings,true],['返回基金品种',market,false]],market,item,false);
+  if(data)illustrateApprovedFundReceipt(data,item,false);
+ }
+
+ function decorateFundReceiptName(frame,item){
   if(item.id!=='blend'){
    const title=document.createElement('span');
    title.className='approved-fund-receipt-name';
@@ -622,6 +626,49 @@
    cover.setAttribute('aria-hidden','true');
    frame.append(title,cover);
   }
+ }
+
+ function decorateFundFollowup(item,title){
+  const data=$('eventData');
+  const content=data.querySelector('.investment-receipt-content');
+  if(!content)return;
+  const card=document.createElement('section');
+  card.className='fund-followup-card';
+  const hero=document.createElement('div');
+  hero.className='fund-followup-hero blend-buy-receipt-reviewed';
+  hero.innerHTML='<img src="assets/finance/fund-approved/blend-buy-receipt-reviewed.webp" width="1024" height="1536" alt="">';
+  decorateFundReceiptName(hero,item);
+  const date=document.createElement('span');
+  date.className='blend-buy-receipt-date';
+  date.textContent=$('eventMonth').textContent;
+  hero.append(date);
+  const close=document.createElement('button');
+  close.type='button';
+  close.className='fund-followup-close';
+  close.setAttribute('aria-label','关闭');
+  close.onclick=()=>$('eventClose').click();
+  hero.append(close);
+  const heading=document.createElement('h2');
+  heading.textContent=title;
+  const footer=document.createElement('div');
+  footer.className='fund-followup-actions';
+  footer.append(...$('actions').children);
+  content.querySelector('.investment-receipt-art').remove();
+  content.querySelector('.investment-receipt-name').remove();
+  content.prepend(heading);
+  content.append(footer);
+  card.append(hero,content);
+  data.replaceChildren(card);
+ }
+
+ function illustrateApprovedFundReceipt(data,item,sold){
+  const frame=document.createElement('div');
+  frame.className='blend-buy-receipt-reviewed';
+  if(sold)frame.classList.add('blend-all-receipt-reviewed');
+  const art=sold?'blend-all-receipt-reviewed.webp':'blend-buy-receipt-reviewed.webp';
+  frame.innerHTML=`<img class="finance-original-art" width="1024" height="1536" alt="" src="assets/finance/fund-approved/${art}">`;
+  frame.querySelector('img').alt=item.name+' · 已记入收支账单';
+  decorateFundReceiptName(frame,item);
   const date=document.createElement('span');
   date.className='blend-buy-receipt-date';
   date.textContent=$('eventMonth').textContent;
@@ -648,13 +695,18 @@
   if(mode==='buy'||mode==='add'){
    const manage=()=>showPosition(item,market,holdings);
    const stockBuy=mode==='buy'&&illustratedStocks.has(item.id);
-   const renderPosition=stockBuy?args=>{InvestmentReceipts.show(args);
-    if($('eventTitle').textContent===args.title)decorateTradeCard(item,'held');
+   const fund=item.kind==='基金';
+   const renderPosition=stockBuy||fund?args=>{
+    InvestmentReceipts.show(args);
+    if($('eventTitle').textContent!==args.title)return;
+    if(fund)decorateFundFollowup(item,args.title);
+    else decorateTradeCard(item,'held');
    }:undefined;
    const renderReceipt=mode==='buy'&&item.kind==='基金'
     ?(viewHoldings,back)=>showApprovedFundBuyReceipt(item,amount,price,shares,viewHoldings,back):undefined;
    return InvestmentReceipts.buy(item,amount,price,shares,manage,mode==='add'?manage:market,renderReceipt,renderPosition,
-    stockBuy?()=>decorateTradeCard(item,'buy'):undefined);
+    fund&&mode==='add'?()=>decorateFundFollowup(item,'增仓成功'):
+     stockBuy?()=>decorateTradeCard(item,'buy'):undefined);
   }
   const p=position(item);
   const sharesText=shares=>formatShares(item,shares);

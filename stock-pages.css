@@ -1130,3 +1130,84 @@ body #game > .card.event.event-active:has(.stock-unified) {
  padding: 5px 2px !important;
 }
 .stock-unified .label { color: inherit; }
+
+#game > .event.event-active:has(.fund-followup-card) {
+ width: min(94vw, 480px);
+ padding: 0;
+ background: transparent;
+ border: 0;
+}
+#game > .event:has(.fund-followup-card) > :not(#eventData) { display: none; }
+#game > .event:has(.fund-followup-card) > #eventData { padding: 0; margin: 0; }
+.fund-followup-card {
+ overflow: hidden;
+ container-type: inline-size;
+ border-radius: 4.5cqw;
+ background: #fff0cc url('./assets/finance/paper.webp') center/cover;
+ box-shadow: inset 0 0 0 1px #b68437,inset 0 0 0 1.1cqw #fbdb93,inset 0 0 0 1.5cqw #ca9a45;
+ color: #2c431d;
+}
+.fund-followup-hero {
+ position: relative;
+ height: 57.14cqw;
+ overflow: hidden;
+}
+.fund-followup-hero > img { display: block; width: 100%; height: auto; }
+.fund-followup-hero .approved-fund-receipt-name:not(.approved-fund-receipt-cover) {
+ top: 17.6%;
+ height: 19.4%;
+}
+.fund-followup-hero .approved-fund-receipt-cover { top: 47.4%; height: 11.4%; }
+.fund-followup-hero .blend-buy-receipt-date { top: 5.5%; }
+#eventData .fund-followup-close {
+ position: absolute;
+ inset: 2% 1% auto auto;
+ width: 9%;
+ height: 15%;
+ opacity: 0;
+}
+#eventData .fund-followup-close:focus-visible { opacity: 1; }
+.fund-followup-card .investment-receipt-content {
+ display: block;
+ margin: 0;
+ padding: 0 7.1% 9%;
+ background: none;
+ border: 0;
+}
+.fund-followup-card h2 {
+ margin: 1cqw 0 2cqw;
+ text-align: center;
+ font: 9.8cqw/1.1 'Finance Ink',serif;
+}
+.fund-followup-card .investment-receipt-total {
+ padding: 1.6cqw 0;
+ margin: 0 0 3.2cqw;
+ border-block: 1px solid #ceab60;
+ background: #f7e8b6a8;
+ text-align: center;
+ font: 5.5cqw/1.2 'Finance Ink',serif;
+}
+.fund-followup-card .investment-receipt-total strong { margin-left: 2cqw; font-size: 6.9cqw; }
+.fund-followup-card dl { margin: 0; }
+.fund-followup-card dl > div {
+ display: flex;
+ justify-content: space-between;
+ align-items: center;
+ gap: 2cqw;
+ min-height: 9.3cqw;
+ padding: 0 1.6cqw;
+ border-bottom: 1px solid #d0ad66;
+ font: 4.8cqw/1.2 'Finance Ink',serif;
+}
+.fund-followup-card dl dd { margin: 0; text-align: right; font: 600 4.3cqw/1.2 system-ui,sans-serif; }
+.fund-followup-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 2.7cqw; margin-top: 4cqw; }
+#eventData .fund-followup-actions > button {
+ margin: 0;
+ padding: 1cqw;
+ border: 1px solid #b17c2b;
+ border-radius: 2.5cqw;
+ box-shadow: inset 0 0 0 .5cqw #ffe4a1;
+ background: linear-gradient(#ffdd78,#f2b745) !important;
+ color: #2c431d;
+ font: 5.2cqw/1.1 'Finance Ink',serif;
+}
