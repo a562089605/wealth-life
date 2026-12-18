@@ -3092,28 +3092,17 @@ body:has(.nurse-journal[aria-label="我的关系网"],.nurse-journal :is(.nurse-
 .relationship-life-canvas.race-overtime > img:first-child {clip-path:inset(0 0 13.48%)}
 .race-overtime::before {top:80.99%;background-position:center 86.85%}
 
-/* Insert the live balance below the printed tuition notice at y=1322 of 1484. */
+/* Insert the time warning below the printed tuition notice at y=1322 of 1484. */
 .relationship-life-canvas.nurse-study-plan > img:first-child {clip-path:inset(0 0 10.92%)}
 .nurse-study-plan::before {top:83.4%;background-size:100% 50000%;background-position:center 89.05%}
-.nurse-study-plan .nurse-plan-tuition,
-.nurse-study-plan .coworker-time-warning {
- position:absolute;left:3%;right:3%;bottom:1.5cqw;text-align:center;
- font:700 3.9cqw/4.5cqw "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
- color:#76270c;white-space:nowrap;pointer-events:none
-}
-.nurse-study-plan .nurse-plan-tuition {bottom:3.5cqw;font-size:4.5cqw}
-.nurse-study-plan .nurse-plan-tuition:has(+ .coworker-time-warning) {bottom:6cqw;font-size:4cqw}
+.nurse-study-plan .coworker-time-warning {bottom:2cqw}
 
-/* Leave space for the insufficient-funds message and action under the 1060×1584 card. */
-.relationship-life-wrap:has(> .nurse-study-plan):has(> .relationship-funding) {
- max-width:max(280px,calc((100dvh - 122px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)) * 1060 / 1584));
+/* Cover the preview figures with live amounts in the approved 1060×1484 artwork. */
+.nurse-tuition-gap {container-type:inline-size;aspect-ratio:1060/1484}
+.nurse-tuition-gap .tuition-value {
+ position:absolute;left:48%;right:6.7%;height:6.1%;display:flex;align-items:center;
+ justify-content:flex-end;padding-right:1%;background:#fff5e2;color:#101409;
+ font:900 6.1cqw/1 Arial,"Noto Sans CJK SC",sans-serif;font-variant-numeric:tabular-nums;
+ white-space:nowrap;pointer-events:none;
 }
-.nurse-study-plan + .relationship-life-message:not(:empty) {
- margin:4px 0;padding:2px 4px;text-align:center;
- font:700 15px/20px "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
- color:#fff9e5;background:#63331a;border-radius:8px;
-}
-.nurse-study-plan ~ .relationship-funding {
- display:block;width:100%;margin:0;box-sizing:border-box;padding:6px 10px;
- font:700 18px/24px "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
-}
+.nurse-tuition-gap .tuition-value:last-of-type {color:#81130d}
