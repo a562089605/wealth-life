@@ -502,9 +502,9 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
   const coldChain=project.id==='fast-cold-chain', cooling=project.id==='fast-cooling', rehab=project.id==='fast-rehab';
   const equipmentFinancing=project.id==='fast-equipment-financing', apartments=project.id==='fast-apartments', shops=project.id==='fast-shops';
   const logistics=project.id==='fast-logistics', digital=project.id==='fast-digital';
-  const clinicEquity=project.id==='fast-clinic';
+  const clinicEquity=project.id==='fast-clinic', commercial=project.id==='fast-commercial';
   const title=project.returnsPrincipal?'认购回执':parking?FAST_PARKING_CARD_TITLE:project.name;
-  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking||doubleShops||charging||laundry||storage||clinic||solar||kitchen||coldChain||cooling||rehab||equipmentFinancing||apartments||shops||logistics||digital||clinicEquity?'继续':'继续走格',back,true]]);
+  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking||doubleShops||charging||laundry||storage||clinic||solar||kitchen||coldChain||cooling||rehab||equipmentFinancing||apartments||shops||logistics||digital||clinicEquity||commercial?'继续':'继续走格',back,true]]);
   if(parking&&receipt?.success===true&&receipt.price===120000&&receipt.income===850&&receipt.starts===state.month){
     showApprovedPropertyReceipt(title,'parking-receipt-approved.webp?v=20261217-parking-matched-receipt1',receipt,[88.5,2.2,8.5,5.4],[27,84,46,10]);
   }else if(doubleShops&&receipt?.success===true&&receipt.price===180000&&receipt.income===1250&&receipt.starts===state.month){
@@ -554,6 +554,9 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
   }else if(apartments&&receipt?.success===true&&receipt.price===400000&&receipt.income===3200){
     const summary='买入回执。已支付 $400,000，资产当前价值 $400,000，新增月净收入 $3,200。';
     showApprovedPropertyReceipt(title,'apartments-receipt-approved.webp',receipt,[88,2.7,8.6,5.8],[18.1,86,62.5,9.4],summary);
+  }else if(commercial&&receipt?.success===true&&receipt.price===2500000&&receipt.income===20000){
+    const summary='买入回执。已支付 $2,500,000，资产当前价值 $2,500,000，新增月净收入 $20,000。';
+    showApprovedPropertyReceipt(title,'commercial-receipt-approved.webp',receipt,[88,2.7,8.6,5.8],[18,86,63,9.4],summary);
   }else if(logistics&&receipt?.success===true&&receipt.price===1200000&&receipt.income===9500){
     const summary='买入回执。已支付 $1,200,000，资产当前价值 $1,200,000，新增月净收入 $9,500。';
     showApprovedPropertyReceipt(title,'logistics-receipt-approved.webp',receipt,[88,2.7,8.6,5.8],[18.1,86,63,9.4],summary);
