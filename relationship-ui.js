@@ -42,7 +42,7 @@
  function avatar(p,large=false){const e=node('span',null,'relationship-avatar'+(large?' large':''));e.setAttribute('aria-hidden','true');const portrait=R.isSchoolDirector(p)?{file:'assets/relationships/school-director/avatar.webp'}:window.RelationshipAvatars?.portrait(p);if(portrait){const img=node('img');img.src=portrait.file;img.alt='';img.width=550;img.height=550;fitPortrait(img,portrait.id);e.classList.add('bound-avatar');e.append(img);}else if(p.gender==='female'||p.gender==='女')slice(e,'contact-detail',285,370,280,220);else{e.append(node('span',(p.name||'友').slice(0,1)));e.classList.add('initial-avatar')}return e;}
  function meter(p){const e=node('div',null,'relationship-meter'),track=node('span',null,'relationship-track'),fill=node('i');fill.style.width=Math.max(0,Math.min(100,p.relation||0))+'%';track.append(fill);e.append(track,node('span','亲密度 '+Math.round(p.relation||0)+'/100'));return e;}
  const person=id=>state.people?.find(p=>R.identity(p)===id);
- const nurseSupervisor=p=>R.nurseSupervisor(state,p);
+ const nurseSupervisorTitle=p=>R.nurseSupervisorTitle(state,p);
  // Use the original job so promotions and career changes keep the mentor's title.
  function attending(p){
   if(R.role(p)!=='经理')return false;
@@ -50,7 +50,7 @@
   const stage=window.HospitalCareers?.stageFor({job});
   return stage?.id==='doctor'&&stage.current===stage.stages[0];
  }
- const supervisorTitle=p=>attending(p)?'带教医师':nurseSupervisor(p)?'护士长':R.contactTitle(p);
+ const supervisorTitle=p=>attending(p)?'带教医师':nurseSupervisorTitle(p)||R.contactTitle(p);
  const label=p=>supervisorTitle(p)+' · '+R.stage(p);
  const schoolLayout=()=>!!R.schoolSupervisorTitle(state.job);
  function schoolPaper(ctx,back,label){
@@ -111,8 +111,8 @@
   ctx.paper.append(back);
   if(school)back.focus({preventScroll:true});
  }
- function profile(p,paper,compact=false){const grid=node('dl',null,'relationship-profile'),gender=({female:'女',male:'男','女':'女','男':'男'})[p.gender]||'未记录';const education=p.education||p.educationLevel,degree=attending(p)?'医学专业博士（MD/DO）':nurseSupervisor(p)&&education==='master'?'护理学硕士（MSN）':R.nurseCoworker(p)&&education==='bachelor'?'护理学本科（BSN）':typeof education==='string'?((typeof EDU==='undefined'?null:EDU[education]?.name)||education):'未记录';const role=R.role(p),rel=role==='房东'?'房东（你是房客）':role==='经理'?(supervisorTitle(p)||'经理')+'（你的上司）':p.teacherLabel||role;
-  for(const [k,v]of [['性别',gender],['与你的关系',rel],['职业',attending(p)?'带教医师':nurseSupervisor(p)?'护士长':(role==='经理'&&R.schoolSupervisorTitle(p.sourceJob||p.job))||p.job||'未记录'],['学历',degree],['兴趣爱好','待补充']]){if(compact&&k!=='职业'&&k!=='兴趣爱好')continue;const row=node('div');if(k==='兴趣爱好')row.className='relationship-interest';const value=node('dd',v);if(k==='兴趣爱好'&&window.HobbyLearning){const rows=HobbyLearning.interestRows(p);if(rows.length){value.textContent='';for(const item of rows)value.append(node('span',item.name+(item.level==null?'':' · Lv.'+item.level)+(item.xp==null?' · 经验未记录':' · '+item.xp+' XP'),'contact-interest'));}}row.append(node('dt',k),value);grid.append(row);}paper.append(grid);
+ function profile(p,paper,compact=false){const grid=node('dl',null,'relationship-profile'),gender=({female:'女',male:'男','女':'女','男':'男'})[p.gender]||'未记录';const education=p.education||p.educationLevel,degree=attending(p)?'医学专业博士（MD/DO）':nurseSupervisorTitle(p)&&education==='master'?'护理学硕士（MSN）':R.nurseCoworker(p)&&education==='bachelor'?'护理学本科（BSN）':typeof education==='string'?((typeof EDU==='undefined'?null:EDU[education]?.name)||education):'未记录';const role=R.role(p),rel=role==='房东'?'房东（你是房客）':role==='经理'?(supervisorTitle(p)||'经理')+'（你的上司）':p.teacherLabel||role;
+  for(const [k,v]of [['性别',gender],['与你的关系',rel],['职业',attending(p)?'带教医师':nurseSupervisorTitle(p)||(role==='经理'&&R.schoolSupervisorTitle(p.sourceJob||p.job))||p.job||'未记录'],['学历',degree],['兴趣爱好','待补充']]){if(compact&&k!=='职业'&&k!=='兴趣爱好')continue;const row=node('div');if(k==='兴趣爱好')row.className='relationship-interest';const value=node('dd',v);if(k==='兴趣爱好'&&window.HobbyLearning){const rows=HobbyLearning.interestRows(p);if(rows.length){value.textContent='';for(const item of rows)value.append(node('span',item.name+(item.level==null?'':' · Lv.'+item.level)+(item.xp==null?' · 经验未记录':' · '+item.xp+' XP'),'contact-interest'));}}row.append(node('dt',k),value);grid.append(row);}paper.append(grid);
  }
  function outcome(p){state.socialSequence=(state.socialSequence||0)+1;const i=state.people.indexOf(p),scene=SOCIAL_SCENES[(state.month+i*2+state.socialSequence)%SOCIAL_SCENES.length],success=Math.random()<Math.max(.2,Math.min(.98,.8+attributeModifier()+(roleTrait().socialBonus||0)*.025));return {scene:scene.title,success,gain:success?scene.gain+(roleTrait().socialBonus||0):-(1+Math.floor(Math.random()*3)),happiness:success?scene.happiness:-2};}
  const actionArt={meal:'moving-meal-20261113',chat:'coworker-chat-20261113',walk:'landlord-plants-20261113',teacherChat:'teacher-01-after-class-question-20261113',visit:'moving-meal-20261113'};
@@ -315,7 +315,7 @@
   const art=node('img',null,'journal-art');
   art.src='assets/career/hospital/nurse/'+sheet.file;
   art.alt=o.scene;
-  const title=nurseSupervisor(p)?'护士长':R.contactTitle(p);
+  const title=nurseSupervisorTitle(p)||R.contactTitle(p);
   const who=node('div',null,'common-who');
   who.append(avatar(p),node('strong',o.name+' · '+title));
   const status=node('span',!o.success?endLabel:o.happiness<0?'有不同看法':'互动已完成','common-status');

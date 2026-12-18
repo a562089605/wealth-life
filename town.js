@@ -424,6 +424,16 @@ function openTownOpportunity(message=''){
 }
 function openTownLanding(){
  const move=townState().movement,type=townMoveType(move);
+ if(type==='career'&&move.relationshipLifeCard?.directorSupport)return window.RelationshipLifePages.open();
+ if(type==='career'&&state.job==='护士长'&&!move.opened&&isTownCareerLanding(move)&&
+    canDrawTownCareer()&&window.RelationshipLifePages?.canOpen()){
+  const cards=window.RelationshipLifeCards,opts={careerSupport:true,save};
+  const director=state.people?.find(p=>p.id===state.relationshipHome?.currentManagerId);
+  if(cards.eligible(state,director,cards.cards['manager-experience'],opts)){
+   if(cards.saveCard(state,'manager-experience',director.id,move.id,opts))return window.RelationshipLifePages.open();
+   return showEvent('职业事件','暂未保存','请重试。',[],[['重新打开',()=>{clearModals();resumeTownMove();},true]]);
+  }
+ }
  if(type==='community'&&!move.opened&&window.RelationshipLifePages?.canOpen()&&
     window.RelationshipLifeCards?.drawRegular(state,move.id,{save})&&window.RelationshipLifePages.open())return;
  move.opened=true;save();

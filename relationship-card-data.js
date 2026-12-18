@@ -1,6 +1,30 @@
 // Confirmed relationship review 2026-11-13; natural selector remains disabled.
 (function(root){const data={
   "cards": [
+    {"id":"nurse-training","title":"上司为你争取进修机会","role":"经理","minIntimacy":81,"oncePerSave":true,
+     "art":"assets/career/hospital/nurse/paid-training.png",
+     "story":"医院获得了一个带薪外出进修的名额。上司十分认可你的能力，特意为你争取到了这次机会。",
+     "boxes":[[2,55.7,96,24.3],[2,80.9,96,16.7]],
+     "options":[
+      {"label":"接受进修机会","hours":0,"energy":0,"intimacy":0,"happiness":5,"stress":0,"cash":0,"trainingXP":20},
+      {"label":"把机会留给其他同事","hours":0,"energy":0,"intimacy":3,"happiness":3,"stress":0,"cash":0}
+     ]},
+    {"id":"nurse-bbq","title":"上司邀请你参加家庭烧烤聚会","role":"经理","minIntimacy":50,
+     "art":"assets/career/hospital/nurse/backyard-bbq.png",
+     "story":"周末，上司在自家后院举办烧烤聚会，邀请你和几位同事一起参加。难得有机会，大家可以轻松聊聊天。",
+     "boxes":[[2,60.2,96,24.1],[2,85.2,96,12.5]],
+     "options":[
+      {"label":"欣然赴约","hours":2,"energy":-2,"intimacy":6,"happiness":5,"stress":-5,"cash":0},
+      {"label":"婉言谢绝","hours":0,"energy":0,"intimacy":0,"happiness":0,"stress":0,"cash":0}
+     ]},
+    {"id":"nurse-charity","title":"上司邀请你参加医院义卖会","role":"经理","minIntimacy":30,
+     "art":"assets/career/hospital/nurse/charity-fair.png",
+     "story":"医院正在举办慈善义卖活动，为有困难的患者筹集善款。上司邀请你一起参加，帮忙照看义卖摊位。",
+     "boxes":[[2,60.2,96,24.1],[2,85.2,96,12.5]],
+     "options":[
+      {"label":"一起参加，尽一份心意！","hours":2,"energy":-3,"intimacy":5,"happiness":5,"stress":0,"cash":0},
+      {"label":"这次就不参加了","hours":0,"energy":0,"intimacy":0,"happiness":0,"stress":0,"cash":0}
+     ]},
     {"id": "school-director-late", "title": "最近怎么总是最后走？", "role": "经理", "schoolDirector": true, "minIntimacy": 10, "strictResources": true, "art": "assets/relationships/school-director/late.webp", "story": "放学铃响了好一会儿，教务主任经过办公室，见你桌上还有一摞作业没改完。\n\n「这周好几次看你最后走。」她在门口停了停，「是刚好赶在一块儿了，还是有什么我能帮你协调的？」", "options": [{"label": "请她坐一会儿，说说最近哪几件事总撞在同一天。", "cash": 0, "hours": 1, "stress": -3, "energy": 0, "happiness": 0, "intimacy": 2}, {"label": "没事，我可以处理好的。谢谢。", "cash": 0, "hours": 0, "stress": 0, "energy": 0, "happiness": 0, "intimacy": 1}], "boxes": []},
     {"id": "school-director-method", "title": "更优的办法", "role": "经理", "schoolDirector": true, "minIntimacy": 10, "strictResources": true, "art": "assets/relationships/school-director/method.webp", "story": "你正把班级名单抄进第三张表。刚抄到一半，才发现前两张的转学生名单还没更新。\n\n教务主任来拿材料，见你把三张表摊了一桌，笑了笑：「我带班那会儿，也干过这事。后来我就留一张底表，有学生转进转出，只改那一张。你这几张给我看看，我记得有两栏能直接用。」", "options": [{"label": "把三张表推过去，跟她一起看看哪些栏能直接用。", "cash": 0, "hours": 1, "stress": -3, "energy": 0, "happiness": 0, "intimacy": 2}, {"label": "请她把底表发给你，手上这几张先填完。", "cash": 0, "hours": 0, "stress": 0, "energy": 0, "happiness": 0, "intimacy": 1}], "boxes": []},
     {"id": "school-director-minutes", "title": "课后的十分钟", "role": "经理", "schoolDirector": true, "minIntimacy": 10, "strictResources": true, "art": "assets/relationships/school-director/minutes.webp", "story": "学期末，教务主任把下学期的课表递给你，指了指周四下午。\n\n「你不是每周留十分钟，让孩子带一道没弄懂的题来问吗？上周我路过你们班，有个孩子手里攥着张折了好几道的纸，在门口等你。他跟我说：『我就剩这一题了，想自己弄明白。』」\n\n她笑了笑：「很好，继续保持。」", "options": [{"label": "谢谢您，我会继续做下去的。", "cash": 0, "hours": 0, "stress": 0, "energy": 0, "happiness": 3, "intimacy": 2}], "boxes": []},

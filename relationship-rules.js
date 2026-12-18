@@ -6,13 +6,20 @@
  const role=p=>p.relationshipRole==='regular'?'熟客':p.relationshipRole==='teacher'?'教师':p.relationshipRole==='manager'||p.houseRole==='manager'||['经理','上司'].includes(p.status)?'经理':p.relationshipRole==='landlord'||p.houseRole==='landlord'||p.status==='房东'?'房东':p.relationshipRole==='classmate'?'同学':p.relationshipRole==='coworker'?'同事':p.origin==='pet-social'||p.status==='养宠物的朋友'||p.status==='宠友'?'宠友':p.status||'认识的人';
  const identity=p=>JSON.stringify([p.id,p.name,p.origin,p.relationshipRole||p.houseRole]);
  function data(s){return s.relationshipHome??={version:1,startedMonth:s.month,sequence:0,actions:[],settlements:{},managers:{}};}
- function workKey(job){return /咖啡师|值班主管|Barista|Shift Lead|店长|Store Manager|合伙人|Partner/i.test(job||'')?'coffee':job;}
+ const nurseUnit='nurse-unit';
+ const unitJobs=['当班组长','资深护士','注册护士 RN','护士'];
+ function workKey(job){
+  if(unitJobs.includes(job))return nurseUnit;
+  return /咖啡师|值班主管|Barista|Shift Lead|店长|Store Manager|合伙人|Partner/i.test(job||'')?'coffee':job;}
  // Keep the manager role for interactions. A former supervisor belongs to the job where they met.
- function nurseSupervisor(s,p){
-  if(role(p)!=='经理')return false;
+ function nurseSupervisorTitle(s,p){
+  if(role(p)!=='经理')return '';
   const job=p.sourceJob||Object.keys(s.relationshipHome?.managers||{}).find(k=>s.relationshipHome.managers[k]===p.id);
-  return root.HospitalCareers?.roleFor(job)==='nurse';
+  if(job===nurseUnit)return '护士长';
+  if(root.HospitalCareers?.roleFor(job)!=='nurse')return '';
+  return job==='护士长'?'院长':'护士长';
  }
+ const nurseSupervisor=(s,p)=>!!nurseSupervisorTitle(s,p);
  const nurseCoworker=p=>p.origin==='work'&&role(p)==='同事'&&root.HospitalCareers?.roleFor(p.sourceJob||p.job)==='nurse';
  const directorJob=job=>['小学教师','资深小学教师'].includes(job);
  const isSchoolDirector=p=>role(p)==='经理'&&directorJob(p.sourceJob);
@@ -27,11 +34,23 @@
  const contactTitle=p=>(role(p)==='经理'&&schoolSupervisorTitle(p.sourceJob||p.job))||
   p.teacherLabel||p.supervisorTitle||role(p);
  function education(p,careers){const job=p.job||p.sourceJob||'',exact=careers.find(c=>c.name===job);if(exact?.edu)return exact.edu;if(/医生|医师|兽医|律师|牙医|药剂师/.test(job))return 'professional';if(/教授|研究员/.test(job))return 'master';if(/教师|老师|护士|工程师|开发|会计|项目经理/.test(job))return 'bachelor';if(/技师|技术员|设计|剪辑/.test(job))return 'associate';return 'highschool';}
+ // Keep legacy per-job links for former contacts, without merging their histories.
+ function unitManager(s,d){
+  const find=id=>s.people.find(p=>p.id===id&&role(p)==='经理');
+  const current=find(d.currentManagerId);
+  if(current&&(workKey(current.sourceJob||d.currentWorkKey)===nurseUnit||
+     unitJobs.some(job=>d.managers[job]===current.id)))return current;
+  for(const key of [nurseUnit,s.job,...unitJobs]){
+   const saved=find(d.managers[key]);
+   if(saved)return saved;
+  }
+  return s.people.find(p=>role(p)==='经理'&&p.sourceJob===s.job);
+ }
  function sync(s,{makePerson,careers=[]}={}){
   const d=data(s);s.people??=[];d.managers??={};
   let serial=0;for(const p of s.people)if(p.id==null){do{serial++;}while(s.people.some(q=>q.id==='relationship-legacy-'+serial));p.id='relationship-legacy-'+serial;}
   if(s.relationshipNewGame){delete s.relationshipNewGame;s.schoolNetworkVersion=1;}
-  if(s.job&&!s.retired&&!s.unemployedMonths){const k=workKey(s.job);let manager=s.people.find(p=>p.id===d.managers[k]);
+  if(s.job&&!s.retired&&!s.unemployedMonths){const k=workKey(s.job);let manager=k===nurseUnit?unitManager(s,d):s.people.find(p=>p.id===d.managers[k]);
    if(!manager)manager=s.people.find(p=>role(p)==='经理'&&workKey(p.sourceJob||p.job)===k);
    if(!manager&&makePerson){manager=makePerson('manager');s.people.push(manager);}
    if(manager&&k==='coffee'){manager.supervisorTitle=/店长|Store Manager|合伙人|Partner/i.test(s.job)?'老板':'经理';}
@@ -79,5 +98,5 @@
   }catch(e){for(const k of Object.keys(s))delete s[k];Object.assign(s,before);return {ok:false,reason:'保存失败，本次互动未结算，请重试'};}
  }
  function settle(s,month){if(month!==s.month)return [];const d=data(s);if(d.settlements[month])return [];const rows=[];for(const p of s.people||[]){if(!Number.isFinite(p.relation))continue;const before=p.relation,kept=contacted(s,p,month);p.relation=clamp(before-(kept?0:1));rows.push({person:p.id,before,after:p.relation,contacted:kept});}d.settlements[month]=rows;return rows;}
- const api={nurseSupervisor,nurseCoworker,directorJob,isSchoolDirector,schoolSupervisorTitle,contactTitle,plans,data,identity,stage,role,sync,hours,quote,token,confirm,settle,contacted,workKey};root.RelationshipHomeRules=api;if(typeof module!=='undefined')module.exports=api;
+ const api={nurseSupervisorTitle,nurseSupervisor,nurseCoworker,directorJob,isSchoolDirector,schoolSupervisorTitle,contactTitle,plans,data,identity,stage,role,sync,hours,quote,token,confirm,settle,contacted,workKey};root.RelationshipHomeRules=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
