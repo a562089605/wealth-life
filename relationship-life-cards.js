@@ -162,7 +162,13 @@
   if(c.schoolOffer)return schoolMentor(s,p)&&teacherAvailable(s,p)&&canTakeSchoolOffer(s);
   if(c.managerOffer)return teacherAvailable(s,p)&&canTakeManagerOffer(s);
   if(c.role==='教师'&&(!s.study||s.study.paused||p.studyProjectId!==project(s)))return false;
-  if(c.role==='同学'&&(!s.study||s.study.paused||!project(s)))return false;
+  if(c.role==='同学'){
+   const course=project(s);
+   if(!course||s.study.paused)return false;
+   // Older contacts may only be linked by the enrollment record.
+   if(p.studyProjectId!=null?p.studyProjectId!==course:
+      !p.id||s.relationshipLife?.courses?.[course]!==p.id)return false;
+  }
   if(c.role==='经理'&&(!s.job||s.retired||s.unemployedMonths||p.id!==s.relationshipHome?.currentManagerId))return false;
   if(c.doctorOnly&&root.HospitalCareers?.roleFor(s.job)!=='doctor')return false;
   if(c.coffeeOnly&&!coffeeRole(s))return false;
