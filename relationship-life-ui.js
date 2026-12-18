@@ -159,8 +159,9 @@
   const useConfirmedMeal=f?.key==='moving-meal'&&options.length===1&&
    mealOption.label==='那我就不客气啦！'&&mealOption.energy===4&&mealOption.intimacy===2&&
    mealOption.happiness===3&&mealOption.stress===-2&&!mealOption.hours&&!mealOption.cash;
-  const doctorCoworker=(!f||useConfirmedMeal)&&window.HospitalCareers?.roleFor(state.job)==='doctor'&&doctorCoworkerCards[redrawKey];
-  const coworkerBoxes=doctorCoworker?doctorCoworker.boxes:!f&&coworkerArtBoxes[r.kind];
+  const nurseRace=!f&&r.kind==='coworker-job'&&r.nurseRace;
+  const doctorCoworker=!nurseRace&&(!f||useConfirmedMeal)&&window.HospitalCareers?.roleFor(state.job)==='doctor'&&doctorCoworkerCards[redrawKey];
+  const coworkerBoxes=nurseRace?boxes:doctorCoworker?doctorCoworker.boxes:!f&&coworkerArtBoxes[r.kind];
   const petfriendBoxes=!f&&petfriendArtBoxes[r.kind];
   const regularBoxes=!f&&regularArtBoxes[r.kind];
   const doctorExperience=!f&&r.kind==='manager-experience'&&options[0]?.doctorCoordinationXP===1;
@@ -199,7 +200,7 @@
   const displayOptions=patientLetter?[{...options[0],label:'谢谢认可，我会继续努力！'}]:
    nurseExperience?[{...options[0],observationXP:C.observationGain(state)},options[1]]:directorCareArt?options.map((q,i)=>({...q,label:labels[i]})):options;
   const careFile=directorCare?'director-care.png':'manager-care.png';
-  const art=doctorIllustrated?r.art:(doctorCare||doctorBonus||doctorCoworker)?'assets/career/hospital/doctor/'+redrawKey+'.png':
+  const art=(nurseRace||doctorIllustrated)?r.art:(doctorCare||doctorBonus||doctorCoworker)?'assets/career/hospital/doctor/'+redrawKey+'.png':
    patientLetter?'assets/career/hospital/nurse/patient-letter-universal.png':
    (training||gathering||support||caseDiscussion)?r.art:nurseCareArt?'assets/career/hospital/nurse/'+careFile:nurseCoworkerArt?'assets/career/hospital/nurse/'+r.kind+'.png':useConfirmedMeal?cardArtFolder+'coworker-moving-meal-confirmed.webp':useManagerArt?cardArtFolder+r.kind+'-archived.webp':illustratedBoxes?cardArtFolder+r.kind+(regularBoxes?'-confirmed.webp':petfriendBoxes?'-style-a.webp':'-style-c.webp'):f?f.art:def.introduction&&!r.nurseIntroduction?def.art:r.art;
   const outcomeArt={
@@ -211,7 +212,7 @@
   const optionLabel=(q,i)=>doctorCoworker?doctorCoworker.labels[i]:doctorCare&&i===1?'谢谢关心，我还应付得来':q.label;
   const cardStory=doctorCoworker?doctorCoworker.story:doctorBonus?'最近，你收到了好几封患者和家属写来的感谢信。上司特意找到你，转达了医院的表扬，并送上了一份小额奖励。':
    doctorCare?'结束了一天的工作，上司叫住了你。“最近工作挺忙的，还好吗？有什么困难，可以跟我聊聊。”':'';
-  const wrap=el('div',null,'relationship-life-wrap'),canvas=el('div',null,'relationship-life-canvas'),img=el('img');if(!nurseExperience||caseDiscussion)img.src=art;img.alt=title+'。'+cardStory+(regularBoxes||doctorIllustrated?(r.story||def.story||''):'')+(def.introduction?(r.nurseIntroduction?'我认识另一家医院的资深护士，可以介绍你们认识。认识资深护士，初始亲密度':'我认识另一家咖啡店的合伙人，可以介绍你们认识。认识咖啡店合伙人，初始亲密度')+r.newIndustryContact?.relation+'。':'')+(def.schoolRentRenewal?'现任房东亲密度达到 80，租约临近到期，每个存档限一次。续租后次月起，每月房租减 $100，搬离这套住房时优惠结束。':'')+displayOptions.map((q,i)=>optionLabel(q,i)+'：'+(q.newRegular?'熟客加入关系网，初始亲密度10。':'')+[['hours','自由时间−'],['freeHours','自由时间'],['cash','金钱'],['energy','能量'],['stress','压力'],['happiness','幸福'],['intimacy','亲密度'],['studyMonths','学习剩余时间−'],['doctorCoordinationXP','沟通协调经验'],['doctorClinicalXP','临床判断经验'],['careCoupons','免费外出护理次数＋']].filter(([k])=>q[k]).map(([k,label])=>label+(q[k]>0&&!['hours','studyMonths'].includes(k)?'+':'')+q[k]+(['hours','freeHours'].includes(k)?'小时':k==='studyMonths'?'个月':'')).join('，')).join('；');
+  const wrap=el('div',null,'relationship-life-wrap'),canvas=el('div',null,'relationship-life-canvas'),img=el('img');if(!nurseExperience||caseDiscussion)img.src=art;img.alt=title+'。'+cardStory+(regularBoxes||doctorIllustrated||nurseRace?(r.story||def.story||''):'')+(def.introduction?(r.nurseIntroduction?'我认识另一家医院的资深护士，可以介绍你们认识。认识资深护士，初始亲密度':'我认识另一家咖啡店的合伙人，可以介绍你们认识。认识咖啡店合伙人，初始亲密度')+r.newIndustryContact?.relation+'。':'')+(def.schoolRentRenewal?'现任房东亲密度达到 80，租约临近到期，每个存档限一次。续租后次月起，每月房租减 $100，搬离这套住房时优惠结束。':'')+displayOptions.map((q,i)=>optionLabel(q,i)+'：'+(q.newRegular?'熟客加入关系网，初始亲密度10。':'')+[['hours','自由时间−'],['freeHours','自由时间'],['cash','金钱'],['energy','能量'],['stress','压力'],['happiness','幸福'],['intimacy','亲密度'],['studyMonths','学习剩余时间−'],['doctorCoordinationXP','沟通协调经验'],['doctorClinicalXP','临床判断经验'],['careCoupons','免费外出护理次数＋']].filter(([k])=>q[k]).map(([k,label])=>label+(q[k]>0&&!['hours','studyMonths'].includes(k)?'+':'')+q[k]+(['hours','freeHours'].includes(k)?'小时':k==='studyMonths'?'个月':'')).join('，')).join('；');
   if(teacherStory){
    wrap.classList.add('relationship-teacher-wrap');
    canvas.classList.add('relationship-redraw','relationship-teacher-card');
@@ -272,11 +273,11 @@
   }
   // Extend A only when time is short; keep the saved quotes and artwork unchanged.
   let timeWarning='';
-  if(gathering||support||caseDiscussion||nurseCareArt||(!f&&coworkerBoxes&&(['coworker-chat','coworker-bookshelf'].includes(r.kind)||(doctorCoworker&&r.kind==='coworker-job')))){
+  if(nurseRace||gathering||support||caseDiscussion||nurseCareArt||(!f&&coworkerBoxes&&(['coworker-chat','coworker-bookshelf'].includes(r.kind)||(doctorCoworker&&r.kind==='coworker-job')))){
    const free=currentCareerTime().free, debt=options[0].hours-free;
    if(debt>0){
     timeWarning='仅剩'+free+'小时，将欠时'+debt+'小时并强制回家';
-    canvas.classList.add(gathering?'charity-overtime':support?'support-overtime':(caseDiscussion||nurseCareArt)?'nurse-care-overtime':'coworker-overtime');
+    canvas.classList.add(nurseRace?'race-overtime':gathering?'charity-overtime':support?'support-overtime':(caseDiscussion||nurseCareArt)?'nurse-care-overtime':'coworker-overtime');
     if(doctorCoworker)canvas.classList.add('doctor-coworker-warning');
     canvas.style.backgroundImage='url("'+art+'")';
    }
@@ -326,7 +327,7 @@
     }
     ['left','top','width','height'].forEach((k,j)=>b.style[k]=box[j]+'%');
     if(timeWarning){
-     const base=doctorCoworker?1536:(gathering||support)?1484:(caseDiscussion||directorCareArt)?1433:nurseCareArt?1432:r.kind==='coworker-bookshelf'?1265:1335, extra=doctorCoworker?112:100;
+     const base=doctorCoworker?1536:(nurseRace||gathering||support)?1484:(caseDiscussion||directorCareArt)?1433:nurseCareArt?1432:r.kind==='coworker-bookshelf'?1265:1335, extra=doctorCoworker?112:100;
      b.style.top=(box[1]*base+(i?100*extra:0))/(base+extra)+'%';
      b.style.height=(box[3]*base+(i?0:100*extra))/(base+extra)+'%';
      if(i===0){

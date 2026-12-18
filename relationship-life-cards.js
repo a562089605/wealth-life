@@ -195,7 +195,16 @@
   const meeting=c?.regularMeet&&pid===regularId(c.regular)&&!p&&coffeeRole(s)&&!s.retired&&!s.unemployedMonths&&!used(s,pid,kind);if(!m||m.id!==moveId||m.resolved||m.relationshipLifeCard||m.month!==s.month||((m.opened||petEvent)&&!afterPetDraw)||(!meeting&&!eligible(s,p,c,opts))||typeof opts?.save!=='function')return null;
   return atomic(s,()=>{const r={id:s.month+':'+moveId+':'+kind,version:2,kind,month:s.month,moveId,personId:pid,personName:meeting?'咖啡厅常客':p.name,status:'pending',quotes:copy(c.options),art:c.art,title:c.title,boxes:c.boxes&&copy(c.boxes),role:c.role,studyProjectId:['同学','教师'].includes(c.role)?project(s):null,leaseKey:c.currentLandlord?s.relationshipHome?.leaseKey:null};
    if(c.story)r.story=c.story;
-   // Freeze the doctor variant at draw time so pending group orders keep their original effects.
+   // Lock hospital variants at draw time so existing pending cards keep their original choices.
+   if(kind==='coworker-job'&&root.HospitalCareers?.roleFor(s.job)==='nurse'){
+    r.nurseRace=true;
+    r.title='同事介绍了一份赛事医疗兼职';
+    r.story='周末有场马拉松比赛，赛事医疗队还缺一名护士。同事向负责人推荐了你。';
+    r.art='assets/career/hospital/nurse/coworker-job.png';
+    r.boxes=[[2,61.6,96,26.5],[2,89.1,96,8.1]];
+    r.quotes[0].label='接下这份兼职';
+    r.quotes[1].label='这次就不去了';
+   }
    if(kind==='coworker-order'&&root.HospitalCareers?.roleFor(s.job)==='doctor'){
     r.doctorBirthday=true;
     r.title='科室的生日惊喜';

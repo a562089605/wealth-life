@@ -3054,16 +3054,19 @@ body:has(.nurse-journal[aria-label="我的关系网"],.nurse-journal :is(.nurse-
 
 .support-coordination-gain {top:105.4cqw;left:74%;height:5.6cqw}
 /* Insert the warning below the effects at y=1180 of the 1060×1484 original. */
+.relationship-life-canvas.race-overtime,
 .relationship-life-canvas.support-overtime,
 .relationship-life-canvas.charity-overtime {
  aspect-ratio:1060/1584;
  background:no-repeat center bottom / 100% auto;
  border-radius:5%;overflow:hidden;
 }
+.relationship-life-canvas.race-overtime > img:first-child,
 .relationship-life-canvas.support-overtime > img:first-child,
 .relationship-life-canvas.charity-overtime > img:first-child {
  height:93.687%;clip-path:inset(0 0 20.48%);
 }
+.race-overtime::before,
 .support-overtime::before,
 .charity-overtime::before {
  content:"";position:absolute;inset:74.42% 0 auto;height:6.5%;
@@ -3084,3 +3087,7 @@ body:has(.nurse-journal[aria-label="我的关系网"],.nurse-journal :is(.nurse-
 .relationship-life-canvas .training-reward.lower {
  top:89.4%;height:4%;background:#f3f8ae;font-size:4.15cqw;
 }
+
+/* Extend the blank strip below the three race rewards only when showing time debt. */
+.relationship-life-canvas.race-overtime > img:first-child {clip-path:inset(0 0 13.48%)}
+.race-overtime::before {top:80.99%;background-position:center 86.85%}
