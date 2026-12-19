@@ -1316,3 +1316,141 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 .fast-weekend-market-quote:has([role="status"]) .fast-parking-actions,
 .fast-parcel-lockers-quote:has([role="status"]) .fast-parking-actions,
 .fast-pet-wash-quote:has([role="status"]) .fast-parking-actions {inset-block:91.65% 2.3%}
+
+#game > .card.event.event-active:has(.fast-asset-card) {
+ padding:0 !important;
+ border:0 !important;
+ background:transparent !important;
+ box-shadow:none !important;
+ overflow:hidden;
+}
+.event:has(.fast-asset-card) :is(#eventType,#eventTitle,#eventMonth,#eventDesc,#eventClose,#actions) {
+ display:none;
+}
+.event:has(.fast-asset-card) #eventData {
+ display:block !important;
+ margin:0 !important;
+ overflow:visible !important;
+}
+.fast-asset-card {
+ display:flex;
+ flex-direction:column;
+ gap:.4rem;
+ max-height:calc(100dvh - 32px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+ padding:0 .65rem .65rem;
+ overflow:hidden;
+ border:4px double #cb881c;
+ border-radius:1.1rem;
+ color:#203713;
+ background:#fff3d9 url("assets/finance/paper.webp") center/cover;
+}
+.fast-asset-header {
+ position:relative;
+ flex:none;
+ margin-inline:-.58rem;
+ overflow:hidden;
+ aspect-ratio:1038/636;
+}
+.fast-asset-single .fast-asset-header {aspect-ratio:1038/833; max-height:30dvh}
+.fast-asset-multiple .fast-asset-header {max-height:26dvh}
+.fast-asset-sale .fast-asset-header {aspect-ratio:1038/218}
+.fast-asset-header img {display:block; width:100%}
+#game .fast-asset-close {
+ position:absolute;
+ top:0;
+ right:1%;
+ width:14%;
+ height:clamp(36px,12vw,54px);
+ opacity:0;
+}
+#game .fast-asset-close:focus-visible {opacity:1}
+.fast-asset-values {
+ flex:none;
+ margin:0;
+ overflow:hidden;
+ border:1px solid #b58a32;
+ border-radius:.65rem;
+ font-size:clamp(.76rem,3.65vw,.98rem);
+}
+.fast-asset-values div {
+ display:grid;
+ grid-template-columns:minmax(0,1fr) auto;
+ align-items:center;
+}
+.fast-asset-values div+div {border-top:1px solid #7b844c}
+.fast-asset-values dt {padding:.32em .55em; font-weight:700; background:#edf0cb}
+.fast-asset-values dd {margin:0; padding:.32em .55em; text-align:right; font-weight:800; font-variant-numeric:tabular-nums}
+.fast-asset-list-title,.fast-asset-project-name {
+ align-self:flex-start;
+ margin:0;
+ padding:.16em .72em;
+ border-radius:1em;
+ background:#f5cf64;
+ font-size:1rem;
+}
+.fast-asset-project-name {align-self:center; text-align:center}
+.fast-asset-list,.fast-asset-details {
+ min-height:0;
+ overflow:auto;
+ overscroll-behavior:contain;
+ scrollbar-color:#858d4a transparent;
+}
+.fast-asset-list {
+ display:flex;
+ flex-direction:column;
+ gap:.28rem;
+ margin:0;
+ padding:.25rem;
+ border:1px solid #7b844c;
+ border-radius:.7rem;
+ list-style:none;
+}
+.fast-asset-list li {
+ flex:none;
+ display:grid;
+ grid-template-columns:2.25rem minmax(0,1fr) auto auto;
+ gap:.35rem;
+ align-items:center;
+ min-height:2.8rem;
+ padding:.2rem .3rem;
+ border:1px solid #a5a271;
+ border-radius:.55rem;
+ background:#fffae9;
+ font-size:clamp(.7rem,3.1vw,.9rem);
+}
+.fast-asset-list strong {overflow-wrap:anywhere}
+.fast-asset-list li>span:nth-child(3) {font-weight:800; text-align:right; font-variant-numeric:tabular-nums}
+.fast-asset-list .fast-asset-empty {display:block; padding:.65rem}
+.fast-asset-project-art {
+ display:block;
+ border-radius:.32rem;
+ aspect-ratio:1;
+ background:#e9dfb5 center 43%/275% auto no-repeat;
+}
+.fast-asset-sale > .fast-asset-project-art {
+ flex:none;
+ aspect-ratio:3;
+ max-height:16dvh;
+ background-size:100% auto;
+}
+.fast-asset-sale > .fast-asset-pet-sale-art {
+ background-image:url("assets/fast-track/asset-management-sale.webp") !important;
+ background-position:center 35%;
+}
+.fast-asset-details {display:grid; gap:.35rem}
+.fast-asset-proceeds {background:#ffe291; font-size:1rem}
+.fast-asset-proceeds dt {background:transparent}
+.fast-asset-coverage {margin:0; text-align:center; font-weight:700}
+.fast-asset-shortfall {color:#902e1b}
+.fast-asset-footer {flex:none; display:flex; gap:.45rem; padding-top:.18rem}
+#game #eventData .fast-asset-footer button,#game #eventData .fast-asset-list button {
+ border:1px solid #9e6418;
+ border-radius:1.5rem;
+ color:#203713;
+ background:#fff0c8;
+ font-weight:750;
+}
+#game #eventData .fast-asset-footer button {flex:1; min-height:44px}
+#game #eventData .fast-asset-footer .primary {background:linear-gradient(#ffe37c,#f9bb25)}
+#game #eventData .fast-asset-list button {min-height:36px; padding:.2rem .55rem; white-space:nowrap}
+#game #eventData .fast-asset-list button:disabled {opacity:.48}
