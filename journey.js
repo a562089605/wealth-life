@@ -512,9 +512,9 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
   const clinicEquity=project.id==='fast-clinic', commercial=project.id==='fast-commercial', breakfast=project.id==='fast-breakfast';
   const campusPrint=project.id==='fast-campus-print', waterStation=project.id==='fast-water-station';
   const carWash=project.id==='fast-car-wash', weekendMarket=project.id==='fast-weekend-market';
-  const parcelLockers=project.id==='fast-parcel-lockers';
+  const parcelLockers=project.id==='fast-parcel-lockers', petWash=project.id==='fast-pet-wash';
   const title=project.returnsPrincipal?'认购回执':parking?FAST_PARKING_CARD_TITLE:project.name;
-  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking||doubleShops||charging||laundry||storage||clinic||solar||kitchen||coldChain||cooling||rehab||equipmentFinancing||apartments||shops||logistics||digital||clinicEquity||commercial||breakfast||campusPrint||waterStation||carWash||weekendMarket||parcelLockers?'继续':'继续走格',back,true]]);
+  showEvent('快车道结果',title,receipt?.success===false?'项目整合未成功':'项目已确认',details,[[parking||doubleShops||charging||laundry||storage||clinic||solar||kitchen||coldChain||cooling||rehab||equipmentFinancing||apartments||shops||logistics||digital||clinicEquity||commercial||breakfast||campusPrint||waterStation||carWash||weekendMarket||parcelLockers||petWash?'继续':'继续走格',back,true]]);
   if(parking&&receipt?.success===true&&receipt.price===120000&&receipt.income===850&&receipt.starts===state.month){
     showApprovedPropertyReceipt(title,'parking-receipt-approved.webp?v=20261217-parking-matched-receipt1',receipt,[88.5,2.2,8.5,5.4],[27,84,46,10]);
   }else if(doubleShops&&receipt?.success===true&&receipt.price===180000&&receipt.income===1250&&receipt.starts===state.month){
@@ -564,6 +564,9 @@ function showFastPurchaseReceipt(project,receipt,back=finish,legacyRows=[]){
   }else if(apartments&&receipt?.success===true&&receipt.price===400000&&receipt.income===3200){
     const summary='买入回执。已支付 $400,000，资产当前价值 $400,000，新增月净收入 $3,200。';
     showApprovedPropertyReceipt(title,'apartments-receipt-approved.webp',receipt,[88,2.7,8.6,5.8],[18.1,86,62.5,9.4],summary);
+  }else if(petWash&&receipt?.success===true&&receipt.price===90000&&receipt.income===0&&receipt.starts===state.month+1&&project.cf===680){
+    const summary='买入回执。已支付 $90,000，本月净收入 $0，下月启用、下月底首次结算，每月净收入 $680。';
+    showApprovedPropertyReceipt(title,'pet-wash-receipt-approved.webp',receipt,[88,2.7,8.6,5.8],[18,86.3,63,9],summary);
   }else if(parcelLockers&&receipt?.success===true&&receipt.price===85000&&receipt.income===0&&receipt.starts===state.month+1&&project.cf===650){
     const summary='买入回执。已支付 $85,000，本月净租金 $0，下月启用、下月底首次结算，每月净租金 $650。';
     showApprovedPropertyReceipt(title,'parcel-lockers-receipt-approved.webp',receipt,[88,2.7,8.6,5.8],[18,86.3,63,9],summary);
