@@ -1157,17 +1157,17 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  font-size:4cqw;
 }
 
-#game #eventData :is(.fast-clinic-quote,.fast-solar-quote,.fast-kitchen-quote,.fast-cold-chain-quote,.fast-cooling-quote,.fast-rehab-quote,.fast-equipment-financing-quote,.fast-apartments-quote,.fast-shops-quote,.fast-logistics-quote,.fast-digital-quote,.fast-clinic-equity-quote,.fast-commercial-quote,.fast-breakfast-quote,.fast-campus-print-quote,.fast-water-station-quote,.fast-car-wash-quote,.fast-weekend-market-quote) [role="status"] {
+#game #eventData :is(.fast-clinic-quote,.fast-solar-quote,.fast-kitchen-quote,.fast-cold-chain-quote,.fast-cooling-quote,.fast-rehab-quote,.fast-equipment-financing-quote,.fast-apartments-quote,.fast-shops-quote,.fast-logistics-quote,.fast-digital-quote,.fast-clinic-equity-quote,.fast-commercial-quote,.fast-breakfast-quote,.fast-campus-print-quote,.fast-water-station-quote,.fast-car-wash-quote,.fast-weekend-market-quote,.fast-parcel-lockers-quote) [role="status"] {
  inset:83.7% 12% auto;
  height:4.7%;
  display:grid;
  place-items:center;
  background:#fff4d6 url("assets/finance/paper.webp") center/cover;
 }
-:is(.fast-clinic-quote,.fast-solar-quote,.fast-kitchen-quote,.fast-cold-chain-quote,.fast-cooling-quote,.fast-rehab-quote,.fast-equipment-financing-quote,.fast-apartments-quote,.fast-shops-quote,.fast-logistics-quote,.fast-digital-quote,.fast-clinic-equity-quote,.fast-commercial-quote,.fast-breakfast-quote,.fast-campus-print-quote,.fast-water-station-quote,.fast-car-wash-quote,.fast-weekend-market-quote) .fast-parking-actions {inset:85.5% 5% 5.5%; gap:1.4%}
-:is(.fast-clinic-quote,.fast-solar-quote,.fast-kitchen-quote,.fast-cold-chain-quote,.fast-cooling-quote,.fast-rehab-quote,.fast-equipment-financing-quote,.fast-apartments-quote,.fast-shops-quote,.fast-logistics-quote,.fast-digital-quote,.fast-clinic-equity-quote,.fast-commercial-quote,.fast-breakfast-quote,.fast-campus-print-quote,.fast-water-station-quote,.fast-car-wash-quote,.fast-weekend-market-quote):has([role="status"]) .fast-parking-actions {inset:89.2% 4.4% 3.3%; gap:.8%}
-#game #eventData :is(.fast-clinic-quote,.fast-solar-quote,.fast-kitchen-quote,.fast-cold-chain-quote,.fast-cooling-quote,.fast-rehab-quote,.fast-equipment-financing-quote,.fast-apartments-quote,.fast-shops-quote,.fast-logistics-quote,.fast-digital-quote,.fast-clinic-equity-quote,.fast-commercial-quote,.fast-breakfast-quote,.fast-campus-print-quote,.fast-water-station-quote,.fast-car-wash-quote,.fast-weekend-market-quote) .fast-parking-actions button {opacity:0}
-#game #eventData :is(.fast-clinic-quote,.fast-solar-quote,.fast-kitchen-quote,.fast-cold-chain-quote,.fast-cooling-quote,.fast-rehab-quote,.fast-equipment-financing-quote,.fast-apartments-quote,.fast-shops-quote,.fast-logistics-quote,.fast-digital-quote,.fast-clinic-equity-quote,.fast-commercial-quote,.fast-breakfast-quote,.fast-campus-print-quote,.fast-water-station-quote,.fast-car-wash-quote,.fast-weekend-market-quote) .fast-parking-actions button:focus-visible {
+:is(.fast-clinic-quote,.fast-solar-quote,.fast-kitchen-quote,.fast-cold-chain-quote,.fast-cooling-quote,.fast-rehab-quote,.fast-equipment-financing-quote,.fast-apartments-quote,.fast-shops-quote,.fast-logistics-quote,.fast-digital-quote,.fast-clinic-equity-quote,.fast-commercial-quote,.fast-breakfast-quote,.fast-campus-print-quote,.fast-water-station-quote,.fast-car-wash-quote,.fast-weekend-market-quote,.fast-parcel-lockers-quote) .fast-parking-actions {inset:85.5% 5% 5.5%; gap:1.4%}
+:is(.fast-clinic-quote,.fast-solar-quote,.fast-kitchen-quote,.fast-cold-chain-quote,.fast-cooling-quote,.fast-rehab-quote,.fast-equipment-financing-quote,.fast-apartments-quote,.fast-shops-quote,.fast-logistics-quote,.fast-digital-quote,.fast-clinic-equity-quote,.fast-commercial-quote,.fast-breakfast-quote,.fast-campus-print-quote,.fast-water-station-quote,.fast-car-wash-quote,.fast-weekend-market-quote,.fast-parcel-lockers-quote):has([role="status"]) .fast-parking-actions {inset:89.2% 4.4% 3.3%; gap:.8%}
+#game #eventData :is(.fast-clinic-quote,.fast-solar-quote,.fast-kitchen-quote,.fast-cold-chain-quote,.fast-cooling-quote,.fast-rehab-quote,.fast-equipment-financing-quote,.fast-apartments-quote,.fast-shops-quote,.fast-logistics-quote,.fast-digital-quote,.fast-clinic-equity-quote,.fast-commercial-quote,.fast-breakfast-quote,.fast-campus-print-quote,.fast-water-station-quote,.fast-car-wash-quote,.fast-weekend-market-quote,.fast-parcel-lockers-quote) .fast-parking-actions button {opacity:0}
+#game #eventData :is(.fast-clinic-quote,.fast-solar-quote,.fast-kitchen-quote,.fast-cold-chain-quote,.fast-cooling-quote,.fast-rehab-quote,.fast-equipment-financing-quote,.fast-apartments-quote,.fast-shops-quote,.fast-logistics-quote,.fast-digital-quote,.fast-clinic-equity-quote,.fast-commercial-quote,.fast-breakfast-quote,.fast-campus-print-quote,.fast-water-station-quote,.fast-car-wash-quote,.fast-weekend-market-quote,.fast-parcel-lockers-quote) .fast-parking-actions button:focus-visible {
  opacity:1;
  outline:2px solid #30431a;
 }
@@ -1235,11 +1235,11 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  clip-path:inset(.55% 1.15% 3.15% 1% round 7.3% / 5%);
 }
 
-:is(.fast-kitchen-quote,.fast-cold-chain-quote,.fast-cooling-quote,.fast-rehab-quote,.fast-equipment-financing-quote,.fast-apartments-quote,.fast-shops-quote,.fast-logistics-quote,.fast-digital-quote,.fast-clinic-equity-quote,.fast-commercial-quote,.fast-breakfast-quote,.fast-campus-print-quote,.fast-water-station-quote,.fast-car-wash-quote,.fast-weekend-market-quote):not(.reviewed-image-unavailable) {
+:is(.fast-kitchen-quote,.fast-cold-chain-quote,.fast-cooling-quote,.fast-rehab-quote,.fast-equipment-financing-quote,.fast-apartments-quote,.fast-shops-quote,.fast-logistics-quote,.fast-digital-quote,.fast-clinic-equity-quote,.fast-commercial-quote,.fast-breakfast-quote,.fast-campus-print-quote,.fast-water-station-quote,.fast-car-wash-quote,.fast-weekend-market-quote,.fast-parcel-lockers-quote):not(.reviewed-image-unavailable) {
  clip-path:inset(.55% 1.15% .85% 1% round 7.3% / 5%);
 }
 
-#game #eventData :is(.fast-cold-chain-quote,.fast-cooling-quote,.fast-rehab-quote,.fast-equipment-financing-quote,.fast-apartments-quote,.fast-shops-quote,.fast-logistics-quote,.fast-digital-quote,.fast-clinic-equity-quote,.fast-commercial-quote,.fast-breakfast-quote,.fast-campus-print-quote,.fast-water-station-quote,.fast-car-wash-quote,.fast-weekend-market-quote) [role="status"] {top:83%}
+#game #eventData :is(.fast-cold-chain-quote,.fast-cooling-quote,.fast-rehab-quote,.fast-equipment-financing-quote,.fast-apartments-quote,.fast-shops-quote,.fast-logistics-quote,.fast-digital-quote,.fast-clinic-equity-quote,.fast-commercial-quote,.fast-breakfast-quote,.fast-campus-print-quote,.fast-water-station-quote,.fast-car-wash-quote,.fast-weekend-market-quote,.fast-parcel-lockers-quote) [role="status"] {top:83%}
 
 :is(.fast-cooling-receipt-month,.fast-rehab-receipt-month) {
  position:absolute;
@@ -1260,9 +1260,9 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 
 .fast-rehab-receipt-month {inset:69.5% 7.3% 26.4% 57%}
 
-#game #eventData :is(.fast-equipment-financing-quote,.fast-apartments-quote,.fast-shops-quote,.fast-logistics-quote,.fast-digital-quote,.fast-clinic-equity-quote,.fast-commercial-quote,.fast-breakfast-quote,.fast-campus-print-quote,.fast-water-station-quote,.fast-car-wash-quote,.fast-weekend-market-quote) [role="status"] {top:85.4%}
-:is(.fast-equipment-financing-quote,.fast-apartments-quote,.fast-shops-quote,.fast-logistics-quote,.fast-digital-quote,.fast-clinic-equity-quote,.fast-commercial-quote,.fast-breakfast-quote,.fast-campus-print-quote,.fast-water-station-quote,.fast-car-wash-quote,.fast-weekend-market-quote) .fast-parking-actions {inset-block:86.9% 4.3%}
-:is(.fast-equipment-financing-quote,.fast-apartments-quote,.fast-shops-quote,.fast-logistics-quote,.fast-digital-quote,.fast-clinic-equity-quote,.fast-commercial-quote,.fast-breakfast-quote,.fast-campus-print-quote,.fast-water-station-quote,.fast-car-wash-quote,.fast-weekend-market-quote):has([role="status"]) .fast-parking-actions {inset-block:90.5% 2.9%}
+#game #eventData :is(.fast-equipment-financing-quote,.fast-apartments-quote,.fast-shops-quote,.fast-logistics-quote,.fast-digital-quote,.fast-clinic-equity-quote,.fast-commercial-quote,.fast-breakfast-quote,.fast-campus-print-quote,.fast-water-station-quote,.fast-car-wash-quote,.fast-weekend-market-quote,.fast-parcel-lockers-quote) [role="status"] {top:85.4%}
+:is(.fast-equipment-financing-quote,.fast-apartments-quote,.fast-shops-quote,.fast-logistics-quote,.fast-digital-quote,.fast-clinic-equity-quote,.fast-commercial-quote,.fast-breakfast-quote,.fast-campus-print-quote,.fast-water-station-quote,.fast-car-wash-quote,.fast-weekend-market-quote,.fast-parcel-lockers-quote) .fast-parking-actions {inset-block:86.9% 4.3%}
+:is(.fast-equipment-financing-quote,.fast-apartments-quote,.fast-shops-quote,.fast-logistics-quote,.fast-digital-quote,.fast-clinic-equity-quote,.fast-commercial-quote,.fast-breakfast-quote,.fast-campus-print-quote,.fast-water-station-quote,.fast-car-wash-quote,.fast-weekend-market-quote,.fast-parcel-lockers-quote):has([role="status"]) .fast-parking-actions {inset-block:90.5% 2.9%}
 .fast-equipment-financing-month {
  position:absolute;
  inset-inline:53% 7%;
@@ -1295,18 +1295,21 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 #game #eventData .fast-campus-print-quote [role="status"],
 #game #eventData .fast-water-station-quote [role="status"],
 #game #eventData .fast-car-wash-quote [role="status"],
-#game #eventData .fast-weekend-market-quote [role="status"] {inset:86.55% 6% auto; height:4.5%}
+#game #eventData .fast-weekend-market-quote [role="status"],
+#game #eventData .fast-parcel-lockers-quote [role="status"] {inset:86.55% 6% auto; height:4.5%}
 .fast-clinic-equity-quote .fast-parking-actions,
 .fast-commercial-quote .fast-parking-actions,
 .fast-breakfast-quote .fast-parking-actions,
 .fast-campus-print-quote .fast-parking-actions,
 .fast-water-station-quote .fast-parking-actions,
 .fast-car-wash-quote .fast-parking-actions,
-.fast-weekend-market-quote .fast-parking-actions {inset:88.4% 4.2% 3.1%; gap:1%}
+.fast-weekend-market-quote .fast-parking-actions,
+.fast-parcel-lockers-quote .fast-parking-actions {inset:88.4% 4.2% 3.1%; gap:1%}
 .fast-clinic-equity-quote:has([role="status"]) .fast-parking-actions,
 .fast-commercial-quote:has([role="status"]) .fast-parking-actions,
 .fast-breakfast-quote:has([role="status"]) .fast-parking-actions,
 .fast-campus-print-quote:has([role="status"]) .fast-parking-actions,
 .fast-water-station-quote:has([role="status"]) .fast-parking-actions,
 .fast-car-wash-quote:has([role="status"]) .fast-parking-actions,
-.fast-weekend-market-quote:has([role="status"]) .fast-parking-actions {inset-block:91.65% 2.3%}
+.fast-weekend-market-quote:has([role="status"]) .fast-parking-actions,
+.fast-parcel-lockers-quote:has([role="status"]) .fast-parking-actions {inset-block:91.65% 2.3%}
