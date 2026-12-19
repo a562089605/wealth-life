@@ -308,3 +308,29 @@
 
 .bond-purchase-receipt .bond-buy-confirm { inset-block: 79.2% 12.6%; }
 .bond-purchase-receipt .bond-buy-back { inset-block: 88.6% 3.8%; }
+
+#game > .event.event-active:has(.bond-buy-artwork:not(.bond-purchase-receipt)) {
+  padding: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  scrollbar-color: #ad8e53 transparent;
+}
+
+#game > .event.event-active > #eventData:has(.bond-buy-artwork:not(.bond-purchase-receipt)) {
+  padding: 0 !important;
+  background: transparent !important;
+}
+
+.bond-buy-artwork:not(.bond-purchase-receipt) > img {
+  clip-path: inset(.45% .75% round 5.4cqw);
+}
+
+/* These four plates have opaque paper outside their rounded gold border. */
+.bond-approved:is(
+  [data-bond-approved="details"],
+  [data-bond-approved="sell"],
+  [data-bond-approved="sold"],
+  [data-bond-approved="maturity"]
+) > img {
+  clip-path: inset(.38% .34% round 4.3cqw);
+}
