@@ -30,7 +30,8 @@ const FAST_PROJECTS = [
   {id:'fast-water-station',name:'社区自助净水站',cost:65000,revenue:1400,operating:900,cf:500,chance:1,salvage:1,kind:'business',delayMonths:0,desc:'社区的自助净水站已有固定客源，原经营者准备转让设备和经营权。接手后由维护商定期换滤芯、检修，居民照常付费取水。'},
   {id:'fast-car-wash',name:'社区自助洗车位',cost:110000,revenue:2800,operating:1950,cf:850,chance:1,salvage:1,kind:'business',delayMonths:1,desc:'社区停车场空出两个车位，物业同意改成自助洗车位。你出资安装设备，由物业负责收费和巡检。设备下月启用。'},
   {id:'fast-weekend-market',name:'周末市集摊位设备出租',cost:75000,revenue:900,operating:320,cf:580,chance:1,salvage:1,kind:'business',delayMonths:1,desc:'市集主办方想为二十个摊位配齐遮阳棚、折叠桌和照明。你买下整批设备租给主办方，由对方负责布置、回收和保管。'},
-  {id:'fast-parcel-lockers',name:'社区包裹柜出租',cost:85000,revenue:1100,operating:450,cf:650,chance:1,salvage:1,kind:'business',delayMonths:1,desc:'快递公司想在三个小区增设自助包裹柜。你购买三组柜机并租给快递公司，由对方负责投递和客服，你承担设备维护费用。新柜下月启用。'}
+  {id:'fast-parcel-lockers',name:'社区包裹柜出租',cost:85000,revenue:1100,operating:450,cf:650,chance:1,salvage:1,kind:'business',delayMonths:1,desc:'快递公司想在三个小区增设自助包裹柜。你购买三组柜机并租给快递公司，由对方负责投递和客服，你承担设备维护费用。新柜下月启用。'},
+  {id:'fast-pet-wash',name:'社区自助宠物洗护站',cost:90000,revenue:2400,operating:1720,cf:680,chance:1,salvage:1,kind:'business',delayMonths:1,desc:'社区宠物用品店想添置两套自助洗护设备。你出资购买并安装，由店主负责收费、补充耗材和清洁。设备下月启用。'}
 ];
 // Sale cells are aligned to the rows on each approved illustration.
 const FAST_SALE_ROWS={
@@ -56,7 +57,7 @@ function fastProjectSaleQuote(asset, owner=state){
   return roundCash((asset.value??asset.cost)*ratio);
 }
 function showFastProjectArt(project, stage, values={}){
-  if(project.delayMonths==null)return;
+  if(project.delayMonths==null||project.id==='fast-pet-wash')return;
   const id=project.id.slice(5), data=$('eventData'), actions=$('actions');
   const frame=document.createElement('section');
   frame.className='fast-project-art';
@@ -678,7 +679,7 @@ function openFastBoardProjects(notice=''){
   const action=p.returnsPrincipal?'认购':p.id==='fast-cold-chain'?'订车':['fast-kitchen','fast-charging','fast-cooling','fast-rehab'].includes(p.id)?'出资':'买入';
   const shortfall=roundCash(p.cost-state.cash);
   const actions=[['确认'+action,()=>{if(valid())buyFastProject(p.id,finish,offers)},true,shortfall>0]];
-  const approvedArt={'fast-parking':'parking','fast-double-shops':'double-shops','fast-charging':'charging','fast-laundry':'laundry','fast-storage':'storage','fast-clinic-rental':'clinic','fast-solar':'solar','fast-kitchen':'kitchen','fast-cold-chain':'cold-chain','fast-cooling':'cooling','fast-rehab':'rehab','fast-equipment-financing':'equipment-financing','fast-apartments':'apartments','fast-shops':'shops','fast-logistics':'logistics','fast-digital':'digital','fast-clinic':'clinic-equity','fast-commercial':'commercial','fast-breakfast':'breakfast','fast-campus-print':'campus-print','fast-water-station':'water-station','fast-car-wash':'car-wash','fast-weekend-market':'weekend-market','fast-parcel-lockers':'parcel-lockers'}[p.id];
+  const approvedArt={'fast-parking':'parking','fast-double-shops':'double-shops','fast-charging':'charging','fast-laundry':'laundry','fast-storage':'storage','fast-clinic-rental':'clinic','fast-solar':'solar','fast-kitchen':'kitchen','fast-cold-chain':'cold-chain','fast-cooling':'cooling','fast-rehab':'rehab','fast-equipment-financing':'equipment-financing','fast-apartments':'apartments','fast-shops':'shops','fast-logistics':'logistics','fast-digital':'digital','fast-clinic':'clinic-equity','fast-commercial':'commercial','fast-breakfast':'breakfast','fast-campus-print':'campus-print','fast-water-station':'water-station','fast-car-wash':'car-wash','fast-weekend-market':'weekend-market','fast-parcel-lockers':'parcel-lockers','fast-pet-wash':'pet-wash'}[p.id];
   if(approvedArt&&shortfall>0){
     actions.push(['申请贷款',()=>{
       if(!valid())return;
@@ -725,7 +726,7 @@ function openFastBoardProjects(notice=''){
 }
 function showApprovedPropertyQuote(title,description,notice,gap,art){
   const data=$('eventData'),actions=$('actions'),buttons=[...actions.querySelectorAll('button')];
-  const artwork=['clinic','solar','kitchen','cold-chain','cooling','rehab','equipment-financing','apartments','shops','logistics','digital','clinic-equity','commercial','breakfast','campus-print','water-station','car-wash','weekend-market','parcel-lockers'].includes(art)&&gap.textContent?art+'-loan':art+'-quote';
+  const artwork=['clinic','solar','kitchen','cold-chain','cooling','rehab','equipment-financing','apartments','shops','logistics','digital','clinic-equity','commercial','breakfast','campus-print','water-station','car-wash','weekend-market','parcel-lockers','pet-wash'].includes(art)&&gap.textContent?art+'-loan':art+'-quote';
   const frame=reviewedFrame('../fast-track/'+artwork+'-approved.webp',title+'。'+description);
   frame.classList.add('reviewed-floating-card','fast-parking-quote');
   if(art!=='parking')frame.classList.add('fast-'+art+'-quote');
