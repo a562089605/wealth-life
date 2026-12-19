@@ -25,11 +25,16 @@ function applyCareerProgression(){if(!state.job||state.retired||state.unemployed
 function currentBankAPR(){const ec=ECONOMIES[state.economy||0],shock=state.worldShock?.monthsLeft>0?WORLD_SHOCKS[state.worldShock.index]:null;return Math.min(.22,Math.max(.035,ec.rate+.015+Math.max(-.01,((state.annualInflation??.025)-.025)*.5)+(shock?.rate||0)))}
 function latePaymentCharge(row,loan){return loan.latePolicy==='fee5cap35'?roundCash(Math.min(row.due*.05,loan.lateFeeCap??35)):roundCash(row.due*.03/12)}
 function bondYield(months,inflation=state.annualInflation??.025){
- const base=ECONOMIES[state.economy||0].rate;
- const years=Math.min(5,Math.max(1,months/12));
- const premium=(years-1)*(state.economy===3?-.001:.002);
+ const upperIndex=BOND_TERMS.findIndex(term=>term>=months);
+ const lower=BOND_TERMS[Math.max(0,upperIndex-1)];
+ const upper=BOND_TERMS[upperIndex];
+ // Match new coupons at normal conditions and interpolate for aging holdings.
+ const benchmark=upperIndex<0?BOND_COUPONS[BOND_TERMS.at(-1)]:
+  lower===upper?BOND_COUPONS[upper]:
+  BOND_COUPONS[lower]+(BOND_COUPONS[upper]-BOND_COUPONS[lower])*(months-lower)/(upper-lower);
+ const economicAdjustment=ECONOMIES[state.economy||0].rate-ECONOMIES[0].rate;
  const inflationAdjustment=(inflation-.025)*.5;
- return Math.max(.005,base+premium+inflationAdjustment);
+ return Math.max(.005,benchmark+economicAdjustment+inflationAdjustment);
 }
 function simulatedMarketReturn(ec,shock){const u=Math.max(.00001,Math.random()),v=Math.random(),z=Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);const annual=[.07,.11,.015,-.12,.035][state.economy||0];return Math.max(-.22,Math.min(.22,Math.pow(1+annual,1/12)-1+z*.035+(shock?.market||0)))}
 V26_INSTRUMENTS.push(
@@ -49,8 +54,9 @@ const marketBefore277=openMarket;openMarket=function(kind,back,extraActions){mar
 const CD_TERMS=[6,12,24];
 const CD_PRINCIPAL=1000;
 function cdRate(months){
- const base=ECONOMIES[state.economy||0].rate-.012;
- return Math.max(50,Math.round((base+(months===6?-.003:months===24?.003:0))*10000))/10000;
+ const shortRate=Math.max(.05,.06+ECONOMIES[state.economy||0].rate-ECONOMIES[0].rate);
+ const termPremium=months===6?0:months===24?.01:.005;
+ return Math.round((shortRate+termPremium)*10000)/10000;
 }
 function cdMaturityLabel(month){
  return '第 '+(Math.floor((month-1)/12)+1)+' 年 · 第 '+((month-1)%12+1)+' 月末';

@@ -439,7 +439,8 @@ function showAutoInvestArt(item,input,description){
  },()=>{}); // The editable settings form is also the fallback.
 }
 const instrumentBeforeBatch=openInstrument;openInstrument=function(id,back){instrumentBeforeBatch(id,back);const cfg=V26_INSTRUMENTS.find(x=>x.id===id);if(cfg?.kind==='ETF'&&!window.ETFPages){const b=document.createElement('button');b.textContent='每月自动购买 / 分红设置';b.onclick=()=>openInvestSettings(id);$('actions').append(b);const note=document.createElement('p');const dividends=(state.financeLedger||[]).filter(x=>x.kind==='dividend'&&x.instrument===id).reduce((n,x)=>n+x.amount,0),reinvested=(state.financeLedger||[]).filter(x=>x.kind==='dividendReinvest'&&x.instrument===id).reduce((n,x)=>n+x.amount,0);note.textContent='年分配率 '+(ETF_YIELDS[id]*100).toFixed(1)+'%，按月分红；价格已含除息变化。累计分红 '+priceText(dividends)+'，其中再投资 '+priceText(reinvested)+'。分红与浮动盈亏分开展示，不重复合计。';$('eventData').append(note)}};
-const BOND_TERMS=[6,12,36,60];
+const BOND_COUPONS={6:.07,12:.075,36:.08,60:.085};
+const BOND_TERMS=Object.keys(BOND_COUPONS).map(Number);
 function bondPrice(bond,months,annualYield){
  if(months<=0)return bond.face;
  const rate=annualYield/12,coupon=bond.face*bond.coupon/12;
@@ -449,7 +450,7 @@ function bondPrice(bond,months,annualYield){
 }
 function quoteBond(months){
  const face=1000;
- const coupon=ECONOMIES[0].rate+Math.max(0,months/12-1)*.002;
+ const coupon=BOND_COUPONS[months];
  return {face,coupon,price:bondPrice({face,coupon},months,bondYield(months))};
 }
 function showBondPage(type,title,description,rows,actions,back){
