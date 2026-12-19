@@ -1,0 +1,16 @@
+dialog.rn-event {container-type:inline-size}
+.rn-event:not(.text-only) button[data-choice=A] {top:65.4%;height:16%}
+.rn-event:not(.text-only) button[data-choice=B] {top:82%;height:16%}
+.rn-event:not(.text-only)[data-card=rn-04] button[data-choice=A] {top:58.1%;height:22.2%}
+.rn-event:not(.text-only)[data-card=rn-04] button[data-choice=B] {top:81%;height:17%}
+.rn-event .rn-effects {
+ position:absolute;inset:44% 1% 4%;display:flex;align-items:center;justify-content:space-evenly;
+ color:#142415;background:linear-gradient(90deg,#effbc4,#f9fdec,#effbc4);
+ border-radius:0 0 4cqw 4cqw;font:900 4cqw/1.3 "Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+}
+.rn-event [data-choice=B] .rn-effects {background:linear-gradient(90deg,#fff1c2,#fffaea,#fff1c2)}
+.rn-effects>span {display:grid;flex:1;white-space:nowrap;text-align:center}
+.rn-effects>span+span {border-left:1px solid #68864255}
+.rn-event .rn-effects strong {font:inherit;font-weight:900}
+.rn-event[data-card=rn-04] [data-choice=A] .rn-effects {top:32%;font-size:3.7cqw}
+.rn-event.text-only .rn-effects {display:none}

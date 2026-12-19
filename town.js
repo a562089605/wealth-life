@@ -424,6 +424,7 @@ function openTownOpportunity(message=''){
 }
 function openTownLanding(){
  const move=townState().movement,type=townMoveType(move);
+ if(type==='career'&&window.NurseMapCards?.open(move))return;
  if(type==='career'&&move.relationshipLifeCard?.directorSupport)return window.RelationshipLifePages.open();
  if(type==='career'&&state.job==='护士长'&&!move.opened&&isTownCareerLanding(move)&&
     canDrawTownCareer()&&window.RelationshipLifePages?.canOpen()){
