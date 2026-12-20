@@ -343,13 +343,20 @@
      field('任职进度',next.get('本岗位任职'),'12 / 60个月',[40,62.8,22,2.6],'green');
      field('转岗待遇',next.get('转岗基础年薪')+' · '+next.get('转岗基础工时'),'$260,000.00 · 44小时/周',[41,66.2,39,2.6],'green');
      field('提前评审',next.get('提前评审'),'0 / 100 XP · 12 / 48个月',[41,69.9,38,2.4],'green');
-     action(growthButtons.find(button=>button.textContent.includes('提前')),[12.2,73.05,36,4.3],'申请提前评审');
+     const review=growthButtons.find(button=>button.textContent.includes('提前'));
+     if(review)action(review,[12.2,73.05,36,4.3],'申请提前评审');
+     else if(growth.querySelector('p:not(.career-message)')){
+      field('提前评审状态','院方下月完成评审','',[12.2,73.05,36,4.3],'green');
+     }else action(null,[12.2,73.05,36,4.3],'申请提前评审');
      action(growthButtons.find(button=>button.textContent==='确认晋升'),[51.5,73.05,36,4.3],'确认晋升');
     }else if(art==='senior'){
      field('竞聘岗位',next.get('竞聘岗位'),'科室负责人',[40,59.25,22,2.7],'yellow');
      field('本岗位任职',next.get('本岗位任职'),'12 / 36个月',[70,63.7,19,2.4],'green');
      field('转岗基础年薪',next.get('转岗基础年薪'),'$300,000.00',[68,66.9,21,2.6],'green');
      field('转岗基础工时',next.get('转岗基础工时'),'48小时/周',[69,70.2,20,2.6],'green');
+     if(advance?.textContent.startsWith('撤回申请')){
+      field('竞聘状态','申请已提交，院方下月评估','',[19.7,73.05,60.5,3.35],'green');
+     }
      action(advance,[27.3,76.9,45.4,3.9],'提交竞聘申请');
     }
    }
@@ -361,17 +368,7 @@
    place(back,[31,profile?.footer??90.8,38,6.4],'resident-reviewed-hit');
    paper.replaceChildren(frame);
    const extra=[...work.querySelectorAll('.career-row')].filter(row=>['执业资格','下个月入职'].includes(row.firstElementChild.textContent));
-   if(profile){
-    const details=node('details',null,'doctor-reviewed-details');
-    details.append(node('summary','查看岗位与评审详情'));
-    const paragraphs=[...work.querySelectorAll('p'),...growth.querySelectorAll('p:not(.career-message)')];
-    const duties=[...p.content.querySelectorAll('.career-panel > ul')];
-    const supplementary=[...work.querySelectorAll('.career-row')].filter(row=>
-     ['执业资格','税前基础年薪'].includes(row.firstElementChild.textContent)&&
-     !(profile.art==='attending'&&row.firstElementChild.textContent==='执业资格'));
-    details.append(...supplementary,...extra,...paragraphs,...duties);
-    paper.append(details);
-   }else if(extra.length)paper.append(...extra);
+   if(extra.length)paper.append(...extra);
    paper.append(p.message);
    p.section.classList.add('resident-reviewed-overlay');
    topBack.focus({preventScroll:true});
@@ -455,8 +452,29 @@
     review.section.classList.remove('career-cafe-home');
     review.section.querySelector('.career-scene img').src=hospital.path('doctor','portrait');
     review.content.append(node('p','院方审阅了你在资深医生岗位承担的临床质量、带教和团队协调职责，确认任职资格，邀请你担任门诊科室负责人。'),review.message);
-    review.button('接受任命',()=>commit(()=>hospital.advance(state,'科室负责人'),review.message),{primary:true});
-    review.button('婉拒任命，继续担任资深医生',()=>commit(()=>hospital.declineDoctorLeadership(state),review.message));
+    const accept=review.button('接受任命',()=>commit(()=>hospital.advance(state,'科室负责人'),review.message),{primary:true});
+    const decline=review.button('婉拒任命，继续担任资深医生',()=>commit(()=>hospital.declineDoctorLeadership(state),review.message));
+    const topBack=review.content.querySelector('header button');
+    const month=review.content.querySelector('header span').textContent;
+    const frame=node('div',null,'resident-reviewed-frame doctor-appointment-reviewed-frame');
+    const art=new Image();
+    art.alt='院方已确认你的任职资格，邀请你担任门诊科室负责人。';
+    art.src=hospital.path('doctor','appointment-reviewed');
+    frame.append(art);
+    art.decode().then(()=>{
+     if(!review.valid())return;
+     const dateLabel=node('span',month,'resident-reviewed-value resident-reviewed-cream doctor-appointment-month');
+     if(month.replace(/\s/g,'')==='第12年·1月')dateLabel.classList.add('resident-reviewed-sample');
+     frame.append(dateLabel);
+     [topBack,accept,decline].forEach((button,index)=>{
+      button.classList.add('resident-reviewed-hit','doctor-appointment-action-'+index);
+      frame.append(button);
+     });
+     review.section.querySelector('.career-paper').replaceChildren(frame,review.message);
+     review.section.classList.add('resident-reviewed-overlay','doctor-appointment-reviewed');
+     topBack.focus({preventScroll:true});
+    },()=>{});
+
    },{parent:growth});
   }
   growth.append(p.message);
