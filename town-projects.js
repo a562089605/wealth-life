@@ -458,6 +458,12 @@ function openTownProjectDecision(item){
   showEvent('大机会',p.name,result.ok?description:result.reason,[],[['继续',finish,true]]);
   if(result.ok&&$('eventTitle').textContent===p.name){
    confirmedFinanceArt.apply(scene);
+   if(item.id==='vending'){
+    const restock=option==='restock';
+    const summary=restock?'自由时间 −'+p.hours+'小时，能量 −'+p.energy+'点。':'';
+    showReviewedTownProjectPage('vending-'+(restock?'restock':'delegate'),p.name+'。'+summary+description,
+     6.3,[[30.4,86.1,39.3,9]]);
+   }
    if(item.id==='truck'){
     const page=option==='repair'?(scene?'repair-pass':'repair-fail'):option;
     showReviewedTruckPage(page,p.name+'。'+description);
