@@ -208,6 +208,7 @@ function showTownProject(id,title,description,rows,actions,firstOffer=false){
  $('eventData').innerHTML='<div class="town-opportunity town-market-card"><img class="town-opportunity-art" src="'+art+'" alt=""><dl>'+
   rows.map(([label,value])=>'<div><dt>'+batchEscape(label)+'</dt><dd>'+batchEscape(value)+'</dd></div>').join('')+'</dl></div>';
  $('eventData').style.display='block';
+ if(firstOffer&&id==='auction')return showReviewedAuctionOffer(title,description,rows,actions);
  if(firstOffer&&TOWN_BIG_CARD_LAYOUTS[id])applyTownBigCard(id,title,$('eventData').querySelector('dl'),description);
  if(firstOffer&&id==='vending'){
   const short=actions.length===3;
@@ -402,19 +403,44 @@ function showReviewedTruckPage(page,description){
  const layout=TRUCK_REVIEWED_PAGES[page];
  showReviewedTownProjectPage('truck-'+page,description,layout.date,layout.buttons);
 }
-function showReviewedTownProjectPage(page,description,dateCenter,positions){
+function showReviewedAuctionOffer(title,description,rows,actions){
+ const short=actions.some(([label])=>label.startsWith('申请贷款'));
+ const positions=short?[[7.4,58.3,77.6,5.9],[7.4,65.2,77.6,8.2],[7.4,74.5,77.6,8.5],[26.3,87.1,39.7,7]]:
+  [[15,58.5,77.6,6.5],[15,67,77.6,6.4],[15,75.1,77.6,6.6],[34.1,87.1,39.7,7]];
+ const terms=rows.map((row,index)=>{
+  const [cost,probability]=TOWN_PROJECTS.auction.bids[index];
+  const profit=priceText(TOWN_PROJECTS.auction.payout-cost).replace(/\.00$/,'');
+  return '中标 '+Math.round(probability*100)+'% · 净赚 '+profit;
+ });
+ showReviewedTownProjectPage('auction-'+(short?'short':'ready'),title+'。'+description,10.9,positions,(button,index)=>{
+  if(index>=terms.length)return;
+  const loan=button.textContent.startsWith('申请贷款');
+  button.classList.add('auction-reviewed-bid');
+  button.classList.toggle('auction-reviewed-loan',loan);
+  button.textContent=button.textContent.replace(/\.00$/,'');
+  const detail=document.createElement('span');
+  detail.textContent=terms[index];
+  button.append(detail);
+ });
+}
+function showReviewedTownProjectPage(page,description,dateCenter,positions,decorateButton){
  const data=$('eventData'),actions=$('actions');
  const buttons=[...actions.querySelectorAll('button')];
  const frame=reviewedFrame('reviewed/'+page+'-approved.webp',description);
  frame.classList.add('reviewed-floating-card','town-market-floating','town-project-reviewed-page');
  if(page.startsWith('vending-'))frame.classList.add('vending-reviewed-page');
+ else if(page.startsWith('auction-'))frame.classList.add('auction-reviewed-page',page);
  else frame.classList.add('truck-reviewed-page');
  const date=$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · ');
- reviewedValue(frame,date,[28,dateCenter-2,44,4.4]).classList.add('town-project-reviewed-date');
+ const dateLeft=page==='auction-ready'?32:page==='auction-short'?25:28;
+ reviewedValue(frame,date,[dateLeft,dateCenter-2,44,4.4]).classList.add('town-project-reviewed-date');
  const picture=frame.querySelector('img');
  function mount(){
   if(!buttons.length||!actions.contains(buttons[0]))return;
-  buttons.forEach((button,index)=>placeReviewedAction(frame,button,positions[index]));
+  buttons.forEach((button,index)=>{
+   placeReviewedAction(frame,button,positions[index]);
+   decorateButton?.(button,index);
+  });
   $('eventDesc').textContent='';
   data.replaceChildren(frame);
   data.style.display='block';

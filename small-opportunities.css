@@ -1514,3 +1514,27 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 #game #eventData .vending-reviewed-page:has(img[src$="/vending-short-approved.webp"]) button.reviewed-opportunity-action:disabled {
  background: transparent;
 }
+
+#game #eventData .auction-reviewed-page .town-project-reviewed-date {
+ font-size: clamp(.7rem, 3.6cqw, 1.3rem);
+}
+#game #eventData .auction-reviewed-page button.auction-reviewed-bid {
+ display: flex;
+ justify-content: center;
+ align-items: center;
+ gap: .45em;
+ color: #213e16;
+ font: 700 clamp(.65rem, 3.8cqw, 1.25rem)/1.12 system-ui, sans-serif;
+ white-space: nowrap;
+}
+.auction-reviewed-bid:not(.auction-reviewed-loan) span {
+ border-inline-start: 1px solid currentColor;
+ padding-inline-start: .5em;
+}
+#game #eventData .auction-reviewed-page button.auction-reviewed-loan {
+ flex-direction: column;
+ gap: .12em;
+}
+.auction-reviewed-loan span {
+ font-size: .86em;
+}
