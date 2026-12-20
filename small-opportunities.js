@@ -212,6 +212,15 @@ function openSmallOpportunity(move,offer,project,message=''){
   const result=CareerLearningRules.atomic(state,()=>{offer.resolved='未选择';return {};},save);
   if(result.ok)finish();else openTownOpportunity(result.reason);
  },false]);
+ const reopen=()=>{if(valid())openTownOpportunity();};
+ const requestLoan=()=>{
+  if(!valid())return;
+  const amount=roundCash(rules.cost-state.cash);
+  if(amount>0)openBankLoan(amount,{returnDirect:true,after:reopen});
+  else reopen();
+ };
+ const tentLoan=id==='market-tents'&&fundingAvailable;
+ if(tentLoan)actions.splice(1,0,['贷款',requestLoan,false]);
  const base=SMALL_OPPORTUNITY_CARDS[id].main;
  const card=rules.deferred?{...base,body:base.body+' 本月月底结算。'}:base;
  const preview=reviewedOpportunityCard(id,'main',card);
@@ -231,10 +240,13 @@ function openSmallOpportunity(move,offer,project,message=''){
  const missing=[time&&'自由时间',energy&&'能量'].filter(Boolean).join('和');
  const notice=missing&&!rules.coffee&&!rules.requiresTime?missing+'不足，仍可参与。完成后，本月探索结束并进入结算。':'';
  smallOpportunityDisplay(deckTitle,preview,actions,message||(unavailable&&!rules.coffee?'已经持有该项目。':notice));
- if(id==='market-tents'&&!fundingAvailable&&$('eventTitle').textContent===preview.title){
+ if(id==='market-tents'&&$('eventTitle').textContent===preview.title){
   const offerSummary='社区负责搭拆和收存。采购20顶 $6,000。自由时间8小时。每顶每场租金 $20。按4场计算，月毛租金 $1,600，月运输与维护预留 $600，次月起每月净收入 $1,000。';
-  showReviewedTownProjectPage('market-tents-offer',preview.title+'。'+offerSummary,12.25,
-   [[17.3,85.8,31.8,9.1],[51.5,85.8,31.1,9.1]]);
+  const positions=tentLoan?[[14,79.8,26.6,8.5],[41.3,79.8,19.3,8.5],[61.4,79.8,24.8,8.5]]:
+   [[17.3,85.8,31.8,9.1],[51.5,85.8,31.1,9.1]];
+  showReviewedTownProjectPage(tentLoan?'market-tents-loan':'market-tents-offer',preview.title+'。'+offerSummary,
+   tentLoan?13.3:12.25,positions);
+  return;
  }
 
  if(fundingAvailable&&$('eventTitle').textContent===preview.title){
@@ -243,13 +255,7 @@ function openSmallOpportunity(move,offer,project,message=''){
   const gap=document.createElement('p');
   gap.textContent='现金不足，还差 '+priceText(shortfall);
   const loan=Object.assign(document.createElement('button'),{type:'button',textContent:'申请贷款'});
-  const reopen=()=>{if(valid())openTownOpportunity();};
-  loan.onclick=()=>{
-   if(!valid())return;
-   const amount=roundCash(rules.cost-state.cash);
-   if(amount>0)openBankLoan(amount,{returnDirect:true,after:reopen});
-   else reopen();
-  };
+  loan.onclick=requestLoan;
   const data=$('eventData');
   if(rules.coffee||preview.reviewed?.inlineOffer){
    loan.textContent='贷款';

@@ -1545,3 +1545,7 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  color: #213e16;
  font: 800 clamp(.8rem, 6.15cqw, 1.8rem)/1 system-ui, sans-serif;
 }
+
+#game #eventData .town-project-reviewed-page:has(img[src$="/market-tents-loan-approved.webp"]) button.reviewed-opportunity-action:disabled {
+ background: transparent;
+}

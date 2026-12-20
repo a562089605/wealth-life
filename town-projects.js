@@ -457,7 +457,7 @@ function showReviewedTownProjectPage(page,description,dateCenter,positions,decor
    placeReviewedAction(frame,button,positions[index]);
    decorateButton?.(button,index);
   });
-  if(page!=='market-tents-offer')$('eventDesc').textContent='';
+  if(!page.startsWith('market-tents-'))$('eventDesc').textContent='';
   data.replaceChildren(frame);
   data.style.display='block';
  }
