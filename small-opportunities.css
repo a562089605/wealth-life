@@ -1486,3 +1486,16 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 #game #eventData .charging-offer button.reviewed-opportunity-action:disabled {
  background: transparent;
 }
+
+.event:has(.charging-receipt) #eventClose {
+ display: none;
+}
+#game #eventData .charging-receipt .reviewed-opportunity-value {
+ justify-content: flex-end;
+ color: #213e16;
+ font: 800 clamp(1rem, 8.6cqw, 2.7rem)/1 system-ui, sans-serif;
+}
+#game #eventData .charging-receipt .charging-receipt-date {
+ justify-content: center;
+ font-size: clamp(.75rem, 4.6cqw, 1.4rem);
+}

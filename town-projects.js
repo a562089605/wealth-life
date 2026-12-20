@@ -284,6 +284,25 @@ function openTownProjectOffer(move,id){
   const text=id==='auction'?(note==='未中标'?'没有扣款。':'转卖净赚 '+priceText(p.payout-cost)+'。'):
    project?.status==='waiting'?'可在小镇「地图资产」查看进度。':'月末结算，可在小镇「地图资产」查看。';
   showEvent('大机会',note,text,[],[['继续',finish,true]]);
+  if(id==='charging'&&project?.status==='active'&&$('eventTitle').textContent===note){
+   const data=$('eventData'),actions=$('actions'),button=actions.querySelector('button');
+   const frame=reviewedFrame('reviewed/charging-invested.webp',p.name+'投资回执。已付 '+priceText(cost)+'。'+text);
+   frame.classList.add('reviewed-floating-card','town-market-floating','charging-receipt');
+   const date=$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · ');
+   reviewedValue(frame,date,[28,23.25,44,4.4]).classList.add('charging-receipt-date');
+   reviewedValue(frame,priceText(cost),[38,68.9,51,7.4]).setAttribute('aria-label','已付 '+priceText(cost));
+   const picture=frame.querySelector('img');
+   function mount(){
+    if(!actions.contains(button))return;
+    placeReviewedAction(frame,button,[30.6,85,38.8,9.4]);
+    $('eventDesc').textContent='';
+    data.replaceChildren(frame);
+    data.style.display='block';
+   }
+   if(picture.complete&&picture.naturalWidth)mount();
+   else picture.addEventListener('load',mount,{once:true});
+  }
+
   const advertising=id==='advertising'&&project&&cost===3600&&project.due-project.started===12&&project.monthly===330;
   const postoffice=id==='postoffice'&&project?.status==='waiting'&&cost===21000&&project.due-project.started===2;
   if(id==='orchard'||advertising||postoffice){
