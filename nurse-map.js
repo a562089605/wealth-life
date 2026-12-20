@@ -25,8 +25,21 @@ window.NurseMapCards=(()=>{
   {id:'senior-05',title:'用药记录有疑问',story:'交班时说药已给，系统里却没记录。你已暂停给药，下一步怎么核实？',
    A:['联系上一班护士，逐项核对',{handoff:15,stress:2}],B:['请当班组长协助核实',{handoff:5,coordination:5}]}
  ];
- const allCards=registered.concat(senior);
+ const charge=[
+  {id:'charge-01',title:'临时有人请假',story:'早班刚开始，一名护士突然请病假。病区人手不足，你会怎么安排？',
+   A:['重新分配患者，调整当班任务',{energy:-3,coordination:10}],B:['联系护理调度，申请机动护士支援',{handoff:5,coordination:5}]},
+  {id:'charge-02',title:'病区突然满床',story:'病区已满床，急诊还有患者等待转入。床位管理部门来电，你会怎么安排？',
+   A:['协调出院进度，及时腾出床位',{stress:2,coordination:15}],B:['联系床位管理，协调其他病区接收',{handoff:5,coordination:5}]},
+  {id:'charge-03',title:'患者家属情绪激动',story:'患者家属因等待检查时间过长，在护士站情绪激动。你会怎么处理？',
+   A:['亲自安抚家属，协调检查进度',{stress:3,coordination:15}],B:['请同事查询进度，自己陪同解释',{handoff:5,coordination:5}]},
+  {id:'charge-04',title:'夜班临时带班邀请',story:'今晚的当班组长临时请假，护士长询问你能否额外带班4小时。',
+   A:['接受邀请，留下来带班',{cash:240,hours:4,energy:-6,coordination:5}],B:['婉拒邀请，按时回家',{energy:3,stress:-2}]},
+  {id:'charge-05',title:'突发抢救协调',story:'一名患者病情突然恶化，抢救团队正在赶来。你会如何配合现场抢救？',
+   A:['留在床旁，协助评估病情变化',{stress:4,observation:15}],B:['协调人员分工，安排抢救支援',{energy:-4,coordination:10,handoff:5}]}
+ ];
+ const allCards=registered.concat(senior,charge);
  function pool(){
+  if(state.job==='当班组长')return charge;
   return state.job===JOBS.nurse[0]?registered:state.job==='资深护士'?senior:null;
  }
  const before=currentCareerTime;
@@ -139,7 +152,7 @@ window.NurseMapCards=(()=>{
   const dialog=document.createElement('dialog');
   dialog.className='resident-handoff rn-event';
   dialog.dataset.card=card.id;
-  dialog.setAttribute('aria-label',(cards===senior?'资深护士':'注册护士')+' · '+card.title);
+  dialog.setAttribute('aria-label',(cards===registered?'注册护士':state.job)+' · '+card.title);
   dialog.innerHTML='<img><button type="button" data-choice="A"></button><button type="button" data-choice="B"></button><output role="status"></output>';
   const img=dialog.querySelector('img'),msg=dialog.querySelector('output');
   img.alt=card.title+'。'+card.story;

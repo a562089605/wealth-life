@@ -14,11 +14,19 @@ dialog.rn-event {container-type:inline-size}
 .rn-event .rn-effects strong {font:inherit;font-weight:900}
 .rn-event[data-card=rn-04] [data-choice=A] .rn-effects {top:32%;font-size:3.7cqw}
 .rn-event.text-only .rn-effects {display:none}
-.rn-event:not(.text-only)[data-card=senior-04] button[data-choice=A] {top:58%;height:22.7%}
-.rn-event[data-card=senior-04] [data-choice=A] .rn-effects {
+.rn-event:not(.text-only):is([data-card=senior-04],[data-card=charge-04]) button[data-choice=A] {top:58%;height:22.7%}
+.rn-event:is([data-card=senior-04],[data-card=charge-04]) [data-choice=A] .rn-effects {
  top:31%;flex-wrap:wrap;font-size:3.55cqw;line-height:1.35;
 }
-.rn-event[data-card=senior-04] [data-choice=A] .rn-effects>span {flex:0 0 48%}
-.rn-event[data-card=senior-04] [data-choice=A] .rn-effects:has(>span:nth-child(5))>span {flex-basis:32%}
-.rn-event[data-card=senior-04] [data-choice=A] .rn-effects:not(:has(>span:nth-child(5)))>span:nth-child(3),
-.rn-event[data-card=senior-04] [data-choice=A] .rn-effects:has(>span:nth-child(5))>span:nth-child(4) {border-left:none}
+.rn-event:is([data-card=senior-04],[data-card=charge-04]) [data-choice=A] .rn-effects>span {flex:0 0 48%}
+.rn-event:is([data-card=senior-04],[data-card=charge-04]) [data-choice=A] .rn-effects:has(>span:nth-child(5))>span {flex-basis:32%}
+.rn-event:is([data-card=senior-04],[data-card=charge-04]) [data-choice=A] .rn-effects:not(:has(>span:nth-child(5)))>span:nth-child(3),
+.rn-event:is([data-card=senior-04],[data-card=charge-04]) [data-choice=A] .rn-effects:has(>span:nth-child(5))>span:nth-child(4) {border-left:none}
+.rn-event:not(.text-only)[data-card=charge-04] button[data-choice=B] {top:81%;height:17.5%}
+.rn-event:not(.text-only)[data-card=charge-05] button[data-choice=A] {top:59.8%;height:14.8%}
+.rn-event:not(.text-only)[data-card=charge-05] button[data-choice=B] {top:75.4%;height:23%}
+.rn-event[data-card=charge-05] [data-choice=B] .rn-effects {
+ top:30%;flex-wrap:wrap;line-height:1.3;
+}
+.rn-event[data-card=charge-05] [data-choice=B] .rn-effects:has(>span:nth-child(4))>span {flex:0 0 48%}
+.rn-event[data-card=charge-05] [data-choice=B] .rn-effects:has(>span:nth-child(4))>span:nth-child(3) {border-left:none}
