@@ -1055,6 +1055,27 @@
     }
   ]
 };
+ const cookingOption=(label,effects,skill)=>({label,effects,...(skill?{skill}:{})});
+ const o=cookingOption;
+ data.cookingCards=[
+  {id:'cooking-market',title:'街市挑食材',scene:'摊主说，今天的丝瓜特别嫩。',optionRows:[[56.6,67.4],[68.5,78.7],[79.7,88.1]],options:[
+   o('请摊主教我挑丝瓜',{hours:1,skillXP:5},'prep'),
+   o('跟摊主聊聊当季菜',{hours:1,happiness:2,stress:-2}),o('继续逛街市',{})]},
+  {id:'cooking-wedding',title:'邻居嫁女',scene:'邻居家嫁女，街坊正张罗家常午宴。',optionRows:[[54.7,66.7],[67.6,78.4],[79.4,95.1]],options:[
+   o('帮忙炒几桌菜',{hours:3,skillXP:10},'cooking'),
+   o('帮忙安排出菜',{hours:1,skillXP:4},'management'),
+   {...o('以街坊客人的身份赴宴',{hours:2,happiness:3,energy:3,stress:-3,cash:8}),note:'省一顿饭'}]},
+  {id:'cooking-snacks',title:'做小吃',scene:'街坊正在做煎堆，问你要不要一起试试。',optionRows:[[57.5,70.4],[71.6,83.7],[84.9,93.2]],options:[
+   o('跟街坊学做煎堆',{hours:3,cash:-8,xp:10}),
+   o('买一份煎堆尝尝',{hours:1,cash:-3,happiness:3,stress:-2}),o('打声招呼就走',{})]},
+  {id:'cooking-wonton',title:'做云吞',scene:'云吞师傅正在拌馅，问你要不要一起包。',optionRows:[[59.3,71.3],[72.3,83.5],[84.4,93.3]],options:[
+   o('跟师傅学包云吞',{hours:2,skillXP:8},'prep'),
+   o('坐下吃碗鲜虾云吞',{hours:1,cash:-6,happiness:4,energy:2}),o('下次再来',{})]},
+  {id:'cooking-contest',title:'社区厨艺赛',scene:'同一道干炒牛河，看谁能在限时内出锅。',optionRows:[[61.4,73.4],[74.5,86],[86.8,95.4]],options:[
+   o('报名参赛',{hours:2,skillXP:12,stress:2},'cooking'),
+   o('当大众评委，试吃投票',{hours:1,happiness:3}),
+   o('留下看一轮比赛',{hours:1,stress:-2})]}
+ ].map(card=>({...card,hobby:'cooking',art:'assets/hobbies/cooking/map/'+card.id+'.webp'}));
  root.SharedInterestCardData=data;
  if(typeof module!=="undefined")module.exports=data;
 })(typeof window==="undefined"?globalThis:window);

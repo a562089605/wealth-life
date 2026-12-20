@@ -8,8 +8,8 @@
  function close(){active?.remove();active=null;document.body.classList.remove('shared-interest-open');}
  const text={'trial-used':'你已经上过这家健身房的免费体验课。',funds:'现金不足，请先筹措费用。',time:'自由时间不足，或需预留宠物照护时间。',energy:'能量不足，请先休息。',recovery:'请先处理当前健康或必要事项。',stale:'页面已过期，请重新打开。',save:'本次未保存，所有变化已撤回，请重试。'};
  const effectIcons={cash:'cost',hours:'time',energy:'energy',xp:'xp',happiness:'happiness',stress:'stress',intimacy:'happiness'};
- function stats(e,hobby,reviewed=false){const d=el('dl',null,'interest-stats');
-  for(const [k,label]of [['cash','金钱'],['hours','自由时间'],['energy','能量'],['xp',hobby==='tasting'?'品鉴经验':HobbyLearning.activities[hobby].name+'经验'],['happiness','幸福度'],['stress','压力'],['intimacy','亲密度']]){
+ function stats(e,hobby,reviewed=false,skill,note){const d=el('dl',null,'interest-stats');
+  for(const [k,label]of [['cash',note||'金钱'],['hours','自由时间'],['energy','能量'],['xp',hobby==='tasting'?'品鉴经验':HobbyLearning.activities[hobby].name+'经验'],['skillXP',skill?HobbyLearning.cookingSkillName(skill)+'经验':''],['happiness','幸福度'],['stress','压力'],['intimacy','亲密度']]){
    if(!e[k])continue;const v=e[k],row=el('div');row.append(el('dt',label),el('dd',k==='cash'?(v>0?'+':'−')+money(Math.abs(v)):k==='hours'?'−'+v+'小时':(v>0?'+':'−')+Math.abs(v)+(k==='xp'?' XP':'')));if(effectIcons[k]){
     if(k==='xp'&&hobby==='gardening'){
      const icon=el('span','🌱','interest-effect-icon interest-garden-sprout');
@@ -153,9 +153,9 @@
   const title=art.title,section=el('section',null,'interest-overlay');active=section;section.setAttribute('role','dialog');section.setAttribute('aria-modal','true');section.setAttribute('aria-label',title);document.body.append(section);document.body.classList.add('shared-interest-open');
   const paper=el('div',null,'interest-paper'),scene=el('div',null,'interest-scene'),img=el('img');
   const artId=follow?def.id+'-'+art.id:def.id;
-  const fitness=r.hobby==='fitness',invite=def.id==='fitness-invite';
+  const fitness=r.hobby==='fitness',cooking=r.hobby==='cooking',invite=def.id==='fitness-invite';
   const reviewed=def.reviewed;
-  img.src=reviewed||fitness||r.hobby==='personalReading'?art.art:artId==='drawing-invite'?'assets/confirmed-20261128/drawing-invite.webp':def.id==='baking-burnt'?'assets/hobbies/events/baking-earring-crayon.webp':'assets/hobbies/events/crayon/'+artId+'.webp';
+  img.src=cooking||reviewed||fitness||r.hobby==='personalReading'?art.art:artId==='drawing-invite'?'assets/confirmed-20261128/drawing-invite.webp':def.id==='baking-burnt'?'assets/hobbies/events/baking-earring-crayon.webp':'assets/hobbies/events/crayon/'+artId+'.webp';
   img.alt='';scene.append(img);paper.append(scene);section.append(paper);
   const body=el('div',null,'interest-content'),heading=el('h1',title);
   const category=el('p','共同兴趣事件卡 · '+HobbyLearning.activities[r.hobby].name,'interest-person');
@@ -181,7 +181,12 @@
    category.replaceChildren(el('span','📖 兴趣生活卡'),el('span','个人阅读'));
   }
   if(fitness){section.classList.add('interest-fitness');paper.replaceChildren(scene,category,heading,body);}
-  body.append(el('p',story,'interest-story'));
+  if(cooking){
+   section.classList.add('interest-cooking');
+   scene.setAttribute('role','group');
+   scene.setAttribute('aria-label',story);
+  }
+  if(!cooking)body.append(el('p',story,'interest-story'));
   const valid=()=>active===section&&section.isConnected&&state===owner&&slot===chosen&&state.month===r.month&&current()?.id===id&&current()?.status===phase;
   const message=el('p',null,'interest-message');message.setAttribute('role','status');
   const garden=def.hobby==='gardening'&&!follow&&def.reviewed;
@@ -195,13 +200,21 @@
   choices.forEach((q,index)=>{
    const quote=C.quote(state,r,index,opts()),baseEffects=quote.ok?quote.effects:{...C.optionEffects(state,q)};
    const effects=garden?C.gardenDisplayEffects(state,r,baseEffects):baseEffects;
-   if(effects.xp)effects.xp=Math.min(effects.xp,Math.max(0,800-HobbyLearning.xp(state,r.hobby)));
+   if(effects.xp)effects.xp=cooking?HobbyLearning.cookingMapGain(state,effects.xp):Math.min(effects.xp,Math.max(0,800-HobbyLearning.xp(state,r.hobby)));
    if(garden)gardenEffects.push(effects);
    if(def.id==='tasting-invite'&&!follow&&!index)tastingXP=effects.xp||0;
    const label=garden||def.id==='fitness-news'&&!previousScene?def.options[index].label:q.label;
    const box=el('div',null,'interest-option '+(index===1?'interest-option-b':'')),b=el('button',label,'interest-action');b.type='button';
-   if(choices.length>1)b.dataset.choiceLetter=index===0?'A':'B';
-   if(readingRedraw){
+   if(choices.length>1)b.dataset.choiceLetter='ABC'[index];
+   if(cooking){
+    const [top,bottom]=def.optionRows[index];
+    b.style.top=top+'%';
+    b.style.height=(bottom-top)+'%';
+    const details=[...stats(effects,r.hobby,false,q.skill,q.note).children].map(row=>
+     [...row.querySelectorAll('dt,dd')].map(part=>part.textContent).join(' '));
+    b.setAttribute('aria-label',[b.dataset.choiceLetter,q.label,...details].join('，'));
+    scene.append(b);
+   }else if(readingRedraw){
     box.append(b);
     const summary=stats(effects,r.hobby,true);
     if(def.installments){
@@ -233,7 +246,7 @@
     if(q.note)b.append(el('span',q.note,'interest-reading-effects'));
     box.append(b);
    }else box.append(b,stats(effects,r.hobby));
-   body.append(box);
+   if(!cooking)body.append(box);
    const timeWarning=quote.ok&&effects.hours+(quote.followup?(r.lockedOutcome.effects?.hours||0):0)>quote.available;
    const hint=!quote.ok?(text[quote.reason]||'暂不能结算'):timeWarning?
     (quote.followup?'完成后续事件后将结束本月探索，':'本次确认后将结束本月探索，')+'超出的时间从下月扣除。':'';
@@ -241,7 +254,7 @@
     b.classList.add('interest-garden-action-notice');
     b.append(el('span',hint,'interest-garden-action-detail'));
     if(!quote.ok)b.disabled=true;
-   }else if(hint)box.append(el('p',hint,'interest-hint'));
+   }else if(hint&&!cooking)box.append(el('p',hint,'interest-hint'));
    b.onclick=()=>{if(!valid())return;for(const btn of section.querySelectorAll('button'))btn.disabled=true;
     const result=C.confirm(state,id,index,phase,opts());
     if(!result.ok){

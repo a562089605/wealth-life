@@ -23,11 +23,13 @@
  ];
  const cookingXP=s=>Math.max(0,Math.min(500,Math.floor(xp(s,'cooking')/10)*10));
  const cookingLevel=s=>Math.floor(cookingXP(s)/100);
+ // Only cooking the current recipe may advance its level and award completion.
+ const cookingMapGain=(s,gain)=>Math.min(gain,cookingLevel(s)>=5?0:90-cookingXP(s)%100);
  function cookingCollection(s){
   const completed=new Set((s.hobbyLearning?.receipts||[]).filter(r=>r.activity==='cooking'&&r.first).map(r=>r.recipe));
   return recipes.filter(recipe=>completed.has(recipe.id));
  }
- const cookingSkillName=id=>id==='prep'?'备料与刀工':'烹饪技法';
+ const cookingSkillName=id=>({prep:'备料与刀工',cooking:'烹饪技法',management:'厨房管理'})[id];
  const hobbies=Object.keys(activities).filter(id=>activities[id].kind==='hobby');
  const contactHobbies=['tasting','baking','photography','drawing','personalReading','fitness','gardening'];
  const hobbyByName=name=>hobbies.find(id=>activities[id].name===name);
@@ -97,5 +99,5 @@
   const old=p.interests??p.hobbies,names=Array.isArray(old)?old:typeof old==='string'?[old]:old&&typeof old==='object'?Object.keys(old):Object.keys(p.hobbyXP||{});
   return names.filter(n=>typeof n==='string').map(name=>{const n=p.hobbyXP?.[name],stored=old&&!Array.isArray(old)&&typeof old==='object'?old[name]:null;return {name,xp:Number.isFinite(n)?n:null,level:Number.isFinite(n)?Math.floor(n/100):Number.isFinite(stored)?stored:null};});
  }
- const api={recipes,cookingXP,cookingLevel,cookingCollection,cookingSkillName,activities,hobbies,hobbyByName,thresholds,level,fitnessEffects,xp,hours,token,quote,confirm,generate,syncNewContacts,interestRows};root.HobbyLearning=api;if(typeof module!=='undefined')module.exports=api;
+ const api={recipes,cookingXP,cookingLevel,cookingMapGain,cookingCollection,cookingSkillName,activities,hobbies,hobbyByName,thresholds,level,fitnessEffects,xp,hours,token,quote,confirm,generate,syncNewContacts,interestRows};root.HobbyLearning=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

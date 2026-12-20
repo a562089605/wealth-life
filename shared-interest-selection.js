@@ -8,7 +8,7 @@
   r.kind==='fitness-news'&&r.phase==='pending'&&r.choice===0&&r.effects?.hours===1);
  const used=(s,pid,id)=>(s.sharedInterestCards?.used||[]).some(r=>r.kind===id&&(r.personId===pid||D.cards.some(c=>c.id===id&&c.oncePerSave)));
  function groups(s){
-  return H.hobbies.flatMap(hobby=>{
+  const groups=H.hobbies.flatMap(hobby=>{
    if(H.xp(s,hobby)<50)return [];
    const name=H.activities[hobby].name;
    const people=(s.people||[]).filter(p=>p.id!=null&&H.interestRows(p).some(r=>r.name===name)).flatMap(p=>{
@@ -17,6 +17,12 @@
    });
    return people.length?[{hobby,people}]:[];
   });
+  const chefJobs=typeof CHEF_STAGES==='undefined'?['备料厨工','厨师','副主厨','主厨']:CHEF_STAGES.map(stage=>stage.job);
+  if(chefJobs.includes(s.job)&&!s.retired&&!s.unemployedMonths){
+   const cards=D.cookingCards.filter(card=>!used(s,null,card.id));
+   if(cards.length)groups.push({hobby:'cooking',people:[{personId:null,cards}]});
+  }
+  return groups;
  }
  function choose(s,random=Math.random){
   const pick=xs=>{const n=random();if(!Number.isFinite(n)||n<0||n>=1)throw Error('invalid random');return xs[Math.floor(n*xs.length)];};
@@ -25,7 +31,7 @@
   return copy({hobby:group.hobby,personId:person.personId,card});
  }
  // Pure quote snapshot; reserve/settlement integration must persist it atomically.
- function options(s,card){const gain=Math.max(0,800-H.xp(s,card.hobby));return card.options.map(q=>({...copy(q),effects:{...q.effects,...(q.effects.xp?{xp:Math.min(q.effects.xp,gain)}:{})}}));}
+ function options(s,card){const gain=Math.max(0,card.hobby==='cooking'?H.cookingMapGain(s,Infinity):800-H.xp(s,card.hobby));return card.options.map(q=>({...copy(q),effects:{...q.effects,...(q.effects.xp?{xp:Math.min(q.effects.xp,gain)}:{})}}));}
  const api={groups,choose,options,used,fitnessTrialCompleted};root.SharedInterestSelection=api;
  if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);
