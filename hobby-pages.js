@@ -176,42 +176,74 @@
   if(collected)book.append(node('span','我的菜谱 '+collected+' / 5'));
   backButton.focus({preventScroll:true});
  }
+ const cookingPracticeValues={
+  egg:[4,1,2],loofah:[5,1,2],beef:[9,2,3],fish:[12,2,3],chicken:[14,3,4]
+ };
+ function cookingPracticeCard(title,recipe,kind,back){
+  const ctx=panel(title,cookingArt+'practice/'+recipe.id+'-'+kind+'.webp',back);
+  const section=ctx.content.closest('.hobby-overlay');
+  section.classList.add('cooking-practice-card','cooking-practice-'+kind);
+  if(recipe.id==='egg')section.classList.add('cooking-practice-egg');
+  if(recipe.id==='chicken')section.classList.add('cooking-practice-chicken');
+  section.querySelector('.hobby-scene img').alt=title;
+  ctx.content.replaceChildren();
+  window.showRoomBehindPanel?.();
+  return ctx;
+ }
  function cookingConfirm(recipe,back){
   const opts=()=>({...options(),recipe:recipe.id});
   const quote=H.quote(state,'cooking',opts());
   const expected=H.token(state,'cooking',recipe.id);
-  const ctx=panel((quote.first?'完成':H.recipes.indexOf(recipe)<H.cookingLevel(state)?'再做':'练习')+recipe.name,cookingArt+recipe.id+'.webp',back);
-  ctx.content.closest('.hobby-overlay').classList.add('cooking-confirm');
-  ctx.content.append(node('p','食材与消耗数值暂定'));
-  const lines=[
-   '食材费 '+money(recipe.cost),'自由时间 −'+recipe.hours+' 小时',
-   '能量 −'+recipe.energy,'压力 '+recipe.stress
-  ];
-  if(quote.ok){
-   if(quote.gain)lines.push('厨艺 +'+quote.gain+' XP');
-   if(quote.first)lines.push('首次做成 · 收录菜谱',H.cookingSkillName(quote.skill)+' +'+quote.skillGain+' XP');
-  }
-  for(const line of lines)ctx.content.append(node('p',line));
+  const title=(quote.first?'完成':H.recipes.indexOf(recipe)<H.cookingLevel(state)?'再做':'练习')+recipe.name;
+  const printed=cookingPracticeValues[recipe.id];
+  const illustrated=quote.ok&&!quote.first&&quote.gain===10&&quote.stress===-3&&
+   printed?.[0]===quote.cost&&printed[1]===quote.hours&&printed[2]===quote.energy;
+  const ctx=illustrated?cookingPracticeCard(title,recipe,'confirm',back):panel(title,cookingArt+recipe.id+'.webp',back);
   const status=node('p',quote.ok?'':blockedText[quote.reason]||'当前无法练习。');
   status.setAttribute('role','status');
+  if(!illustrated){
+   ctx.content.closest('.hobby-overlay').classList.add('cooking-confirm');
+   ctx.content.append(node('p','食材与消耗数值暂定'));
+   const lines=[
+    '食材费 '+money(recipe.cost),'自由时间 −'+recipe.hours+' 小时',
+    '能量 −'+recipe.energy,'压力 '+recipe.stress
+   ];
+   if(quote.ok){
+    if(quote.gain)lines.push('厨艺 +'+quote.gain+' XP');
+    if(quote.first)lines.push('首次做成 · 收录菜谱',H.cookingSkillName(quote.skill)+' +'+quote.skillGain+' XP');
+   }
+   for(const line of lines)ctx.content.append(node('p',line));
+  }else{
+   ctx.content.append(node('p','食材费 '+money(quote.cost)+'，自由时间 −'+quote.hours+
+    ' 小时，能量 −'+quote.energy+'，压力 '+quote.stress+'，厨艺 +10 XP。','cooking-sr'));
+  }
   ctx.content.append(status);
-  ctx.button('确认',button=>{
+  const confirm=ctx.button(illustrated?'确认练习':'确认',button=>{
    button.disabled=true;
    const result=H.confirm(state,'cooking',expected,opts());
-   if(result.ok){
-    render();
-    if(result.receipt.first)cookingResult(result.receipt,back);
-    else{
-     const done=panel(recipe.name,cookingArt+'detail.webp',back);
-     done.content.closest('.hobby-overlay').classList.add('cooking-confirm');
-     done.content.append(node('p',result.receipt.xp?'厨艺 +'+result.receipt.xp+' XP':'已完成烹饪。'));
-     done.button('返回',back,true);
-    }
-   }else{
+   if(!result.ok){
     status.textContent=blockedText[result.reason]||'当前无法练习。';
     if(result.reason==='save')button.disabled=false;
+    return;
+   }
+   render();
+   if(result.receipt.first){
+    cookingResult(result.receipt,back);
+   }else if(result.receipt.xp===10&&printed){
+    const done=cookingPracticeCard('练习完成 · '+recipe.name,recipe,'receipt',back);
+    done.content.append(node('p','厨艺 +'+result.receipt.xp+' XP','cooking-sr'));
+    done.button('返回厨艺',back,true).focus({preventScroll:true});
+   }else{
+    const done=panel(recipe.name,cookingArt+'detail.webp',back);
+    done.content.closest('.hobby-overlay').classList.add('cooking-confirm');
+    done.content.append(node('p',result.receipt.xp?'厨艺 +'+result.receipt.xp+' XP':'已完成烹饪。'));
+    done.button('返回',back,true);
    }
   },true,!quote.ok);
+  if(illustrated){
+   ctx.button('返回厨艺',back);
+   confirm.focus({preventScroll:true});
+  }
  }
  function cookingResult(receipt,back){
   const title='首次做成 · '+receipt.dish;

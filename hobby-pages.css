@@ -543,3 +543,65 @@ body:has(#roomView:not([hidden])) .hobby-overlay.approved-skill-card {
  display:block;margin:12px auto 16px;padding:10px 20px;border:1px solid #c99d66;
  border-radius:12px;background:#fbebce;color:#482e21;font:700 16px system-ui,sans-serif;
 }
+
+.hobby-overlay.cooking-practice-card {
+ display: grid;
+ place-items: center;
+ padding: 12px;
+ background: transparent;
+}
+.cooking-practice-card .hobby-paper {
+ position: relative;
+ width: min(100%, 425px, calc((100dvh - 24px) * .75));
+ min-height: 0;
+ padding: 0;
+ background: transparent;
+}
+.cooking-practice-card.cooking-practice-egg .hobby-paper {
+ width: min(100%, 425px, calc((100dvh - 24px) * .8));
+}
+.cooking-practice-card .hobby-scene {
+ aspect-ratio: 3 / 4;
+ border-radius: 11% / 8%;
+ background: transparent;
+}
+.cooking-practice-card.cooking-practice-egg .hobby-scene {aspect-ratio: 1122 / 1402}
+.cooking-practice-card .hobby-content {position: absolute; inset: 0; padding: 0}
+.cooking-practice-card .hobby-content > button {
+ position: absolute;
+ inset: 76% 24% auto;
+ width: auto;
+ height: 11%;
+ min-height: 0;
+ margin: 0;
+ padding: 0;
+ border: 0;
+ box-shadow: none;
+ background: transparent;
+ color: transparent;
+}
+.cooking-practice-card .hobby-content > button:last-child {
+ inset: 87.5% 29% auto;
+ height: 8%;
+}
+.cooking-practice-card.cooking-practice-receipt .hobby-content > button {
+ inset: 81% 18% auto;
+ height: 13%;
+}
+.cooking-practice-card.cooking-practice-chicken .hobby-content > button.hobby-primary {top: 78%}
+.cooking-practice-card.cooking-practice-chicken.cooking-practice-receipt .hobby-content > button {top: 81%}
+.cooking-practice-card.cooking-practice-egg.cooking-practice-confirm .hobby-content > button.hobby-primary {top: 79%}
+.cooking-practice-card.cooking-practice-egg.cooking-practice-confirm .hobby-content > button:last-child {top: 90%}
+.cooking-practice-card.cooking-practice-egg.cooking-practice-receipt .hobby-content > button {top: 83%; height: 13%}
+.cooking-practice-card [role="status"]:empty {display: none}
+.cooking-practice-card [role="status"] {
+ position: absolute;
+ inset: auto 6% 24%;
+ margin: 0;
+ padding: 5px;
+ border-radius: 8px;
+ background: #fff0d0;
+ color: #6b331f;
+ text-align: center;
+ font: 600 14px/1.4 system-ui, sans-serif;
+}
