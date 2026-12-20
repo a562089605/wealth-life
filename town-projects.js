@@ -176,6 +176,31 @@ function showReviewedPostOfficeOffer(title,description,rows){
   data.replaceChildren(frame);
  },{once:true});
 }
+function showReviewedChargingOffer(title,description,rows){
+ const data=$('eventData'),actions=$('actions'),original=data.firstElementChild;
+ const buttons=[...actions.querySelectorAll('button')];
+ const short=buttons.length===3;
+ const frame=reviewedFrame('reviewed/charging-'+(short?'short':'ready')+'.webp',title+'。'+description);
+ frame.classList.add('reviewed-floating-card','town-market-floating','charging-offer');
+ const date=$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · ');
+ const stamp=reviewedValue(frame,date,[30,12.55,40,3.7]);
+ stamp.classList.add('charging-offer-date');
+ rows.forEach(([label,value],index)=>{
+  const field=reviewedValue(frame,value,[54,61.7+index*4.85,33.8,4.2]);
+  field.setAttribute('aria-label',label+' '+value);
+ });
+ const positions=short?[[16.9,86.3,22.2,7.4],[40.3,86.3,23.2,7.4],[65,86.3,18,7.4]]:
+  [[20.6,86.3,29.7,7.4],[53.8,86.3,22.9,7.4]];
+ const picture=frame.querySelector('img');
+ function mount(){
+  if(data.firstElementChild!==original||!actions.contains(buttons[0]))return;
+  buttons.forEach((button,index)=>placeReviewedAction(frame,button,positions[index]));
+  if($('eventDesc').firstChild?.nodeValue===description)$('eventDesc').firstChild.remove();
+  data.replaceChildren(frame);
+ }
+ if(picture.complete&&picture.naturalWidth)mount();
+ else picture.addEventListener('load',mount,{once:true});
+}
 function showTownProject(id,title,description,rows,actions,firstOffer=false){
  showEvent('大机会',title,description,[],actions);
  const art=id==='orchard'?'assets/confirmed-20261128/orchard.webp':firstOffer?
@@ -184,6 +209,7 @@ function showTownProject(id,title,description,rows,actions,firstOffer=false){
   rows.map(([label,value])=>'<div><dt>'+batchEscape(label)+'</dt><dd>'+batchEscape(value)+'</dd></div>').join('')+'</dl></div>';
  $('eventData').style.display='block';
  if(firstOffer&&TOWN_BIG_CARD_LAYOUTS[id])applyTownBigCard(id,title,$('eventData').querySelector('dl'),description);
+ if(firstOffer&&id==='charging')return showReviewedChargingOffer(title,description,rows);
  if(firstOffer&&id==='postoffice')return showReviewedPostOfficeOffer(title,description,rows);
  const advertising=id==='advertising';
  if((id==='orchard'||advertising)&&firstOffer&&actions.length===2){

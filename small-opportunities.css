@@ -1471,3 +1471,18 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  justify-content: center;
  font-size: clamp(.7rem, 3.6cqw, 1.3rem);
 }
+
+.event:has(.charging-offer) #eventClose {
+ display: none;
+}
+#game #eventData .charging-offer .reviewed-opportunity-value {
+ justify-content: flex-end;
+ color: #213e16;
+ font: 700 clamp(.7rem, 4.25cqw, 1.4rem)/1 system-ui, sans-serif;
+}
+#game #eventData .charging-offer .charging-offer-date {
+ justify-content: center;
+}
+#game #eventData .charging-offer button.reviewed-opportunity-action:disabled {
+ background: transparent;
+}
