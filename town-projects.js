@@ -384,6 +384,32 @@ function openTownProjectOffer(move,id){
   $('eventDesc').append(notice);
  }
 }
+const TRUCK_REVIEWED_PAGES={
+ decision:{date:5.35,buttons:[[14,86.45,23,8.6],[37.8,86.45,24.2,8.6],[62.7,86.45,23.5,8.6]]},
+ sell:{date:6.65,buttons:[[29,83.4,41,11.5]]},
+ 'repair-pass':{date:5.35,buttons:[[28.5,83.2,43,11.1]]},
+ 'repair-fail':{date:5.65,buttons:[[29.5,85.1,40.3,10.5]]},
+ rent:{date:6.95,buttons:[[29.4,84.8,41,10.1]]}
+};
+function showReviewedTruckPage(page,description){
+ const data=$('eventData'),actions=$('actions');
+ const buttons=[...actions.querySelectorAll('button')];
+ const layout=TRUCK_REVIEWED_PAGES[page];
+ const frame=reviewedFrame('reviewed/truck-'+page+'-approved.webp',description);
+ frame.classList.add('reviewed-floating-card','town-market-floating','truck-reviewed-page');
+ const date=$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · ');
+ reviewedValue(frame,date,[28,layout.date-2,44,4.4]).classList.add('truck-reviewed-date');
+ const picture=frame.querySelector('img');
+ function mount(){
+  if(!buttons.length||!actions.contains(buttons[0]))return;
+  buttons.forEach((button,index)=>placeReviewedAction(frame,button,layout.buttons[index]));
+  $('eventDesc').textContent='';
+  data.replaceChildren(frame);
+  data.style.display='block';
+ }
+ if(picture.complete&&picture.naturalWidth)mount();
+ else picture.addEventListener('load',mount,{once:true});
+}
 function openTownProjectDecision(item){
  const p=TOWN_PROJECTS[item.id],owner=state,chosenSlot=slot,status=item.status,month=state.month;
  function choose(option){
@@ -418,7 +444,13 @@ function openTownProjectDecision(item){
    return {};
   },save);
   showEvent('大机会',p.name,result.ok?description:result.reason,[],[['继续',finish,true]]);
-  if(result.ok&&$('eventTitle').textContent===p.name)confirmedFinanceArt.apply(scene);
+  if(result.ok&&$('eventTitle').textContent===p.name){
+   confirmedFinanceArt.apply(scene);
+   if(item.id==='truck'){
+    const page=option==='repair'?(scene?'repair-pass':'repair-fail'):option;
+    showReviewedTruckPage(page,p.name+'。'+description);
+   }
+  }
  }
  const restocked=item.restockMonth===month;
  const canRestock=!restocked&&currentCareerTime().free>=p.hours&&state.energy>=p.energy;
@@ -431,4 +463,8 @@ function openTownProjectDecision(item){
  if(item.id==='truck')rows.splice(1,0,['整修追加费',priceText(p.repair)],['验收通过率','80%'],['通过／未通过到账',priceText(p.payout)+'／'+priceText(p.sale)]);
  showTownProject(item.id,item.id==='truck'?'旧货车怎么处置':p.name,
   item.id==='vending'?(restocked?'本月已经补货。':'当月有空可以自行补货，其余月份由运营商代管。'):'',rows,actions);
+ if(item.id==='truck'&&$('eventTitle').textContent==='旧货车怎么处置'){
+  const summary=rows.map(([label,value])=>label+' '+value).join('。');
+  showReviewedTruckPage('decision','旧货车怎么处置。'+summary);
+ }
 }

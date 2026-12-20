@@ -1499,3 +1499,11 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  justify-content: center;
  font-size: clamp(.75rem, 4.6cqw, 1.4rem);
 }
+
+.event:has(.truck-reviewed-page) #eventClose {
+ display: none;
+}
+#game #eventData .truck-reviewed-page .truck-reviewed-date {
+ color: #213e16;
+ font: 700 clamp(.75rem, 4.6cqw, 1.45rem)/1 system-ui, sans-serif;
+}
