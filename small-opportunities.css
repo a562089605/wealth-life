@@ -1538,3 +1538,10 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 .auction-reviewed-loan span {
  font-size: .86em;
 }
+
+#game #eventData .auction-win .town-project-reviewed-date,
+#game #eventData .auction-lose .town-project-reviewed-date,
+#game #eventData .auction-reviewed-result-value {
+ color: #213e16;
+ font: 800 clamp(.8rem, 6.15cqw, 1.8rem)/1 system-ui, sans-serif;
+}

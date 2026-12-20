@@ -292,6 +292,17 @@ function openTownProjectOffer(move,id){
   const text=id==='auction'?(note==='未中标'?'没有扣款。':'转卖净赚 '+priceText(p.payout-cost)+'。'):
    project?.status==='waiting'?'可在小镇「地图资产」查看进度。':'月末结算，可在小镇「地图资产」查看。';
   showEvent('大机会',note,text,[],[['继续',finish,true]]);
+  if(id==='auction'&&$('eventTitle').textContent===note){
+   const won=note==='竞拍成交';
+   const values=won?[
+    [priceText(cost),[46,64.4,44,5.4]],
+    [priceText(p.payout),[46,70.3,44,5.4]],
+    [priceText(p.payout-cost),[46,76.4,44,5.4]]
+   ]:[[priceText(cost),[46.8,67,37,6.1]]];
+   showReviewedTownProjectPage('auction-'+(won?'win':'lose'),p.name+'。'+note+'。本次出价 '+priceText(cost)+'。'+text,
+    6.15,[[32.8,85,34.1,9.6]],null,values);
+  }
+
   if(id==='charging'&&project?.status==='active'&&$('eventTitle').textContent===note){
    const data=$('eventData'),actions=$('actions'),button=actions.querySelector('button');
    const frame=reviewedFrame('reviewed/charging-invested.webp',p.name+'投资回执。已付 '+priceText(cost)+'。'+text);
@@ -423,7 +434,7 @@ function showReviewedAuctionOffer(title,description,rows,actions){
   button.append(detail);
  });
 }
-function showReviewedTownProjectPage(page,description,dateCenter,positions,decorateButton){
+function showReviewedTownProjectPage(page,description,dateCenter,positions,decorateButton,values=[]){
  const data=$('eventData'),actions=$('actions');
  const buttons=[...actions.querySelectorAll('button')];
  const frame=reviewedFrame('reviewed/'+page+'-approved.webp',description);
@@ -434,6 +445,9 @@ function showReviewedTownProjectPage(page,description,dateCenter,positions,decor
  const date=$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · ');
  const dateLeft=page==='auction-ready'?32:page==='auction-short'?25:28;
  reviewedValue(frame,date,[dateLeft,dateCenter-2,44,4.4]).classList.add('town-project-reviewed-date');
+ for(const [value,position] of values){
+  reviewedValue(frame,value,position).classList.add('auction-reviewed-result-value');
+ }
  const picture=frame.querySelector('img');
  function mount(){
   if(!buttons.length||!actions.contains(buttons[0]))return;
