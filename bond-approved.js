@@ -3,6 +3,7 @@ const BondApproved=(()=>{
  const nameSample='6个月政府债券';
  const amountSample='$1,000.00';
  const layouts={
+  bought:{actions:[[3,79,94,8.5],[3,88.5,94,8.2]],close:[88,1.5,8.5,6.2]},
   manage:{actions:[[18,87,65,10]],close:[88,1,10,8]},
   details:{actions:[[28,87,43,10]]},
   sell:{actions:[[23,76,54,10],[23,87,54,10]]},
@@ -10,7 +11,7 @@ const BondApproved=(()=>{
   maturity:{actions:[[30,85,40,12]]}
  };
  const compact=value=>String(value??'').replace(/\s/g,'');
- function mount(face,{name,date,rows=[],holdings=[]}={}){
+ function mount(face,{name,date,rows=[],holdings=[],term}={}){
   const card=$('eventData');
   const marker=document.createElement('span');
   marker.hidden=true;
@@ -20,7 +21,7 @@ const BondApproved=(()=>{
   date??=$('eventMonth').textContent;
   const image=new Image();
   image.alt='';
-  image.src='assets/finance/bond-approved/'+face+'.webp';
+  image.src='assets/finance/bond-approved/'+face+(face==='bought'?'-'+term:'')+'.webp';
   image.decode().then(()=>{
    if(!marker.isConnected||!card.closest('.event-active')||$('eventTitle').textContent!==title)return;
    const frame=document.createElement('section');
@@ -46,7 +47,12 @@ const BondApproved=(()=>{
      field(label,actual,samples[index],[left,top,width,height],highlight?'cd-approved-payout':'cd-approved-value');
     });
    }
-   if(face==='manage'){
+   if(face==='bought'){
+    field('日期',date,'第1年·第1月',[66.3,3.1,20.8,2.9],'bond-bought-date');
+    const sampleCoupons={6:['5.50%','$4.58'],12:['5.50%','$4.58'],36:['5.90%','$4.92'],60:['6.30%','$5.25']};
+    values([amountSample,amountSample,...sampleCoupons[term],term+' 个月','$9,000.00'],
+     Array.from({length:6},(_,index)=>[57,46.9+index*4.49,23,3.6]));
+   }else if(face==='manage'){
     field('日期',date,dateSample,[30,11.8,40,3.2],'cd-approved-date');
     values(['$1,000.00','$4.58'],[[21,34.5,26,4],[74,34.5,22,4]]);
     const bond=holdings[0];

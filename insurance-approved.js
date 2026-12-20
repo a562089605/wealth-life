@@ -65,6 +65,65 @@
    card.classList.remove('insurance-enrollment');
   };
  }
+ function reviewedPremium(rows){
+  const data=$('eventData');
+  const marker=document.createComment('premium artwork');
+  data.append(marker);
+  const buttons=[...$('actions').children];
+  const image=new Image();
+  image.alt='';
+  image.src=art+'premium-reviewed.webp';
+  const frame=document.createElement('section');
+  frame.className='cd-approved premium-reviewed';
+  frame.setAttribute('aria-label','支付本月保费');
+  frame.append(image);
+  function place(node,box){
+   node.classList.add('cd-approved-slot');
+   const [left,top,width,height]=box;
+   Object.assign(node.style,{left:left+'%',top:top+'%',width:width+'%',height:height+'%'});
+   frame.append(node);
+  }
+  const date=document.createElement('span');
+  date.className='cd-approved-date';
+  date.textContent=month();
+  place(date,[34,12,32,4.1]);
+  const table=document.createElement('dl');
+  table.className='premium-reviewed-rows';
+  rows.forEach(([label,value])=>{
+   const row=document.createElement('div');
+   const key=document.createElement('dt');
+   const amount=document.createElement('dd');
+   key.textContent=label;
+   amount.textContent=value;
+   row.append(key,amount);
+   table.append(row);
+  });
+  place(table,[4.2,68,91.4,14.6]);
+  image.decode().then(()=>{
+   if(!marker.isConnected||!data.closest('.event-active'))return;
+  const payment=buttons.length>1?buttons[0]:null;
+  if(payment?.textContent.startsWith('确认支付')){
+   payment.classList.add('cd-approved-hit');
+   place(payment,[4.5,84.5,45.5,11.5]);
+  }else{
+   const replacement=payment||document.createElement('span');
+   replacement.classList.add('premium-reviewed-alternate');
+   if(!payment)replacement.textContent='本月无待付保费';
+   place(replacement,[4.5,84.5,45.5,11.5]);
+  }
+  const back=buttons.at(-1);
+  back.classList.add('cd-approved-hit');
+  place(back,[52,84.5,44,11.5]);
+  const close=document.createElement('button');
+  close.type='button';
+  close.textContent='关闭';
+  close.className='cd-approved-hit';
+  close.onclick=()=>$('eventClose').click();
+  place(close,[87,3.2,9.7,10]);
+   data.replaceChildren(frame);
+  },()=>marker.remove());
+  return ()=>{if(frame.isConnected)frame.remove()};
+ }
  let restore=null;
  const previous=showEvent;
  showEvent=function(type,title,...args){
@@ -78,6 +137,7 @@
    if(restore)return result;
   }
   if(!kind)return result;
+  if(kind==='premium'){restore=reviewedPremium(args[1]);return result;}
   if(type==='车险'&&title==='汽车保险投保预览'&&window.FinancePages?.illustratedAutoQuote)return result;
   if((type==='房险'&&title==='确认投保')||(type==='车险'&&title==='汽车保险投保预览')){
    restore=enrollmentLayout(card);

@@ -531,7 +531,6 @@ function showMyBonds(back){
   ['持有本金',priceText(principal)],['预计每月票息',priceText(coupon)]
  ],actions,market);
  if($('eventTitle').textContent!=='我的债券')return;
- globalThis.showRedrawnEventArt?.('我的债券','bond');
  BondApproved.mount('manage',{holdings,rows:[['持有本金',priceText(principal)],['预计每月票息',priceText(coupon)]]});
  const buttons=[...$('actions').children];
  holdings.forEach((bond,index)=>{
@@ -642,11 +641,18 @@ function showBondArtwork(src,alt,description,receiptTitle){
 function showBondHolding(bond,back,purchased=false){
  const market=()=>openBonds(back),holdings=()=>showMyBonds(back);
  if(purchased){
-  return InvestmentReceipts.show({kind:'债券',title:'债券买入成功',name:bond.name,
-   label:'本次买入面值',value:priceText(bond.face),
-   rows:[['实际支付',priceText(bond.cost)],['票面年利率',(bond.coupon*100).toFixed(2)+'%'],
-    ['到期时间',bondMaturityText(bond)]],
-   actions:[['查看债券',()=>showBondHolding(bond,back),true],['返回',market,false]],back:market});
+  const term=bond.maturesAt-bond.entryMonth;
+  const rows=[
+   ['买入金额',priceText(bond.cost)],['债券面值',priceText(bond.face)],
+   ['锁定年票息',(bond.coupon*100).toFixed(2)+'%'],['每月票息',priceText(bondCouponCash(bond))],
+   ['剩余期限',term+' 个月'],['买入后现金',priceText(state.cash)]
+  ];
+  InvestmentReceipts.show({kind:'债券',title:'债券买入成功',name:bond.name,rows,
+   actions:[['查看我的债券',holdings,true],['返回债券市场',market,false]],back:market});
+  if($('eventTitle').textContent==='债券买入成功'&&BOND_TERMS.includes(term)){
+   BondApproved.mount('bought',{term,rows});
+  }
+  return;
  }
  const monthly=bondCouponCash(bond);
  const rows=[

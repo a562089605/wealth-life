@@ -692,8 +692,78 @@
   data.style.display='block';
  }
 
+ function showReviewedAdd(item,market,holdings,amount,price,shares){
+  const manage=()=>showPosition(item,market,holdings);
+  const unit=value=>formatShares(item,value);
+  function render(face,title,rows,actions,back){
+   showEvent('股票',title,'',rows,actions);
+   if($('eventTitle').textContent!==title)return;
+   window.modalReturn=back;
+   const data=$('eventData');
+   const marker=document.createComment('stock receipt artwork');
+   data.append(marker);
+   const buttons=[...$('actions').children];
+   const date=$('eventMonth').textContent;
+   const image=new Image();
+   image.alt='';
+   image.src='assets/finance/stock-reviewed/'+face+'.webp';
+   image.decode().then(()=>{
+    if(!marker.isConnected||!data.closest('.event-active'))return;
+    const isAdd=face==='add';
+    const frame=document.createElement('section');
+    frame.className='cd-approved stock-reviewed';
+    frame.dataset.stockReview=face;
+    frame.setAttribute('aria-label',title);
+    frame.append(image);
+    function place(node,[left,top,width,height],style){
+     node.classList.add('cd-approved-slot',style);
+     Object.assign(node.style,{left:left+'%',top:top+'%',width:width+'%',height:height+'%'});
+     frame.append(node);
+    }
+    function field(label,text,example,box,style){
+     const node=document.createElement('span');
+     node.textContent=text;
+     node.setAttribute('aria-label',label+' '+text);
+     place(node,box,style);
+     if(text.replace(/\s/g,'')===example.replace(/\s/g,''))node.classList.add('cd-approved-printed');
+    }
+    field('股票及月份',item.name+' · '+date,'NOVA 科技 · 第2年 · 第6月',
+     isAdd?[17,16.7,66,4.4]:[17,13.6,66,4.6],'stock-reviewed-date');
+    const samples=isAdd?['$100.00','$100.00 / 股','1 股','6 股']:['6 股','$100.00 / 股','$100.00 / 股','$600.00'];
+    const tops=isAdd?[60.7,65.5,70.25,75.1]:[58.8,67,72.6,78.3];
+    rows.forEach(([label,value],index)=>{
+     const summary=!isAdd&&index===0;
+     field(label,summary?label+' '+value:value,summary?label+' '+samples[index]:samples[index],
+      summary?[18,tops[index],64,5.3]:[55,tops[index],38,4.2],
+      summary||isAdd&&index===3?'stock-reviewed-green':'stock-reviewed-value');
+    });
+    buttons.forEach((button,index)=>place(button,[index?51:5,isAdd?81.5:86,44,9],'cd-approved-hit'));
+    const close=document.createElement('button');
+    close.type='button';
+    close.textContent='关闭';
+    close.onclick=()=>$('eventClose').click();
+    place(close,[87,isAdd?5:2.8,9.5,7],'cd-approved-hit');
+    data.replaceChildren(frame);
+    data.style.display='block';
+   },()=>marker.remove());
+  }
+  const receipt=()=>render('add','股票增仓成功',[
+   ['本次投入',priceText(amount)],['成交价',priceText(price)+' / 股'],
+   ['本次增仓',unit(shares)],['增仓后持有',unit(position(item).shares)]
+  ],[['查看持有份额',held,true],['返回持仓',manage,false]],manage);
+  const held=()=>{
+   const holding=position(item);
+   render('held','持有份额',[
+    ['当前持有',unit(holding.shares)],['平均买入成本',priceText(holding.cost/holding.shares)+' / 股'],
+    ['当前价格',priceText(quoteFor(item.id).price)+' / 股'],['当前市值',priceText(holding.value)]
+   ],[['管理持仓',manage,true],['返回',receipt,false]],receipt);
+  };
+  receipt();
+ }
+
  function showReceipt(item,market,holdings,mode,transaction,price){
   const {amount,shares,cost}=transaction;
+  if(mode==='add'&&item.kind==='股票')return showReviewedAdd(item,market,holdings,amount,price,shares);
   if(mode==='buy'||mode==='add'){
    const manage=()=>showPosition(item,market,holdings);
    const stockBuy=mode==='buy'&&illustratedStocks.has(item.id);
