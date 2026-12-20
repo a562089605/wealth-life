@@ -436,8 +436,10 @@ function showReviewedAuctionOffer(title,description,rows,actions){
 }
 function showReviewedTownProjectPage(page,description,dateCenter,positions,decorateButton,values=[]){
  const data=$('eventData'),actions=$('actions');
- const buttons=[...actions.querySelectorAll('button')];
- const frame=reviewedFrame('reviewed/'+page+'-approved.webp',description);
+ const buttons=[...new Set([...data.querySelectorAll('.reviewed-opportunity-action'),...actions.querySelectorAll('button')])];
+ const oldFrame=data.querySelector('.reviewed-opportunity');
+ const art=page==='market-tents-offer'?'market-tents-offer-reviewed.webp':page+'-approved.webp';
+ const frame=reviewedFrame('reviewed/'+art,description);
  frame.classList.add('reviewed-floating-card','town-market-floating','town-project-reviewed-page');
  if(page.startsWith('vending-'))frame.classList.add('vending-reviewed-page');
  else if(page.startsWith('auction-'))frame.classList.add('auction-reviewed-page',page);
@@ -450,12 +452,12 @@ function showReviewedTownProjectPage(page,description,dateCenter,positions,decor
  }
  const picture=frame.querySelector('img');
  function mount(){
-  if(!buttons.length||!actions.contains(buttons[0]))return;
+  if(!buttons.length||!(actions.contains(buttons[0])||(oldFrame?.isConnected&&oldFrame.contains(buttons[0]))))return;
   buttons.forEach((button,index)=>{
    placeReviewedAction(frame,button,positions[index]);
    decorateButton?.(button,index);
   });
-  $('eventDesc').textContent='';
+  if(page!=='market-tents-offer')$('eventDesc').textContent='';
   data.replaceChildren(frame);
   data.style.display='block';
  }

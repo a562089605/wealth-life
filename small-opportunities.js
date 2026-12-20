@@ -231,6 +231,12 @@ function openSmallOpportunity(move,offer,project,message=''){
  const missing=[time&&'自由时间',energy&&'能量'].filter(Boolean).join('和');
  const notice=missing&&!rules.coffee&&!rules.requiresTime?missing+'不足，仍可参与。完成后，本月探索结束并进入结算。':'';
  smallOpportunityDisplay(deckTitle,preview,actions,message||(unavailable&&!rules.coffee?'已经持有该项目。':notice));
+ if(id==='market-tents'&&!fundingAvailable&&$('eventTitle').textContent===preview.title){
+  const offerSummary='社区负责搭拆和收存。采购20顶 $6,000。自由时间8小时。每顶每场租金 $20。按4场计算，月毛租金 $1,600，月运输与维护预留 $600，次月起每月净收入 $1,000。';
+  showReviewedTownProjectPage('market-tents-offer',preview.title+'。'+offerSummary,12.25,
+   [[17.3,85.8,31.8,9.1],[51.5,85.8,31.1,9.1]]);
+ }
+
  if(fundingAvailable&&$('eventTitle').textContent===preview.title){
   const funding=document.createElement('section');
   funding.className='town-purchase-funding';
