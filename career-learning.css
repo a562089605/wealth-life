@@ -2825,3 +2825,13 @@ body:has(#roomView:not([hidden])) .cafe-equity-purchase.career-overlay.career-fi
 .chef-practice-cancel {right:4%;}
 .chef-approved-practice .career-message:empty {display:none;}
 .chef-approved-practice .career-message {padding:0 12px 10px;text-align:center;}
+
+.career-study-story.chef-study-menu .career-paper {
+ background-image:url("./assets/career/restaurant/chef-study-menu.webp");
+}
+.chef-study-menu .career-content {aspect-ratio:2 / 3}
+.chef-study-menu .career-study-date {inset:9.9% 34% auto}
+.chef-study-menu .career-study-education {top:40%;height:14%}
+.chef-study-menu .career-study-skills {top:55%;height:14%}
+.chef-study-menu .career-study-hobbies {top:71%;height:15%}
+.career-study-story.chef-study-menu .career-study-back {top:88.6%;height:7.6%}

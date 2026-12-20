@@ -34,6 +34,7 @@
   const roomArt=elRoomArtwork();
   const p=panel('学习','learning-banner',room);
   p.section.classList.add('career-study-story');
+  if(chefStage()!==-1)p.section.classList.add('chef-study-menu');
   const doctor = window.HospitalCareers?.roleFor(state.job) === 'doctor';
   if(doctor)p.section.classList.add('doctor-study-menu');
   if(window.HospitalCareers?.roleFor(state.job)==='nurse')NurseUI.study(p);
