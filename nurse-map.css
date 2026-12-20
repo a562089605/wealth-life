@@ -14,3 +14,11 @@ dialog.rn-event {container-type:inline-size}
 .rn-event .rn-effects strong {font:inherit;font-weight:900}
 .rn-event[data-card=rn-04] [data-choice=A] .rn-effects {top:32%;font-size:3.7cqw}
 .rn-event.text-only .rn-effects {display:none}
+.rn-event:not(.text-only)[data-card=senior-04] button[data-choice=A] {top:58%;height:22.7%}
+.rn-event[data-card=senior-04] [data-choice=A] .rn-effects {
+ top:31%;flex-wrap:wrap;font-size:3.55cqw;line-height:1.35;
+}
+.rn-event[data-card=senior-04] [data-choice=A] .rn-effects>span {flex:0 0 48%}
+.rn-event[data-card=senior-04] [data-choice=A] .rn-effects:has(>span:nth-child(5))>span {flex-basis:32%}
+.rn-event[data-card=senior-04] [data-choice=A] .rn-effects:not(:has(>span:nth-child(5)))>span:nth-child(3),
+.rn-event[data-card=senior-04] [data-choice=A] .rn-effects:has(>span:nth-child(5))>span:nth-child(4) {border-left:none}

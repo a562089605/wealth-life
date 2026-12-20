@@ -1,7 +1,7 @@
-// Registered nurse only. Keep the draw, time charge and XP independent of other careers.
+// Separate stage pools share one monthly nurse draw and settlement.
 window.NurseMapCards=(()=>{
  'use strict';
- const cards=[
+ const registered=[
   {id:'rn-01',title:'起身时的眩晕',story:'患者刚坐起就说头晕。你已扶她靠稳，现在需要再次评估她的情况。',
    A:['留在床旁，复测血压',{observation:10,stress:2}],B:['请同事一起复评',{observation:5,coordination:5}]},
   {id:'rn-02',title:'床旁交接',story:'床旁交接已经完成。带教护士问你，要不要一起回顾这次交接的重点？',
@@ -13,6 +13,22 @@ window.NurseMapCards=(()=>{
   {id:'rn-05',title:'出院前的叮嘱',story:'快出院了，患者担心回家后记混服药时间。你会怎么帮她？',
    A:['画出早晚标记，请她复述',{hours:1,handoff:10,happiness:2}],B:['请药师一起核对用药表',{handoff:5,coordination:5}]}
  ];
+ const senior=[
+  {id:'senior-01',title:'第一次带教',story:'新护士练习交班时，把患者血压骤降的情况留到了最后。你会怎么教她？',
+   A:['示范怎么讲，再陪她练一遍',{hours:1,handoff:10}],B:['一起圈出最关键的病情变化',{observation:5,handoff:5}]},
+  {id:'senior-02',title:'转科前的交接',story:'患者即将转科，还有一项化验没出结果。你怎么确认由谁跟进？',
+   A:['召集两科护士，当面分好工',{energy:-2,coordination:10}],B:['在交接单上写明，请对方确认',{handoff:5,coordination:5}]},
+  {id:'senior-03',title:'监护仪突然报警',story:'监护仪提示心率骤升。你已赶到床旁，患者清醒，能正常应答。',
+   A:['复测脉搏，对照心率变化趋势',{observation:10,stress:3}],B:['复测脉搏，请同事检查导联',{observation:5,coordination:5}]},
+  {id:'senior-04',title:'周末带教邀请',story:'护士长邀请你周六带新护士做一次团队急救演练，预计需要 4 小时。',
+   A:['接受邀请，带队演练',{cash:200,hours:4,energy:-5,coordination:5}],B:['婉拒邀请，周末休息',{energy:3,stress:-2}]},
+  {id:'senior-05',title:'用药记录有疑问',story:'交班时说药已给，系统里却没记录。你已暂停给药，下一步怎么核实？',
+   A:['联系上一班护士，逐项核对',{handoff:15,stress:2}],B:['请当班组长协助核实',{handoff:5,coordination:5}]}
+ ];
+ const allCards=registered.concat(senior);
+ function pool(){
+  return state.job===JOBS.nurse[0]?registered:state.job==='资深护士'?senior:null;
+ }
  const before=currentCareerTime;
  currentCareerTime=function(){
   const time=before(),draw=state?.nurseMapDraw;
@@ -22,7 +38,7 @@ window.NurseMapCards=(()=>{
  function quote(card,choice){
   const base=card[choice][1],effects={...base};
   const level=k=>NurseSkills.progress(k).level;
-  if(card.id==='rn-01'&&choice==='A')effects.stress=Math.max(0,2-level('observation'));
+  if(base.observation&&base.stress>0)effects.stress=Math.max(0,base.stress-level('observation'));
   if(base.hours&&base.handoff)effects.hours=Math.max(0,base.hours-Math.ceil(level('handoff')/2));
   if(base.energy<0)effects.energy=Math.min(0,base.energy+level('coordination'));
   let overflow=0;
@@ -44,13 +60,13 @@ window.NurseMapCards=(()=>{
  }
  function eligible(move){
   return townEnabled()&&move===state.town?.movement&&isTownCareerLanding(move)&&
-   state.job===JOBS.nurse[0]&&canDrawTownCareer()&&!isRecoveryMonth(state)&&!timeReturnPending()&&
+   !!pool()&&canDrawTownCareer()&&!isRecoveryMonth(state)&&!timeReturnPending()&&
    !move.relationshipLifeCard&&!move.careerDrawExhausted;
  }
  const attempts=new WeakMap();
- function drawCard(move){
+ function drawCard(move,cards){
   if(state.nurseMapDraw?.cycle===state.month)return state.nurseMapDraw;
-  if(move.opened||state.town.history?.some(e=>e.month===state.month&&cards.some(c=>c.id===e.offerId)))return null;
+  if(move.opened||state.town.history?.some(e=>e.month===state.month&&allCards.some(c=>c.id===e.offerId)))return null;
   let record=attempts.get(move);
   if(!record){
    // Same monthly roll as resident events, after the map selects career.
@@ -73,7 +89,7 @@ window.NurseMapCards=(()=>{
  function settle(move,card,choice,q){
   const draw=state.nurseMapDraw;
   if(!eligible(move)||draw?.cycle!==state.month||draw.status!=='pending'||draw.moveId!==move.id||
-     draw.eventId!==card.id||q.reason)return false;
+     draw.eventId!==card.id||!pool().includes(card)||q.reason)return false;
   const e=q.effects;
   for(const k of skills)if(e[k]){
    const xp=NurseSkills.progress(k).xp;
@@ -114,7 +130,7 @@ window.NurseMapCards=(()=>{
  }
  function open(move){
   if(!eligible(move))return false;
-  const draw=drawCard(move);
+  const cards=pool(),draw=drawCard(move,cards);
   if(draw?.failed)return true;
   if(draw?.status!=='pending'||draw.moveId!==move.id)return false;
   const card=cards.find(c=>c.id===draw.eventId);
@@ -123,7 +139,7 @@ window.NurseMapCards=(()=>{
   const dialog=document.createElement('dialog');
   dialog.className='resident-handoff rn-event';
   dialog.dataset.card=card.id;
-  dialog.setAttribute('aria-label','注册护士 · '+card.title);
+  dialog.setAttribute('aria-label',(cards===senior?'资深护士':'注册护士')+' · '+card.title);
   dialog.innerHTML='<img><button type="button" data-choice="A"></button><button type="button" data-choice="B"></button><output role="status"></output>';
   const img=dialog.querySelector('img'),msg=dialog.querySelector('output');
   img.alt=card.title+'。'+card.story;
