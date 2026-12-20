@@ -2733,3 +2733,57 @@ body:has(#roomView:not([hidden])) .cafe-equity-purchase.career-overlay.career-fi
 }
 .doctor-career-reviewed .career-message:empty {display:none}
 .doctor-career-reviewed .career-scroll-body > .career-panel {box-shadow:none}
+
+.career-overlay.resident-reviewed-overlay {
+ display:grid;
+ place-items:center;
+ align-items:safe center;
+ padding:6px;
+ background:transparent;
+}
+.resident-reviewed-overlay .career-paper {
+ width:min(100%,470px,calc((100dvh - 12px) * .667));
+ border:0;
+ border-radius:0;
+ background:none;
+ box-shadow:none;
+ margin:auto;
+}
+.resident-reviewed-frame {position:relative;container-type:inline-size}
+.resident-reviewed-frame > img {display:block;width:100%;height:auto}
+.resident-reviewed-value,.resident-reviewed-hit {
+ position:absolute;
+ box-sizing:border-box;
+}
+.resident-reviewed-value {
+ display:flex;
+ align-items:center;
+ justify-content:flex-end;
+ padding:0 .7cqw;
+ color:#173b25;
+ font:700 2.85cqw/1.1 system-ui,sans-serif;
+ white-space:nowrap;
+}
+.resident-reviewed-sample {opacity:0}
+.resident-reviewed-cream {background:#fff2d1;justify-content:center}
+.resident-reviewed-green {background:#e9edc8}
+.resident-reviewed-yellow {background:#f8e7aa}
+.resident-reviewed-peach {background:#f9ddc5}
+.resident-reviewed-hit {
+ min-height:0;
+ padding:0;
+ border:0;
+ border-radius:10px;
+ color:transparent;
+ background:transparent;
+ cursor:pointer;
+}
+.resident-reviewed-hit:focus-visible {outline:2px solid #38572a;outline-offset:-2px}
+.resident-reviewed-hit:disabled {cursor:default}
+.resident-reviewed-enabled,.resident-reviewed-label {
+ color:#254126;
+ background:#efdfa5;
+ font:700 3.2cqw/1.1 system-ui,sans-serif;
+}
+.resident-reviewed-overlay .career-message:empty {display:none}
+.resident-reviewed-overlay .career-paper > :is(.career-row,.career-message) {background:#fff2d1;margin:0;padding:6px 12px}

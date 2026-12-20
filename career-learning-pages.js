@@ -272,6 +272,60 @@
     render();management('本次课程已保存。',back);
    }});
  }
+ function residentReviewedCard(p,image,work,growth,options,back){
+  const paper=p.section.querySelector('.career-paper');
+  const dateText=p.content.querySelector('header span').textContent;
+  const topBack=p.content.querySelector('header button');
+  const advance=growth?.querySelector('button');
+  const values=parent=>new Map([...parent.querySelectorAll('.career-row')].map(row=>[
+   row.firstElementChild.textContent.replace(/^✓ /,''),row.lastElementChild.textContent
+  ]));
+  if(!advance)return;
+  const current=values(work),next=values(growth);
+  const frame=node('div',null,'resident-reviewed-frame');
+  const art=new Image();
+  art.alt='';
+  art.src=image.src;
+  frame.append(art);
+  function place(element,[x,y,w,h],className){
+   element.classList.add(className);
+   Object.assign(element.style,{left:x+'%',top:y+'%',width:w+'%',height:h+'%'});
+   frame.append(element);
+  }
+  function field(label,value,sample,box,color){
+   const text=node('span',value,'resident-reviewed-'+color);
+   text.setAttribute('aria-label',label+' '+value);
+   if(value.replace(/\s/g,'')===sample.replace(/\s/g,''))text.classList.add('resident-reviewed-sample');
+   place(text,box,'resident-reviewed-value');
+  }
+  function mount(){
+   if(!p.valid())return;
+   field('日期',dateText,'第2年·第6月',[38,6.35,24,2.1],'cream');
+   field('岗位',current.get('岗位'),'住院医师 / Resident',[48,33.2,42,2.4],'green');
+   field('学历',current.get('学历')||'—','医学专业博士（MD/DO）',[47,36.9,43.2,2.45],'green');
+   field('工资',current.get('工资'),'$5,416.67/月',[15.5,44.1,19,2.8],'yellow');
+   field('基础工时',current.get('基础工时'),'48小时/周',[44.9,44.1,14.5,2.8],'green');
+   field('本月自由时间',current.get('本月自由时间'),'68小时',[72.5,44.1,16,2.8],'peach');
+   field('住院培训',next.get('住院培训（3 个游戏年）'),'0 / 36个月',[69.5,61.65,18.5,2.6],'green');
+   field('转岗基础年薪',next.get('转岗基础年薪'),'$230,000.00',[66,65.65,24,2.7],'green');
+   field('转岗基础工时',next.get('转岗基础工时'),'44小时/周',[69,69.55,21,2.7],'green');
+   place(topBack,[6.7,2,14.5,6.3],'resident-reviewed-hit');
+   place(advance,[26.3,73.1,47.5,4.2],'resident-reviewed-hit');
+   if(!advance.disabled)advance.classList.add('resident-reviewed-enabled');
+   [...options.querySelectorAll('button')].forEach((button,index)=>{
+    place(button,[[7.1,84,27.5,5],[35.9,84,30.3,5],[66.9,84,26,5]][index],'resident-reviewed-hit');
+    if(button.textContent!=='申请辞职'&&index===2)button.classList.add('resident-reviewed-label');
+   });
+   place(back,[31,90.8,38,6.4],'resident-reviewed-hit');
+   paper.replaceChildren(frame);
+   const extra=[...work.querySelectorAll('.career-row')].filter(row=>['执业资格','下个月入职'].includes(row.firstElementChild.textContent));
+   if(extra.length)paper.append(...extra);
+   paper.append(p.message);
+   p.section.classList.add('resident-reviewed-overlay');
+   topBack.focus({preventScroll:true});
+  }
+  art.decode().then(mount,()=>{});
+ }
  function hospitalCareer(id){
   if(id==='nurse')return NurseUI.profile({career,room,opportunities,resignation,close});
   const role=window.HospitalCareers.byId(id),p=panel('我的职业','career',room,state.month,true);
@@ -312,6 +366,7 @@
   }
   if(state.pendingJobChange)p.row(work,'下个月入职',state.pendingJobChange.offer.name);
   hospitalProgress(p);
+  const growth=p.content.lastElementChild;
   const options=id==='doctor'?p.box('其他选择'):p.content;
   if(id==='doctor'){
    options.classList.add('doctor-career-options');
@@ -322,8 +377,8 @@
   const back=p.button('返回房屋',room);
   back.classList.add('career-back');
   if(id==='doctor'){
-   p.section.querySelector('.career-paper').append(back);
-   compactCareer(p);
+   if(state.job===JOBS.doctor[0])residentReviewedCard(p,image,work,growth,options,back);
+   else {p.section.querySelector('.career-paper').append(back);compactCareer(p);}
   }
   window.showRoomBehindPanel?.();
  }
