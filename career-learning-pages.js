@@ -557,6 +557,64 @@
  const chefStage=()=>CHEF_STAGES.findIndex(({job})=>job===state.job);
  const chefXP=id=>Math.max(0,Math.min(500,Math.floor(Number(state.chefCareer?.xp?.[id])||0)));
  const chefLevel=id=>Math.floor(chefXP(id)/100);
+ const chefPractice={
+  prep:{title:'跟练备菜',energy:3,stress:1,minStage:0,buttonsTop:90},
+  cooking:{title:'跟练火候',energy:4,stress:2,minStage:0,buttonsTop:89.5},
+  management:{title:'协助带班',energy:2,stress:3,minStage:1,buttonsTop:89}
+ };
+ const chefPracticeHours=2,chefPracticeXP=10;
+ const priorChefPracticeTime=currentCareerTime;
+ currentCareerTime=function(){
+  const time=priorChefPracticeTime(),practice=state?.chefCareer?.practice;
+  return practice?.month===state?.month&&practice?.hours?
+   {...time,free:Math.max(0,time.free-practice.hours)}:time;
+ };
+ function chefPracticeBlock(skill,practice){
+  if(chefStage()<practice.minStage||state.retired||state.unemployedMonths)return skill.id==='management'?'任职厨师及以上岗位后可协助带班。':'在职时才可跟练。';
+  if(state.requiredIncident||state.gameOver?.final||isRecoveryMonth(state)||unfinishedTreatment()||healthTreatmentKind(state.health))return '请先处理当前健康或必要事项。';
+  if(chefXP(skill.id)>=500)return '这项技能已满级。';
+  const reserve=typeof necessaryPetCareHours==='function'?necessaryPetCareHours():0;
+  if(currentCareerTime().free-reserve<chefPracticeHours)return '可用自由时间不足。';
+  if(state.energy<practice.energy)return '能量不足，请先休息。';
+  return '';
+ }
+ function chefPracticePage(skill,back){
+  const practice=chefPractice[skill.id];
+  const p=panel(practice.title,'chef-profile',back,state.month,true);
+  p.section.classList.add('career-chef','chef-approved-skills','chef-approved-practice');
+  p.section.querySelector('.career-scene').remove();
+  const art=node('img');
+  art.src='assets/career/restaurant/chef-practice-'+skill.id+'.webp';
+  const quotedGain=Math.min(chefPracticeXP,500-chefXP(skill.id));
+  art.alt=practice.title+'，自由时间减少 '+chefPracticeHours+' 小时，能量减少 '+practice.energy+
+   '，压力增加 '+practice.stress+'，'+skill.name+'经验增加 '+quotedGain;
+  p.content.replaceChildren(art);
+  p.content.style.setProperty('--practice-buttons-top',practice.buttonsTop+'%');
+  const initialBlock=chefPracticeBlock(skill,practice);
+  const confirm=p.button('确认安排',button=>{
+   const blocked=chefPracticeBlock(skill,practice);
+   if(blocked){p.message.textContent=blocked;return;}
+   button.disabled=true;
+   const previousXP=chefXP(skill.id),gain=Math.min(chefPracticeXP,500-previousXP);
+   const result=R.atomic(state,()=>{
+    const chef=state.chefCareer??={};
+    (chef.xp??={})[skill.id]=previousXP+gain;
+    if(chef.practice?.month!==state.month)chef.practice={month:state.month,hours:0};
+    chef.practice.hours+=chefPracticeHours;
+    state.energy-=practice.energy;
+    state.stress=Math.min(100,state.stress+practice.stress);
+    return {};
+   },save);
+   if(!result.ok){p.message.textContent=result.reason;button.disabled=false;return;}
+   render();
+   back(skill.name+'经验 +'+gain);
+  },{disabled:!!initialBlock});
+  confirm.className='chef-practice-confirm';
+  const cancel=p.button('返回技能',()=>back());
+  cancel.className='chef-practice-cancel';
+  p.section.querySelector('.career-paper').append(p.message);
+  p.message.textContent=initialBlock||(quotedGain<chefPracticeXP?'本次实际获得 '+skill.name+'经验 +'+quotedGain+'，达到满级。':'');
+ }
  const chefTransition=index=>CHEF_STAGES[index].job+' → '+CHEF_STAGES[index+1].job;
  function chefSheet(title,back,backLabel){
   const p=panel(title,'chef-profile',back,state.month,true);
@@ -598,7 +656,7 @@
   }
   returnButton.focus({preventScroll:true});
  }
- function chefSkillDetail(skill,back){
+ function chefSkillDetail(skill,back,notice){
   const p=panel(skill.name,'chef-profile',back,state.month,true);
   p.section.classList.add('career-chef','chef-approved-skills','chef-approved-detail');
   p.section.querySelector('.career-scene').remove();
@@ -649,6 +707,12 @@
   const promotion=p.button('',()=>chefPromotion(()=>chefSkillDetail(skill,back),'返回'+skill.name));
   promotion.className='chef-detail-promotion';
   promotion.setAttribute('aria-label','查看全部晋升条件 →');
+  const actions=node('div',null,'chef-detail-practice-entry');
+  p.section.querySelector('.career-paper').append(actions);
+  p.button('开始练习 · '+chefPractice[skill.id].title,
+   ()=>chefPracticePage(skill,message=>chefSkillDetail(skill,back,message)),{parent:actions,primary:true});
+  if(notice){p.message.textContent=notice;actions.append(p.message);}
+
   returnButton.focus({preventScroll:true});
  }
  function chefPromotion(back=career,backLabel='返回我的职业'){

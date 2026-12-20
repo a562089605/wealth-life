@@ -2812,3 +2812,16 @@ body:has(#roomView:not([hidden])) .cafe-equity-purchase.career-overlay.career-fi
 }
 .doctor-study-menu .career-study-doctor-degree strong {font-size: 4.4cqw}
 .career-study-story.doctor-study-menu:focus {outline: none}
+.chef-detail-practice-entry {padding:10px 14px;text-align:center;}
+.chef-detail-practice-entry button {width:100%;}
+.chef-approved-practice .career-content > button {
+ top:var(--practice-buttons-top);
+ width:46%;
+ height:8%;
+ color:transparent;
+ border-radius:999px;
+}
+.chef-practice-confirm {left:4%;}
+.chef-practice-cancel {right:4%;}
+.chef-approved-practice .career-message:empty {display:none;}
+.chef-approved-practice .career-message {padding:0 12px 10px;text-align:center;}
