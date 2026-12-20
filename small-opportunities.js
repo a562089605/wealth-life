@@ -202,6 +202,11 @@ function openSmallOpportunity(move,offer,project,message=''){
    };
   }
   smallOpportunityDisplay(deckTitle,resultCard,[['继续',finish,true]]);
+  if(id==='market-tents'&&success&&$('eventTitle').textContent===resultCard.title){
+   const receipt='农贸市场帐篷出租。20顶帐篷已验收交接。租约下月生效，由社区负责每周搭拆和收存。';
+   const details='已支付 '+priceText(rules.cost)+'。本次扣除自由时间 '+rules.hours+' 小时。次月起每月净收入 +'+priceText(rules.monthly)+'。';
+   showReviewedTownProjectPage('market-tents-receipt',receipt+details,6.3,[[20.4,82.5,58.5,11.3]]);
+  }
  };
  const {time,energy}=shortage();
  const resourceBlocked=((rules.coffee||rules.requiresTime)&&time)||(rules.coffee&&energy);
