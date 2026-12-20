@@ -30,3 +30,23 @@ dialog.rn-event {container-type:inline-size}
 }
 .rn-event[data-card=charge-05] [data-choice=B] .rn-effects:has(>span:nth-child(4))>span {flex:0 0 48%}
 .rn-event[data-card=charge-05] [data-choice=B] .rn-effects:has(>span:nth-child(4))>span:nth-child(3) {border-left:none}
+/* Keep adjusted outcomes inside the illustrated manager choice panels. */
+.rn-event:not(.text-only)[data-card^="manager-"] button[data-choice=A] {top:54.7%;height:21%}
+.rn-event:not(.text-only)[data-card^="manager-"] button[data-choice=B] {top:76.7%;height:20%}
+.rn-event[data-card^="manager-"] .rn-effects {
+ inset:26% 0 3%;font-size:3.9cqw;
+ clip-path:polygon(0 12%,12% 12%,12% 0,100% 0,100% 100%,0 100%);
+}
+.rn-event[data-card^="manager-"] [data-choice=B] .rn-effects {top:32%}
+.rn-event[data-card^="manager-"] .rn-effects:has(>span:nth-child(4)) {font-size:3.55cqw}
+.rn-event:not(.text-only)[data-card=manager-01] button[data-choice=A] {top:65.6%;height:15.7%}
+.rn-event:not(.text-only)[data-card=manager-01] button[data-choice=B] {top:82%;height:16.2%}
+.rn-event[data-card=manager-01] .rn-effects {inset:44% 0 3%;font-size:3.65cqw;clip-path:none}
+.rn-event[data-card=manager-01] [data-choice=B] .rn-effects {top:44%}
+.rn-event:not(.text-only)[data-card=manager-02] button[data-choice=A] {top:57.4%;height:21.2%}
+.rn-event:not(.text-only)[data-card=manager-02] button[data-choice=B] {top:79.8%;height:18.2%}
+.rn-event[data-card=manager-02] [data-choice=B] .rn-effects {top:36%}
+.rn-event:not(.text-only)[data-card=manager-05] button[data-choice=A] {top:53.4%;height:20.7%}
+.rn-event:not(.text-only)[data-card=manager-05] button[data-choice=B] {top:75%;height:22%}
+.rn-event[data-card=manager-05] button[data-choice] .rn-effects {top:24%;clip-path:polygon(0 12%,10% 12%,12% 8%,13% 5%,13% 0,100% 0,100% 100%,0 100%)}
+.rn-event[data-card=manager-05] button[data-choice=B] .rn-effects {clip-path:polygon(0 15%,13% 15%,13% 0,100% 0,100% 100%,0 100%)}

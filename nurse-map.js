@@ -37,8 +37,21 @@ window.NurseMapCards=(()=>{
   {id:'charge-05',title:'突发抢救协调',story:'一名患者病情突然恶化，抢救团队正在赶来。你会如何配合现场抢救？',
    A:['留在床旁，协助评估病情变化',{stress:4,observation:15}],B:['协调人员分工，安排抢救支援',{energy:-4,coordination:10,handoff:5}]}
  ];
- const allCards=registered.concat(senior,charge);
+ const manager=[
+  {id:'manager-01',title:'下月排班难题',story:'下月有三名护士申请同一周休假，现有排班难以满足病区需求。你会怎么处理？',
+   A:['逐一沟通，协调错峰休假',{hours:1,coordination:15}],B:['申请跨病区人员支援',{handoff:5,coordination:5}]},
+  {id:'manager-02',title:'病区跌倒事件复盘',story:'本月病区发生两起患者跌倒事件。医院要求你提出护理改进方案。',
+   A:['组织团队复盘，完善风险评估',{hours:2,observation:10,coordination:10}],B:['加强交班提醒，落实重点巡查',{handoff:10,coordination:5}]},
+  {id:'manager-03',title:'护理设备采购',story:'病区部分输液泵使用年限较长，医院已批准更新预算。你会如何安排？',
+   A:['组织试用评估，统一更换设备',{energy:-6,observation:5,coordination:15}],B:['分批更新，优先保障高需求病房',{handoff:5,coordination:10}]},
+  {id:'manager-04',title:'护理人员招聘',story:'病区获批新增两个护士岗位，人力资源部邀请你参与招聘面试。',
+   A:['亲自参与面试，评估候选人',{hours:2,observation:10,coordination:15}],B:['制定岗位要求，委托团队初筛',{handoff:5,coordination:10}]},
+  {id:'manager-05',title:'院级护理成果分享',story:'你所在病区的护理工作获得认可，护理部邀请你在全院会议上分享经验。',
+   A:['亲自登台，分享管理经验',{hours:2,coordination:15,handoff:10,happiness:5}],B:['推荐团队成员共同展示',{coordination:10,handoff:5,happiness:3}]}
+ ];
+ const allCards=registered.concat(senior,charge,manager);
  function pool(){
+  if(state.job==='护士长')return manager;
   if(state.job==='当班组长')return charge;
   return state.job===JOBS.nurse[0]?registered:state.job==='资深护士'?senior:null;
  }
