@@ -276,18 +276,25 @@
   if(id==='nurse')return NurseUI.profile({career,room,opportunities,resignation,close});
   const role=window.HospitalCareers.byId(id),p=panel('我的职业','career',room,state.month,true);
   p.section.classList.remove('career-cafe-home');
-  p.section.querySelector('.career-scene img').src=window.HospitalCareers.path(id,'portrait');
+  const image=p.section.querySelector('.career-scene img');
+  image.src=window.HospitalCareers.path(id,id==='doctor'?'profile-reviewed':'portrait');
+  if(id==='doctor')p.section.classList.add('career-approved-profile','doctor-career-reviewed');
   const work=p.box('工作'),time=currentCareerTime();
   p.row(work,'岗位',state.job);
   const degree=state.education===JOBS[id][5]?role.degreeLabel:EDU[state.education]?.name;
   if(degree)p.row(work,'学历',degree);
   if(id==='doctor'&&state.licenses?.includes('physician'))p.row(work,'执业资格','独立执业医师');
   if(id==='rehab-therapist'&&state.licenses?.includes('PT'))p.row(work,'执照','物理治疗师（PT）');
-  p.row(work,'工资',money(state.retired||state.unemployedMonths?0:state.salary)+'/月');
-  p.row(work,'基础工时',time.weeklyHours+'小时/周');
+  const wage=p.row(work,'工资',money(state.retired||state.unemployedMonths?0:state.salary)+'/月');
+  const hours=p.row(work,'基础工时',time.weeklyHours+'小时/周');
   if(id==='nurse'&&time.weeklyHours>0)p.row(work,'基础班制','每周3班 · 每班12小时');
   if(id==='rehab-therapist'&&time.weeklyHours===40)p.row(work,'基础班制','每周5天 · 每天8小时');
-  p.row(work,'本月自由时间',time.free+'小时');
+  const free=p.row(work,'本月自由时间',time.free+'小时');
+  if(id==='doctor'){
+   const stats=node('div',null,'doctor-career-stats');
+   wage.before(stats);
+   stats.append(wage,hours,free);
+  }
   const terms=window.HospitalCareers.stageFor(state)?.current.terms;
   if(terms){
    p.row(work,'税前基础年薪',money(terms.annualSalary));
@@ -305,10 +312,19 @@
   }
   if(state.pendingJobChange)p.row(work,'下个月入职',state.pendingJobChange.offer.name);
   hospitalProgress(p);
-  if(id==='doctor')p.button('查看职业技能',()=>skills('career'));
-  p.button('查看其他工作机会',opportunities);
-  p.button(state.pendingResignation?'已安排下个月离职':'申请辞职',resignation,{disabled:!!state.retired});
-  p.button('返回房屋',room).classList.add('career-back');
+  const options=id==='doctor'?p.box('其他选择'):p.content;
+  if(id==='doctor'){
+   options.classList.add('doctor-career-options');
+   p.button('查看职业技能',()=>skills('career'),{parent:options});
+  }
+  p.button('查看其他工作机会',opportunities,{parent:options});
+  p.button(state.pendingResignation?'已安排下个月离职':'申请辞职',resignation,{parent:options,disabled:!!state.retired});
+  const back=p.button('返回房屋',room);
+  back.classList.add('career-back');
+  if(id==='doctor'){
+   p.section.querySelector('.career-paper').append(back);
+   compactCareer(p);
+  }
   window.showRoomBehindPanel?.();
  }
  function doctorLeadershipProgress(p,growth){

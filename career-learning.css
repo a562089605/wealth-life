@@ -2679,3 +2679,57 @@ body:has(#roomView:not([hidden])) .cafe-equity-purchase.career-overlay.career-fi
  color: #405436;
  font-weight: 700;
 }
+
+.doctor-career-reviewed.career-fixed .career-scene {
+ aspect-ratio:3.15;
+}
+.doctor-career-reviewed.career-fixed .career-scene img {
+ position:absolute;
+ inset:0 auto auto -7.15%;
+ width:114.3%;
+ height:auto;
+ max-width:none;
+ transform:translateY(-8.9%);
+}
+.doctor-career-reviewed .career-scroll-body > .career-panel > .career-row {
+ margin:2px 0;
+ padding:5px 7px;
+ border-radius:5px;
+ background:#eef0c9;
+}
+.doctor-career-reviewed .career-row > :last-child {overflow-wrap:anywhere}
+.doctor-career-stats,.doctor-career-options {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.doctor-career-options h2 {grid-column:1/-1}
+.doctor-career-stats > .career-row {
+ display:grid;
+ justify-items:center;
+ align-content:center;
+ gap:3px;
+ min-width:0;
+ margin:4px 0;
+ padding:6px 3px;
+ border:1px solid #b8a667;
+ border-radius:9px;
+ background:#f8e4a9;
+ font-size:clamp(10px,3.25cqw,15px);
+ text-align:center;
+}
+.doctor-career-stats > .career-row:nth-child(2) {background:#e8edc4}
+.doctor-career-stats > .career-row:nth-child(3) {background:#f7dfcb}
+.doctor-career-reviewed .doctor-career-options > button {
+ width:100%;
+ min-width:0;
+ margin:0;
+ padding:5px 2px;
+ font-size:clamp(10px,3.15cqw,14px);
+}
+.doctor-career-reviewed .career-row > :first-child {white-space:nowrap}
+.doctor-career-reviewed .career-row > :last-child {min-width:0}
+.doctor-career-reviewed .doctor-career-stats .career-row > span {
+ padding:0;
+ font-size:clamp(10px,3cqw,15px);
+ white-space:nowrap;
+ text-align:center;
+}
+.doctor-career-reviewed .career-message:empty {display:none}
+.doctor-career-reviewed .career-scroll-body > .career-panel {box-shadow:none}
