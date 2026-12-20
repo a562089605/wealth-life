@@ -459,7 +459,7 @@ function showReviewedTownProjectPage(page,description,dateCenter,positions,decor
    placeReviewedAction(frame,button,positions[index]);
    decorateButton?.(button,index);
   });
-  if(!page.startsWith('market-tents-')&&!page.startsWith('laundry-'))$('eventDesc').textContent='';
+  if(!page.startsWith('market-tents-')&&page!=='laundry-loan'&&page!=='laundry-ready')$('eventDesc').textContent='';
   data.replaceChildren(frame);
   data.style.display='block';
  }

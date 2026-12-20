@@ -330,6 +330,17 @@ takeOpportunity=function(id,back){
  if(!success&&project.recovery)rows.push(['本次净损失',priceText(project.cost-offer.income)]);
  if(success&&project.successEffects)rows.push(['成功后状态变化',effectText(project.successEffects)]);
  if(project.hours)rows.splice(1,0,['已用自由时间',project.hours+' 小时'],['能量',String(project.effects.energy)]);
+ if(mapPurchase&&id==='laundry-equipment'){
+  const title=success?'安装完成':'项目未达成';
+  const note=success?'持续收入从本月月末到账。':'转卖回收款已到账。';
+  showEvent('机会结果',title,note,rows,[['继续',()=>completeMonthlyStep(8),true]]);
+  if($('eventTitle').textContent===title){
+   const details=rows.map(row=>row.join(' ')).join('。');
+   showReviewedTownProjectPage('laundry-'+(success?'success':'failure'),project.name+'。'+title+'。'+note+details,
+    [28,8.35,44,3.55],[[29.8,87.25,40.4,8.2]]);
+  }
+  return;
+ }
  if(success)showOpportunityCompletion(project,rows);
  else showEvent('机会结果','未成功：'+project.name,project.recovery?(project.fallbackNote||'项目未达成，转卖回收款已到账。'):'本次投入已支付，没有产生预期收入。',rows,[['继续',()=>completeMonthlyStep(8),true]]);
 };
