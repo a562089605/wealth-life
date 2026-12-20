@@ -1454,3 +1454,20 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 #game #eventData .fast-asset-footer .primary {background:linear-gradient(#ffe37c,#f9bb25)}
 #game #eventData .fast-asset-list button {min-height:36px; padding:.2rem .55rem; white-space:nowrap}
 #game #eventData .fast-asset-list button:disabled {opacity:.48}
+
+.event:has(.reviewed-floating-card:not(.reviewed-image-unavailable) > img[src$="/chamber-maturity.webp"]) #eventClose {
+ display: none;
+}
+#game:has(> .event-active .reviewed-floating-card > img[src$="/chamber-maturity.webp"]) #eventBackdrop {
+ background: url("assets/confirmed-20261128/town-board-no-pawn.webp") center / max(100vw, 105dvh) auto no-repeat !important;
+ backdrop-filter: none !important;
+}
+.reviewed-floating-card:has(> img[src$="/chamber-maturity.webp"]) .reviewed-opportunity-value {
+ justify-content: flex-end;
+ color: #233d17;
+ font: 700 clamp(.85rem, 5.25cqw, 1.8rem)/1 system-ui, sans-serif;
+}
+.reviewed-floating-card:has(> img[src$="/chamber-maturity.webp"]) .reviewed-opportunity-value:first-of-type {
+ justify-content: center;
+ font-size: clamp(.7rem, 3.6cqw, 1.3rem);
+}

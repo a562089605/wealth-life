@@ -71,6 +71,11 @@ function settleTownProjects(s,settlement){
   item.status=flow.status;
   item.lastPaidMonth=settlement.month-1;
   townProjectCredit(s,item.id,flow.amount,item.lastPaidMonth,flow.title);
+  if(item.id==='chamber'&&flow.status==='closed'){
+   (settlement.smallOpportunityNotices??=[]).push({
+    id:item.id,stage:'chamber-maturity',month:item.lastPaidMonth,payout:flow.amount
+   });
+  }
   if(item.id==='orchard'&&flow.status==='closed'){
    (settlement.smallOpportunityNotices??=[]).push({
     id:item.id,stage:'orchard-settlement',month:item.lastPaidMonth,payout:flow.amount
@@ -78,6 +83,16 @@ function settleTownProjects(s,settlement){
   }
   settlement.netCF=roundCash(settlement.netCF+flow.amount);
  }
+}
+function chamberMaturityCard(notice){
+ const principal=TOWN_PROJECTS.chamber.cost;
+ const date='第'+(Math.floor(notice.month/12)+1)+'年 · 第'+(notice.month%12+1)+'月';
+ return {title:'商会建设债券到期',values:[
+  [date,[27,13.8,46,3.6]],
+  [priceText(principal),[52,62.9,36.1,4.2]],
+  [priceText(roundCash(notice.payout-principal)),[52,69.4,36.1,4.2]],
+  ['+'+priceText(notice.payout),[52,75.8,36.1,4.2]]
+ ],reviewed:{art:'reviewed/chamber-maturity.webp',floating:true,buttons:[[30,84.6,39,7.5]]}};
 }
 function orchardSettlementCard(notice){
  const cost=TOWN_PROJECTS.orchard.cost;

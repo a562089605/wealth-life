@@ -387,6 +387,10 @@ function showSmallOpportunityNotices(settlement,after){
    showNotice(smallOpportunityResumeCard(notice),notice,index);
    return;
   }
+  if(notice.stage==='chamber-maturity'){
+   showNotice(chamberMaturityCard(notice),notice,index);
+   return;
+  }
   if(notice.stage==='orchard-settlement'){
    showNotice(orchardSettlementCard(notice),notice,index);
    return;
