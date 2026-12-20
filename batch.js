@@ -330,14 +330,16 @@ takeOpportunity=function(id,back){
  if(!success&&project.recovery)rows.push(['本次净损失',priceText(project.cost-offer.income)]);
  if(success&&project.successEffects)rows.push(['成功后状态变化',effectText(project.successEffects)]);
  if(project.hours)rows.splice(1,0,['已用自由时间',project.hours+' 小时'],['能量',String(project.effects.energy)]);
- if(mapPurchase&&id==='laundry-equipment'){
+ if(mapPurchase&&(id==='laundry-equipment'||id==='station-lockers')){
+  const station=id==='station-lockers';
   const title=success?'安装完成':'项目未达成';
   const note=success?'持续收入从本月月末到账。':'转卖回收款已到账。';
   showEvent('机会结果',title,note,rows,[['继续',()=>completeMonthlyStep(8),true]]);
   if($('eventTitle').textContent===title){
    const details=rows.map(row=>row.join(' ')).join('。');
-   showReviewedTownProjectPage('laundry-'+(success?'success':'failure'),project.name+'。'+title+'。'+note+details,
-    [28,8.35,44,3.55],[[29.8,87.25,40.4,8.2]]);
+   showReviewedTownProjectPage((station?'station-lockers-':'laundry-')+(success?'success':'failure'),
+    project.name+'。'+title+'。'+note+details,station?[28,3.05,44,3.6]:[28,8.35,44,3.55],
+    station?[[32.8,86.5,35,9.5]]:[[29.8,87.25,40.4,8.2]]);
   }
   return;
  }
