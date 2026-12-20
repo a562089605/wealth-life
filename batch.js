@@ -336,7 +336,7 @@ takeOpportunity=function(id,back){
 // ETF monthly distributions are removed from quotes before cash/reinvestment: no free double return.
 const ETF_YIELDS={us500:.018,ustotal:.02,international:.03,world:.024};
 function ensureInvestSettings(){state.autoInvest??={};state.dividendReinvest??=true;}
-function buyUnits(id,amount,kind='investmentBuy'){const cfg=V26_INSTRUMENTS.find(x=>x.id===id),q=quoteFor(id);if(!cfg||!Number.isFinite(amount)||amount<=0||amount>state.cash)return false;amount=roundCash(amount);if(amount<=0||!spendConfirmed(kind,amount,{instrument:id,price:q.price}))return false;initQuotes();state.assets.push({id:assetId(),name:cfg.name,kind:'market',category:cfg.kind,instrument:id,cost:amount,value:amount,shares:amount/q.price,entryPrice:q.price,entryMonth:state.month,cf:0});return true}
+function buyUnits(id,amount,kind='investmentBuy'){const cfg=V26_INSTRUMENTS.find(x=>x.id===id),q=quoteFor(id);if(!cfg||!Number.isFinite(amount)||amount<=0||amount>state.cash)return false;amount=roundCash(amount);if(amount<=0||!spendConfirmed(kind,amount,{instrument:id,price:q.price}))return false;initQuotes();state.assets.push({id:assetId(),name:cfg.name,kind:'market',category:cfg.kind,instrument:id,cost:amount,value:amount,shares:amount/q.price,entryPrice:q.price,entryMonth:state.month,purchaseKind:kind,cf:0});return true}
 function supportsAutoInvest(item){
  return item.kind==='股票'||item.kind==='基金'||item.id==='gold'||
   (item.kind==='ETF'&&Object.hasOwn(ETF_YIELDS,item.id));

@@ -138,6 +138,47 @@
  }
 
  const assetLedgerTitles={股票:'我的股票',基金:'我的基金',ETF:'我的 ETF',黄金:'我的黄金',债券:'我的债券',房产:'我的房产',应急金:'我的应急金',退休账户:'我的退休账户'};
+ function autoInvestSummary(lots,records,journal){
+  const bought=records.filter(entry=>entry.status==='已买入'&&Number.isFinite(entry.amount));
+  const key=entry=>JSON.stringify([entry.instrument,entry.month]);
+  const purchases=new Map();
+  for(const entry of bought){
+   const monthKey=key(entry);
+   purchases.set(monthKey,(purchases.get(monthKey)||0)+entry.amount);
+  }
+  const otherPurchases=new Set(journal.filter(entry=>['investmentBuy','dividendReinvest'].includes(entry.kind)).map(key));
+  const legacyGroups=new Map();
+  const held=lots.filter(lot=>lot.purchaseKind==='autoInvest');
+  for(const lot of lots){
+   if(lot.purchaseKind||!Number.isInteger(lot.entryMonth)||!lot.instrument)continue;
+   const monthKey=key({instrument:lot.instrument,month:lot.entryMonth});
+   if(!purchases.has(monthKey))continue;
+   const group=legacyGroups.get(monthKey)||[];
+   group.push(lot);
+   legacyGroups.set(monthKey,group);
+  }
+  let partial=false;
+  for(const [monthKey,group] of legacyGroups){
+   const cost=roundCash(group.reduce((total,lot)=>total+(lot.cost||0),0));
+   // Old saves did not store the purchase source. Mixed months cannot be attributed safely.
+   if(otherPurchases.has(monthKey)||cost>purchases.get(monthKey))partial=true;
+   else held.push(...group);
+  }
+  const invested=roundCash(bought.reduce((total,entry)=>total+entry.amount,0));
+  const cost=roundCash(held.reduce((total,lot)=>total+(lot.cost||0),0));
+  const value=roundCash(held.reduce((total,lot)=>total+holdingValue(lot),0));
+  const profit=roundCash(value-cost);
+  const rows=[['累计定投本金',priceText(invested)],['当前持仓成本',priceText(cost)],
+   ['当前市值',priceText(value)],['浮动盈亏',(profit>0?'+':'')+priceText(profit)]];
+  const summary=document.createElement('section');
+  summary.className='auto-invest-summary';
+  summary.innerHTML='<h3>定投小结</h3><dl>'+rows.map(([label,amount])=>
+   '<div><dt>'+label+'</dt><dd>'+batchEscape(amount)+'</dd></div>').join('')+'</dl>'+
+   '<p>浮动盈亏为当前市值减去当前持仓成本，不含已卖出盈亏和分红。'+
+   (partial?'旧存档中无法区分来源的持仓未纳入。':'')+'</p>';
+  return summary;
+ }
+
  function assetLedger(kind,back,manage){
   const title=assetLedgerTitles[kind];
   const instruments=V26_INSTRUMENTS.filter(item=>kind==='黄金'?item.id==='gold':item.kind===kind);
@@ -211,6 +252,16 @@
   }
   if(kind==='黄金')ledger.classList.add('my-gold-floating');
   mountAssetLedger(ledger,title);
+  if(supportsPlans){
+   const summary=autoInvestSummary(lots,autoRows,journal);
+   if(kind==='黄金'){
+    const panel=document.createElement('div');
+    panel.className='my-gold-summary-band';
+    panel.append(summary);
+    ledger.querySelector('.my-gold-overview-art').after(panel);
+   }
+   else ledger.querySelector('.asset-ledger-plan-title').before(summary);
+  }
   bindDetailScroll(ledger);
  }
  function bindDetailScroll(root){
