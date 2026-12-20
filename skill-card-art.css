@@ -133,3 +133,18 @@
  border:7px double #4d642f;
  border-radius:23px;
 }
+
+.hobby-confirmed-detail .skill-art-stage .fitness-status.skill-art-feedback {
+ top: 97.25%;
+ left: 50%;
+ right: auto;
+ width: max-content;
+ max-width: 70%;
+ transform: translateX(-50%);
+ padding: 0 .55em;
+ border: 0;
+ background: #fff3d9;
+ font-size: 2.9cqw;
+}
+
+.hobby-overlay.hobby-confirmed-detail.fitness-floating {background: transparent}

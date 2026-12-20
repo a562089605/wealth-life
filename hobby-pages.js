@@ -74,7 +74,8 @@
   const effects=H.fitnessEffects(lv),expected=H.token(state,id),q=H.quote(state,id,options());
   const ctx=panel(a.name,'assets/hobby-review/fitness-detail.webp',back);
   const overlay=ctx.content.closest('.hobby-overlay'),paper=ctx.content.parentElement;
-  overlay.classList.add('fitness-illustrated');
+  overlay.classList.add('fitness-illustrated','fitness-floating');
+  window.showRoomBehindPanel?.();
   paper.querySelector('.hobby-scene img').alt='';
   const backButton=ctx.content.querySelector('button');
   backButton.textContent='返回兴趣爱好';
