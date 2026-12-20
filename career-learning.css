@@ -2787,3 +2787,12 @@ body:has(#roomView:not([hidden])) .cafe-equity-purchase.career-overlay.career-fi
 }
 .resident-reviewed-overlay .career-message:empty {display:none}
 .resident-reviewed-overlay .career-paper > :is(.career-row,.career-message) {background:#fff2d1;margin:0;padding:6px 12px}
+
+.doctor-reviewed-details {
+ margin:0;
+ padding:8px 14px;
+ background:#fff2d1;
+ color:#294b32;
+ font:500 14px/1.5 system-ui,sans-serif;
+}
+.doctor-reviewed-details summary {cursor:pointer}
