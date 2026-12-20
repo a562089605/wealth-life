@@ -2793,3 +2793,22 @@ body:has(#roomView:not([hidden])) .cafe-equity-purchase.career-overlay.career-fi
 .doctor-appointment-action-0 {left:12.5%;top:2.25%;width:8.4%;height:6.7%}
 .doctor-appointment-action-1 {left:15.5%;top:76%;width:68.6%;height:8.9%}
 .doctor-appointment-action-2 {left:15.5%;top:86%;width:68.6%;height:8.5%}
+.doctor-study-menu .career-study-doctor-degree {
+ position: absolute;
+ inset: 44.8% 4.2% auto 47%;
+ height: 9.2%;
+ margin: 0;
+ padding-inline-start: 2%;
+ display: flex;
+ flex-direction: column;
+ justify-content: center;
+ gap: .3em;
+ background: #f7edcd;
+ border-radius: 9px;
+ box-shadow: 0 0 5px 2px #f7edcd;
+ color: #214523;
+ font: 700 3.7cqw/1.2 system-ui, sans-serif;
+ white-space: nowrap;
+}
+.doctor-study-menu .career-study-doctor-degree strong {font-size: 4.4cqw}
+.career-study-story.doctor-study-menu:focus {outline: none}

@@ -34,7 +34,8 @@
   const roomArt=elRoomArtwork();
   const p=panel('学习','learning-banner',room);
   p.section.classList.add('career-study-story');
-  if(window.HospitalCareers?.roleFor(state.job)==='doctor')p.section.classList.add('doctor-study-menu');
+  const doctor = window.HospitalCareers?.roleFor(state.job) === 'doctor';
+  if(doctor)p.section.classList.add('doctor-study-menu');
   if(window.HospitalCareers?.roleFor(state.job)==='nurse')NurseUI.study(p);
   if(window.SchoolCareer?.role(state.job))p.section.classList.add('school-study-menu');
   if(roomArt)p.section.style.setProperty('--learning-room-art','url("'+roomArt+'")');
@@ -50,10 +51,19 @@
    ['学历学习',education,'education'],['职业技能',()=>skills('learning'),'skills'],
    ['兴趣爱好',hobbies,'hobbies'],['返回房屋',room,'back']
   ]){
+   if(doctor && key === 'education' && !state.study){
+    const degree = node('p', null, 'career-study-doctor-degree');
+    degree.append(node('strong', '当前学历：'), node('span', HospitalCareers.byId('doctor').degreeLabel));
+    p.content.append(degree);
+    continue;
+   }
    const button=p.button(label,action);
    button.className='career-study-target career-study-'+key;
   }
-  p.content.querySelector('button').focus({preventScroll:true});
+  if(doctor && !state.study){
+   p.section.tabIndex = -1;
+   p.section.focus({preventScroll:true});
+  }else p.content.querySelector('button').focus({preventScroll:true});
  }
  function elRoomArtwork(){
   return document.querySelector('#roomView .room-canvas>img')?.getAttribute('src');
