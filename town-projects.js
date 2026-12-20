@@ -443,7 +443,7 @@ function showReviewedTownProjectPage(page,description,dateCenter,positions,decor
  frame.classList.add('reviewed-floating-card','town-market-floating','town-project-reviewed-page');
  if(page.startsWith('vending-'))frame.classList.add('vending-reviewed-page');
  else if(page.startsWith('auction-'))frame.classList.add('auction-reviewed-page',page);
- else if(page.startsWith('laundry-'))frame.classList.add('laundry-reviewed-page',page);
+ else if(page.startsWith('laundry-')||page.startsWith('station-lockers-'))frame.classList.add('laundry-reviewed-page',page);
  else frame.classList.add('truck-reviewed-page');
  const date=$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · ');
  const dateLeft=page==='auction-ready'?32:page==='auction-short'?25:28;
@@ -459,7 +459,7 @@ function showReviewedTownProjectPage(page,description,dateCenter,positions,decor
    placeReviewedAction(frame,button,positions[index]);
    decorateButton?.(button,index);
   });
-  if(!page.startsWith('market-tents-')&&page!=='laundry-loan'&&page!=='laundry-ready')$('eventDesc').textContent='';
+  if(!page.startsWith('market-tents-')&&page!=='laundry-loan'&&page!=='laundry-ready'&&!page.startsWith('station-lockers-'))$('eventDesc').textContent='';
   data.replaceChildren(frame);
   data.style.display='block';
  }

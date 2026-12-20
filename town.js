@@ -421,15 +421,18 @@ function openTownOpportunity(message=''){
   (shortfall>0?'<p>还差 '+priceText(shortfall)+'，可申请银行贷款。</p>':'')+'</div>';
  data.style.display='block';
  data.scrollTop=0;
- if(project.id==='laundry-equipment'){
+ if(project.id==='laundry-equipment'||project.id==='station-lockers'){
+  const station=project.id==='station-lockers';
   const loan=shortfall>0;
-  const positions=loan?[[10.8,85.2,26.3,10.2],[37.6,85.2,25.1,10.2],[63,85.2,26.5,10.2]]:
+  const positions=station?(loan?[[12,86.5,24.5,8],[38,86.5,20.5,8],[60,86.5,26.8,8]]:
+   [[14.3,86.5,33,8],[49.3,86.5,38,8]]):loan?[[10.8,85.2,26.3,10.2],[37.6,85.2,25.1,10.2],[63,85.2,26.5,10.2]]:
    [[10.5,85.1,40,10.3],[51,85.1,39,10.3]];
   const summary=[project.name,project.desc,'投入 '+priceText(project.cost),...rows.map(row=>row.join(' '))].join('。');
   if(blocked)$('eventDesc').textContent=[message,blocked].filter(Boolean).join('。');
-  showReviewedTownProjectPage('laundry-'+(loan?'loan':'ready'),summary,[65,6.8,26.5,4.2],positions,button=>{
+  showReviewedTownProjectPage((station?'station-lockers-':'laundry-')+(loan?'loan':'ready'),summary,
+   station?[34,3.75,33,3.2]:[65,6.8,26.5,4.2],positions,button=>{
    if(button.textContent==='申请贷款')button.textContent='贷款';
-  },[[rows[0][1],[53.5,59.1,18,3.8]]]);
+  },[[rows[0][1],station?[60.5,60.05,15,3.4]:[53.5,59.1,18,3.8]]]);
  }
 
 }

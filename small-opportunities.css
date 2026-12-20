@@ -1558,7 +1558,7 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 #game #eventData .laundry-reviewed-page .auction-reviewed-result-value {
  justify-content: flex-start;
 }
-#game #eventData .laundry-loan button.reviewed-opportunity-action:disabled {
+#game #eventData :is(.laundry-loan,.station-lockers-loan) button.reviewed-opportunity-action:disabled {
  background: transparent;
 }
 
