@@ -20,14 +20,14 @@ window.EducationPainted = (() => {
   image.alt = sceneDescription;
  }
 
- function routes(section, room) {
+ function routes(section, room, chef = false) {
   const paper = section.querySelector('.career-paper');
   const content = paper.querySelector('.career-content');
   const header = content.querySelector('header');
   const title = element('div', null, 'edu-painted-title');
   title.append(content.querySelector('h1'), header.querySelector('span'));
   const art = element('img', null, 'edu-painted-surface');
-  art.src = assets + 'routes.webp';
+  art.src = assets + (chef ? 'routes-chef.webp' : 'routes.webp');
   art.alt = '';
   art.width = 1024;
   art.height = 1484;

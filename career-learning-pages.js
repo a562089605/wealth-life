@@ -95,7 +95,7 @@
    small.replaceChildren(...lines.map((line,index)=>node('span',line,['edu-route-copy','edu-route-price','edu-route-saving'][index])));
   }
   p.button('返回学习',learning).classList.add('career-back');
-  EducationPainted.routes(p.section,elRoomArtwork());
+  EducationPainted.routes(p.section,elRoomArtwork(),chefStage()!==-1);
  }
  function chefHobbies(){
   const p=panel('兴趣爱好','chef-profile',learning,state.month,true);
