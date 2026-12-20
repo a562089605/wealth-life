@@ -443,10 +443,12 @@ function showReviewedTownProjectPage(page,description,dateCenter,positions,decor
  frame.classList.add('reviewed-floating-card','town-market-floating','town-project-reviewed-page');
  if(page.startsWith('vending-'))frame.classList.add('vending-reviewed-page');
  else if(page.startsWith('auction-'))frame.classList.add('auction-reviewed-page',page);
+ else if(page.startsWith('laundry-'))frame.classList.add('laundry-reviewed-page',page);
  else frame.classList.add('truck-reviewed-page');
  const date=$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · ');
  const dateLeft=page==='auction-ready'?32:page==='auction-short'?25:28;
- reviewedValue(frame,date,[dateLeft,dateCenter-2,44,4.4]).classList.add('town-project-reviewed-date');
+ const datePosition=Array.isArray(dateCenter)?dateCenter:[dateLeft,dateCenter-2,44,4.4];
+ reviewedValue(frame,date,datePosition).classList.add('town-project-reviewed-date');
  for(const [value,position] of values){
   reviewedValue(frame,value,position).classList.add('auction-reviewed-result-value');
  }
@@ -457,7 +459,7 @@ function showReviewedTownProjectPage(page,description,dateCenter,positions,decor
    placeReviewedAction(frame,button,positions[index]);
    decorateButton?.(button,index);
   });
-  if(!page.startsWith('market-tents-'))$('eventDesc').textContent='';
+  if(!page.startsWith('market-tents-')&&!page.startsWith('laundry-'))$('eventDesc').textContent='';
   data.replaceChildren(frame);
   data.style.display='block';
  }

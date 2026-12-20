@@ -1549,3 +1549,15 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 #game #eventData .town-project-reviewed-page:has(img[src$="/market-tents-loan-approved.webp"]) button.reviewed-opportunity-action:disabled {
  background: transparent;
 }
+
+#game #eventData .laundry-reviewed-page .town-project-reviewed-date,
+#game #eventData .laundry-reviewed-page .auction-reviewed-result-value {
+ color: #213e16;
+ font: 700 clamp(.68rem, 3.1cqw, 1.25rem)/1 system-ui, sans-serif;
+}
+#game #eventData .laundry-reviewed-page .auction-reviewed-result-value {
+ justify-content: flex-start;
+}
+#game #eventData .laundry-loan button.reviewed-opportunity-action:disabled {
+ background: transparent;
+}
