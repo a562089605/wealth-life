@@ -140,31 +140,31 @@
   margin-top:2px;
   padding:0 clamp(25px, 11%, 42px) 0 clamp(56px, 24%, 85px);
   text-align:center;
-  background:var(--school-plate) 50% 88.83% / 109.375% 1200% no-repeat;
+  border:2px solid #9b5a23;
+  border-radius:24px;
+  background:linear-gradient(180deg,#ffe386,#f2c347 65%,#ffdc72),
+    url("assets/shift-map-20261208/paper.webp") center/100% 100%;
+  background-blend-mode:multiply;
+  box-shadow:inset 0 0 0 1px #ffeaa4, inset 0 -3px 0 #b9763566;
   color:#133b22;
   font:700 clamp(15px, 4.6vw, 18px)/1.07 system-ui,sans-serif;
 }
 .school-compact-card[data-weekend] .school-choice {margin-top:4px;font-size:21px}
-.school-choice::before {
-  content:"";
-  position:absolute;
-  inset:9% 22%;
-  z-index:-1;
-  background:linear-gradient(#fedc72,#f5c744,#f9d059);
-  mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
-}
 .school-choice::after {
-  content:"";
+  content:"→";
+  content:"→" / "";
   position:absolute;
-  z-index:-1;
-  left:2.65%;
-  top:1px;
-  bottom:1px;
-  width:25%;
-  background:var(--school-plate) 79.4% 88.83% / 1076.92% 1200% no-repeat;
-  mask-image:linear-gradient(90deg,transparent,#000 8%,#000 86%,transparent),linear-gradient(transparent,#000 8%,#000 89%,transparent);
-  mask-composite:intersect;
-  border-radius:23px 4px 4px 23px;
+  right:3.7%;
+  display:grid;
+  place-items:center;
+  width:30px;
+  height:30px;
+  border:1.5px solid #9b5a23;
+  border-radius:50%;
+  background:#ffc735;
+  box-shadow:inset 0 0 0 1px #ffe68a;
+  color:#163b24;
+  font:800 25px/1 system-ui,sans-serif;
 }
 .school-choice i {
   position:absolute;
