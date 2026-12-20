@@ -209,6 +209,13 @@ function showTownProject(id,title,description,rows,actions,firstOffer=false){
   rows.map(([label,value])=>'<div><dt>'+batchEscape(label)+'</dt><dd>'+batchEscape(value)+'</dd></div>').join('')+'</dl></div>';
  $('eventData').style.display='block';
  if(firstOffer&&TOWN_BIG_CARD_LAYOUTS[id])applyTownBigCard(id,title,$('eventData').querySelector('dl'),description);
+ if(firstOffer&&id==='vending'){
+  const short=actions.length===3;
+  showReviewedTownProjectPage('vending-'+(short?'short':'ready'),[title,description,...rows.map(row=>row.join(' '))].join('。'),11.25,
+   short?[[10,83.25,24,6.9],[35.7,83.25,29.1,6.9],[66.8,83.25,23.5,6.9]]:
+    [[14.6,83.25,34,6.9],[52.4,83.25,33.5,6.9]]);
+  return;
+ }
  if(firstOffer&&id==='charging')return showReviewedChargingOffer(title,description,rows);
  if(firstOffer&&id==='postoffice')return showReviewedPostOfficeOffer(title,description,rows);
  const advertising=id==='advertising';
@@ -392,17 +399,22 @@ const TRUCK_REVIEWED_PAGES={
  rent:{date:6.95,buttons:[[29.4,84.8,41,10.1]]}
 };
 function showReviewedTruckPage(page,description){
+ const layout=TRUCK_REVIEWED_PAGES[page];
+ showReviewedTownProjectPage('truck-'+page,description,layout.date,layout.buttons);
+}
+function showReviewedTownProjectPage(page,description,dateCenter,positions){
  const data=$('eventData'),actions=$('actions');
  const buttons=[...actions.querySelectorAll('button')];
- const layout=TRUCK_REVIEWED_PAGES[page];
- const frame=reviewedFrame('reviewed/truck-'+page+'-approved.webp',description);
- frame.classList.add('reviewed-floating-card','town-market-floating','truck-reviewed-page');
+ const frame=reviewedFrame('reviewed/'+page+'-approved.webp',description);
+ frame.classList.add('reviewed-floating-card','town-market-floating','town-project-reviewed-page');
+ if(page.startsWith('vending-'))frame.classList.add('vending-reviewed-page');
+ else frame.classList.add('truck-reviewed-page');
  const date=$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · ');
- reviewedValue(frame,date,[28,layout.date-2,44,4.4]).classList.add('truck-reviewed-date');
+ reviewedValue(frame,date,[28,dateCenter-2,44,4.4]).classList.add('town-project-reviewed-date');
  const picture=frame.querySelector('img');
  function mount(){
   if(!buttons.length||!actions.contains(buttons[0]))return;
-  buttons.forEach((button,index)=>placeReviewedAction(frame,button,layout.buttons[index]));
+  buttons.forEach((button,index)=>placeReviewedAction(frame,button,positions[index]));
   $('eventDesc').textContent='';
   data.replaceChildren(frame);
   data.style.display='block';
@@ -466,5 +478,10 @@ function openTownProjectDecision(item){
  if(item.id==='truck'&&$('eventTitle').textContent==='旧货车怎么处置'){
   const summary=rows.map(([label,value])=>label+' '+value).join('。');
   showReviewedTruckPage('decision','旧货车怎么处置。'+summary);
+ }
+ if(item.id==='vending'&&!restocked&&$('eventTitle').textContent===p.name){
+  const summary=rows.map(row=>row.join(' ')).join('。');
+  showReviewedTownProjectPage('vending-decision',p.name+'。当月有空可以自行补货，其余月份由运营商代管。'+summary,
+   11.25,[[10.5,83.25,37.8,6.9],[51.4,83.25,39,6.9]]);
  }
 }

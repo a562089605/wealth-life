@@ -1500,10 +1500,17 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  font-size: clamp(.75rem, 4.6cqw, 1.4rem);
 }
 
-.event:has(.truck-reviewed-page) #eventClose {
+.event:has(.town-project-reviewed-page) #eventClose {
  display: none;
 }
-#game #eventData .truck-reviewed-page .truck-reviewed-date {
+#game #eventData .town-project-reviewed-page .town-project-reviewed-date {
  color: #213e16;
  font: 700 clamp(.75rem, 4.6cqw, 1.45rem)/1 system-ui, sans-serif;
+}
+
+#game #eventData .vending-reviewed-page .town-project-reviewed-date {
+ font-size: clamp(.7rem, 4.2cqw, 1.3rem);
+}
+#game #eventData .vending-reviewed-page:has(img[src$="/vending-short-approved.webp"]) button.reviewed-opportunity-action:disabled {
+ background: transparent;
 }
