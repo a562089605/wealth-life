@@ -185,7 +185,7 @@
     finish();
    }, true]]);
   if (confirmedAnnouncements.has(result.art)) {
-   presentConfirmedResult(result.art, result.story, effects);
+   presentConfirmedResult(result.art, result.story, effects, '县市政府公告 · 小学副校长');
   } else if (result.art) {
    const box = $('eventData');
    box.prepend(cardArt(vicePrincipalArt + result.art + '.webp'));
@@ -205,13 +205,80 @@
   return art;
  }
 
- function confirmedScene(box, key, story) {
-  const scene = cardArt(confirmedArtRoot + key + '.webp');
-  scene.classList.add('school-map-c-scene');
-  const copy = document.createElement('p');
-  copy.className = 'school-map-c-story';
-  copy.textContent = story;
-  box.append(scene, copy);
+ function compactElement(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+ }
+
+ function compactCard(data, category, title, story, id, art) {
+  const card = compactElement('article', 'school-compact-card');
+  card.setAttribute('aria-label', title);
+  if (id === 'weekend-grading') card.dataset.weekend = '';
+  const header = compactElement('header', 'school-header');
+  header.append(compactElement('span', '', category), compactElement('h2', '', title));
+  card.append(header);
+  if (art) {
+   const image = compactElement('img', 'school-hero');
+   image.alt = '';
+   image.src = art;
+   card.append(image);
+  }
+  card.append(compactElement('p', 'school-story', story));
+  data.replaceChildren(card);
+  data.style.display = 'block';
+  return card;
+ }
+
+ function compactChoice(label, id) {
+  const heading = compactElement('span', 'school-choice');
+  if (/教材|实验|图书|书车|教案|板报/.test(label + id.replace('lunchtime-library', '图书'))) heading.dataset.book = '';
+  const icon = compactElement('i');
+  icon.setAttribute('aria-hidden', 'true');
+  heading.append(icon, compactElement('span', '', label));
+  return heading;
+ }
+
+ function compactEffects(rows) {
+  rows.className = 'school-effects';
+  const sprites = {
+   hours: [[823.53, 1400], [13.01, 69.23]],
+   energy: [[1000, 1500], [62.30, 68.88]],
+   stress: [[800, 1166.67], [10.61, 78.91]]
+  };
+  for (const row of rows.children) {
+   const [source, name, amount] = row.children;
+   const sprite = sprites[row.dataset.effect];
+   const icon = sprite ? compactElement('i', 'school-effect-icon') : source;
+   if (sprite) {
+    const [size, position] = sprite;
+    icon.style.setProperty('--icon-size', size.map(value => value + '%').join(' '));
+    icon.style.setProperty('--icon-position', position.map(value => value + '%').join(' '));
+   } else icon.className = 'school-effect-icon';
+   const value = compactElement('span', 'school-value');
+   value.append(name, amount);
+   row.className = 'school-effect';
+   row.replaceChildren(icon, value);
+  }
+ }
+
+ function compactResult(id, category, story, effects, art) {
+  const data = $('eventData');
+  const button = $('actions').querySelector('button');
+  const title = $('eventTitle').textContent;
+  const card = compactCard(data, category, title, story, id, art);
+  const rows = compactElement('div');
+  for (const [key, label, unit] of stats) {
+   if (effects[key]) appendEffect(rows, key, label, effects[key], unit);
+  }
+  compactEffects(rows);
+  const choice = compactChoice(button.textContent, id);
+  button.className = 'school-option';
+  button.replaceChildren();
+  if (rows.childElementCount) button.append(rows);
+  button.append(choice);
+  card.append(button);
  }
 
  function appendEffect(container, key, label, value, unit) {
@@ -223,28 +290,13 @@
   icon.alt = '';
   name.textContent = label;
   amount.textContent = (value > 0 ? '+' : '−') + Math.abs(value) + unit;
+  row.dataset.effect = key;
   row.append(icon, name, amount);
   container.append(row);
  }
 
- function presentConfirmedResult(key, story, effects = {}) {
-  const data = $('eventData');
-  data.replaceChildren();
-  data.style.display = 'block';
-  confirmedScene(data, key, story);
-  const button = $('actions').querySelector('button');
-  const box = document.createElement('div');
-  box.className = 'school-map-c-result';
-  const rows = document.createElement('div');
-  rows.className = 'career-event-effects';
-  for (const [stat, label, unit] of stats) {
-   if (effects[stat]) appendEffect(rows, stat, label, effects[stat], unit);
-  }
-  if (rows.childElementCount) box.append(rows);
-  button.classList.add('school-map-c-button');
-  box.append(button);
-  data.append(box);
-  data.closest('.event').classList.add('school-map-event');
+ function presentConfirmedResult(key, story, effects = {}, category = $('eventType').textContent) {
+  compactResult(key, category, story, effects, confirmedArtRoot + key + '.webp');
  }
 
  function renderFollowup(move, card) {
@@ -270,6 +322,11 @@
   }, true]]);
   if ($('eventTitle').textContent !== title) return;
   if (project) presentConfirmedResult(card.id + '-' + project[0], stage.result);
+  else if (card.id === 'principal-campus-budget' && title === '暑假工程已排期') {
+   const kind = state.schoolCareer?.campusProject?.kind;
+   const art = kind ? confirmedArtRoot + card.id + '-' + kind + '.webp' : undefined;
+   compactResult(card.id, '职业后续 · 小学校长', stage.result, stage.earned ?? {}, art);
+  }
   else $('eventData').closest('.event').classList.add('school-map-event', 'coffee-painted-event');
   $('eventClose').hidden = true;
  }
@@ -287,8 +344,10 @@
   const src = stage ? stage.image : card.image ?? (card.art ? vicePrincipalArt + card.art + '.webp'
    : card.id === 'group-discussion' ? 'assets/confirmed-20261128/group-discussion.webp' : artRoot + card.id + '.webp');
   box.replaceChildren();
+  let optionTarget = box;
   if (confirmed) {
-   confirmedScene(box, card.id + (stage ? '-followup' : ''), page.story);
+   const art = confirmedArtRoot + card.id + (stage ? '-followup' : '') + '.webp';
+   optionTarget = compactCard(box, category + ' · ' + role, page.title, page.story, card.id, art);
   } else if (src) {
    const art = cardArt(src);
    if (card.id.startsWith('teacher-')) art.classList.add('teacher-skill-card-art');
@@ -299,13 +358,8 @@
   for (const option of page.options) {
    const button = document.createElement('button');
    button.type = 'button';
-   button.className = 'career-event-option';
-   if (confirmed) {
-    const heading = document.createElement('span');
-    heading.className = 'school-map-c-button';
-    heading.textContent = option.label;
-    button.append(heading);
-   } else button.textContent = option.label;
+   button.className = confirmed ? 'school-option' : 'career-event-option';
+   if (!confirmed) button.textContent = option.label;
    if (option.description) {
     const description = document.createElement('small');
     description.textContent = option.description;
@@ -331,18 +385,20 @@
     row.append(name, amount);
     rows.append(row);
    }
+   if (confirmed) compactEffects(rows);
    if (!confirmed || rows.childElementCount) button.append(rows);
    const budget=optionBudget(option,page.options.length===1);
    const borrowing=borrowText(budget);
    if(borrowing){
     const hint=document.createElement('small');hint.textContent=borrowing;button.append(hint);
    }
+   if (confirmed) button.append(compactChoice(option.label, card.id));
    button.onclick = () => {
     if (state !== owner || slot !== chosenSlot || state.month !== month || !button.isConnected || button.disabled) return;
     button.disabled = true;
     accept(move, card, option, stage);
    };
-   box.append(button);
+   optionTarget.append(button);
   }
   box.closest('.event').classList.add('school-map-event');
   if (!confirmed) box.closest('.event').classList.add('coffee-painted-event', 'career-event-live');
@@ -357,11 +413,8 @@
     return retry('假期提示尚未保存，请重试。');
    finish();
   },true]]);
-  const data=$('eventData'),art=cardArt(artRoot+'teacher-holiday-approved.webp');
-  art.classList.add('teacher-holiday-card');
-  const button=$('actions').querySelector('button');
-  if(button){button.classList.add('teacher-holiday-button');art.append(button);}
-  data.append(art);data.style.display='block';
+  compactResult('school-holiday', '暑假提示 · 小学教师', $('eventDesc').textContent, {},
+   artRoot + 'teacher-holiday-approved.webp');
   $('eventClose').hidden=true;
  }
 

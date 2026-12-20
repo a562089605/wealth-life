@@ -1,0 +1,182 @@
+#game > .event.event-active:has(.school-compact-card) {
+  width:min(378px, calc(100vw - 16px));
+  max-height:calc(100dvh - max(24px, env(safe-area-inset-top)) - max(24px, env(safe-area-inset-bottom))) !important;
+  top:max(24px, env(safe-area-inset-top)) !important;
+  left:0 !important;
+  right:0 !important;
+  bottom:auto !important;
+  transform:none !important;
+  padding:0 !important;
+  border:0 !important;
+  border-radius:12px !important;
+  background:transparent !important;
+  box-shadow:none !important;
+  overflow:auto;
+}
+#game > .event:has(.school-compact-card) > :not(#eventData) {display:none}
+#game > .event:has(.school-compact-card) #eventData {display:block;margin:0;padding:0;max-height:none;overflow:visible}
+#game .school-compact-card {
+  --school-plate:url("assets/barista-painted/busy.webp");
+  --school-exam:url("assets/school-career/map-c/exam-option.png");
+  --school-book:url("assets/map-life-daily-20261208/icons/book.png");
+  border:9px solid transparent;
+  border-image:var(--school-plate) 27 stretch;
+  background:#fff1d4 url("assets/shift-map-20261208/paper.webp") center/100% auto;
+  color:#163b24;
+  font-family:system-ui,"Noto Sans CJK SC",sans-serif;
+}
+.school-compact-card .school-header {
+  position:relative;
+  min-height:75px;
+  padding:35px 14px 4px;
+  text-align:center;
+  background:none;
+}
+.school-header::before,.school-header::after {
+  content:"";
+  position:absolute;
+  bottom:0;
+  width:41px;
+  height:43px;
+  background:url("assets/approved-skills/crayon-b/leaf.webp") center/contain no-repeat;
+  pointer-events:none;
+}
+.school-header::before {left:0;transform:rotate(-64deg)}
+.school-header::after {right:0;transform:rotate(64deg) scaleX(-1)}
+.school-header span {
+  position:absolute;
+  top:5px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:3px 13px;
+  border-radius:22px;
+  background:#405329;
+  color:#fff5cf;
+  font:600 15px/1.3 system-ui,sans-serif;
+  white-space:nowrap;
+}
+.school-compact-card .school-header h2 {
+  position:relative;
+  z-index:1;
+  margin:0;
+  color:inherit;
+  font:800 clamp(23px, 8vw, 30px)/1.15 system-ui,sans-serif;
+  letter-spacing:.025em;
+  overflow-wrap:anywhere;
+}
+#game .school-compact-card .school-hero {
+  display:block;
+  width:100%;
+  height:151px;
+  object-fit:cover;
+  border-radius:14px;
+}
+#game .school-compact-card[data-weekend] .school-header {min-height:84px}
+#game .school-compact-card[data-weekend] .school-header h2 {font-size:clamp(23px, 8.7vw, 34px)}
+#game .school-compact-card[data-weekend] .school-hero {height:166px}
+#game .school-compact-card .school-story {
+  margin:4px 7px 5px;
+  color:#302a1e;
+  font:500 15px/1.42 system-ui,sans-serif;
+  white-space:pre-line;
+}
+#game .school-compact-card[data-weekend] .school-story {margin:5px 7px 7px;line-height:1.53}
+#game .school-compact-card .school-option {
+  display:flex;
+  flex-direction:column;
+  width:calc(100% - 6px);
+  min-height:0;
+  gap:0;
+  margin:0 3px;
+  padding:0 4px 3px;
+  border:2px solid #b5722c !important;
+  border-radius:16px;
+  background:transparent !important;
+  color:#163b24;
+  box-shadow:none;
+  text-align:left;
+}
+#game .school-compact-card .school-option + .school-option {margin-top:4px}
+#game .school-compact-card .school-option:last-child {margin-bottom:2px}
+#game .school-compact-card .school-option small {
+  display:block;
+  margin:4px 5px 2px;
+  color:#302a1e;
+  font:500 14px/1.4 system-ui,sans-serif;
+}
+.school-compact-card .school-effects {display:flex;flex-wrap:wrap;width:100%}
+.school-effects .school-effect {
+  flex:1 1 30%;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:33px;
+  padding:2px 3px;
+  gap:5px;
+}
+.school-effects .school-effect:not(:last-child):not(:nth-child(3n)) {border-right:1px solid #cf9b5e}
+.school-effects .school-effect:nth-child(n+4) {border-top:1px solid #cf9b5e}
+.school-effect .school-effect-icon {
+  flex:none;
+  width:26px;
+  height:26px;
+  object-fit:contain;
+  mix-blend-mode:multiply;
+}
+.school-effect i.school-effect-icon {background:var(--school-plate) var(--icon-position)/var(--icon-size) no-repeat;filter:brightness(1.12) contrast(1.11)}
+.school-effect img.school-effect-icon {mask-image:radial-gradient(ellipse,#000 59%,transparent 76%)}
+.school-effect .school-value {display:grid;gap:1px;font:600 12px/1.22 system-ui,sans-serif}
+.school-effect .school-value strong {color:#11361f;font:800 16px/1.1 system-ui,sans-serif;white-space:nowrap}
+.school-effect:only-child .school-value {display:flex;align-items:baseline;gap:8px}
+.school-compact-card[data-weekend] .school-effect {justify-content:flex-start;min-height:48px}
+.school-compact-card[data-weekend] .school-effect-icon {width:31px;height:31px}
+.school-compact-card .school-choice {
+  position:relative;
+  isolation:isolate;
+  display:grid;
+  place-items:center;
+  width:100%;
+  min-height:45px;
+  margin-top:2px;
+  padding:0 clamp(25px, 11%, 42px) 0 clamp(56px, 24%, 85px);
+  text-align:center;
+  background:var(--school-plate) 50% 88.83% / 109.375% 1200% no-repeat;
+  color:#133b22;
+  font:700 clamp(15px, 4.6vw, 18px)/1.07 system-ui,sans-serif;
+}
+.school-compact-card[data-weekend] .school-choice {margin-top:4px;font-size:21px}
+.school-choice::before {
+  content:"";
+  position:absolute;
+  inset:9% 22%;
+  z-index:-1;
+  background:linear-gradient(#fedc72,#f5c744,#f9d059);
+  mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);
+}
+.school-choice::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  left:2.65%;
+  top:1px;
+  bottom:1px;
+  width:25%;
+  background:var(--school-plate) 79.4% 88.83% / 1076.92% 1200% no-repeat;
+  mask-image:linear-gradient(90deg,transparent,#000 8%,#000 86%,transparent),linear-gradient(transparent,#000 8%,#000 89%,transparent);
+  mask-composite:intersect;
+  border-radius:23px 4px 4px 23px;
+}
+.school-choice i {
+  position:absolute;
+  left:7.6%;
+  width:15%;
+  height:39px;
+  background:var(--school-exam) center/contain no-repeat;
+  mix-blend-mode:multiply;
+}
+.school-choice[data-book] i {background-image:var(--school-book)}
+@media(max-width:350px) {
+  .school-effect .school-value {font-size:11px}
+  .school-effect .school-value strong {font-size:14px}
+  .school-effects .school-effect {gap:3px;padding-inline:2px}
+}
