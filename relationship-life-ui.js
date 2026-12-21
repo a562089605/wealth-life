@@ -52,6 +52,13 @@
    boxes:[[1.5,66.4,97,32.4]]
   }
  };
+ const chefCoworkerBoxes={
+  'coworker-chat':[[2,55,96,34.5],[2.5,90.4,95,7.4]],
+  'coworker-snack':[[2,64,96,34]],
+  'coworker-bookshelf':[[2,61,96,26.6],[2.5,88.6,95,9]],
+  'coworker-order':[[2,60,96,28],[2.5,88.7,95,8.9]],
+  'coworker-job':[[2,58.4,96,29.6],[2.5,88.8,95,8.8]]
+ };
  const coworkerArtBoxes={
   'coworker-chat':[[2.2,55.2,95.6,34],[2.4,90.4,95.2,7.7]],
   'coworker-snack':[[2.2,64,95.6,33.5]],
@@ -177,7 +184,8 @@
   const shortfall=nursePlan&&r.tuitionShortfall===true&&state.cash<tuition;
   const nurseNotes=matchingClassmate&&r.kind==='classmate-notes';
   const doctorCoworker=!nurseRace&&(!f||useConfirmedMeal)&&window.HospitalCareers?.roleFor(state.job)==='doctor'&&doctorCoworkerCards[redrawKey];
-  const coworkerBoxes=nurseRace?boxes:doctorCoworker?doctorCoworker.boxes:!f&&coworkerArtBoxes[r.kind];
+  const chefCoworker=!f&&RelationshipHomeRules.workKey(state.job)==='chef-restaurant'&&chefCoworkerBoxes[r.kind];
+  const coworkerBoxes=chefCoworker||(nurseRace?boxes:doctorCoworker?doctorCoworker.boxes:!f&&coworkerArtBoxes[r.kind]);
   const petfriendBoxes=!f&&petfriendArtBoxes[r.kind];
   const regularBoxes=!f&&regularArtBoxes[r.kind];
   const doctorExperience=!f&&r.kind==='manager-experience'&&options[0]?.doctorCoordinationXP===1;
@@ -216,7 +224,7 @@
   const displayOptions=patientLetter?[{...options[0],label:'谢谢认可，我会继续努力！'}]:
    nurseExperience?[{...options[0],observationXP:C.observationGain(state)},options[1]]:directorCareArt?options.map((q,i)=>({...q,label:labels[i]})):options;
   const careFile=directorCare?'director-care.png':'manager-care.png';
-  const art=shortfall?'assets/career/hospital/nurse/classmate-tuition.png':nurseNotes?'assets/career/hospital/nurse/classmate-notes.png':
+  const art=chefCoworker?cardArtFolder+'chef-'+r.kind+'.webp':shortfall?'assets/career/hospital/nurse/classmate-tuition.png':nurseNotes?'assets/career/hospital/nurse/classmate-notes.png':
    nurseIntroduction?'assets/career/hospital/nurse/classmate-introduction.png':
    nurseTwoChoices?'assets/career/hospital/nurse/'+r.kind+'.png':
    (nurseRace||doctorIllustrated)?r.art:(doctorCare||doctorBonus||doctorCoworker)?'assets/career/hospital/doctor/'+redrawKey+'.png':
@@ -273,7 +281,7 @@
    canvas.classList.add('doctor-manager-care');
    canvas.style.backgroundImage='url("'+art+'")';
   }
-  if(!doctorCoworker&&r.kind==='coworker-bookshelf'&&coworkerBoxes){
+  if(!chefCoworker&&!doctorCoworker&&r.kind==='coworker-bookshelf'&&coworkerBoxes){
    canvas.classList.add('moving-main');
    canvas.style.backgroundImage='url("'+art+'")';
   }
@@ -308,7 +316,11 @@
   }
   // Extend A only when time is short; keep the saved quotes and artwork unchanged.
   let timeWarning='';
-  if((nurseTwoChoices&&!shortfall)||nurseRace||gathering||support||caseDiscussion||nurseCareArt||(!f&&coworkerBoxes&&(['coworker-chat','coworker-bookshelf'].includes(r.kind)||(doctorCoworker&&r.kind==='coworker-job')))){
+  if(chefCoworker&&options[0].hours){
+   const free=currentCareerTime().free,debt=options[0].hours-free;
+   if(debt>0)wrap.prepend(el('p','仅剩'+free+'小时，选择「'+options[0].label+'」将欠时'+debt+'小时并强制回家。','relationship-life-person'));
+  }
+  if(!chefCoworker&&((nurseTwoChoices&&!shortfall)||nurseRace||gathering||support||caseDiscussion||nurseCareArt||(!f&&coworkerBoxes&&(['coworker-chat','coworker-bookshelf'].includes(r.kind)||(doctorCoworker&&r.kind==='coworker-job'))))){
    const free=currentCareerTime().free, debt=options[0].hours-free;
    if(debt>0){
     if(nursePlan)canvas.classList.add('nurse-study-plan');
