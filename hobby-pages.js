@@ -177,7 +177,10 @@
   const {content}=ctx,section=content.closest('.hobby-overlay');
   const xp=H.cookingXP(state),lv=H.cookingLevel(state),recipe=H.recipes[lv],collected=H.cookingCollection(state).length;
   section.classList.add('cooking-art-page','cooking-detail');
-  if(barista)section.classList.add('cooking-barista-overview');
+  if(barista){
+   section.classList.add('cooking-barista-overview');
+   window.showRoomBehindPanel?.();
+  }
   section.querySelector('.hobby-scene').remove();
   const art=node('img');
   art.src=detailArt;

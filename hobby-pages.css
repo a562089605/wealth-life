@@ -829,3 +829,17 @@ body:has(#roomView:not([hidden])) .hobby-overlay.approved-skill-card {
 .cooking-barista-overview .cooking-book {left:21.3%;top:91.7%;width:55%;height:5.9%}
 .cooking-barista-overview :is(.cooking-live-level,.cooking-live-xp) {top:21.5%}
 .cooking-barista-overview .cooking-live-progress {top:26.7%;height:2.2%}
+
+.hobby-overlay.cooking-barista-overview {
+ display:flex;
+ flex-direction:column;
+ padding:18dvh 12px 8dvh;
+ background:transparent;
+}
+.cooking-barista-overview .hobby-paper {
+ flex:none;
+ width:min(100%, 425px, max(260px, 41.8dvh));
+ min-height:0;
+ padding:0;
+ background:transparent;
+}
