@@ -103,7 +103,10 @@ window.NurseUI=(()=>{
     field(Math.max(12,24-i*6-(full?6:0))+'个月',x,1255,width,74,style+' rl-count');
    });
    const note=full?'协调满级已计入':bonus===12?'已达最短年限':'协调满级减6个月';
-   field(note+' · 最短12个月 · 博士各岗加薪10%',135,934,754,42,'rl-note');
+   const explanation=full&&bonus===12
+    ?'博士已达最短12个月，协调满级不再缩短 · 各岗加薪10%'
+    :note+' · 最短12个月 · 博士各岗加薪10%';
+   field(explanation,135,934,754,42,'rl-note');
    action('申请竞聘',promote,11.5,89.8,76.8,8.3,'rn-cta rl-apply').disabled=!eligible;
    return;
   }

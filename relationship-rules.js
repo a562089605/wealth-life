@@ -34,6 +34,28 @@
   ['小学校长','学区负责人']
  ]);
  const schoolSupervisorTitle=job=>schoolSupervisorTitles.get(job);
+ // Supervisor assignments can change within a career. Coworkers stay on the same track.
+ function careerTrack(job){
+  if(!job)return null;
+  const hospital=root.HospitalCareers?.roleFor(job);
+  if(hospital)return hospital;
+  if(schoolSupervisorTitle(job))return 'school';
+  return workKey(job);
+ }
+ function formerWorkRole(s,p){
+  const kind=role(p);
+  if(kind==='经理'){
+   const current=s.relationshipHome?.currentManagerId;
+   if(current!=null&&current!==p.id)return '前上司';
+   // A career change can precede the next contact sync.
+   const source=p.sourceJob||(current!=null&&s.relationshipHome.currentWorkKey);
+   if(s.job&&source&&workKey(s.job)!==workKey(source))return '前上司';
+   return '';
+  }
+  if(kind!=='同事')return '';
+  const source=careerTrack(p.sourceJob||p.job);
+  return source&&s.job&&source!==careerTrack(s.job)?'前同事':'';
+ }
  const contactTitle=p=>(role(p)==='经理'&&schoolSupervisorTitle(p.sourceJob||p.job))||
   p.teacherLabel||p.supervisorTitle||role(p);
  function education(p,careers){const job=p.job||p.sourceJob||'',exact=careers.find(c=>c.name===job);if(exact?.edu)return exact.edu;if(/医生|医师|兽医|律师|牙医|药剂师/.test(job))return 'professional';if(/教授|研究员/.test(job))return 'master';if(/教师|老师|护士|工程师|开发|会计|项目经理/.test(job))return 'bachelor';if(/技师|技术员|设计|剪辑/.test(job))return 'associate';return 'highschool';}
@@ -108,5 +130,5 @@
   }catch(e){for(const k of Object.keys(s))delete s[k];Object.assign(s,before);return {ok:false,reason:'保存失败，本次互动未结算，请重试'};}
  }
  function settle(s,month){if(month!==s.month)return [];const d=data(s);if(d.settlements[month])return [];const rows=[];for(const p of s.people||[]){if(!Number.isFinite(p.relation))continue;const before=p.relation,kept=contacted(s,p,month);p.relation=clamp(before-(kept?0:1));rows.push({person:p.id,before,after:p.relation,contacted:kept});}d.settlements[month]=rows;return rows;}
- const api={nurseSupervisorTitle,nurseSupervisor,nurseCoworker,directorJob,isSchoolDirector,schoolSupervisorTitle,contactTitle,plans,data,identity,stage,role,sync,hours,quote,token,confirm,settle,contacted,workKey};root.RelationshipHomeRules=api;if(typeof module!=='undefined')module.exports=api;
+ const api={formerWorkRole,nurseSupervisorTitle,nurseSupervisor,nurseCoworker,directorJob,isSchoolDirector,schoolSupervisorTitle,contactTitle,plans,data,identity,stage,role,sync,hours,quote,token,confirm,settle,contacted,workKey};root.RelationshipHomeRules=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

@@ -5,7 +5,7 @@
  const inHouse=()=>state?.roomLocation==='home'&&!(typeof townPending==='function'&&townPending());
  const recovery=()=>typeof isRecoveryMonth==='function'&&isRecoveryMonth(state);
  function makePerson(kind){const director=kind==='manager'&&R.directorJob(state.job);const gender=director||Math.random()<.5?'female':'male',names=director?['Morgan']:gender==='female'?['Alex','Jamie','Maya','Nora','Ava']:['Morgan','Daniel','Leo','Ethan','Marcus'];const name=names.find(n=>!state.people.some(p=>p.name===n))||(kind==='manager'?'经理':'房东')+(state.people.length+1);let n=1;while(state.people.some(p=>p.id==='relationship-'+kind+'-'+n))n++;return {id:'relationship-'+kind+'-'+n,name,gender,relationshipRole:kind,origin:kind==='manager'?'work':'housing',status:kind==='manager'?'经理':'房东',job:kind==='manager'?(/咖啡|Barista|Shift Lead/i.test(state.job)?'咖啡店经理':'经理'):undefined,sourceJob:kind==='manager'?state.job:undefined,relation:10,metMonth:state.month,city:state.city};}
- const previousSave=save;save=function(){if(!state)return previousSave();const before=copy(state);try{const k=key(slot),raw=localStorage.getItem(k),backup=k+'_before_relationship_pages_20261110';if(raw&&localStorage.getItem(backup)===null)localStorage.setItem(backup,raw);const cardBackup=k+'_before_relationship_cards_20261112';if(raw&&localStorage.getItem(cardBackup)===null)localStorage.setItem(cardBackup,raw);if(typeof RelationshipLifeCards!=='undefined')RelationshipLifeCards.reserveLegacy(state);R.sync(state,{makePerson,careers:typeof CAREERS==='undefined'?[]:CAREERS});if(window.RelationshipAvatars?.needsSync(state)){const avatarBackup=k+'_before_relationship_avatars_20261113';if(raw&&localStorage.getItem(avatarBackup)===null)localStorage.setItem(avatarBackup,raw);RelationshipAvatars.sync(state);}if(window.HobbyLearning){const hobbyBackup=k+'_before_hobbies_20261113';if(raw&&localStorage.getItem(hobbyBackup)===null)localStorage.setItem(hobbyBackup,raw);HobbyLearning.syncNewContacts(state,raw?JSON.parse(raw):null);}if(previousSave()===false)throw Error('save failed');return true;}catch(e){for(const k of Object.keys(state))delete state[k];Object.assign(state,before);return false;}};
+ const previousSave=save;save=function(){if(!state)return previousSave();const before=copy(state);try{const k=key(slot),raw=localStorage.getItem(k),backup=k+'_before_relationship_pages_20261110';if(raw&&localStorage.getItem(backup)===null)localStorage.setItem(backup,raw);const cardBackup=k+'_before_relationship_cards_20261112';if(raw&&localStorage.getItem(cardBackup)===null)localStorage.setItem(cardBackup,raw);if(typeof RelationshipLifeCards!=='undefined')RelationshipLifeCards.reserveLegacy(state);window.TeacherRelationships?.syncMentors?.(state);window.RelationshipLifeCards?.syncClassmates?.(state);R.sync(state,{makePerson,careers:typeof CAREERS==='undefined'?[]:CAREERS});if(window.RelationshipAvatars?.needsSync(state)){const avatarBackup=k+'_before_relationship_avatars_20261113';if(raw&&localStorage.getItem(avatarBackup)===null)localStorage.setItem(avatarBackup,raw);RelationshipAvatars.sync(state);}if(window.HobbyLearning){const hobbyBackup=k+'_before_hobbies_20261113';if(raw&&localStorage.getItem(hobbyBackup)===null)localStorage.setItem(hobbyBackup,raw);HobbyLearning.syncNewContacts(state,raw?JSON.parse(raw):null);}if(previousSave()===false)throw Error('save failed');return true;}catch(e){for(const k of Object.keys(state))delete state[k];Object.assign(state,before);return false;}};
  const previousTime=currentCareerTime;currentCareerTime=function(){const t=previousTime();return !state?t:{...t,free:Math.max(0,t.free-R.hours(state)),relationshipHours:R.hours(state)};};
  relationStage=p=>R.stage(p);
  const node=(tag,text,cls)=>{const e=document.createElement(tag);if(text!=null)e.textContent=text;if(cls)e.className=cls;return e;};
@@ -39,7 +39,13 @@
   img.style.clipPath='circle('+r+'% at '+x+'% '+y+'%)';
   img.style.transform='scale('+(50/r)+') translate('+(50-x)+'%,'+(50-y)+'%)';
  }
- function avatar(p,large=false){const e=node('span',null,'relationship-avatar'+(large?' large':''));e.setAttribute('aria-hidden','true');const portrait=R.isSchoolDirector(p)?{file:'assets/relationships/school-director/avatar.webp'}:window.RelationshipAvatars?.portrait(p);if(portrait){const img=node('img');img.src=portrait.file;img.alt='';img.width=550;img.height=550;fitPortrait(img,portrait.id);e.classList.add('bound-avatar');e.append(img);}else if(p.gender==='female'||p.gender==='女')slice(e,'contact-detail',285,370,280,220);else{e.append(node('span',(p.name||'友').slice(0,1)));e.classList.add('initial-avatar')}return e;}
+ function avatar(p,large=false,nurseFile=false){const e=node('span',null,'relationship-avatar'+(large?' large':''));e.setAttribute('aria-hidden','true');const portrait=R.isSchoolDirector(p)?{file:'assets/relationships/school-director/avatar.webp'}:window.RelationshipAvatars?.portrait(p);if(portrait){const img=node('img');img.src=portrait.file;img.alt='';img.width=550;img.height=550;fitPortrait(img,portrait.id);e.classList.add('bound-avatar');e.append(img);}else if(p.gender==='female'||p.gender==='女'){
+   if(nurseFile){
+    // Approved crop in the 852 × 1846 contact artwork, centered at x = 424.5.
+    const width=265/1.05/1.05;
+    slice(e,'contact-detail',424.5-width/2,365,width,226);
+   }else slice(e,'contact-detail',285,370,280,220);
+  }else{e.append(node('span',(p.name||'友').slice(0,1)));e.classList.add('initial-avatar')}return e;}
  function meter(p){const e=node('div',null,'relationship-meter'),track=node('span',null,'relationship-track'),fill=node('i');fill.style.width=Math.max(0,Math.min(100,p.relation||0))+'%';track.append(fill);e.append(track,node('span','亲密度 '+Math.round(p.relation||0)+'/100'));return e;}
  const person=id=>state.people?.find(p=>R.identity(p)===id);
  const nurseSupervisorTitle=p=>R.nurseSupervisorTitle(state,p);
@@ -51,7 +57,9 @@
   return stage?.id==='doctor'&&stage.current===stage.stages[0];
  }
  const supervisorTitle=p=>attending(p)?'带教医师':nurseSupervisorTitle(p)||R.contactTitle(p);
- const label=p=>supervisorTitle(p)+' · '+R.stage(p);
+ const formerRole=p=>R.formerWorkRole(state,p);
+ const displayTitle=p=>formerRole(p)||supervisorTitle(p);
+ const label=p=>displayTitle(p)+' · '+R.stage(p);
  const schoolLayout=()=>!!R.schoolSupervisorTitle(state.job);
  function schoolPaper(ctx,back,label){
   ctx.paper.classList.add('school-relationship-c');
@@ -61,7 +69,8 @@
   button.focus({preventScroll:true});
  }
  const relationshipDate=()=>'第'+(Math.floor(state.month/12)+1)+'年 · 第'+(state.month%12+1)+'月';
- function contacts(){if(!state)return;if(window.RelationshipAvatars?.needsSync(state))save();const ctx=panel('我的关系网',home);
+ function needsProfile(p){return window.TeacherRelationships?.needsMentor?.(state,p)||window.RelationshipLifeCards?.classmateTarget?.(state,p);}
+ function contacts(){if(!state)return;if(window.RelationshipAvatars?.needsSync(state)||state.people?.some(needsProfile))save();const ctx=panel('我的关系网',home);
   const career=window.HospitalCareers?.roleFor(state.job),journal=career==='nurse';
   const garden=career==='doctor';
   if(garden){
@@ -111,7 +120,7 @@
   ctx.paper.append(back);
   if(school)back.focus({preventScroll:true});
  }
- function profile(p,paper,compact=false){const grid=node('dl',null,'relationship-profile'),gender=({female:'女',male:'男','女':'女','男':'男'})[p.gender]||'未记录';const education=p.education||p.educationLevel,degree=attending(p)?'医学专业博士（MD/DO）':nurseSupervisorTitle(p)&&education==='master'?'护理学硕士（MSN）':R.nurseCoworker(p)&&education==='bachelor'?'护理学本科（BSN）':typeof education==='string'?((typeof EDU==='undefined'?null:EDU[education]?.name)||education):'未记录';const role=R.role(p),rel=role==='房东'?'房东（你是房客）':role==='经理'?(supervisorTitle(p)||'经理')+'（你的上司）':p.teacherLabel||role;
+ function profile(p,paper,compact=false){const grid=node('dl',null,'relationship-profile'),gender=({female:'女',male:'男','女':'女','男':'男'})[p.gender]||'未记录';const education=p.education||p.educationLevel,degree=p.nurseMentor&&education==='doctorate'?'护理学博士':attending(p)?'医学专业博士（MD/DO）':nurseSupervisorTitle(p)&&education==='master'?'护理学硕士（MSN）':R.nurseCoworker(p)&&education==='bachelor'?'护理学本科（BSN）':typeof education==='string'?((typeof EDU==='undefined'?null:EDU[education]?.name)||education):'未记录';const role=R.role(p),rel=role==='房东'?'房东（你是房客）':role==='经理'?(supervisorTitle(p)||'经理')+(formerRole(p)?'（前上司）':'（你的上司）'):formerRole(p)||p.teacherLabel||role;
   for(const [k,v]of [['性别',gender],['与你的关系',rel],['职业',attending(p)?'带教医师':nurseSupervisorTitle(p)||(role==='经理'&&R.schoolSupervisorTitle(p.sourceJob||p.job))||p.job||'未记录'],['学历',degree],['兴趣爱好','待补充']]){if(compact&&k!=='职业'&&k!=='兴趣爱好')continue;const row=node('div');if(k==='兴趣爱好')row.className='relationship-interest';const value=node('dd',v);if(k==='兴趣爱好'&&window.HobbyLearning){const rows=HobbyLearning.interestRows(p);if(rows.length){value.textContent='';for(const item of rows)value.append(node('span',item.name+(item.level==null?'':' · Lv.'+item.level)+(item.xp==null?' · 经验未记录':' · '+item.xp+' XP'),'contact-interest'));}}row.append(node('dt',k),value);grid.append(row);}paper.append(grid);
  }
  function outcome(p){state.socialSequence=(state.socialSequence||0)+1;const i=state.people.indexOf(p),scene=SOCIAL_SCENES[(state.month+i*2+state.socialSequence)%SOCIAL_SCENES.length],success=Math.random()<Math.max(.2,Math.min(.98,.8+attributeModifier()+(roleTrait().socialBonus||0)*.025));return {scene:scene.title,success,gain:success?scene.gain+(roleTrait().socialBonus||0):-(1+Math.floor(Math.random()*3)),happiness:success?scene.happiness:-2};}
@@ -137,7 +146,7 @@
     const frame=node('div',null,'relationship-illustration school-activity-portraits');
     for(const p of people){
      const contact=node('div',null,'school-activity-portrait');
-     contact.append(avatar(p,true),node('span',p.name),node('small',R.contactTitle(p)));
+     contact.append(avatar(p,true),node('span',p.name),node('small',displayTitle(p)));
      frame.append(contact);
     }
     return frame;
@@ -315,7 +324,7 @@
   const art=node('img',null,'journal-art');
   art.src='assets/career/hospital/nurse/'+sheet.file;
   art.alt=o.scene;
-  const title=nurseSupervisorTitle(p)||R.contactTitle(p);
+  const title=displayTitle(p);
   const who=node('div',null,'common-who');
   who.append(avatar(p),node('strong',o.name+' · '+title));
   const status=node('span',!o.success?endLabel:o.happiness<0?'有不同看法':'互动已完成','common-status');
@@ -375,7 +384,7 @@
     }else schoolPaper(pane,contacts,'返回关系网');
     if(singleSchoolResult){
      const o=r.outcomes[0],p=person(o.person);
-     pane.paper.append(node('p',o.name+(p?' · '+R.contactTitle(p):''),'relationship-subtitle'));
+     pane.paper.append(node('p',o.name+(p?' · '+displayTitle(p):''),'relationship-subtitle'));
     }
     pane.paper.append(art);
    }else pane.paper.querySelector('h1').before(art);
@@ -388,7 +397,7 @@
    const who=node('div',null,'relationship-outcome-person');
    if(p)who.append(avatar(p));
    const identity=node('div');
-   identity.append(node(r.outcomes.length===1?'p':'h2',r.outcomes.length===1?(schoolLayout()&&p?o.name+' · '+R.contactTitle(p):o.name):o.name+' · '+o.scene),
+   identity.append(node(r.outcomes.length===1?'p':'h2',r.outcomes.length===1?(schoolLayout()&&p?o.name+' · '+displayTitle(p):o.name):o.name+' · '+o.scene),
     node('small',!o.success?'互动不太顺利':o.happiness<0?'有不同看法':'互动已完成'));
    who.append(identity);
    if(!singleSchoolResult)content.append(who);
@@ -410,7 +419,7 @@
   receiptView(result.receipt);
   render();
  }
- function detail(id){const p=person(id);if(!p)return contacts();const ctx=panel(p.name,contacts);
+ function detail(id){if(needsProfile(person(id)||{}))save();const p=person(id);if(!p)return contacts();const ctx=panel(p.name,contacts);
   const career=window.HospitalCareers?.roleFor(state.job);
   const journal=career==='nurse',garden=career==='doctor';
   if(garden){
@@ -419,6 +428,7 @@
   }else if(journal){
    ctx.stage.classList.add('nurse-journal');
    ctx.paper.className='nurse-journal-page nurse-file';
+   if(p.nurseMentor)ctx.paper.classList.add('nurse-mentor');
    ctx.paper.dataset.gender=({male:"♂",female:"♀","男":"♂","女":"♀"})[p.gender]||"◇";
    const art=node('img',null,'journal-art');
    art.src='assets/career/hospital/nurse/contact.png';
@@ -435,14 +445,14 @@
   const identity=node('div',null,'relationship-detail-identity');
   heading.before(hero);
   identity.append(heading,node('p',label(p),'relationship-ribbon'));
-  const portrait=avatar(p,true);
+  const portrait=avatar(p,true,journal);
   if(school&&R.isSchoolDirector(p))portrait.querySelector('img').src='assets/relationships/school-director/contact-morgan.webp';
   hero.append(portrait,identity);
   if(school)identity.append(meter(p));
   profile(p,ctx.paper,school);
   if(journal){
    const interests=ctx.paper.querySelectorAll('.contact-interest');
-   const icons={'园艺':'🪴','绘画':'🎨','健身':'🏋️','瑜伽':'🧘','烘焙':'🥐','个人阅读':'📚','烹饪':'🍳','摄影':'📷','咖啡品鉴':'☕'};
+   const icons={'园艺':'🪴','绘画':'🎨','健身':'🏋️','瑜伽':'🧘','烘焙':'🥐','个人阅读':'📚','厨艺':'🍳','烹饪':'🍳','摄影':'📷','咖啡品鉴':'☕'};
    for(const row of interests)row.dataset.icon=icons[row.textContent.split(' · ')[0]]||'✦';
   }
   const actionsHeading=node('div',null,'relationship-detail-actions-heading');

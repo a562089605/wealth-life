@@ -167,7 +167,7 @@
    mealOption.label==='那我就不客气啦！'&&mealOption.energy===4&&mealOption.intimacy===2&&
    mealOption.happiness===3&&mealOption.stress===-2&&!mealOption.hours&&!mealOption.cash;
   const nurseRace=!f&&r.kind==='coworker-job'&&r.nurseRace;
-  const nurseCourse=def.role==='同学'&&window.HospitalCareers?.roleFor(state.job)==='nurse'&&
+  const nurseCourse=def.role==='同学'&&(r.nurseCourse??(window.HospitalCareers?.roleFor(state.job)==='nurse'))&&
    ['master','doctorate'].includes(state.study?.target)&&r.studyProjectId===(state.study.id||state.study.receipt?.id);
   const nurseLibraryCourse=nurseCourse&&r.kind==='classmate-library';
   const nurseIntroduction=nurseLibraryCourse&&f?.key==='classmate'&&r.newClassmate?.relation===10&&
@@ -183,8 +183,10 @@
   const tuition=nursePlan?EducationPlans.balance(state.study):0;
   const shortfall=nursePlan&&r.tuitionShortfall===true&&state.cash<tuition;
   const nurseNotes=matchingClassmate&&r.kind==='classmate-notes';
-  const doctorCoworker=!nurseRace&&(!f||useConfirmedMeal)&&window.HospitalCareers?.roleFor(state.job)==='doctor'&&doctorCoworkerCards[redrawKey];
-  const chefCoworker=!f&&RelationshipHomeRules.workKey(state.job)==='chef-restaurant'&&chefCoworkerBoxes[r.kind];
+  // Older pending cards predate the saved variant.
+  const coworkerVariant=r.coworkerVariant??(RelationshipHomeRules.workKey(state.job)==='chef-restaurant'?'chef':window.HospitalCareers?.roleFor(state.job));
+  const doctorCoworker=!nurseRace&&(!f||useConfirmedMeal)&&coworkerVariant==='doctor'&&doctorCoworkerCards[redrawKey];
+  const chefCoworker=!f&&!nurseRace&&coworkerVariant==='chef'&&chefCoworkerBoxes[r.kind];
   const coworkerBoxes=chefCoworker||(nurseRace?boxes:doctorCoworker?doctorCoworker.boxes:!f&&coworkerArtBoxes[r.kind]);
   const petfriendBoxes=!f&&petfriendArtBoxes[r.kind];
   const regularBoxes=!f&&regularArtBoxes[r.kind];
@@ -217,7 +219,7 @@
    : !f&&teacherStories[r.kind]);
   const redraw=!def.chefManager&&!def.chefPrivate&&!illustratedBoxes&&((!f&&r.story)||redraws[redrawKey]);
   const cardArtFolder='assets/relationships/cards/';
-  const nurseCoworkerArt=!f&&['coworker-chat','coworker-snack','coworker-order'].includes(r.kind)&&window.HospitalCareers?.roleFor(state.job)==='nurse';
+  const nurseCoworkerArt=!f&&['coworker-chat','coworker-snack','coworker-order'].includes(r.kind)&&coworkerVariant==='nurse';
   const nurseCareArt=nurseCare&&useManagerArt;
   const directorCareArt=directorCare&&useManagerArt;
   const labels=['聊聊最近的管理压力','谢谢院长关心'];
