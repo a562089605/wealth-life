@@ -330,16 +330,19 @@ takeOpportunity=function(id,back){
  if(!success&&project.recovery)rows.push(['本次净损失',priceText(project.cost-offer.income)]);
  if(success&&project.successEffects)rows.push(['成功后状态变化',effectText(project.successEffects)]);
  if(project.hours)rows.splice(1,0,['已用自由时间',project.hours+' 小时'],['能量',String(project.effects.energy)]);
- if(mapPurchase&&(id==='laundryshare'||id==='parking')){
-  const parking=id==='parking';
-  const title=(parking?'出租':'投资')+(success?'成功':'失败');
+ if(mapPurchase&&['laundryshare','parking','website'].includes(id)){
+  const website=id==='website';
+  const titles={laundryshare:['投资成功','投资失败'],parking:['出租成功','出租失败'],website:['收购成功','交接失败']};
+  const title=titles[id][success?0:1];
   const note=success?'收入从本月月末结算。':'无退款。';
-  const resultRows=[rows[0],success?['每月新增净收入',priceText(offer.newMonthlyIncome)]:['本次净亏',priceText(project.cost-offer.income)],parking?['能量',String(project.effects.energy)]:['压力','+'+project.effects.stress]];
+  const resultRows=[rows[0],success?['每月新增净收入',priceText(offer.newMonthlyIncome)]:['本次净亏',priceText(project.cost-offer.income)]];
+  if(project.effects.energy)resultRows.push(['能量',String(project.effects.energy)]);
+  if(project.effects.stress)resultRows.push(['压力','+'+project.effects.stress]);
   showEvent('机会结果',title,note,resultRows,[['继续',()=>completeMonthlyStep(8),true]]);
   if($('eventTitle').textContent===title){
    showReviewedTownProjectPage(id+'-'+(success?'success':'failure'),
     [project.name,title,note,...resultRows.map(row=>row.join(' '))].join('。'),
-    [28,13.25,44,2.8],[[25,86.8,50,7.6]]);
+    [28,website?11.05:13.25,44,2.8],[[25,website?88.3:86.8,50,7.6]]);
   }
   return;
  }
