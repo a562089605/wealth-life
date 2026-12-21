@@ -205,6 +205,7 @@
   if(xp){
    const level=node('span','Lv.'+lv,'cooking-live-level');
    const value=node('span',lv===5?'500 XP · 已满级':xp%100+' / 100 XP','cooking-live-xp');
+   if(teacher&&lv===5)value.classList.add('cooking-teacher-max-xp');
    const bar=node('progress',null,'cooking-live-progress');
    bar.max=100;
    bar.value=lv===5?100:xp%100;
@@ -304,6 +305,20 @@
   window.showRoomBehindPanel?.();
   return ctx;
  }
+ function teacherRecipeCard(title,recipe,back){
+  const ctx=panel(title,cookingArt+'teacher-'+recipe+'.webp',back);
+  const section=ctx.content.closest('.hobby-overlay');
+  section.classList.add('teacher-recipe-card');
+  ctx.content.querySelector('header').remove();
+  section.querySelector('.hobby-paper').prepend(ctx.content.querySelector('h1'));
+  window.showRoomBehindPanel?.();
+  return ctx;
+ }
+ function teacherRecipeReceipt(title,recipe,summary,action,back){
+  const ctx=teacherRecipeCard(title,recipe,back);
+  ctx.content.append(node('p',summary,'teacher-recipe-result'));
+  ctx.button(action,back,true).focus({preventScroll:true});
+ }
  function cookingConfirm(recipe,back){
   const opts=()=>({...options(),recipe:recipe.id});
   const quote=H.quote(state,'cooking',opts());
@@ -315,10 +330,24 @@
   const printed=cookingPracticeValues[recipe.id];
   const illustrated=quote.ok&&quote.stress===-3&&
    printed?.[0]===quote.cost&&printed[1]===quote.hours&&printed[2]===quote.energy;
-  const ctx=illustrated?cookingPracticeCard(title,recipe,kind,back):panel(title,cookingArt+recipe.id+'.webp',back);
+  const teacher=window.SchoolCareer?.working(state);
+  const ctx=teacher?teacherRecipeCard(title,recipe.id,back):
+   illustrated?cookingPracticeCard(title,recipe,kind,back):panel(title,cookingArt+recipe.id+'.webp',back);
   const status=node('p',quote.ok?'':blockedText[quote.reason]||'当前无法练习。');
   status.setAttribute('role','status');
-  if(!illustrated){
+  if(teacher){
+   const costs=node('div',null,'teacher-recipe-costs');
+   for(const line of ['食材费 '+money(recipe.cost),'自由时间 −'+recipe.hours+' 小时','能量 −'+recipe.energy,'压力 '+recipe.stress]){
+    costs.append(node('span',line));
+   }
+   ctx.content.append(costs);
+   if(quote.ok){
+    const outcome=repeat?'本次不增加厨艺经验':quote.first
+     ?'收录菜谱 · 厨艺 +'+quote.gain+' XP · '+H.cookingSkillName(quote.skill)+' +'+quote.skillGain+' XP'
+     :'厨艺 +'+quote.gain+' XP';
+    ctx.content.append(node('p',outcome,'teacher-recipe-result'));
+   }
+  }else if(!illustrated){
    ctx.content.closest('.hobby-overlay').classList.add('cooking-confirm');
    ctx.content.append(node('p','食材与消耗数值暂定'));
    const lines=[
@@ -344,13 +373,13 @@
     ctx.content.append(fill);
    }
   }
-  if(illustrated && quote.first){
+  if(illustrated&&!teacher&&quote.first){
    const rewards='厨艺 +'+quote.gain+' XP · '+H.cookingSkillName(quote.skill)+' +'+quote.skillGain+' XP';
    const usePrintedRewards=quote.gain===20&&quote.skillGain===10;
    ctx.content.append(node('p',rewards,usePrintedRewards?'cooking-sr':'cooking-first-live-rewards'));
   }
   ctx.content.append(status);
-  const confirm=ctx.button(illustrated?(quote.first?'确认烹饪':repeat?'确认再做':'确认练习'):'确认',button=>{
+  const confirm=ctx.button((illustrated||teacher)?(quote.first?'确认烹饪':repeat?'确认再做':'确认练习'):'确认',button=>{
    button.disabled=true;
    const result=H.confirm(state,'cooking',expected,opts());
    if(!result.ok){
@@ -361,6 +390,9 @@
    render();
    if(result.receipt.first){
     cookingResult(result.receipt,back);
+   }else if(teacher){
+    teacherRecipeReceipt((repeat?'再次烹饪 · ':'练习完成 · ')+recipe.name,recipe.id,
+     repeat?'已完成烹饪':'厨艺 +'+result.receipt.xp+' XP',backLabel,back);
    }else if(repeat&&result.receipt.xp===0&&printed){
     const done=cookingPracticeCard('再次烹饪 · '+recipe.name,recipe,'repeat-receipt',back);
     done.content.append(node('p','已完成烹饪','cooking-sr'));
@@ -380,13 +412,18 @@
     done.button('返回',back,true);
    }
   },true,!quote.ok);
-  if(illustrated){
-   ctx.button(backLabel,back);
-   confirm.focus({preventScroll:true});
+  if(illustrated||teacher){
+   const returnButton=ctx.button(backLabel,back);
+   (quote.ok?confirm:returnButton).focus({preventScroll:true});
   }
  }
  function cookingResult(receipt,back){
   const title='首次做成 · '+receipt.dish;
+  if(window.SchoolCareer?.working(state)){
+   const skill=H.cookingSkillName(receipt.skill);
+   teacherRecipeReceipt(title,receipt.recipe,'已收录菜谱 · 厨艺 +'+receipt.xp+' XP · '+skill+' +'+receipt.skillGain+' XP','继续',back);
+   return;
+  }
   if(isBarista()){
    const ctx=baristaRecipeCard(title,receipt.recipe,'first-receipt',back);
    const skill=H.cookingSkillName(receipt.skill);
@@ -418,7 +455,7 @@
  }
  function cookbook(back){
   const completed=H.cookingCollection(state);
-  if(isBarista()){
+  if(isBarista()||window.SchoolCareer?.working(state)){
    const ctx=baristaCookingCard('我的菜谱','barista-cookbook-a','我的菜谱',back);
    const section=ctx.content.closest('.hobby-overlay');
    section.classList.add('barista-cookbook-a');

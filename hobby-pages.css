@@ -884,3 +884,68 @@ body:has(#roomView:not([hidden])) .hobby-overlay.approved-skill-card {
  pointer-events:none;
 }
 .teacher-yoga .yoga-feedback:empty {display:none}
+
+.hobby-overlay.teacher-recipe-card {
+ display:flex;
+ padding:12px;
+ background:transparent;
+}
+.teacher-recipe-card .hobby-paper {
+ width:min(100%,390px);
+ min-height:0;
+ padding:7px;
+ overflow:hidden;
+ border:4px double #a17c46;
+ border-radius:20px;
+ background:#fff1d4;
+}
+.teacher-recipe-card .hobby-scene {
+ aspect-ratio:1.7;
+ border-radius:13px;
+ background:#f9edcf;
+}
+.teacher-recipe-card .hobby-scene img {height:100%;object-fit:contain}
+.teacher-recipe-card .hobby-content {
+ padding:2px 6px 3px;
+ text-align:center;
+}
+.teacher-recipe-card h1 {
+ font-size:clamp(20px,6vw,28px);
+ margin:6px 0;
+}
+.teacher-recipe-costs {
+ display:grid;
+ grid-template-columns:1fr 1fr;
+ gap:6px;
+ font:650 14px/1.35 system-ui,sans-serif;
+}
+.teacher-recipe-costs span {
+ background:#f8dfad;
+ border-radius:10px;
+ padding:4px;
+}
+.teacher-recipe-result {
+ margin:8px 0;
+ padding:6px;
+ background:#e9e5b9;
+ border-radius:10px;
+ font:650 14px/1.4 system-ui,sans-serif;
+}
+.teacher-recipe-card [role=status] {font:650 14px/1.4 system-ui,sans-serif}
+.teacher-recipe-card [role=status]:empty {display:none}
+.teacher-recipe-card .hobby-content button {
+ font-size:20px;
+ min-height:44px;
+ padding:4px 12px;
+ margin:6px 0 0;
+}
+.cooking-teacher-max-xp {
+ font-size:3.65cqw;
+ white-space:nowrap;
+}
+.teacher-recipe-card .hobby-paper > h1 {
+ margin:4px 5px 7px;
+ text-align:center;
+ font-size:clamp(20px,6vw,28px);
+ line-height:1.25;
+}
