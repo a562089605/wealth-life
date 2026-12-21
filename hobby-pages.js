@@ -230,11 +230,14 @@
   const opts=()=>({...options(),recipe:recipe.id});
   const quote=H.quote(state,'cooking',opts());
   const expected=H.token(state,'cooking',recipe.id);
-  const title=(quote.first?'完成':H.recipes.indexOf(recipe)<H.cookingLevel(state)?'再做':'练习')+recipe.name;
+  const repeat=H.recipes.indexOf(recipe)<H.cookingLevel(state);
+  const title=(quote.first?'完成':repeat?'再做':'练习')+recipe.name;
+  const backLabel=repeat?'返回菜谱':'返回厨艺';
+  const kind=quote.first?'first-confirm':repeat?'repeat-confirm':'confirm';
   const printed=cookingPracticeValues[recipe.id];
-  const illustrated=quote.ok&&!quote.first&&quote.gain===10&&quote.stress===-3&&
+  const illustrated=quote.ok&&quote.stress===-3&&
    printed?.[0]===quote.cost&&printed[1]===quote.hours&&printed[2]===quote.energy;
-  const ctx=illustrated?cookingPracticeCard(title,recipe,'confirm',back):panel(title,cookingArt+recipe.id+'.webp',back);
+  const ctx=illustrated?cookingPracticeCard(title,recipe,kind,back):panel(title,cookingArt+recipe.id+'.webp',back);
   const status=node('p',quote.ok?'':blockedText[quote.reason]||'当前无法练习。');
   status.setAttribute('role','status');
   if(!illustrated){
@@ -251,10 +254,15 @@
    for(const line of lines)ctx.content.append(node('p',line));
   }else{
    ctx.content.append(node('p','食材费 '+money(quote.cost)+'，自由时间 −'+quote.hours+
-    ' 小时，能量 −'+quote.energy+'，压力 '+quote.stress+'，厨艺 +10 XP。','cooking-sr'));
+    ' 小时，能量 −'+quote.energy+'，压力 '+quote.stress+(repeat?'，本次不增加厨艺经验。':quote.first?'，首次做成会收录菜谱。':'，厨艺 +10 XP。'),'cooking-sr'));
+  }
+  if(illustrated && quote.first){
+   const rewards='厨艺 +'+quote.gain+' XP · '+H.cookingSkillName(quote.skill)+' +'+quote.skillGain+' XP';
+   const usePrintedRewards=quote.gain===20&&quote.skillGain===10;
+   ctx.content.append(node('p',rewards,usePrintedRewards?'cooking-sr':'cooking-first-live-rewards'));
   }
   ctx.content.append(status);
-  const confirm=ctx.button(illustrated?'确认练习':'确认',button=>{
+  const confirm=ctx.button(illustrated?(quote.first?'确认烹饪':repeat?'确认再做':'确认练习'):'确认',button=>{
    button.disabled=true;
    const result=H.confirm(state,'cooking',expected,opts());
    if(!result.ok){
@@ -265,6 +273,10 @@
    render();
    if(result.receipt.first){
     cookingResult(result.receipt,back);
+   }else if(repeat&&result.receipt.xp===0&&printed){
+    const done=cookingPracticeCard('再次烹饪 · '+recipe.name,recipe,'repeat-receipt',back);
+    done.content.append(node('p','已完成烹饪','cooking-sr'));
+    done.button(backLabel,back,true).focus({preventScroll:true});
    }else if(result.receipt.xp===10&&printed){
     const done=cookingPracticeCard('练习完成 · '+recipe.name,recipe,'receipt',back);
     done.content.append(node('p','厨艺 +'+result.receipt.xp+' XP','cooking-sr'));
@@ -277,7 +289,7 @@
    }
   },true,!quote.ok);
   if(illustrated){
-   ctx.button('返回厨艺',back);
+   ctx.button(backLabel,back);
    confirm.focus({preventScroll:true});
   }
  }
@@ -303,11 +315,30 @@
   next.focus({preventScroll:true});
  }
  function cookbook(back){
-  const ctx=panel('我的菜谱',cookingArt+'detail.webp',back);
-  ctx.content.closest('.hobby-overlay').classList.add('cooking-confirm');
   const completed=H.cookingCollection(state);
-  if(!completed.length)ctx.content.append(node('p','首次做成后，菜谱会收录到这里。'));
-  for(const entry of completed)ctx.button(entry.name,()=>cookingConfirm(entry,()=>cookbook(back)));
+  const ctx=panel('我的菜谱',cookingArt+'practice/cookbook.webp',back);
+  const section=ctx.content.closest('.hobby-overlay');
+  const exact=completed.length===1&&completed[0].id==='egg';
+  section.classList.add('cookbook-card',exact?'cookbook-original':'cookbook-live');
+  section.querySelector('.hobby-scene img').alt='';
+  window.showRoomBehindPanel?.();
+  ctx.content.replaceChildren(node('h1','我的菜谱','cooking-sr'));
+  const progress='已收录 '+completed.length+' / '+H.recipes.length;
+  ctx.content.append(node('p',progress,exact?'cooking-sr':'cookbook-progress'));
+  const list=node('div',null,'cookbook-recipes');
+  ctx.content.append(list);
+  if(!completed.length)list.append(node('p','首次做成后，菜谱会收录到这里。'));
+  for(const entry of completed){
+   const button=ctx.button(entry.name,()=>cookingConfirm(entry,()=>cookbook(back)),false,false,list);
+   if(!exact){
+    const thumb=node('span',null,'cookbook-thumbnail');
+    thumb.style.backgroundImage='url("'+cookingArt+'practice/'+entry.id+'-repeat-receipt.webp")';
+    button.prepend(thumb);
+    button.append(node('span','›'));
+   }
+  }
+  const returnButton=ctx.button('返回厨艺',back,true);
+  (list.querySelector('button')||returnButton).focus({preventScroll:true});
  }
  function detail(id,notice='',returnToCareer=null){
   if(id==='cooking')return cooking();
