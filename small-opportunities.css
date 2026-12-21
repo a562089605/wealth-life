@@ -1649,7 +1649,7 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  color: #883f25;
  font-size: 3.3cqw;
 }
-#game #eventData :is(.station-shop-funding-card,.corner-shop-funding-card) button:is(.shop-funding-buy,.shop-funding-loan,.shop-funding-decline) {
+#game #eventData :is(.station-shop-funding-card,.property-table-funding-card) button:is(.shop-funding-buy,.shop-funding-loan,.shop-funding-decline) {
  z-index: 2;
  color: #384620;
  border: 2px solid var(--station-edge);
@@ -1660,31 +1660,31 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  text-indent: 0;
  opacity: 1;
 }
-#game #eventData :is(.station-shop-funding-card,.corner-shop-funding-card) button.shop-funding-buy:disabled {
+#game #eventData :is(.station-shop-funding-card,.property-table-funding-card) button.shop-funding-buy:disabled {
  background: #e7b6a5;
  color: #714e42;
  --station-edge: #af7f69;
 }
-#game #eventData :is(.station-shop-funding-card,.corner-shop-funding-card) .shop-funding-loan {
+#game #eventData :is(.station-shop-funding-card,.property-table-funding-card) .shop-funding-loan {
  --station-fill: #f8d27a;
  --station-edge: #ad7c2d;
 }
-#game #eventData :is(.station-shop-funding-card,.corner-shop-funding-card) .shop-funding-decline {
+#game #eventData :is(.station-shop-funding-card,.property-table-funding-card) .shop-funding-decline {
  --station-fill: #dce4b5;
  --station-edge: #7b8346;
 }
 
-#game #eventData .corner-shop-funding-card:not(.reviewed-image-unavailable)::after {
+#game #eventData .property-table-funding-card:not(.reviewed-image-unavailable)::after {
  content: "";
  position: absolute;
  pointer-events: none;
  left: 3.4%;
  width: 93.2%;
- top: 86.9%;
- height: 10.7%;
+ top: 86.4%;
+ height: 11.2%;
  background: radial-gradient(ellipse, #fff5d9, #fff0cb);
 }
-#game #eventData .corner-shop-funding-card #town-purchase-shortfall {
+#game #eventData .property-table-funding-card #town-purchase-shortfall {
  color: #883f25;
  font-size: 3.2cqw;
  white-space: nowrap;
