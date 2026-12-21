@@ -484,7 +484,7 @@ function showReviewedTownProjectPage(page,description,dateCenter,positions,decor
  const art=page==='market-tents-offer'?'market-tents-offer-reviewed.webp':page+'-approved.webp';
  const frame=reviewedFrame('reviewed/'+art,description);
  frame.classList.add('reviewed-floating-card','town-market-floating','town-project-reviewed-page');
- if(page.startsWith('vending-'))frame.classList.add('vending-reviewed-page');
+ if(page.startsWith('vending-'))frame.classList.add('vending-reviewed-page',page);
  else if(page.startsWith('auction-'))frame.classList.add('auction-reviewed-page',page);
  else if(page==='postoffice-sell'||page==='postoffice-rent'||page==='truck-loan'||page==='orchard-loan'||page==='advertising-loan'||page.startsWith('chamber-')||page.startsWith('subscription-takeover-')||page.startsWith('laundryshare-')||page.startsWith('parking-')||page.startsWith('website-')||page.startsWith('community-solar-'))frame.classList.add('subscription-reviewed-page',page);
  else if(page.startsWith('laundry-')||page.startsWith('station-lockers-')||page.startsWith('solar-')||page.startsWith('book-clearance-'))frame.classList.add('laundry-reviewed-page',page);
@@ -588,6 +588,16 @@ function openTownProjectDecision(item){
  if(item.id==='truck'&&$('eventTitle').textContent==='旧货车怎么处置'){
   const summary=rows.map(([label,value])=>label+' '+value).join('。');
   showReviewedTruckPage('decision','旧货车怎么处置。'+summary);
+ }
+ if(item.id==='vending'&&restocked&&$('eventTitle').textContent===p.name){
+  showReviewedTownProjectPage('vending-restocked',
+   p.name+'。本月已补货。本月净收入 '+priceText(p.selfMonthly)+'，本月月末结算。',
+   [26,13.2,46,3.5],[[7,82.2,41.5,9.7],[50,82.2,43,9.7]],(button,index)=>{
+    if(index!==0)return;
+    const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
+    close.onclick=()=>$('eventClose').click();
+    placeReviewedAction(button.parentElement,close,[85.5,3.5,10,8]);
+   });
  }
  if(item.id==='vending'&&!restocked&&$('eventTitle').textContent===p.name){
   const summary=rows.map(row=>row.join(' ')).join('。');

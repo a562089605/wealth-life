@@ -1511,7 +1511,7 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 #game #eventData .vending-reviewed-page .town-project-reviewed-date {
  font-size: clamp(.7rem, 4.2cqw, 1.3rem);
 }
-#game #eventData .vending-reviewed-page:has(img[src$="/vending-short-approved.webp"]) button.reviewed-opportunity-action:disabled {
+#game #eventData :is(.vending-short,.vending-restocked) button.reviewed-opportunity-action:disabled {
  background: transparent;
 }
 
@@ -1562,7 +1562,7 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  background: transparent;
 }
 
-#game:has(> .event-active :is(.laundry-success,.laundry-failure,.station-lockers-success,.station-lockers-failure,.solar-success,.solar-failure,.book-clearance-failure,.book-clearance-success,.subscription-reviewed-page)) #eventBackdrop {
+#game:has(> .event-active :is(.laundry-success,.laundry-failure,.station-lockers-success,.station-lockers-failure,.solar-success,.solar-failure,.book-clearance-failure,.book-clearance-success,.vending-restocked,.subscription-reviewed-page)) #eventBackdrop {
  background: url("assets/confirmed-20261128/town-board-no-pawn.webp") center / max(100vw, 105dvh) auto no-repeat !important;
  backdrop-filter: none !important;
 }
