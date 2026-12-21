@@ -171,15 +171,18 @@
    ctx.button('我的菜谱 5 / 5',()=>cookbook(()=>cooking(back)),true).focus({preventScroll:true});
    return;
   }
-  const ctx=panel('厨艺',cookingArt+'detail.webp',back);
+  const barista=isBarista();
+  const detailArt=cookingArt+(barista?'barista-detail.webp':'detail.webp');
+  const ctx=panel('厨艺',detailArt,back);
   const {content}=ctx,section=content.closest('.hobby-overlay');
   const xp=H.cookingXP(state),lv=H.cookingLevel(state),recipe=H.recipes[lv],collected=H.cookingCollection(state).length;
   section.classList.add('cooking-art-page','cooking-detail');
+  if(barista)section.classList.add('cooking-barista-overview');
   section.querySelector('.hobby-scene').remove();
   const art=node('img');
-  art.src=cookingArt+'detail.webp';
-  art.width=941;
-  art.height=1672;
+  art.src=detailArt;
+  art.width=barista?853:941;
+  art.height=barista?1506:1672;
   art.alt='';
   content.replaceChildren(art);
   const open=()=>cooking(back);

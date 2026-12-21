@@ -823,3 +823,9 @@ body:has(#roomView:not([hidden])) .hobby-overlay.approved-skill-card {
  inset:var(--egg-back);
  height:auto;
 }
+
+.cooking-barista-overview .cooking-back {top:1%;width:47%;height:7%}
+.cooking-barista-overview .cooking-practice {top:54.6%;height:4.5%}
+.cooking-barista-overview .cooking-book {left:21.3%;top:91.7%;width:55%;height:5.9%}
+.cooking-barista-overview :is(.cooking-live-level,.cooking-live-xp) {top:21.5%}
+.cooking-barista-overview .cooking-live-progress {top:26.7%;height:2.2%}
