@@ -486,7 +486,7 @@ function showReviewedTownProjectPage(page,description,dateCenter,positions,decor
  frame.classList.add('reviewed-floating-card','town-market-floating','town-project-reviewed-page');
  if(page.startsWith('vending-'))frame.classList.add('vending-reviewed-page');
  else if(page.startsWith('auction-'))frame.classList.add('auction-reviewed-page',page);
- else if(page==='truck-loan'||page==='orchard-loan'||page==='advertising-loan'||page.startsWith('chamber-')||page.startsWith('subscription-takeover-')||page.startsWith('laundryshare-')||page.startsWith('parking-')||page.startsWith('website-')||page.startsWith('community-solar-'))frame.classList.add('subscription-reviewed-page',page);
+ else if(page==='postoffice-sell'||page==='postoffice-rent'||page==='truck-loan'||page==='orchard-loan'||page==='advertising-loan'||page.startsWith('chamber-')||page.startsWith('subscription-takeover-')||page.startsWith('laundryshare-')||page.startsWith('parking-')||page.startsWith('website-')||page.startsWith('community-solar-'))frame.classList.add('subscription-reviewed-page',page);
  else if(page.startsWith('laundry-')||page.startsWith('station-lockers-')||page.startsWith('solar-')||page.startsWith('book-clearance-'))frame.classList.add('laundry-reviewed-page',page);
  else frame.classList.add('truck-reviewed-page');
  if(dateCenter!==null){
@@ -550,6 +550,13 @@ function openTownProjectDecision(item){
   showEvent('大机会',p.name,result.ok?description:result.reason,[],[['继续',finish,true]]);
   if(result.ok&&$('eventTitle').textContent===p.name){
    confirmedFinanceArt.apply(scene);
+   if(item.id==='postoffice'){
+    const sold=option==='sell';
+    const summary=sold?'已卖出。改造投入 '+priceText(p.cost)+'。'+description:
+     '已出租。'+description+'可在地图资产查看。';
+    showReviewedTownProjectPage('postoffice-'+option,p.name+'。'+summary,
+     [27,12.35,46,3.7],[[18,84.2,64,9.3]]);
+   }
    if(item.id==='vending'){
     const restock=option==='restock';
     const summary=restock?'自由时间 −'+p.hours+'小时，能量 −'+p.energy+'点。':'';
