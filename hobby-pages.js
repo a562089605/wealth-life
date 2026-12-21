@@ -168,15 +168,15 @@
   return ctx;
  }
  function cooking(back=()=>CareerPages.hobbies()){
-  if(isBarista()&&H.cookingLevel(state)===5&&H.cookingCollection(state).length===H.recipes.length){
-   const ctx=baristaCookingCard('厨艺','barista-mastered',
+  const teacher=window.SchoolCareer?.working(state);
+  const barista=isBarista();
+  if((barista||teacher)&&H.cookingLevel(state)===5&&H.cookingCollection(state).length===H.recipes.length){
+   const ctx=baristaCookingCard('厨艺',teacher?'teacher-mastered':'barista-mastered',
     '当前进度 Lv.5，500 / 500 XP。五道菜均已收录：'+H.recipes.map(recipe=>recipe.name).join('、'),back);
    ctx.button('返回兴趣爱好',back).className='barista-cooking-back';
    ctx.button('我的菜谱 5 / 5',()=>cookbook(()=>cooking(back)),true).focus({preventScroll:true});
    return;
   }
-  const barista=isBarista();
-  const teacher=window.SchoolCareer?.working(state);
   const detailArt=cookingArt+(barista?'barista-detail.webp':teacher?'cooking-teacher.webp':'detail.webp');
   const ctx=panel('厨艺',detailArt,back);
   const {content}=ctx,section=content.closest('.hobby-overlay');
