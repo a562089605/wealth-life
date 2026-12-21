@@ -219,6 +219,14 @@ function showTownProject(id,title,description,rows,actions,firstOffer=false){
     },short?[['还差 '+gap,[31.5,81.4,37,4.4]]]:[]);
  }
  if(firstOffer&&id==='auction')return showReviewedAuctionOffer(title,description,rows,actions);
+ if(firstOffer&&id==='truck'&&actions.length===3){
+  const gap=priceText(roundCash(TOWN_PROJECTS.truck.cost-state.cash)).replace(/\.00$/,'');
+  const details=[title,description,...rows.map(row=>row.join(' ')),'还差 '+gap].join('。');
+  return showReviewedTownProjectPage('truck-loan',details,[25,6.85,50,3],
+   [[5.5,77.6,31.5,8],[37.5,77.6,28.5,8],[66.5,77.6,28,8]],button=>{
+    if(button.textContent==='申请贷款')button.textContent='贷款';
+   },[['还差 '+gap,[28,70.45,44,4.9]]]);
+ }
  if(firstOffer&&TOWN_BIG_CARD_LAYOUTS[id])applyTownBigCard(id,title,$('eventData').querySelector('dl'),description);
  if(firstOffer&&id==='vending'){
   const short=actions.length===3;
@@ -478,7 +486,7 @@ function showReviewedTownProjectPage(page,description,dateCenter,positions,decor
  frame.classList.add('reviewed-floating-card','town-market-floating','town-project-reviewed-page');
  if(page.startsWith('vending-'))frame.classList.add('vending-reviewed-page');
  else if(page.startsWith('auction-'))frame.classList.add('auction-reviewed-page',page);
- else if(page==='orchard-loan'||page==='advertising-loan'||page.startsWith('chamber-')||page.startsWith('subscription-takeover-')||page.startsWith('laundryshare-')||page.startsWith('parking-')||page.startsWith('website-')||page.startsWith('community-solar-'))frame.classList.add('subscription-reviewed-page',page);
+ else if(page==='truck-loan'||page==='orchard-loan'||page==='advertising-loan'||page.startsWith('chamber-')||page.startsWith('subscription-takeover-')||page.startsWith('laundryshare-')||page.startsWith('parking-')||page.startsWith('website-')||page.startsWith('community-solar-'))frame.classList.add('subscription-reviewed-page',page);
  else if(page.startsWith('laundry-')||page.startsWith('station-lockers-')||page.startsWith('solar-')||page.startsWith('book-clearance-'))frame.classList.add('laundry-reviewed-page',page);
  else frame.classList.add('truck-reviewed-page');
  if(dateCenter!==null){

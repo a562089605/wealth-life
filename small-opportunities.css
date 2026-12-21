@@ -1575,7 +1575,7 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 #game #eventData .subscription-takeover-loan .reviewed-opportunity-value:nth-of-type(4) {
  font-size: clamp(.5rem, 3.6cqw, 1rem);
 }
-#game #eventData :is(.subscription-takeover-loan,.laundryshare-loan,.parking-loan,.website-loan,.community-solar-loan,.chamber-loan,.orchard-loan,.advertising-loan) button.reviewed-opportunity-action:disabled {
+#game #eventData :is(.subscription-takeover-loan,.laundryshare-loan,.parking-loan,.website-loan,.community-solar-loan,.chamber-loan,.orchard-loan,.advertising-loan,.truck-loan) button.reviewed-opportunity-action:disabled {
  background: transparent;
 }
 
@@ -1591,6 +1591,15 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 .subscription-reviewed-page.orchard-loan.town-market-floating:not(.reviewed-image-unavailable) {
  width: min(100%, calc((100dvh - 32px) * 797 / 1147));
 }
-#game #eventData :is(.orchard-loan,.advertising-loan) .auction-reviewed-result-value {
+#game #eventData :is(.orchard-loan,.advertising-loan,.truck-loan) .auction-reviewed-result-value {
  color: #9d3424;
+}
+
+.subscription-reviewed-page.truck-loan.town-market-floating:not(.reviewed-image-unavailable) {
+ width: min(100%, calc((100dvh - 32px) * 798 / 1171));
+}
+
+#game #eventData .truck-loan .town-project-reviewed-date {
+ font-size: clamp(.65rem, 3.8cqw, 1.15rem);
+ white-space: nowrap;
 }
