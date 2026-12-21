@@ -351,6 +351,7 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
  const riverHome=dealId==='river-home';
  const schoolFlatBuy=dealId==='school-flat'&&!selling;
  const stationShopBuy=dealId==='station-shop'&&!selling;
+ const cornerShopFunding=cornerShopCard&&!selling&&!alreadyOwned&&roundCash(amount()-state.cash)>0;
  const stationShopFunding=stationShopBuy&&!alreadyOwned&&roundCash(amount()-state.cash)>0;
  const schoolFlatFunding=schoolFlatBuy&&!alreadyOwned&&roundCash(amount()-state.cash)>0;
  const propertyCard=stationShopBuy||schoolFlatBuy||cornerShopCard||(riverHome&&(!selling||!holding.debt));
@@ -377,18 +378,19 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
    close.onclick=()=>$('eventClose').click();
    placeReviewedAction(frame,close,[86,4.5,6.3,4.6]);
   }
-  if(schoolFlatFunding||stationShopFunding){
-   frame.classList.add(stationShopFunding?'station-shop-funding-card':'school-flat-funding-card');
+  if(schoolFlatFunding||stationShopFunding||cornerShopFunding){
+   frame.classList.add(stationShopFunding?'station-shop-funding-card':cornerShopFunding?'corner-shop-funding-card':'school-flat-funding-card');
    const loan=fundingButton();
    loan.textContent='贷款';
    buttons.splice(1,0,loan);
-   if(stationShopFunding){
+   if(stationShopFunding||cornerShopFunding){
     for(const [button,kind] of [[buttons[0],'buy'],[loan,'loan'],[buttons[2],'decline']]){
-     button.classList.add('station-shop-funding-'+kind);
+     button.classList.add('shop-funding-'+kind);
     }
    }
   }
-  const positions=stationShopFunding?[[7.1,85.3,27.5,9.6],[36.2,85.3,27.5,9.6],[65.3,85.3,27.5,9.6]]:
+  const positions=cornerShopFunding?[[4.3,88,29.6,8.8],[35.2,88,29.6,8.8],[66.1,88,29.6,8.8]]:
+   stationShopFunding?[[7.1,85.3,27.5,9.6],[36.2,85.3,27.5,9.6],[65.3,85.3,27.5,9.6]]:
    schoolFlatFunding?[[3,87.4,31,10],[34.8,87.4,30.5,10],[65.7,87.4,31.5,10]]:
    (!selling&&reviewed.buyButtons)||reviewed.buttons;
   buttons.forEach((button,index)=>placeReviewedAction(frame,button,positions[index]));
@@ -465,10 +467,17 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
     ];
     fields=details.map(([label,value],index)=>{
      const position=schoolFlatBuy?[53,[59.8,66.65,73,79.1][index],43,6.3]:selling?[47,(riverHome?61:58.4)+index*(riverHome?6.65:7),49,7]:[49,62.6+index*7.2,47,7.2];
-     const field=reviewedValue(frame,value,position);
+     const priceWithShortfall=cornerShopFunding&&index===0;
+     const field=reviewedValue(frame,priceWithShortfall?value.replace(/\.00$/,''):value,priceWithShortfall?[48,62.6,26,7.2]:position);
      field.setAttribute('aria-label',label+' '+value);
      return field;
     });
+    if(cornerShopFunding){
+     const notice=reviewedValue(frame,'还差 '+priceText(roundCash(amount()-state.cash)).replace(/\.00$/,''),[70.8,62.6,26,7.2]);
+     notice.id='town-purchase-shortfall';
+     acceptButton.setAttribute('aria-describedby',notice.id);
+     fields.push(notice);
+    }
    }else if(layout){
     const [left,top,width,height]=layout;
     const values=selling?(deal.term?[priceText(quote.price)]:[priceText(holding.unitCost),priceText(quote.price)]):[priceText(cashPrice)];
@@ -558,7 +567,7 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
   };
   return button;
  }
- const purchaseFunding=!selling&&!deal.share&&!alreadyOwned&&!schoolFlatFunding&&!stationShopFunding?document.createElement('section'):null;
+ const purchaseFunding=!selling&&!deal.share&&!alreadyOwned&&!schoolFlatFunding&&!stationShopFunding&&!cornerShopFunding?document.createElement('section'):null;
  if(purchaseFunding){
   purchaseFunding.className='town-purchase-funding';
   const notice=document.createElement('p');
