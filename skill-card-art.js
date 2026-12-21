@@ -162,7 +162,8 @@
   const fitness=id==='fitness',size=[948,1660];
   section.classList.remove('fitness-illustrated','hobby-latte-card','hobby-crayon-card','personal-hobby-card');
   section.classList.add('skill-confirmed-detail','hobby-confirmed-detail');
-  const frame=stage(paper,id,size,'hobby-cards-confirmed');
+  const barista=window.CareerLearningRules?.role(state.job)==='barista';
+  const frame=stage(paper,barista&&id==='drawing'?'drawing-barista':id,size,'hobby-cards-confirmed');
   const header=paper.querySelector('header');
   const back=fitness?content.querySelector('.fitness-back'):header.querySelector('button');
   back.textContent='← 返回个人爱好';

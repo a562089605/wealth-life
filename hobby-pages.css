@@ -751,3 +751,31 @@ body:has(#roomView:not([hidden])) .hobby-overlay.approved-skill-card {
  background-size:100% auto;
  background-position:center 49%;
 }
+
+.hobby-overlay.barista-cooking-card {
+ display:grid;
+ place-items:center;
+ padding:12px;
+ background:transparent;
+}
+.barista-cooking-card .hobby-paper {
+ position:relative;
+ width:min(100%, 425px, calc((100dvh - 24px) * .75));
+ min-height:0;
+ padding:0;
+ background:transparent;
+}
+.barista-cooking-card .hobby-scene {aspect-ratio:3 / 4;background:transparent}
+.barista-cooking-card .hobby-content {position:absolute;inset:0;padding:0}
+.barista-cooking-card .hobby-content button {
+ position:absolute;
+ width:auto;
+ min-height:0;
+ margin:0;
+ padding:0;
+ color:transparent;
+ background:transparent;
+ border:0;
+}
+.barista-cooking-card .hobby-primary {inset:83% 22% 6%}
+.barista-cooking-back {inset:4% 53% auto 8%;height:10%}

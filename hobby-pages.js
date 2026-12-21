@@ -7,7 +7,7 @@
  const priorTime=currentCareerTime;currentCareerTime=function(){const t=priorTime();return !state?t:{...t,free:Math.max(0,t.free-H.hours(state)),hobbyActivityHours:H.hours(state)};};
  function options(){return {free:currentCareerTime().free,reserve:typeof necessaryPetCareHours==='function'?necessaryPetCareHours():0,recovery:isRecoveryMonth(state),save};}
  function panel(title,art,back){close();clearModals();window.EducationPages?.close();window.RelationshipPages?.close();window.PetPages?.close();window.hideRoom?.();
-  const owner=state,chosen=slot,month=state.month,section=node('section',null,'hobby-overlay');overlay=section;section.setAttribute('role','dialog');section.setAttribute('aria-modal','true');section.setAttribute('aria-label',title);document.body.append(section);document.body.classList.add('hobby-pages-open');
+  const owner=state,chosen=slot,month=state.month,section=node('section',null,'hobby-overlay');overlay=section;if(isBarista())section.classList.add('barista-practice');section.setAttribute('role','dialog');section.setAttribute('aria-modal','true');section.setAttribute('aria-label',title);document.body.append(section);document.body.classList.add('hobby-pages-open');
   const valid=()=>state===owner&&slot===chosen&&state.month===month&&overlay===section&&section.isConnected;
   const paper=node('div',null,'hobby-paper'),scene=node('div',null,'hobby-scene'),img=node('img');img.src=art.endsWith('.webp')||art.endsWith('.png')?art:'assets/hobbies/'+art+'.webp';img.alt='';scene.append(img);paper.append(scene);section.append(paper);
   const content=node('div',null,'hobby-content');paper.append(content);const head=node('header'),returnButton=node('button','返回');returnButton.type='button';returnButton.onclick=()=>{if(valid())back();};head.append(returnButton);content.append(head,node('h1',title));
@@ -153,7 +153,24 @@
    xp:maxed?'已满级':'+'+Math.min(a.xp,H.thresholds[5]-xp)+' XP',energy:effects.energy,health:effects.health,action:a.action});
  }
  const cookingArt='assets/hobbies/cooking/';
+ function isBarista(){return window.CareerLearningRules?.role(state.job)==='barista';}
+ function baristaCookingCard(title,asset,description,back){
+  const ctx=panel(title,cookingArt+asset+'.webp',back);
+  const section=ctx.content.closest('.hobby-overlay');
+  section.classList.add('barista-cooking-card');
+  section.querySelector('img').alt=description;
+  ctx.content.replaceChildren();
+  window.showRoomBehindPanel?.();
+  return ctx;
+ }
  function cooking(back=()=>CareerPages.hobbies()){
+  if(isBarista()&&H.cookingLevel(state)===5&&H.cookingCollection(state).length===H.recipes.length){
+   const ctx=baristaCookingCard('厨艺','barista-mastered',
+    '当前进度 Lv.5，500 / 500 XP。五道菜均已收录：'+H.recipes.map(recipe=>recipe.name).join('、'),back);
+   ctx.button('返回兴趣爱好',back).className='barista-cooking-back';
+   ctx.button('我的菜谱 5 / 5',()=>cookbook(()=>cooking(back)),true).focus({preventScroll:true});
+   return;
+  }
   const ctx=panel('厨艺',cookingArt+'detail.webp',back);
   const {content}=ctx,section=content.closest('.hobby-overlay');
   const xp=H.cookingXP(state),lv=H.cookingLevel(state),recipe=H.recipes[lv],collected=H.cookingCollection(state).length;
@@ -277,6 +294,9 @@
     const done=cookingPracticeCard('再次烹饪 · '+recipe.name,recipe,'repeat-receipt',back);
     done.content.append(node('p','已完成烹饪','cooking-sr'));
     done.button(backLabel,back,true).focus({preventScroll:true});
+   }else if(isBarista()&&recipe.id==='egg'&&result.receipt.xp===10){
+    const done=baristaCookingCard('练习完成 · 蒸水蛋','barista-practice-receipt','蒸水蛋练习完成，厨艺 +10 XP',back);
+    done.button('返回厨艺',back,true).focus({preventScroll:true});
    }else if(result.receipt.xp===10&&printed){
     const done=cookingPracticeCard('练习完成 · '+recipe.name,recipe,'receipt',back);
     done.content.append(node('p','厨艺 +'+result.receipt.xp+' XP','cooking-sr'));

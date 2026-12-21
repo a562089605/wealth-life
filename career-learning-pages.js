@@ -303,8 +303,9 @@
   return HobbyPages.skill({id:'management',title:'管理基础课程',back,backLabel:back===career?'返回我的职业':'返回职业技能',
    xp,max:400,level,stats:[['课程费用',money(120)],['自由时间','−3小时'],['能量','−1'],
    ['管理经验',level>=5?'已满级':'+'+Math.min(10,400-xp)+' XP']],
-   note:'本月已学习 '+R.courseRows(state).length+' 次',notice:(typeof notice==='string'&&notice)||missing.join('；'),
-   action:level>=5?'已满级':'确认学习',disabled:!!missing.length,confirm(){
+   note:'本月已学习 '+R.courseRows(state).length+' 次',
+   notice:R.role(state.job)==='barista'&&level>=5?'':(typeof notice==='string'&&notice)||missing.join('；'),
+   action:level>=5&&R.role(state.job)!=='barista'?'已满级':'确认学习',disabled:level>=5||!!missing.length,confirm(){
     const result=R.course(state,expected,opts());
     if(!result.ok)return result.reason;
     render();management('本次课程已保存。',back);
