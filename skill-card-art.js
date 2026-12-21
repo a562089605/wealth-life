@@ -163,6 +163,10 @@
   section.classList.remove('fitness-illustrated','hobby-latte-card','hobby-crayon-card','personal-hobby-card');
   section.classList.add('skill-confirmed-detail','hobby-confirmed-detail');
   const barista=window.CareerLearningRules?.role(state.job)==='barista';
+  if(barista&&!fitness){
+   section.classList.add('barista-hobby-over-home');
+   window.showRoomBehindPanel?.();
+  }
   const frame=stage(paper,barista&&id==='drawing'?'drawing-barista':id,size,'hobby-cards-confirmed');
   const header=paper.querySelector('header');
   const back=fitness?content.querySelector('.fitness-back'):header.querySelector('button');

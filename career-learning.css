@@ -2835,3 +2835,7 @@ body:has(#roomView:not([hidden])) .cafe-equity-purchase.career-overlay.career-fi
 .chef-study-menu .career-study-skills {top:55%;height:14%}
 .chef-study-menu .career-study-hobbies {top:71%;height:15%}
 .career-study-story.chef-study-menu .career-study-back {top:88.6%;height:7.6%}
+
+body:has(#roomView:not([hidden])) .career-overlay.career-hobbies-over-home {
+ background:transparent;
+}

@@ -150,7 +150,7 @@
   yogaEntry(p);
   back.focus({preventScroll:true});
  }
- function hobbies(){if(window.HospitalCareers?.roleFor(state.job)==='nurse')return nurseHobbies();if(chefStage()!==-1)return chefHobbies();const p=panel('个人爱好','hobbies',learning),list=node('div',null,'career-list career-hobby-grid');p.section.classList.add('career-hobby-menu');const paper=p.section.querySelector('.career-paper'),heading=node('div',null,'career-skills-heading');heading.append(p.content.querySelector('header'),p.content.querySelector('h1'));paper.prepend(heading);paper.querySelector('.career-scene img').src='assets/learning-redraw/hobbies.webp';p.content.append(list);for(const id of H.hobbies){if(id==='yoga')continue;const a=H.activities[id],xp=H.xp(state,id);p.choice(list,a.name,'Lv.'+H.level(xp)+(xp>=800?' · 已满级':''),(id==='fitness'?'assets/hobby-review/':'assets/learning-redraw/')+id+'.webp',()=>{close();HobbyPages.detail(id);});const arrow=node('span','›','career-skills-arrow');arrow.setAttribute('aria-hidden','true');list.lastElementChild.append(arrow);}p.button('返回学习',learning).classList.add('career-back');
+ function hobbies(){if(window.HospitalCareers?.roleFor(state.job)==='nurse')return nurseHobbies();if(chefStage()!==-1)return chefHobbies();const floatOverRoom=R.role(state.job)==='barista';const p=panel('个人爱好','hobbies',learning,state.month,floatOverRoom),list=node('div',null,'career-list career-hobby-grid');p.section.classList.add('career-hobby-menu');const paper=p.section.querySelector('.career-paper'),heading=node('div',null,'career-skills-heading');heading.append(p.content.querySelector('header'),p.content.querySelector('h1'));paper.prepend(heading);paper.querySelector('.career-scene img').src='assets/learning-redraw/hobbies.webp';p.content.append(list);for(const id of H.hobbies){if(id==='yoga')continue;const a=H.activities[id],xp=H.xp(state,id);p.choice(list,a.name,'Lv.'+H.level(xp)+(xp>=800?' · 已满级':''),(id==='fitness'?'assets/hobby-review/':'assets/learning-redraw/')+id+'.webp',()=>{close();HobbyPages.detail(id);});const arrow=node('span','›','career-skills-arrow');arrow.setAttribute('aria-hidden','true');list.lastElementChild.append(arrow);}p.button('返回学习',learning).classList.add('career-back');
   const cafeRole=R.role(state.job);
   const role=cafeRole?'barista':window.SchoolCareer?.working(state)?'teacher':window.HospitalCareers?.roleFor(state.job)==='doctor'?'doctor':null;
   const cookingLevel=H.cookingLevel(state);
@@ -161,6 +161,10 @@
    SkillCardArt.hobbyOverview(p,role,heading,list,cooking,cookingLevel,roleLabel);
   }
   yogaEntry(p);
+  if(floatOverRoom){
+   p.section.classList.add('career-hobbies-over-home');
+   window.showRoomBehindPanel?.();
+  }
  }
  const hospitalSkillTopics={
   'rehab-therapist':[
@@ -293,7 +297,7 @@
    [H.activities.latte.name,'Lv.'+H.level(H.xp(state,'latte')),art+'latte.webp',()=>{close();HobbyPages.detail('latte');}],
    [H.activities.pourOver.name,'Lv.'+H.level(H.xp(state,'pourOver')),art+'pour.webp',()=>{close();HobbyPages.detail('pourOver');}],
    ['管理课程','Lv.'+R.skillLevel(state,'management'),art+'management.webp',()=>management()]
-  ],false,R.role(state.job)?'barista':undefined);
+  ],R.role(state.job)==='barista',R.role(state.job)?'barista':undefined);
  }
  function management(notice='',back=skills){
   coffeeCareerData();

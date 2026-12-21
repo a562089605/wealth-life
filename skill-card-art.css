@@ -230,3 +230,7 @@
 .barista-practice.skill-confirmed-detail .skill-art-stage:has(> img[src$="/management.webp"]) button.skill-art-control.hobby-primary:disabled {
  color:transparent;background:transparent;backdrop-filter:saturate(.4);
 }
+
+body:has(#roomView:not([hidden])) .hobby-overlay.barista-hobby-over-home {
+ background:transparent;
+}
