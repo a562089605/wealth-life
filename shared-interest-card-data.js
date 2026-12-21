@@ -1057,6 +1057,31 @@
 };
  const cookingOption=(label,effects,skill)=>({label,effects,...(skill?{skill}:{})});
  const o=cookingOption;
+ const yogaArt=id=>'assets/hobbies/yoga/'+id+'.png';
+ const yoga=(id,title,scene,rows,options,extra={})=>({
+  id:'yoga-'+id,hobby:'yoga',art:yogaArt(id),title,scene,optionRows:rows,options,...extra
+ });
+ const lesson={hours:2,energy:-2,xp:10,intimacy:3};
+ const result=(id,title,scene,label,effects)=>({id,title,scene,label,effects,art:yogaArt(id),optionRows:[[89,99]]});
+ data.cards.push(
+  yoga('trial','瑜伽馆免费体验','新开的瑜伽馆正在举办体验活动，教练邀请你参加一节免费的入门课。',[[73,92],[92,100]],[
+   o('参加免费体验',{hours:2,energy:-2,stress:-5,happiness:3,xp:10}),o('下次再来',{})]),
+  yoga('contact01','一起去练瑜伽','今晚有一节舒缓瑜伽课，要不要一起去放松一下？',[[57,88],[89,99]],[
+   {...o('好呀，一起去',{...lesson,cash:-20}),yogaLesson:true},o('今天先不去了',{})],{oncePerContact:true}),
+  yoga('contact02','公园里的晨光瑜伽','周末公园有免费的户外瑜伽活动，一起去迎接清晨的阳光吧！',[[60,88],[89,99]],[
+   o('带上瑜伽垫，一起去',{hours:2,energy:-2,stress:-5,happiness:4,xp:5,intimacy:3}),o('今天想多睡一会儿',{})]),
+  yoga('contact03','交流瑜伽心得','最近我总是做不好树式平衡，你有什么练习心得吗？',[[60,81],[82,99]],[
+   o('一起交流，分享练习技巧',{hours:1,xp:5,happiness:2,intimacy:4}),o('分享一个教学视频',{intimacy:1})]),
+  yoga('contact04','双人瑜伽挑战','瑜伽馆周末有双人瑜伽体验课，我们一起挑战一下吧！',[[54,86],[87,96]],[
+   o('一起报名参加',{cash:-25,hours:2,energy:-3,xp:15,stress:-6,happiness:5,intimacy:5}),o('这次先不参加了',{})],
+   {followup:{choice:0,weights:[30,50,20],outcomes:[
+    result('outcome01','默契十足','你们配合得格外默契，稳稳完成了双人船式。教练还邀请你们为其他学员做示范！','太有默契了！',{xp:10,happiness:3,intimacy:5}),
+    result('outcome02','笑成一团','刚刚抬起双腿，你们就失去了平衡，双双倒在瑜伽垫上。看着彼此狼狈的样子，你们忍不住笑成一团。','哈哈，再来一次！',{happiness:3,intimacy:3}),
+    result('outcome03','教练的特别指导','你们尝试了几次，始终找不到平衡。教练走过来，耐心地指导你们调整姿势和呼吸节奏，终于掌握了动作的诀窍。','原来如此！',{xp:15,intimacy:2})
+   ]}}),
+  yoga('contact05','好友送来的瑜伽课','我的瑜伽馆会员有一张好友体验券，送给你吧！',[[53,85],[86,99]],[
+   {...o('收下礼券，参加课程',lesson),yogaLesson:true},o('谢谢你的好意',{intimacy:1})],{oncePerContact:true,above:80})
+ );
  data.cookingCards=[
   {id:'cooking-market',title:'街市挑食材',scene:'摊主说，今天的丝瓜特别嫩。',optionRows:[[56.6,67.4],[68.5,78.7],[79.7,88.1]],options:[
    o('请摊主教我挑丝瓜',{hours:1,skillXP:5},'prep'),

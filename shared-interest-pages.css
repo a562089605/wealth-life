@@ -502,3 +502,12 @@
 .interest-cooking .interest-action[data-choice-letter]::before {content:none}
 .interest-cooking .interest-action:focus-visible {outline:2px solid #465621;outline-offset:1px}
 .interest-cooking .interest-content:not(:has(.interest-funding,.interest-message:not(:empty))) {display:none}
+.interest-yoga .interest-paper::before {display:none}
+.interest-yoga .interest-scene {container-type:inline-size}
+.interest-yoga .yoga-value {
+ position:absolute;transform:translate(-50%,-50%);pointer-events:none;
+ display:grid;place-items:center;font:800 4cqw/1 sans-serif;
+ color:#1c120d;background:#fff4df;border-radius:1cqw;white-space:nowrap;
+}
+.interest-yoga .interest-action:disabled {backdrop-filter:grayscale(.9)}
+.interest-yoga .interest-message:not(:empty) {padding:8px;background:#fff2d4;color:#853e12}

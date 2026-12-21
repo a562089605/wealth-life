@@ -98,6 +98,31 @@
   p.button('返回学习',learning).classList.add('career-back');
   EducationPainted.routes(p.section,elRoomArtwork(),chefStage()!==-1);
  }
+ function yogaEntry(p){
+  const button=p.button('🧘 瑜伽 · Lv.'+H.level(H.xp(state,'yoga'))+' →',()=>{close();HobbyPages.detail('yoga');},{parent:p.content.parentElement});
+  button.className='yoga-entry';
+ }
+ function nurseHobbies(){
+  const p=panel('个人爱好','hobbies',learning);
+  p.section.classList.add('rn-hobbies');
+  p.section.querySelector('.career-scene').remove();
+  const image=node('img');
+  image.src='assets/hobbies/yoga/overview.png';
+  image.alt='护士个人爱好';
+  p.content.replaceChildren(image);
+  const back=p.button('← 返回学习',learning);
+  back.className='rn-hobby-back';
+  p.content.append(node('span',date(state.month),'rn-hobby-date'));
+  const rows=[23.4,31.8,40.2,48.3,56.3,64,72,80,88];
+  [...H.hobbies,'cooking'].forEach((id,i)=>{
+   const lv=id==='cooking'?H.cookingLevel(state):H.level(H.xp(state,id));
+   const b=p.button('',()=>{close();HobbyPages.detail(id);});
+   b.style.top=rows[i]+'%';
+   b.setAttribute('aria-label',H.activities[id].name+' Lv.'+lv+(['fitness','yoga'].includes(id)?' 推荐':''));
+   if(lv)b.append(node('span','Lv.'+lv));
+  });
+  back.focus({preventScroll:true});
+ }
  function chefHobbies(){
   const p=panel('兴趣爱好','chef-profile',learning,state.month,true);
   p.section.classList.add('cooking-art-page','cooking-overview');
@@ -122,9 +147,10 @@
    b.setAttribute('aria-label',a.name+' · Lv.'+level);
    if(level)b.append(node('span','Lv.'+level+' ›'));
   });
+  yogaEntry(p);
   back.focus({preventScroll:true});
  }
- function hobbies(){if(chefStage()!==-1)return chefHobbies();const p=panel('个人爱好','hobbies',learning),list=node('div',null,'career-list career-hobby-grid');p.section.classList.add('career-hobby-menu');const paper=p.section.querySelector('.career-paper'),heading=node('div',null,'career-skills-heading');heading.append(p.content.querySelector('header'),p.content.querySelector('h1'));paper.prepend(heading);paper.querySelector('.career-scene img').src='assets/learning-redraw/hobbies.webp';p.content.append(list);for(const id of H.hobbies){const a=H.activities[id],xp=H.xp(state,id);p.choice(list,a.name,'Lv.'+H.level(xp)+(xp>=800?' · 已满级':''),(id==='fitness'?'assets/hobby-review/':'assets/learning-redraw/')+id+'.webp',()=>{close();HobbyPages.detail(id);});const arrow=node('span','›','career-skills-arrow');arrow.setAttribute('aria-hidden','true');list.lastElementChild.append(arrow);}p.button('返回学习',learning).classList.add('career-back');
+ function hobbies(){if(window.HospitalCareers?.roleFor(state.job)==='nurse')return nurseHobbies();if(chefStage()!==-1)return chefHobbies();const p=panel('个人爱好','hobbies',learning),list=node('div',null,'career-list career-hobby-grid');p.section.classList.add('career-hobby-menu');const paper=p.section.querySelector('.career-paper'),heading=node('div',null,'career-skills-heading');heading.append(p.content.querySelector('header'),p.content.querySelector('h1'));paper.prepend(heading);paper.querySelector('.career-scene img').src='assets/learning-redraw/hobbies.webp';p.content.append(list);for(const id of H.hobbies){if(id==='yoga')continue;const a=H.activities[id],xp=H.xp(state,id);p.choice(list,a.name,'Lv.'+H.level(xp)+(xp>=800?' · 已满级':''),(id==='fitness'?'assets/hobby-review/':'assets/learning-redraw/')+id+'.webp',()=>{close();HobbyPages.detail(id);});const arrow=node('span','›','career-skills-arrow');arrow.setAttribute('aria-hidden','true');list.lastElementChild.append(arrow);}p.button('返回学习',learning).classList.add('career-back');
   const cafeRole=R.role(state.job);
   const role=cafeRole?'barista':window.SchoolCareer?.working(state)?'teacher':window.HospitalCareers?.roleFor(state.job)==='doctor'?'doctor':null;
   const cookingLevel=H.cookingLevel(state);
@@ -134,6 +160,7 @@
    const roleLabel=cafeRole&&cafeRole!=='barista'?R.roles[cafeRole].name.split(' ')[0]:null;
    SkillCardArt.hobbyOverview(p,role,heading,list,cooking,cookingLevel,roleLabel);
   }
+  yogaEntry(p);
  }
  const hospitalSkillTopics={
   'rehab-therapist':[

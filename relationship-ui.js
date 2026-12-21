@@ -442,7 +442,7 @@
   profile(p,ctx.paper,school);
   if(journal){
    const interests=ctx.paper.querySelectorAll('.contact-interest');
-   const icons={'园艺':'🪴','绘画':'🎨','健身':'🏋️','烘焙':'🥐','个人阅读':'📚','烹饪':'🍳','摄影':'📷','咖啡品鉴':'☕'};
+   const icons={'园艺':'🪴','绘画':'🎨','健身':'🏋️','瑜伽':'🧘','烘焙':'🥐','个人阅读':'📚','烹饪':'🍳','摄影':'📷','咖啡品鉴':'☕'};
    for(const row of interests)row.dataset.icon=icons[row.textContent.split(' · ')[0]]||'✦';
   }
   const actionsHeading=node('div',null,'relationship-detail-actions-heading');

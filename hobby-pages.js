@@ -9,7 +9,7 @@
  function panel(title,art,back){close();clearModals();window.EducationPages?.close();window.RelationshipPages?.close();window.PetPages?.close();window.hideRoom?.();
   const owner=state,chosen=slot,month=state.month,section=node('section',null,'hobby-overlay');overlay=section;section.setAttribute('role','dialog');section.setAttribute('aria-modal','true');section.setAttribute('aria-label',title);document.body.append(section);document.body.classList.add('hobby-pages-open');
   const valid=()=>state===owner&&slot===chosen&&state.month===month&&overlay===section&&section.isConnected;
-  const paper=node('div',null,'hobby-paper'),scene=node('div',null,'hobby-scene'),img=node('img');img.src=art.endsWith('.webp')?art:'assets/hobbies/'+art+'.webp';img.alt='';scene.append(img);paper.append(scene);section.append(paper);
+  const paper=node('div',null,'hobby-paper'),scene=node('div',null,'hobby-scene'),img=node('img');img.src=art.endsWith('.webp')||art.endsWith('.png')?art:'assets/hobbies/'+art+'.webp';img.alt='';scene.append(img);paper.append(scene);section.append(paper);
   const content=node('div',null,'hobby-content');paper.append(content);const head=node('header'),returnButton=node('button','返回');returnButton.type='button';returnButton.onclick=()=>{if(valid())back();};head.append(returnButton);content.append(head,node('h1',title));
   section.onkeydown=e=>{if(e.key==='Escape'&&valid()){e.preventDefault();back();}if(e.key==='Tab'){const all=[...section.querySelectorAll('button')].filter(b=>!b.disabled),first=all[0],last=all.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};returnButton.focus({preventScroll:true});
   function button(text,fn,primary=false,disabled=false,parent=content){const b=node('button',text,primary?'hobby-primary':'');b.type='button';b.disabled=disabled;b.onclick=()=>{if(valid())fn(b);};parent.append(b);return b;}
@@ -68,6 +68,42 @@
    SkillCardArt.detail(ctx,id,header,{level,xp,max,progressText,roleLabel});
   }
   return ctx;
+ }
+ function yogaDetail(back,notice=''){
+  const id='yoga',xp=H.xp(state,id),lv=H.level(xp),max=lv===5;
+  const q=H.quote(state,id,options()),expected=H.token(state,id);
+  const ctx=panel('瑜伽','assets/hobbies/yoga/training.png',back);
+  overlay.classList.add('yoga-training');
+  window.showRoomBehindPanel?.();
+  const paper=ctx.content.parentElement;
+  const image=paper.querySelector('img'),returnButton=ctx.content.querySelector('button');
+  image.alt='瑜伽 · 每次 $20，自由时间 −2 小时，能量 −2';
+  returnButton.textContent='返回个人爱好';
+  paper.replaceChildren(ctx.content);
+  ctx.content.replaceChildren(image,returnButton);
+  const field=(cls,text)=>ctx.content.append(node('span',text,'yoga-'+cls));
+  const current=xp-H.thresholds[lv],target=H.thresholds[lv+1]-H.thresholds[lv];
+  field('level','Lv.'+lv);
+  field('xp',max?'800 XP · 已满级':current+' / '+target+' XP');
+  const bar=node('i');
+  bar.style.width=(max?100:100*current/target)+'%';
+  const track=node('div',null,'yoga-track');
+  track.append(bar);ctx.content.append(track);
+  const e=H.yogaEffects(lv);
+  field('gain',max?'已满级':'+'+Math.min(10,800-xp)+' XP');
+  field('happy','+'+e.happiness);
+  field('stress','−'+Math.abs(e.stress));
+  const next=max?null:H.yogaEffects(lv+1);
+  const tip=max?'已满级，仍可参加训练':'Lv.'+(lv+1)+' 起，'+(next.stress!==e.stress?'每次压力减少 '+(-next.stress)+' 点':'每次幸福度增加 '+next.happiness+' 点');
+  const status=node('span',(!q.ok&&blockedText[q.reason])||notice||tip,'yoga-tip');
+  status.setAttribute('role','status');ctx.content.append(status);
+  ctx.button('去瑜伽馆',button=>{
+   button.disabled=true;
+   const result=H.confirm(state,id,expected,options());
+   if(!result.ok){status.textContent=blockedText[result.reason];button.disabled=false;return;}
+   render();yogaDetail(back,'本次训练已保存');
+  },true,!q.ok);
+  returnButton.focus({preventScroll:true});
  }
  function fitnessDetail(back,notice=''){
   const id='fitness',a=H.activities[id],xp=H.xp(state,id),lv=H.level(xp),maxed=lv===5;
@@ -277,6 +313,7 @@
   if(id==='cooking')return cooking();
   if(!state||!H.activities[id])return;
   const a=H.activities[id],back=returnToCareer||(()=>menu(a.kind));
+  if(id==='yoga')return yogaDetail(back,notice);
   if(id==='fitness')return fitnessDetail(back,notice);
   const n=H.xp(state,id),lv=H.level(n),expected=H.token(state,id),q=H.quote(state,id,options());
   const resourcesText='现金 '+money(state.cash)+' · 自由时间 '+currentCareerTime().free+'小时 · 能量 '+Math.round(state.energy);

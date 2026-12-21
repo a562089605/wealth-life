@@ -6,15 +6,18 @@
  // The original chat option earned intimacy but did not complete a trial.
  const fitnessTrialCompleted=s=>(s.sharedInterestCards?.receipts||[]).some(r=>
   r.kind==='fitness-news'&&r.phase==='pending'&&r.choice===0&&r.effects?.hours===1);
+ const yogaTrialCompleted=s=>(s.sharedInterestCards?.receipts||[]).some(r=>r.kind==='yoga-trial'&&r.choice===0);
  const used=(s,pid,id)=>(s.sharedInterestCards?.used||[]).some(r=>r.kind===id&&(r.personId===pid||D.cards.some(c=>c.id===id&&c.oncePerSave)));
  function groups(s){
   const groups=H.hobbies.flatMap(hobby=>{
-   if(H.xp(s,hobby)<50)return [];
+   const trial=hobby==='yoga'&&!yogaTrialCompleted(s)?[{personId:null,cards:[D.cards.find(c=>c.id==='yoga-trial')]}]:[];
+   if(H.xp(s,hobby)<50)return trial.length?[{hobby,people:trial}]:[];
    const name=H.activities[hobby].name;
    const people=(s.people||[]).filter(p=>p.id!=null&&H.interestRows(p).some(r=>r.name===name)).flatMap(p=>{
-    const cards=D.cards.filter(c=>c.hobby===hobby&&(c.id!=='fitness-news'||!fitnessTrialCompleted(s))&&(!c.minIntimacy||p.relation>=c.minIntimacy)&&!used(s,p.id,c.id));
+    const cards=D.cards.filter(c=>c.hobby===hobby&&c.id!=='yoga-trial'&&(c.above==null||p.relation>c.above)&&(c.id!=='fitness-news'||!fitnessTrialCompleted(s))&&(!c.minIntimacy||p.relation>=c.minIntimacy)&&!used(s,p.id,c.id));
     return cards.length?[{personId:p.id,cards}]:[];
    });
+   people.push(...trial);
    return people.length?[{hobby,people}]:[];
   });
   const chefJobs=typeof CHEF_STAGES==='undefined'?['备料厨工','厨师','副主厨','主厨']:CHEF_STAGES.map(stage=>stage.job);
@@ -31,7 +34,7 @@
   return copy({hobby:group.hobby,personId:person.personId,card});
  }
  // Pure quote snapshot; reserve/settlement integration must persist it atomically.
- function options(s,card){const gain=Math.max(0,card.hobby==='cooking'?H.cookingMapGain(s,Infinity):800-H.xp(s,card.hobby));return card.options.map(q=>({...copy(q),effects:{...q.effects,...(q.effects.xp?{xp:Math.min(q.effects.xp,gain)}:{})}}));}
- const api={groups,choose,options,used,fitnessTrialCompleted};root.SharedInterestSelection=api;
+ function options(s,card){const gain=Math.max(0,card.hobby==='cooking'?H.cookingMapGain(s,Infinity):800-H.xp(s,card.hobby));return card.options.map(q=>({...copy(q),effects:{...q.effects,...(q.yogaLesson?H.yogaEffects(H.level(H.xp(s,'yoga'))):{}),...(q.effects.xp?{xp:Math.min(q.effects.xp,gain)}:{})}}));}
+ const api={groups,choose,options,used,fitnessTrialCompleted,yogaTrialCompleted};root.SharedInterestSelection=api;
  if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

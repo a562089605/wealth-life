@@ -10,6 +10,7 @@
   personalReading:{name:'个人阅读',kind:'hobby',cost:10,hours:2,energy:1,xp:10,happiness:4,stress:-4,art:'personal-reading-crayon',practiceArt:'assets/hobbies/personal-reading-crayon.webp',action:'开始阅读',description:'挑一本自己想看的书，留一点时间慢慢读。'},
   gardening:{name:'园艺',kind:'hobby',cost:15,hours:2,energy:1,xp:10,happiness:4,stress:-4,art:'gardening-crayon',practiceArt:'assets/hobbies/gardening-crayon.webp',action:'开始园艺',description:'给阳台上的花草浇水、修枝，看看新长出来的叶子。'},
   fitness:{name:'健身',kind:'hobby',cost:15,hours:2,xp:10,happiness:0,stress:-4,repeatAtMax:true,art:'fitness',action:'去健身房',description:'到健身房完成一次训练。'},
+  yoga:{name:'瑜伽',kind:'hobby',cost:20,hours:2,energy:2,xp:10,repeatAtMax:true,action:'去瑜伽馆'},
   latte:{name:'拉花',kind:'specialist',cost:40,hours:2,energy:2,xp:10,happiness:0,stress:0,art:'latte-art-confirmed',action:'开始练习',description:'练习奶泡与注奶，让一杯咖啡开出心形。'},
   pourOver:{name:'手冲咖啡',kind:'specialist',cost:35,hours:2,energy:2,xp:10,happiness:0,stress:0,art:'pour-over-confirmed',action:'开始练习',description:'练习研磨、水温与注水，找到一杯咖啡的好风味。'}
  };
@@ -31,10 +32,11 @@
  }
  const cookingSkillName=id=>({prep:'备料与刀工',cooking:'烹饪技法',management:'厨房管理'})[id];
  const hobbies=Object.keys(activities).filter(id=>activities[id].kind==='hobby');
- const contactHobbies=['tasting','baking','photography','drawing','personalReading','fitness','gardening'];
+ const contactHobbies=['tasting','baking','photography','drawing','personalReading','fitness','gardening','yoga'];
  const hobbyByName=name=>hobbies.find(id=>activities[id].name===name);
  const copy=x=>JSON.parse(JSON.stringify(x));
  const level=xp=>thresholds.reduce((lv,t,i)=>xp>=t?i:lv,0);
+ const yogaEffects=lv=>({stress:-[5,6,6,7,8,8][lv],happiness:[3,3,4,4,4,5][lv]});
  const fitnessEffects=lv=>({energy:lv>=4?2:lv>=2?3:4,health:lv===5?2:1});
  function xp(s,id){const a=activities[id],saved=s.hobbyLearning?.xp?.[id];if(Number.isFinite(saved))return saved;
   // Preserve same-name legacy experience without rewriting its original fields.
@@ -57,7 +59,7 @@
   }
   const experience=xp(s,id);
   if(id!=='cooking'&&experience>=800&&!a.repeatAtMax)return fail('max');
-  const effects=id==='fitness'?fitnessEffects(level(experience)):{};
+  const effects=id==='fitness'?fitnessEffects(level(experience)):id==='yoga'?yogaEffects(level(experience)):{};
   if(recovery||!Number.isFinite(s.health)||s.health<30)return fail('recovery');
   if(!Number.isFinite(s.cash)||s.cash<a.cost)return fail('funds');
   if(!Number.isFinite(free)||free<a.hours||free-a.hours<reserve)return fail('time');
@@ -99,5 +101,5 @@
   const old=p.interests??p.hobbies,names=Array.isArray(old)?old:typeof old==='string'?[old]:old&&typeof old==='object'?Object.keys(old):Object.keys(p.hobbyXP||{});
   return names.filter(n=>typeof n==='string').map(name=>{const n=p.hobbyXP?.[name],stored=old&&!Array.isArray(old)&&typeof old==='object'?old[name]:null;return {name,xp:Number.isFinite(n)?n:null,level:Number.isFinite(n)?Math.floor(n/100):Number.isFinite(stored)?stored:null};});
  }
- const api={recipes,cookingXP,cookingLevel,cookingMapGain,cookingCollection,cookingSkillName,activities,hobbies,hobbyByName,thresholds,level,fitnessEffects,xp,hours,token,quote,confirm,generate,syncNewContacts,interestRows};root.HobbyLearning=api;if(typeof module!=='undefined')module.exports=api;
+ const api={recipes,cookingXP,cookingLevel,cookingMapGain,cookingCollection,cookingSkillName,activities,hobbies,hobbyByName,thresholds,level,fitnessEffects,yogaEffects,xp,hours,token,quote,confirm,generate,syncNewContacts,interestRows};root.HobbyLearning=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

@@ -16,13 +16,15 @@
  function eligible(s,kind,pid){return S.groups(s).some(g=>g.people.some(p=>p.personId===pid&&p.cards.some(c=>c.id===kind)));}
  function saveCard(s,kind,pid,moveId,opts={}){
   const m=s.town?.movement,c=cards[kind],p=s.people?.find(p=>p.id===pid);
-  if(!m||m.id!==moveId||m.month!==s.month||m.resolved||m.opened||m.payExpected||m.sharedInterestCard||m.relationshipLifeCard||s.petMapEvents?.records?.[s.month+':'+moveId]||!c||(!p&&c.hobby!=='cooking')||!eligible(s,kind,pid)||typeof opts.save!=='function')return {ok:false,reason:'stale'};
+  if(!m||m.id!==moveId||m.month!==s.month||m.resolved||m.opened||m.payExpected||m.sharedInterestCard||m.relationshipLifeCard||s.petMapEvents?.records?.[s.month+':'+moveId]||!c||(!p&&c.hobby!=='cooking'&&kind!=='yoga-trial')||!eligible(s,kind,pid)||typeof opts.save!=='function')return {ok:false,reason:'stale'};
   return atomic(s,()=>{
    const r={version:1,id:'shared-interest:'+s.month+':'+moveId+':'+kind,kind,hobby:c.hobby,personId:pid,personName:p?.name,month:s.month,moveId,status:'pending',options:copy(c.options)};
    if(c.legacy)r.readingRedraw=true;
    if(c.followup){const n=(opts.random||Math.random)();if(!Number.isFinite(n)||n<0||n>=1)throw Error('random');const {weights,outcomes}=c.followup;let remaining=n*weights.reduce((sum,weight)=>sum+weight,0);r.lockedOutcome=copy(outcomes.find((_,i)=>(remaining-=weights[i])<0)||outcomes.at(-1));}
    if(c.followup?.alternate)r.alternateOutcome=copy(c.followup.alternate);
-   data(s).used.push({id:r.id,personId:pid,kind,month:s.month});m.sharedInterestCard=r;m.opened=true;return {ok:true,record:r};
+   const history=data(s);
+   if(c.hobby!=='yoga'||c.oncePerContact)history.used.push({id:r.id,personId:pid,kind,month:s.month});
+   m.sharedInterestCard=r;m.opened=true;return {ok:true,record:r};
   },opts.save);
  }
  function optionEffects(s,q){
@@ -30,17 +32,19 @@
    const currentXP=Math.max(0,Math.min(500,Math.floor(Number(s.chefCareer?.xp?.[q.skill])||0)));
    return {...q.effects,skillXP:Math.min(q.effects.skillXP,500-currentXP)};
   }
+  if(q.yogaLesson)return {...q.effects,...H.yogaEffects(H.level(H.xp(s,'yoga')))};
   if(!q.workout)return q.effects;
   const a=H.activities.fitness,e=H.fitnessEffects(H.level(H.xp(s,'fitness')));
   return {hours:a.hours,cash:-a.cost,energy:-e.energy,health:e.health,stress:a.stress,xp:a.xp,...q.effects};
  }
  function quote(s,r,index,opts={}){
   const m=s.town?.movement,p=s.people?.find(p=>p.id===r?.personId),fail=reason=>({ok:false,reason});
-  if(!r||m?.sharedInterestCard!==r||m.resolved||r.month!==s.month||r.moveId!==m.id||(!p&&r.hobby!=='cooking')||!Number.isInteger(index)||!['pending','followup'].includes(r.status))return fail('stale');
+  if(!r||m?.sharedInterestCard!==r||m.resolved||r.month!==s.month||r.moveId!==m.id||(!p&&r.hobby!=='cooking'&&r.kind!=='yoga-trial')||!Number.isInteger(index)||!['pending','followup'].includes(r.status))return fail('stale');
   const alternate=r.status==='pending'&&index===1?r.alternateOutcome:null;
   const outcome=alternate||r.lockedOutcome;
   const q=r.status==='followup'?outcome?.options?.[index]||(!outcome?.options&&index===0&&outcome?{label:outcome.label||'继续',effects:outcome.effects}:null):r.options?.[index];
   if(!q)return fail('stale');
+  if(r.kind==='yoga-trial'&&index===0&&S.yogaTrialCompleted(s))return fail('trial-used');
   if(r.kind==='fitness-news'&&r.status==='pending'&&index===0&&q.effects.hours===1&&S.fitnessTrialCompleted(s))return fail('trial-used');
   if(opts.recovery||s.requiredIncident||s.gameOver?.final||!Number.isFinite(s.health)||s.health<30)return fail('recovery');
   const effects={hours:0,cash:0,energy:0,xp:0,happiness:0,stress:0,intimacy:0,...optionEffects(s,q)};
@@ -53,7 +57,7 @@
   if(!Number.isFinite(s.cash)||(requiredCash<0&&s.cash+requiredCash<0))return fail('funds');
   if(!Number.isFinite(opts.free)||opts.free<0||!Number.isFinite(opts.reserve??0))return fail('time');
   const available=Math.max(0,opts.free-Math.max(0,opts.reserve||0));
-  if(['fitness','cooking'].includes(r.hobby)&&effects.hours>available)return fail('time');
+  if(['fitness','cooking','yoga'].includes(r.hobby)&&effects.hours>available)return fail('time');
   if(!Number.isFinite(s.energy)||s.energy+requiredEnergy<0)return fail('energy');
   effects.xp=r.hobby==='cooking'?H.cookingMapGain(s,effects.xp):Math.min(effects.xp,Math.max(0,800-H.xp(s,r.hobby)));
   return {ok:true,label:q.label,effects,followup,available};
@@ -71,7 +75,7 @@
   const receiptId=r.id+':'+r.status;
   if(s.sharedInterestCards?.receipts?.some(x=>x.id===receiptId))return {ok:false,reason:'stale'};
   return atomic(s,()=>{
-   const p=s.people.find(p=>p.id===r.personId),e=q.effects,d=data(s),prior=p?.relation;
+   const p=s.people?.find(p=>p.id===r.personId),e=q.effects,d=data(s),prior=p?.relation;
    s.cash=Math.round((s.cash+e.cash)*100)/100;
    for(const k of ['energy','happiness','stress'])s[k]=clamp(s[k]+e[k]);
    if(e.health)s.health=clamp(s.health+e.health);
