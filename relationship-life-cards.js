@@ -138,8 +138,15 @@
   q.intimacy=Math.min(q.intimacy,100-clamp(p.relation));
   return q;
  }
+ const chefLease=s=>s.relationshipHome?.leaseKey;
+ function privateChefEligible(s,p){
+  return ['厨师','副主厨','主厨'].includes(s.job)&&!s.retired&&!s.unemployedMonths&&
+   ['shared','studio','rent1'].includes(s.housing)&&!!chefLease(s)&&
+   !!p&&p.id===s.relationshipHome?.landlordId&&p.relation>80;
+ }
  function eligible(s,p,c,opts={}){
-  if(!p||!c||role(p)!==c.role||!Number.isFinite(p.relation)||(c.exclusiveMin?p.relation<=c.minIntimacy:p.relation<c.minIntimacy)||used(s,p.id,c.id))return false;
+  if(!p||!c||role(p)!==c.role||!Number.isFinite(p.relation)||(c.exclusiveMin?p.relation<=c.minIntimacy:p.relation<c.minIntimacy)||(!c.chefPrivate&&used(s,p.id,c.id)))return false;
+  if(c.chefPrivate&&(!privateChefEligible(s,p)||s.relationshipLife?.used?.some(entry=>entry.kind===c.id&&entry.leaseKey===chefLease(s))))return false;
   if(c.role==='经理'){
    const schoolSupervisor=root.RelationshipHomeRules?.schoolSupervisorTitle(s.job);
    if(c.schoolSupervisorJob){
@@ -291,7 +298,7 @@
     r.newIndustryContact=candidate;
    }
    if(c.id==='classmate-library')r.newClassmate=makeStudent(s,'relationship-library-'+r.id,r.studyProjectId);
-   data(s).used.push({id:r.id,personId:pid,kind,month:s.month});m.relationshipLifeCard=r;m.opened=true;return r;},opts.save)||null;
+   data(s).used.push({id:r.id,personId:pid,kind,month:s.month,...(c.chefPrivate?{leaseKey:r.leaseKey}:{})});m.relationshipLifeCard=r;m.opened=true;return r;},opts.save)||null;
  }
  function apply(s,p,q){s.cash=Math.round((s.cash+(q.cash||0))*100)/100;for(const k of ['energy','happiness','stress'])s[k]=clamp(s[k]+(q[k]||0));p.relation=clamp(p.relation+(q.intimacy||0));p.lastContactMonth=s.month;if(q.careCoupons)s.petCareCoupons=(s.petCareCoupons||0)+q.careCoupons;}
  function finishMove(s,m,r){r.status='resolved';m.resolved=true;m.completedMonth=s.month;(s.town.history??=[]).push({id:m.id,to:m.to,month:s.month,type:m.type||'community',relationshipCard:r.kind});}
@@ -325,6 +332,7 @@
   if(q.studyMonths&&root.EducationPlans?.current(s.study)&&s.cash<root.EducationPlans.balance(s.study)-q.cash)return {ok:false,reason:'funds'};
   if(s.cash+q.cash<0)return {ok:false,reason:'funds'};
   const def=cards[r.kind];
+  if(def?.chefPrivate&&(!privateChefEligible(s,p)||r.leaseKey!==chefLease(s)))return {ok:false,reason:'lease'};
   if(def?.schoolOffer){
    if(index===0&&(!canTakeSchoolOffer(s)||r.sourceJob!==s.job||!schoolMentor(s,p)||!teacherAvailable(s,p)))return {ok:false,reason:'job'};
    return atomic(s,()=>{
@@ -396,6 +404,12 @@
     }
    }
    const skillReceipt={};
+   if(def?.chefPrivate&&q.chefCookingXP){
+    const xp=((s.chefCareer??={}).xp??={});
+    const previous=Math.max(0,Math.min(500,Math.floor(Number(xp.cooking)||0)));
+    skillReceipt.chefCookingXP=Math.min(q.chefCookingXP,500-previous);
+    xp.cooking=previous+skillReceipt.chefCookingXP;
+   }
    if(skill){
     const gain=nurseGain(s,skill);
     if(gain){

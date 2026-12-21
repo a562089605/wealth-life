@@ -1111,6 +1111,16 @@
   }
 };data.cards.push({id:'landlord-introduction',title:'牵线介绍业内人士',role:'房东',minIntimacy:80,currentLandlord:true,introduction:true,strictResources:true,art:'assets/relationships/cards/landlord-introduction-confirmed-20261207.webp',boxes:[[2,58.5,96,35]],options:[{label:'好呀，谢谢你帮忙介绍！',hours:1,energy:0,intimacy:3,happiness:0,stress:0,cash:0}]});
 data.cards.push({
+ id:'landlord-private-chef',title:'房东请你做私厨',role:'房东',minIntimacy:80,exclusiveMin:true,
+ currentLandlord:true,chefPrivate:true,strictResources:true,incomeKind:'fixed',
+ story:'周末有六位客人，想请你做一桌粤菜。食材我来准备。',
+ art:'assets/relationships/cards/landlord-private-chef.webp',boxes:[[2,58.4,96,27.1],[2,86.4,96,11.5]],
+ options:[
+  {label:'接下这桌私厨',hours:6,cash:300,chefCookingXP:12,energy:-6,stress:3,intimacy:0,happiness:0},
+  {label:'谢谢房东，这次抽不开身',hours:0,cash:0,energy:0,stress:0,intimacy:0,happiness:0}
+ ]
+});
+data.cards.push({
  id:'school-landlord-renewal',title:'续租给你减一百',role:'房东',minIntimacy:80,
  currentLandlord:true,schoolRentRenewal:true,oncePerSave:true,strictResources:true,
  art:'assets/relationships/cards/school-landlord-renewal.webp',boxes:[[2,68,96,30]],
