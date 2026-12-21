@@ -72,8 +72,10 @@
  function yogaDetail(back,notice=''){
   const id='yoga',xp=H.xp(state,id),lv=H.level(xp),max=lv===5;
   const q=H.quote(state,id,options()),expected=H.token(state,id);
-  const ctx=panel('瑜伽','assets/hobbies/yoga/training.png',back);
+  const teacher=window.SchoolCareer?.working(state);
+  const ctx=panel('瑜伽',teacher?'assets/hobbies/yoga/yoga-teacher.webp':'assets/hobbies/yoga/training.png',back);
   overlay.classList.add('yoga-training');
+  if(teacher)overlay.classList.add('teacher-yoga');
   window.showRoomBehindPanel?.();
   const paper=ctx.content.parentElement;
   const image=paper.querySelector('img'),returnButton=ctx.content.querySelector('button');
@@ -95,7 +97,9 @@
   field('stress','−'+Math.abs(e.stress));
   const next=max?null:H.yogaEffects(lv+1);
   const tip=max?'已满级，仍可参加训练':'Lv.'+(lv+1)+' 起，'+(next.stress!==e.stress?'每次压力减少 '+(-next.stress)+' 点':'每次幸福度增加 '+next.happiness+' 点');
-  const status=node('span',(!q.ok&&blockedText[q.reason])||notice||tip,'yoga-tip');
+  const warning=!q.ok&&blockedText[q.reason];
+  const status=node('span',teacher?warning||notice||'':warning||notice||tip,teacher?'yoga-feedback':'yoga-tip');
+  if(teacher)ctx.content.append(node('span',tip,'yoga-tip'));
   status.setAttribute('role','status');ctx.content.append(status);
   ctx.button('去瑜伽馆',button=>{
    button.disabled=true;
@@ -172,13 +176,15 @@
    return;
   }
   const barista=isBarista();
-  const detailArt=cookingArt+(barista?'barista-detail.webp':'detail.webp');
+  const teacher=window.SchoolCareer?.working(state);
+  const detailArt=cookingArt+(barista?'barista-detail.webp':teacher?'cooking-teacher.webp':'detail.webp');
   const ctx=panel('厨艺',detailArt,back);
   const {content}=ctx,section=content.closest('.hobby-overlay');
   const xp=H.cookingXP(state),lv=H.cookingLevel(state),recipe=H.recipes[lv],collected=H.cookingCollection(state).length;
   section.classList.add('cooking-art-page','cooking-detail');
-  if(barista){
-   section.classList.add('cooking-barista-overview');
+  if(teacher)section.classList.add('cooking-teacher-overview');
+  if(barista||teacher){
+   if(barista)section.classList.add('cooking-barista-overview');
    window.showRoomBehindPanel?.();
   }
   section.querySelector('.hobby-scene').remove();

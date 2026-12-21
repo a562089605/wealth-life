@@ -150,11 +150,11 @@
 .hobby-overlay.hobby-confirmed-detail.fitness-floating {background: transparent}
 
 
-.barista-practice.hobby-confirmed-detail .skill-art-stage:has(> img[src$="/tasting.webp"]) .skill-art-feedback {
+:is(.barista-practice,.teacher-hobby-detail).hobby-confirmed-detail .skill-art-stage:has(> img:is([src$="/tasting.webp"],[src$="/tasting-teacher.webp"])) .skill-art-feedback {
  top:95.6%;left:50%;right:auto;width:max-content;max-width:70%;
  transform:translateX(-50%);padding:0 .55em;border:0;font-size:2.9cqw;
 }
-.barista-practice.hobby-confirmed-detail .skill-art-stage:has(> img[src$="/tasting.webp"]) button.skill-art-control.hobby-primary:disabled {
+:is(.barista-practice,.teacher-hobby-detail).hobby-confirmed-detail .skill-art-stage:has(> img:is([src$="/tasting.webp"],[src$="/tasting-teacher.webp"])) button.skill-art-control.hobby-primary:disabled {
  color:transparent;background:transparent;backdrop-filter:saturate(.4);
 }
 
@@ -233,4 +233,47 @@
 
 body:has(#roomView:not([hidden])) .hobby-overlay.barista-hobby-over-home {
  background:transparent;
+}
+
+.school-skill-detail .skill-art-stage .skill-art-feedback {
+ top:97.1%;
+ left:50%;
+ right:auto;
+ width:max-content;
+ max-width:86%;
+ transform:translateX(-50%);
+ padding:0 .4em;
+ border:0;
+ background:#fff0d5;
+ font-size:2.8cqw;
+ line-height:1.15;
+}
+.school-skill-detail .skill-art-stage button.skill-art-control.hobby-primary:disabled {
+ color:transparent;
+ background:transparent;
+ backdrop-filter:grayscale(1);
+}
+.school-skill-detail .skill-art-stage button.skill-art-control.hobby-primary {
+ min-height:0;
+}
+
+
+.teacher-hobby-detail.hobby-confirmed-detail .skill-art-stage .skill-art-feedback {
+ top:95.6%;
+ left:50%;
+ right:auto;
+ width:max-content;
+ max-width:70%;
+ transform:translateX(-50%);
+ padding:0 .55em;
+ border:0;
+ font-size:2.9cqw;
+}
+.teacher-hobby-detail.hobby-confirmed-detail .skill-art-stage .fitness-status.skill-art-feedback {
+ top:97.25%;
+}
+.teacher-hobby-detail.hobby-confirmed-detail .skill-art-stage button.skill-art-control.hobby-primary:disabled {
+ color:transparent;
+ background:transparent;
+ backdrop-filter:saturate(.4);
 }

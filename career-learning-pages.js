@@ -977,14 +977,13 @@
    hints.push('再获 '+(next.xp-xp)+' XP，月津贴 '+money(allowance)+' → '+money(monthly));
   }else if(allowance)hints.push('本项技能津贴每月 +'+money(allowance));
   if(id==='administration'&&job==='资深小学教师')hints.push('升副校长需要学校管理 Lv.3');
-  if(notice&&blocked)notice+=' '+blocked;
   close();
   return HobbyPages.skill({id,art:'assets/school-career/skills-detail-'+id+'.webp',title:skill.name,
    back,backLabel:'返回职业技能',level,xp,max:S.thresholds[level]??S.thresholds.at(-1),
    progressText:maxed?'已满级':'',
    stats:[['费用',money(0)],['自由时间','−'+skill.hours+'小时'],['能量','−2'],
     [skill.name+'经验',maxed?'已满级':'+'+Math.min(S.practiceXP,S.thresholds.at(-1)-xp)+' XP']],
-   note:hints.join(' · '),notice:notice||blocked,action:'开始练习',disabled:!!blocked,
+   note:hints.join(' · '),notice:maxed?'':notice||blocked,action:'开始练习',disabled:!!blocked,
    confirm(){
     if(state.job!==job)return '岗位已变化，请重新打开。';
     const block=S.practiceBlock(state,id);

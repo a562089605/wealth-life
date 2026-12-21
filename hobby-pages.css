@@ -830,13 +830,13 @@ body:has(#roomView:not([hidden])) .hobby-overlay.approved-skill-card {
 .cooking-barista-overview :is(.cooking-live-level,.cooking-live-xp) {top:21.5%}
 .cooking-barista-overview .cooking-live-progress {top:26.7%;height:2.2%}
 
-.hobby-overlay.cooking-barista-overview {
+.hobby-overlay:is(.cooking-barista-overview,.cooking-teacher-overview) {
  display:flex;
  flex-direction:column;
  padding:18dvh 12px 8dvh;
  background:transparent;
 }
-.cooking-barista-overview .hobby-paper {
+:is(.cooking-barista-overview,.cooking-teacher-overview) .hobby-paper {
  flex:none;
  width:min(100%, 425px, max(260px, 41.8dvh));
  min-height:0;
@@ -873,3 +873,14 @@ body:has(#roomView:not([hidden])) .hobby-overlay.approved-skill-card {
 }
 .barista-cookbook-count {inset:14.6% 29.5% 79.8% 27%;background:#d8d397;border-radius:999px}
 .barista-cookbook-empty {inset:40% 9% 20%;pointer-events:none}
+
+.teacher-yoga .yoga-feedback {
+ left:15%;
+ width:70%;
+ top:96.1%;
+ height:2.4%;
+ font-size:2.8cqw;
+ background:#ffebd1;
+ pointer-events:none;
+}
+.teacher-yoga .yoga-feedback:empty {display:none}
