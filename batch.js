@@ -330,12 +330,12 @@ takeOpportunity=function(id,back){
  if(!success&&project.recovery)rows.push(['本次净损失',priceText(project.cost-offer.income)]);
  if(success&&project.successEffects)rows.push(['成功后状态变化',effectText(project.successEffects)]);
  if(project.hours)rows.splice(1,0,['已用自由时间',project.hours+' 小时'],['能量',String(project.effects.energy)]);
- if(mapPurchase&&id==='book-clearance'&&!success){
-  const title='未成功：'+project.name;
-  const note='转卖回收款已到账。';
+ if(mapPurchase&&id==='book-clearance'){
+  const title=success?'收购成功':'未成功：'+project.name;
+  const note=success?'转卖收入已到账。':'转卖回收款已到账。';
   showEvent('机会结果',title,note,rows,[['继续',()=>completeMonthlyStep(8),true]]);
   if($('eventTitle').textContent===title){
-   showReviewedTownProjectPage('book-clearance-failure',
+   showReviewedTownProjectPage(success?'book-clearance-success':'book-clearance-failure',
     [title,note,...rows.map(row=>row.join(' '))].join('。'),
     [28,18.15,44,3.4],[[30.3,88.2,39,8]]);
   }
