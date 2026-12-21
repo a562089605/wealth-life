@@ -229,18 +229,19 @@ function showTownProject(id,title,description,rows,actions,firstOffer=false){
  }
  if(firstOffer&&id==='charging')return showReviewedChargingOffer(title,description,rows);
  if(firstOffer&&id==='postoffice')return showReviewedPostOfficeOffer(title,description,rows);
- if(firstOffer&&id==='orchard'&&actions.length===3){
-  const gap=priceText(roundCash(TOWN_PROJECTS.orchard.cost-state.cash)).replace(/\.00$/,'');
+ if(firstOffer&&(id==='orchard'||id==='advertising')&&actions.length===3){
+  const orchard=id==='orchard';
+  const gap=priceText(roundCash(TOWN_PROJECTS[id].cost-state.cash)).replace(/\.00$/,'');
   const details=[title,description,...rows.map(row=>row.join(' ')),'还差 '+gap].join('。');
-  return showReviewedTownProjectPage('orchard-loan',details,[33,10.55,34,3.5],
-   [[4,87,34,9],[39,87,27,9],[67,87,29,9]],(button,index)=>{
+  return showReviewedTownProjectPage(id+'-loan',details,orchard?[33,10.55,34,3.5]:[33,9.65,34,3.5],
+   orchard?[[4,87,34,9],[39,87,27,9],[67,87,29,9]]:[[3,85.5,34,11],[37.5,85.5,28,11],[66,85.5,31,11]],(button,index)=>{
     if(index===1)button.textContent='贷款';
     if(index===0){
      const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
      close.onclick=()=>$('eventClose').click();
-     placeReviewedAction(button.parentElement,close,[89,2.4,7,5]);
+     placeReviewedAction(button.parentElement,close,orchard?[89,2.4,7,5]:[90,2.4,7,5]);
     }
-   },[['还差 '+gap,[25,80.4,50,5]]]);
+   },[['还差 '+gap,[25,orchard?80.4:78.4,50,5]]]);
  }
  const advertising=id==='advertising';
  if((id==='orchard'||advertising)&&firstOffer&&actions.length===2){
@@ -477,7 +478,7 @@ function showReviewedTownProjectPage(page,description,dateCenter,positions,decor
  frame.classList.add('reviewed-floating-card','town-market-floating','town-project-reviewed-page');
  if(page.startsWith('vending-'))frame.classList.add('vending-reviewed-page');
  else if(page.startsWith('auction-'))frame.classList.add('auction-reviewed-page',page);
- else if(page==='orchard-loan'||page.startsWith('chamber-')||page.startsWith('subscription-takeover-')||page.startsWith('laundryshare-')||page.startsWith('parking-')||page.startsWith('website-')||page.startsWith('community-solar-'))frame.classList.add('subscription-reviewed-page',page);
+ else if(page==='orchard-loan'||page==='advertising-loan'||page.startsWith('chamber-')||page.startsWith('subscription-takeover-')||page.startsWith('laundryshare-')||page.startsWith('parking-')||page.startsWith('website-')||page.startsWith('community-solar-'))frame.classList.add('subscription-reviewed-page',page);
  else if(page.startsWith('laundry-')||page.startsWith('station-lockers-')||page.startsWith('solar-')||page.startsWith('book-clearance-'))frame.classList.add('laundry-reviewed-page',page);
  else frame.classList.add('truck-reviewed-page');
  if(dateCenter!==null){
