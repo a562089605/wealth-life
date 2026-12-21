@@ -232,13 +232,56 @@
  const cookingPracticeValues={
   egg:[4,1,2],loofah:[5,1,2],beef:[9,2,3],fish:[12,2,3],chicken:[14,3,4]
  };
- function baristaEggCard(title,kind,back){
-  const ctx=baristaCookingCard(title,'barista-egg-'+kind,title,back);
-  ctx.content.closest('.hobby-overlay').classList.add('barista-egg-'+kind);
+ const baristaRecipeArtwork={
+  loofah:{
+   'confirm':[0.6932367149758454,"87.94% 23.19% 3.52% 34.78%","1.51% 55.80% 89.45% 5.80%"],
+   'receipt':[0.9654605263157895,"79.45% 24.82% 7.53% 26.24%"],
+   'first-confirm':[0.7909836065573771,"81.82% 25.18% 6.25% 25.90%","92.61% 30.22% 0.57% 30.94%"],
+   'first-receipt':[0.8027777777777778,"84.39% 25.90% 3.47% 25.90%"],
+   'repeat-confirm':[0.7841530054644809,"79.55% 23.91% 8.52% 25.36%","89.77% 30.43% 0.57% 29.71%"],
+   'repeat-receipt':[0.8072625698324022,"83.72% 19.42% 2.91% 19.42%"],
+  },
+  beef:{
+   'confirm':[0.6899038461538461,"88.00% 23.19% 3.50% 34.78%","1.50% 55.80% 89.00% 5.80%"],
+   'receipt':[0.9654605263157895,"79.45% 24.82% 6.16% 26.24%"],
+   'first-confirm':[0.7866847826086957,"81.92% 25.18% 6.21% 25.90%","91.53% 29.50% 0.00% 30.22%"],
+   'first-receipt':[0.8117977528089888,"84.80% 25.90% 2.34% 25.90%"],
+   'repeat-confirm':[0.7884615384615384,"80.00% 23.91% 8.00% 25.36%","90.29% 30.43% 0.00% 29.71%"],
+   'repeat-receipt':[0.8117977528089888,"84.21% 19.42% 1.75% 19.42%"],
+  },
+  fish:{
+   'confirm':[0.6899038461538461,"87.50% 23.19% 3.00% 34.78%","1.00% 55.80% 89.50% 5.80%"],
+   'receipt':[0.9670510708401977,"79.45% 24.82% 6.16% 26.24%"],
+   'first-confirm':[0.7997237569060773,"82.18% 25.18% 5.75% 25.90%","91.95% 29.50% 0.00% 30.22%"],
+   'first-receipt':[0.8027777777777778,"84.39% 25.18% 3.47% 25.18%"],
+   'repeat-confirm':[0.779891304347826,"80.23% 23.91% 7.91% 25.36%","89.83% 30.43% 0.56% 29.71%"],
+   'repeat-receipt':[0.8083916083916084,"84.30% 19.42% 2.33% 19.42%"],
+  },
+  chicken:{
+   'confirm':[0.6899038461538461,"88.00% 23.19% 3.00% 34.78%","1.50% 55.80% 89.00% 5.80%"],
+   'receipt':[0.952922077922078,"79.05% 24.82% 5.41% 26.24%"],
+   'first-confirm':[0.7866847826086957,"81.92% 25.18% 6.21% 25.90%","92.09% 29.50% 0.00% 30.22%"],
+   'first-receipt':[0.7983425414364641,"84.48% 25.18% 3.45% 25.18%"],
+   'repeat-confirm':[0.779891304347826,"79.66% 23.91% 8.47% 25.36%","89.83% 30.43% 0.56% 29.71%"],
+   'repeat-receipt':[0.7983425414364641,"83.91% 19.42% 2.87% 19.42%"],
+  },
+ };
+ function baristaRecipeCard(title,recipe,kind,back){
+  const ctx=baristaCookingCard(title,'barista-'+recipe+'-'+kind,title,back);
+  const section=ctx.content.closest('.hobby-overlay');
+  section.classList.add('barista-egg-'+kind);
+  const layout=baristaRecipeArtwork[recipe]?.[kind];
+  if(layout){
+   const [ratio,action,returnButton]=layout;
+   section.classList.add('barista-recipe-illustrations');
+   section.style.setProperty('--egg-ratio',ratio);
+   section.style.setProperty('--egg-cta',action);
+   if(returnButton)section.style.setProperty('--egg-back',returnButton);
+  }
   return ctx;
  }
  function cookingPracticeCard(title,recipe,kind,back){
-  if(isBarista()&&recipe.id==='egg')return baristaEggCard(title,kind,back);
+  if(isBarista())return baristaRecipeCard(title,recipe.id,kind,back);
   const ctx=panel(title,cookingArt+'practice/'+recipe.id+'-'+kind+'.webp',back);
   const section=ctx.content.closest('.hobby-overlay');
   section.classList.add('cooking-practice-card','cooking-practice-'+kind);
@@ -279,7 +322,7 @@
    ctx.content.append(node('p','食材费 '+money(quote.cost)+'，自由时间 −'+quote.hours+
     ' 小时，能量 −'+quote.energy+'，压力 '+quote.stress+(repeat?'，本次不增加厨艺经验。':quote.first?'，首次做成会收录菜谱。':'，厨艺 +10 XP。'),'cooking-sr'));
   }
-  if(illustrated&&isBarista()&&recipe.id==='egg'&&kind==='confirm'){
+  if(illustrated&&isBarista()&&kind==='confirm'){
    const xp=H.cookingXP(state)%100;
    if(xp){
     ctx.content.append(node('span',xp+' / 100 XP','barista-egg-progress-value'));
@@ -310,8 +353,8 @@
     const done=cookingPracticeCard('再次烹饪 · '+recipe.name,recipe,'repeat-receipt',back);
     done.content.append(node('p','已完成烹饪','cooking-sr'));
     done.button(backLabel,back,true).focus({preventScroll:true});
-   }else if(isBarista()&&recipe.id==='egg'&&result.receipt.xp===10){
-    const done=baristaEggCard('练习完成 · 蒸水蛋','receipt',back);
+   }else if(isBarista()&&result.receipt.xp===10){
+    const done=baristaRecipeCard('练习完成 · '+recipe.name,recipe.id,'receipt',back);
     done.content.append(node('p','厨艺 +10 XP','cooking-sr'));
     done.button('返回厨艺',back,true).focus({preventScroll:true});
    }else if(result.receipt.xp===10&&printed){
@@ -332,8 +375,8 @@
  }
  function cookingResult(receipt,back){
   const title='首次做成 · '+receipt.dish;
-  if(isBarista()&&receipt.recipe==='egg'){
-   const ctx=baristaEggCard(title,'first-receipt',back);
+  if(isBarista()){
+   const ctx=baristaRecipeCard(title,receipt.recipe,'first-receipt',back);
    const skill=H.cookingSkillName(receipt.skill);
    const rewards=node('p','厨艺 +'+receipt.xp+' XP，'+skill+' +'+receipt.skillGain+' XP。','cooking-sr');
    ctx.content.append(rewards);
@@ -379,7 +422,8 @@
    const button=ctx.button(entry.name,()=>cookingConfirm(entry,()=>cookbook(back)),false,false,list);
    if(!exact){
     const thumb=node('span',null,'cookbook-thumbnail');
-    thumb.style.backgroundImage='url("'+cookingArt+'practice/'+entry.id+'-repeat-receipt.webp")';
+    const thumbnail=(isBarista()?'barista-':'practice/')+entry.id+'-repeat-receipt.webp';
+    thumb.style.backgroundImage='url("'+cookingArt+thumbnail+'")';
     button.prepend(thumb);
     button.append(node('span','›'));
    }

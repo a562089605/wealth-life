@@ -818,3 +818,8 @@ body:has(#roomView:not([hidden])) .hobby-overlay.approved-skill-card {
 .barista-egg-first-confirm .cooking-first-live-rewards {inset:77.7% 16% 17.4%;font-size:3.7cqw}
 .barista-egg-receipt-xp {inset:77.2% 54% 15.5% 6%;background:#e7dc9a}
 .barista-egg-receipt-skill {inset:77.2% 5% 15.5% 48%;background:#f8d989}
+
+.barista-cooking-card.barista-recipe-illustrations button:not(.hobby-primary) {
+ inset:var(--egg-back);
+ height:auto;
+}
