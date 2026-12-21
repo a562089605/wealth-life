@@ -144,7 +144,8 @@
    ['shared','studio','rent1'].includes(s.housing)&&!!chefLease(s)&&
    !!p&&p.id===s.relationshipHome?.landlordId&&p.relation>80;
  }
- const activeChefManager=(s,p)=>!!p&&role(p)==='经理'&&['备料厨工','厨师','副主厨','主厨'].includes(s.job)&&
+ const chefJob=job=>['备料厨工','厨师','副主厨','主厨'].includes(job);
+ const activeChefManager=(s,p)=>!!p&&role(p)==='经理'&&chefJob(s.job)&&
   !s.retired&&!s.unemployedMonths&&p.id===s.relationshipHome?.currentManagerId;
  const gameYear=month=>Math.floor(month/12);
  const chefRewardUsed=(s,c)=>s.relationshipLife?.used?.some(entry=>entry.kind===c.id&&gameYear(entry.month)===gameYear(s.month));
@@ -155,6 +156,7 @@
   if(c.chefManager&&(!activeChefManager(s,p)||(c.annualChefReward&&chefRewardUsed(s,c))))return false;
   if(c.chefPrivate&&(!privateChefEligible(s,p)||s.relationshipLife?.used?.some(entry=>entry.kind===c.id&&entry.leaseKey===chefLease(s))))return false;
   if(c.role==='经理'){
+   if(chefJob(s.job)&&!c.chefManager)return false;
    const schoolSupervisor=root.RelationshipHomeRules?.schoolSupervisorTitle(s.job);
    if(c.schoolSupervisorJob){
     if(s.job!==c.schoolSupervisorJob||p.id!==s.relationshipHome?.currentManagerId)return false;
