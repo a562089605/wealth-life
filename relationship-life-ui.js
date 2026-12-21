@@ -52,6 +52,13 @@
    boxes:[[1.5,66.4,97,32.4]]
   }
  };
+ const chefClassmateBoxes={
+  'classmate-library':[[2.8,59.7,94,24.5],[2.6,85.5,94.8,11.6]],
+  'classmate-notes':[[2.5,64.3,95,32.2]],
+  'classmate-presentation':[[2.5,59.5,94.5,24.7],[2,86,95.5,11]],
+  'classmate-snack':[[2.5,59.5,95,29],[2,89.4,96,9.5]],
+  'classmate-plan':[[2.6,54.7,94.8,30.2],[2.6,87.1,94.8,9.2]]
+ };
  const chefCoworkerBoxes={
   'coworker-chat':[[2,55,96,34.5],[2.5,90.4,95,7.4]],
   'coworker-snack':[[2,64,96,34]],
@@ -211,7 +218,8 @@
   const title=shortfall?'剩余学费不足':doctorCoworker?.title|| (doctorCare?'上司关心近况':patientLetter?'患者送来了感谢信':directorCare?'院长关心近况':nurseCare?'护士长关心近况':f?f.title:r.title||def.title);
   const node=el('section',null,'relationship-life-overlay');active=node;node.setAttribute('role','dialog');node.setAttribute('aria-modal','true');node.setAttribute('aria-label',title);document.body.append(node);document.body.classList.add('relationship-card-open');
   const nurseBoxes=[[2,54.8,96,24.5],[2,80.3,96,17.8]];
-  const illustratedBoxes=(doctorIllustrated&&boxes)||coworkerBoxes||((training||gathering)&&boxes)||(support&&[[2,55.2,96,26.3],[2,82.6,96,15]])||(caseDiscussion&&nurseBoxes)||(useConfirmedMeal&&[[2.4,61,95.2,35.5]])||
+  const chefClassmate=!f&&RelationshipHomeRules.workKey(state.job)==='chef-restaurant'&&chefClassmateBoxes[r.kind];
+  const illustratedBoxes=chefClassmate||(doctorIllustrated&&boxes)||coworkerBoxes||((training||gathering)&&boxes)||(support&&[[2,55.2,96,26.3],[2,82.6,96,15]])||(caseDiscussion&&nurseBoxes)||(useConfirmedMeal&&[[2.4,61,95.2,35.5]])||
    petfriendBoxes||regularBoxes||(useManagerArt&&managerBoxes);
   const mentorScene=r.schoolMentor&&mentorStories[redrawKey];
   const teacherStory=mentorScene||(f?.key==='teacher-manager-offer'
@@ -226,7 +234,7 @@
   const displayOptions=patientLetter?[{...options[0],label:'谢谢认可，我会继续努力！'}]:
    nurseExperience?[{...options[0],observationXP:C.observationGain(state)},options[1]]:directorCareArt?options.map((q,i)=>({...q,label:labels[i]})):options;
   const careFile=directorCare?'director-care.png':'manager-care.png';
-  const art=chefCoworker?cardArtFolder+'chef-'+r.kind+'.webp':shortfall?'assets/career/hospital/nurse/classmate-tuition.png':nurseNotes?'assets/career/hospital/nurse/classmate-notes.png':
+  const art=(chefClassmate||chefCoworker)?cardArtFolder+'chef-'+r.kind+'.webp':shortfall?'assets/career/hospital/nurse/classmate-tuition.png':nurseNotes?'assets/career/hospital/nurse/classmate-notes.png':
    nurseIntroduction?'assets/career/hospital/nurse/classmate-introduction.png':
    nurseTwoChoices?'assets/career/hospital/nurse/'+r.kind+'.png':
    (nurseRace||doctorIllustrated)?r.art:(doctorCare||doctorBonus||doctorCoworker)?'assets/career/hospital/doctor/'+redrawKey+'.png':
