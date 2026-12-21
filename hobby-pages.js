@@ -232,7 +232,13 @@
  const cookingPracticeValues={
   egg:[4,1,2],loofah:[5,1,2],beef:[9,2,3],fish:[12,2,3],chicken:[14,3,4]
  };
+ function baristaEggCard(title,kind,back){
+  const ctx=baristaCookingCard(title,'barista-egg-'+kind,title,back);
+  ctx.content.closest('.hobby-overlay').classList.add('barista-egg-'+kind);
+  return ctx;
+ }
  function cookingPracticeCard(title,recipe,kind,back){
+  if(isBarista()&&recipe.id==='egg')return baristaEggCard(title,kind,back);
   const ctx=panel(title,cookingArt+'practice/'+recipe.id+'-'+kind+'.webp',back);
   const section=ctx.content.closest('.hobby-overlay');
   section.classList.add('cooking-practice-card','cooking-practice-'+kind);
@@ -273,6 +279,16 @@
    ctx.content.append(node('p','食材费 '+money(quote.cost)+'，自由时间 −'+quote.hours+
     ' 小时，能量 −'+quote.energy+'，压力 '+quote.stress+(repeat?'，本次不增加厨艺经验。':quote.first?'，首次做成会收录菜谱。':'，厨艺 +10 XP。'),'cooking-sr'));
   }
+  if(illustrated&&isBarista()&&recipe.id==='egg'&&kind==='confirm'){
+   const xp=H.cookingXP(state)%100;
+   if(xp){
+    ctx.content.append(node('span',xp+' / 100 XP','barista-egg-progress-value'));
+    const fill=node('span',null,'barista-egg-progress-fill');
+    fill.style.setProperty('--egg-progress',xp*0.522+'%');
+    fill.setAttribute('aria-hidden','true');
+    ctx.content.append(fill);
+   }
+  }
   if(illustrated && quote.first){
    const rewards='厨艺 +'+quote.gain+' XP · '+H.cookingSkillName(quote.skill)+' +'+quote.skillGain+' XP';
    const usePrintedRewards=quote.gain===20&&quote.skillGain===10;
@@ -295,7 +311,8 @@
     done.content.append(node('p','已完成烹饪','cooking-sr'));
     done.button(backLabel,back,true).focus({preventScroll:true});
    }else if(isBarista()&&recipe.id==='egg'&&result.receipt.xp===10){
-    const done=baristaCookingCard('练习完成 · 蒸水蛋','barista-practice-receipt','蒸水蛋练习完成，厨艺 +10 XP',back);
+    const done=baristaEggCard('练习完成 · 蒸水蛋','receipt',back);
+    done.content.append(node('p','厨艺 +10 XP','cooking-sr'));
     done.button('返回厨艺',back,true).focus({preventScroll:true});
    }else if(result.receipt.xp===10&&printed){
     const done=cookingPracticeCard('练习完成 · '+recipe.name,recipe,'receipt',back);
@@ -315,6 +332,16 @@
  }
  function cookingResult(receipt,back){
   const title='首次做成 · '+receipt.dish;
+  if(isBarista()&&receipt.recipe==='egg'){
+   const ctx=baristaEggCard(title,'first-receipt',back);
+   const skill=H.cookingSkillName(receipt.skill);
+   const rewards=node('p','厨艺 +'+receipt.xp+' XP，'+skill+' +'+receipt.skillGain+' XP。','cooking-sr');
+   ctx.content.append(rewards);
+   if(receipt.xp!==20)ctx.content.append(node('span','厨艺 +'+receipt.xp+' XP','barista-egg-receipt-xp'));
+   if(receipt.skillGain!==10)ctx.content.append(node('span',skill+' +'+receipt.skillGain+' XP','barista-egg-receipt-skill'));
+   ctx.button('继续',back,true).focus({preventScroll:true});
+   return;
+  }
   const ctx=panel(title,cookingArt+receipt.recipe+'.webp',back);
   const section=ctx.content.closest('.hobby-overlay');
   section.classList.add('cooking-result');
