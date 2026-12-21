@@ -208,6 +208,16 @@ function showTownProject(id,title,description,rows,actions,firstOffer=false){
  $('eventData').innerHTML='<div class="town-opportunity town-market-card"><img class="town-opportunity-art" src="'+art+'" alt=""><dl>'+
   rows.map(([label,value])=>'<div><dt>'+batchEscape(label)+'</dt><dd>'+batchEscape(value)+'</dd></div>').join('')+'</dl></div>';
  $('eventData').style.display='block';
+ if(firstOffer&&id==='chamber'){
+  const short=actions.length===3;
+  const gap=short?priceText(roundCash(TOWN_PROJECTS.chamber.cost-state.cash)).replace(/\.00$/,''):'';
+  const details=[title,description,...rows.map(row=>row.join(' ')),gap?'还差 '+gap:''].filter(Boolean).join('。');
+  return showReviewedTownProjectPage('chamber-'+(short?'loan':'ready'),details,
+   [28,12.65,44,4],short?[[12,86.5,25,7],[38,86.5,25,7],[64.5,86.5,25,7]]:
+    [[14,85.8,36,8],[53,85.8,35,8]],button=>{
+     if(button.textContent==='申请贷款')button.textContent='贷款';
+    },short?[['还差 '+gap,[31.5,81.4,37,4.4]]]:[]);
+ }
  if(firstOffer&&id==='auction')return showReviewedAuctionOffer(title,description,rows,actions);
  if(firstOffer&&TOWN_BIG_CARD_LAYOUTS[id])applyTownBigCard(id,title,$('eventData').querySelector('dl'),description);
  if(firstOffer&&id==='vending'){
@@ -291,6 +301,17 @@ function openTownProjectOffer(move,id){
   if(project?.status==='ready')return openTownProjectDecision(project);
   const text=id==='auction'?(note==='未中标'?'没有扣款。':'转卖净赚 '+priceText(p.payout-cost)+'。'):
    project?.status==='waiting'?'可在小镇「地图资产」查看进度。':'月末结算，可在小镇「地图资产」查看。';
+  if(id==='chamber'&&project?.status==='active'){
+   const receiptRows=[['已支付',priceText(cost)],['持有期限',p.duration+' 个月'],
+    ['每月利息',priceText(project.monthly)],['到期返还本金',priceText(p.cost)]];
+   showEvent('大机会','认购成功',text,receiptRows,[['继续',finish,true]]);
+   if($('eventTitle').textContent==='认购成功'){
+    showReviewedTownProjectPage('chamber-receipt',
+     [p.name,'认购成功',...receiptRows.map(row=>row.join(' '))].join('。'),
+     null,[[20.5,85.1,59.5,9]]);
+   }
+   return;
+  }
   showEvent('大机会',note,text,[],[['继续',finish,true]]);
   if(id==='auction'&&$('eventTitle').textContent===note){
    const won=note==='竞拍成交';
@@ -443,13 +464,15 @@ function showReviewedTownProjectPage(page,description,dateCenter,positions,decor
  frame.classList.add('reviewed-floating-card','town-market-floating','town-project-reviewed-page');
  if(page.startsWith('vending-'))frame.classList.add('vending-reviewed-page');
  else if(page.startsWith('auction-'))frame.classList.add('auction-reviewed-page',page);
- else if(page.startsWith('subscription-takeover-')||page.startsWith('laundryshare-')||page.startsWith('parking-')||page.startsWith('website-')||page.startsWith('community-solar-'))frame.classList.add('subscription-reviewed-page',page);
+ else if(page.startsWith('chamber-')||page.startsWith('subscription-takeover-')||page.startsWith('laundryshare-')||page.startsWith('parking-')||page.startsWith('website-')||page.startsWith('community-solar-'))frame.classList.add('subscription-reviewed-page',page);
  else if(page.startsWith('laundry-')||page.startsWith('station-lockers-')||page.startsWith('solar-')||page.startsWith('book-clearance-'))frame.classList.add('laundry-reviewed-page',page);
  else frame.classList.add('truck-reviewed-page');
- const date=$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · ');
- const dateLeft=page==='auction-ready'?32:page==='auction-short'?25:28;
- const datePosition=Array.isArray(dateCenter)?dateCenter:[dateLeft,dateCenter-2,44,4.4];
- reviewedValue(frame,date,datePosition).classList.add('town-project-reviewed-date');
+ if(dateCenter!==null){
+  const date=$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · ');
+  const dateLeft=page==='auction-ready'?32:page==='auction-short'?25:28;
+  const datePosition=Array.isArray(dateCenter)?dateCenter:[dateLeft,dateCenter-2,44,4.4];
+  reviewedValue(frame,date,datePosition).classList.add('town-project-reviewed-date');
+ }
  for(const [value,position] of values){
   reviewedValue(frame,value,position).classList.add('auction-reviewed-result-value');
  }
