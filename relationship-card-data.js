@@ -1120,6 +1120,28 @@ data.cards.push({
   {label:'谢谢房东，这次抽不开身',hours:0,cash:0,energy:0,stress:0,intimacy:0,happiness:0}
  ]
 });
+const chefOption=(label,effects)=>({label,hours:0,cash:0,energy:0,stress:0,intimacy:0,happiness:0,...effects});
+for(const card of [
+ {key:'which-step',title:'哪一步慢了？',story:'今晚有两桌菜等久了。你有空的话，我们一起看看是哪一步耽搁了。',
+  boxes:[[2,58.5,96,27],[2,86.5,96,12.5]],
+  options:[chefOption('留下来一起复盘',{hours:1,chefSkill:'management',chefSkillXP:6,intimacy:2}),chefOption('回家歇一会儿',{energy:2,stress:-3})]},
+ {key:'extra-table',title:'临时多了一桌',story:'刚接了一桌临时订位。你愿意多留三个小时吗？这班另外算钱。',
+  boxes:[[2,58,96,27],[2,86,96,13]],incomeKind:'fixed',
+  options:[chefOption('留下帮忙出菜',{hours:3,cash:100,energy:-4,stress:2}),chefOption('今天按时下班',{happiness:1,stress:-2})]},
+ {key:'taste',title:'帮我尝一口',story:'我刚试了一版豉汁排骨，你尝尝，豉汁是不是抢了肉味？',
+  boxes:[[2,57,96,20],[2,78,96,21]],
+  options:[chefOption('留下来一起调味',{hours:1,chefSkill:'cooking',chefSkillXP:6,intimacy:2}),chefOption('尝一口，给句意见',{happiness:1,intimacy:1})]},
+ {key:'greens',title:'这筐菜别浪费',story:'今天青菜订多了，带一份回家吧。想学分拣的话，也可以留下来。',
+  boxes:[[2,58,96,23],[2,82,96,17]],incomeKind:'grocerySavings',
+  options:[chefOption('留下学分拣，再带一份回家',{hours:1,cash:8,chefSkill:'prep',chefSkillXP:6}),chefOption('带一份青菜直接回家',{cash:8})]},
+ {key:'anniversary',title:'这份红包给你',story:'店庆这几天辛苦了，这份红包是你的。要不要留下吃顿员工餐？',
+  boxes:[[2,58,96,25],[2,84,96,15]],annualChefReward:true,incomeKind:'bonus',
+  options:[chefOption('收下红包，留下吃饭',{hours:1,cash:200,happiness:3,intimacy:2}),chefOption('收下红包，先回家',{cash:200})]}
+]){
+ const {key,...definition}=card;
+ data.cards.push({id:'chef-manager-'+key,role:'经理',minIntimacy:0,chefManager:true,
+  strictResources:true,art:'assets/relationships/cards/chef-manager-'+key+'.webp',...definition});
+}
 data.cards.push({
  id:'school-landlord-renewal',title:'续租给你减一百',role:'房东',minIntimacy:80,
  currentLandlord:true,schoolRentRenewal:true,oncePerSave:true,strictResources:true,

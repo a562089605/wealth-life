@@ -144,8 +144,15 @@
    ['shared','studio','rent1'].includes(s.housing)&&!!chefLease(s)&&
    !!p&&p.id===s.relationshipHome?.landlordId&&p.relation>80;
  }
+ const activeChefManager=(s,p)=>!!p&&role(p)==='经理'&&['备料厨工','厨师','副主厨','主厨'].includes(s.job)&&
+  !s.retired&&!s.unemployedMonths&&p.id===s.relationshipHome?.currentManagerId;
+ const gameYear=month=>Math.floor(month/12);
+ const chefRewardUsed=(s,c)=>s.relationshipLife?.used?.some(entry=>entry.kind===c.id&&gameYear(entry.month)===gameYear(s.month));
+ const chefSkillXP=(s,skill)=>Math.max(0,Math.min(500,Math.floor(Number(s.chefCareer?.xp?.[skill])||0)));
+ const chefEventGain=(s,option)=>Math.min(option.chefSkillXP,500-chefSkillXP(s,option.chefSkill));
  function eligible(s,p,c,opts={}){
-  if(!p||!c||role(p)!==c.role||!Number.isFinite(p.relation)||(c.exclusiveMin?p.relation<=c.minIntimacy:p.relation<c.minIntimacy)||(!c.chefPrivate&&used(s,p.id,c.id)))return false;
+  if(!p||!c||role(p)!==c.role||!Number.isFinite(p.relation)||(c.exclusiveMin?p.relation<=c.minIntimacy:p.relation<c.minIntimacy)||(!c.chefPrivate&&!c.annualChefReward&&used(s,p.id,c.id)))return false;
+  if(c.chefManager&&(!activeChefManager(s,p)||(c.annualChefReward&&chefRewardUsed(s,c))))return false;
   if(c.chefPrivate&&(!privateChefEligible(s,p)||s.relationshipLife?.used?.some(entry=>entry.kind===c.id&&entry.leaseKey===chefLease(s))))return false;
   if(c.role==='经理'){
    const schoolSupervisor=root.RelationshipHomeRules?.schoolSupervisorTitle(s.job);
@@ -208,6 +215,7 @@
   const meeting=c?.regularMeet&&pid===regularId(c.regular)&&!p&&coffeeRole(s)&&!s.retired&&!s.unemployedMonths&&!used(s,pid,kind);if(!m||m.id!==moveId||m.resolved||m.relationshipLifeCard||m.month!==s.month||((m.opened||petEvent)&&!afterPetDraw)||(!meeting&&!eligible(s,p,c,opts))||typeof opts?.save!=='function')return null;
   return atomic(s,()=>{const r={id:s.month+':'+moveId+':'+kind,version:2,kind,month:s.month,moveId,personId:pid,personName:meeting?'咖啡厅常客':p.name,status:'pending',quotes:copy(c.options),art:c.art,title:c.title,boxes:c.boxes&&copy(c.boxes),role:c.role,studyProjectId:['同学','教师'].includes(c.role)?project(s):null,leaseKey:c.currentLandlord?s.relationshipHome?.leaseKey:null};
    if(c.story)r.story=c.story;
+   if(c.chefManager)r.role='店长';
    // Lock hospital variants at draw time so existing pending cards keep their original choices.
    if(kind==='coworker-job'&&root.HospitalCareers?.roleFor(s.job)==='nurse'){
     r.nurseRace=true;
@@ -319,6 +327,12 @@
  function confirm(s,id,index,opts){const m=s.town?.movement,r=m?.relationshipLifeCard,p=s.people?.find(p=>p.id===r?.personId)||r?.newRegular;let q=r?.quotes?.[index];
   if(!r||!m||m.resolved||r.id!==id||!['pending','followup'].includes(r.status)||r.month!==s.month||r.moveId!==m.id||!Number.isInteger(index)||!q||!Number.isFinite(opts.free)||opts.free<0||typeof opts.save!=='function')return {ok:false,reason:'stale'};
   if(r.status==='followup')return {ok:false,reason:'followup'};
+  if(cards[r.kind]?.chefManager&&!activeChefManager(s,p)){
+   return atomic(s,()=>{
+    finishMove(s,m,r);
+    return {ok:true,expired:true,receipt:{resultText:'工作或店长已变更，本次事件已结束。没有发放奖励或消耗资源。'}};
+   },opts.save)||{ok:false,reason:'save'};
+  }
   if(expiredNurseCard(s,r,p)){
    // Keep the original draw reservation. Never apply a choice to a former supervisor.
    return atomic(s,()=>{
@@ -404,6 +418,12 @@
     }
    }
    const skillReceipt={};
+   if(def?.chefManager&&q.chefSkillXP){
+    const gain=chefEventGain(s,q);
+    const xp=((s.chefCareer??={}).xp??={});
+    xp[q.chefSkill]=chefSkillXP(s,q.chefSkill)+gain;
+    skillReceipt.chefSkillXP=gain;
+   }
    if(def?.chefPrivate&&q.chefCookingXP){
     const xp=((s.chefCareer??={}).xp??={});
     const previous=Math.max(0,Math.min(500,Math.floor(Number(xp.cooking)||0)));
@@ -451,5 +471,5 @@
   if(r.kind==='landlord-aircon'&&r.followup.key==='failure'&&index!==0)return {ok:false,reason:'invalid'};
   return atomic(s,()=>{if(r.followup.key==='classmate'){if(!r.newClassmate||s.people.some(p=>p.id===r.newClassmate.id))throw Error('contact');s.people.push(copy(r.newClassmate));}else apply(s,p,r.followup.options[0]);r.followupReceipt={key:r.followup.key,month:s.month,newPersonId:r.newClassmate?.id};finishMove(s,m,r);return {ok:true};},opts.save)||{ok:false,reason:'save'};
  }
- const api={cards,spec,trainingQuote,nurseGain,observationGain,data,directorLesson,completeDirectorLesson,commuteSaving,eligible,used,create,saveCard,mapCandidates,regularCandidates,drawRegular,showedExtraShifts,confirm,confirmFollowup,enroll,makeStudent,reserveLegacy,payQuote,coffeeRole,bossLabel};root.RelationshipLifeCards=api;if(typeof module!=='undefined')module.exports=api;
+ const api={cards,spec,chefEventGain,trainingQuote,nurseGain,observationGain,data,directorLesson,completeDirectorLesson,commuteSaving,eligible,used,create,saveCard,mapCandidates,regularCandidates,drawRegular,showedExtraShifts,confirm,confirmFollowup,enroll,makeStudent,reserveLegacy,payQuote,coffeeRole,bossLabel};root.RelationshipLifeCards=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

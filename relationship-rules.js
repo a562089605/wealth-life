@@ -7,9 +7,12 @@
  const identity=p=>JSON.stringify([p.id,p.name,p.origin,p.relationshipRole||p.houseRole]);
  function data(s){return s.relationshipHome??={version:1,startedMonth:s.month,sequence:0,actions:[],settlements:{},managers:{}};}
  const nurseUnit='nurse-unit';
+ const chefRestaurant='chef-restaurant';
+ const chefJobs=['备料厨工','厨师','副主厨','主厨'];
  const unitJobs=['当班组长','资深护士','注册护士 RN','护士'];
  function workKey(job){
   if(unitJobs.includes(job))return nurseUnit;
+  if(chefJobs.includes(job))return chefRestaurant;
   return /咖啡师|值班主管|Barista|Shift Lead|店长|Store Manager|合伙人|Partner/i.test(job||'')?'coffee':job;}
  // Keep the manager role for interactions. A former supervisor belongs to the job where they met.
  function nurseSupervisorTitle(s,p){
@@ -51,8 +54,15 @@
   let serial=0;for(const p of s.people)if(p.id==null){do{serial++;}while(s.people.some(q=>q.id==='relationship-legacy-'+serial));p.id='relationship-legacy-'+serial;}
   if(s.relationshipNewGame){delete s.relationshipNewGame;s.schoolNetworkVersion=1;}
   if(s.job&&!s.retired&&!s.unemployedMonths){const k=workKey(s.job);let manager=k===nurseUnit?unitManager(s,d):s.people.find(p=>p.id===d.managers[k]);
+   if(!manager&&k===chefRestaurant){
+    const legacyIds=chefJobs.map(job=>d.managers[job]);
+    manager=s.people.find(p=>p.id===d.currentManagerId&&role(p)==='经理'&&
+     (legacyIds.includes(p.id)||workKey(p.sourceJob||p.job)===chefRestaurant));
+    if(!manager)manager=s.people.find(p=>p.id===d.managers[s.job]&&role(p)==='经理');
+   }
    if(!manager)manager=s.people.find(p=>role(p)==='经理'&&workKey(p.sourceJob||p.job)===k);
    if(!manager&&makePerson){manager=makePerson('manager');s.people.push(manager);}
+   if(manager&&k===chefRestaurant)manager.supervisorTitle='店长';
    if(manager&&k==='coffee'){manager.supervisorTitle=/店长|Store Manager|合伙人|Partner/i.test(s.job)?'老板':'经理';}
    if(manager){d.managers[k]=manager.id;d.currentManagerId=manager.id;d.currentWorkKey=k;}
   }else{delete d.currentManagerId;delete d.currentWorkKey;}
