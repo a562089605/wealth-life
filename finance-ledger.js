@@ -1,6 +1,7 @@
 // Cash amounts in legacy receipts are positive magnitudes, except sale proceeds.
 const FinanceLedger = (() => {
  const incoming={
+  careerExtraIncome:'职业额外收入',
   sharedInterestIncome:'共同兴趣收入',apartmentIncome:'小公寓事件收入',studioIncome:'独居事件收入',
   sharedIncome:'合租事件收入',familyIncome:'家庭事件收入',housingDepositRefund:'退回住房押金',
   emergencyWithdrawal:'应急金转回',dreamSavingsWithdrawal:'梦想专款转回现金',retirementWithdrawal:'退休账户提款',incomeProtectionClaim:'收入保障赔款',loanDisbursement:'贷款到账',

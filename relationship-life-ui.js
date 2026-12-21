@@ -417,7 +417,7 @@
       if(state===owner&&slot===chosen&&current()?.id===id&&current()?.status===phase)open();
      });
     }
-    const free=currentCareerTime().free;const opts={free:def.introduction?Math.max(0,free-necessaryPetCareHours()):free,forcedTime:x=>recordForcedEventTime(state,x),graduate:()=>completeEducation(state,state.month,{},true),save};const result=f?C.confirmFollowup(state,id,opts,i):C.confirm(state,id,i,opts);if(!result.ok){
+    const free=currentCareerTime().free;const opts={cardTitle:title,free:def.introduction?Math.max(0,free-necessaryPetCareHours()):free,forcedTime:x=>recordForcedEventTime(state,x),graduate:()=>completeEducation(state,state.month,{},true),save};const result=f?C.confirmFollowup(state,id,opts,i):C.confirm(state,id,i,opts);if(!result.ok){
      // The original choice remains pending until the player pays or declines.
      if(nursePlan&&i===0&&result.reason==='funds'){
       const record=current();

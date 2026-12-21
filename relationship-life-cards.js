@@ -502,7 +502,16 @@
    if(q.commuteSaving)d.schoolCarpool={amount:q.commuteSaving,startMonth:s.month+1};
    if(def?.schoolRentRenewal)s.housingLease.renewalDiscount={amount:q.rentDiscount,startMonth:s.housingLease.renewalMonth};
    if(q.studyMonths){if(root.EducationPlans?.current(s.study)&&!root.EducationPlans.settleHelp(s))throw Error('funds');if(!s.study||!Number.isFinite(s.study.total)||!Number.isFinite(s.study.progress)||s.study.total<=s.study.progress)throw Error('study');if(root.EducationPlans?.modern(s.study)){if(!root.EducationPlans?.help(s,q.studyMonths))throw Error('study');}else s.study.total=Math.max(s.study.progress,s.study.total-q.studyMonths);if(s.study.progress>=s.study.total){if(!opts.graduate)throw Error('missing graduation adapter');opts.graduate(s);}}
-   if(q.cash)(s.financeLedger??=[]).push({id:r.id,kind:q.cash>0?'relationshipReward':'relationshipExpense',source:'relationshipLife',incomeKind:def?.payMode||def?.incomeKind||'relationship',wages:q.wages||0,tips:q.tips||0,instant:true,eventId:r.id,month:s.month,amount:Math.abs(q.cash),personId:p.id});
+   if(q.cash){
+    // Keep the displayed variant on the receipt even after a career change.
+    const title=r.nurseRace?'赛事医疗兼职':opts.cardTitle||r.title||def?.title;
+    (s.financeLedger??=[]).push({
+     id:r.id,kind:q.cash>0?'relationshipReward':'relationshipExpense',title,
+     source:'relationshipLife',incomeKind:def?.payMode||def?.incomeKind||'relationship',
+     wages:q.wages||0,tips:q.tips||0,instant:true,eventId:r.id,month:s.month,
+     amount:Math.abs(q.cash),personId:p.id
+    });
+   }
    r.choice=index;r.receipt={...copy(q),...skillReceipt,used:usedHours,time,appliedIntimacy:p.relation-prior};d.receipts.push({id:r.id,kind:r.kind,personId:p.id,month:s.month,choice:index,...r.receipt});
    if(q.hours>0&&q.hours>=opts.free)s.forcedTimeReturn={month:s.month,id:'relationship-'+r.id,debt:time?.debt||0};
    if(q.followup){const k=q.followup==='aircon'?r.airconOutcome:q.followup==='moving-meal'?'moving-meal':'classmate';if(!D.followups[k]||k==='classmate'&&!r.newClassmate)throw Error('missing locked outcome');r.status='followup';r.followup={...copy(D.followups[k]),key:k};}else finishMove(s,m,r);return {ok:true,receipt:r.receipt,followup:r.status==='followup'};

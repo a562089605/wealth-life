@@ -132,6 +132,11 @@ window.NurseMapCards=(()=>{
    ((state.nurseSkills??={})[k]??={}).xp=xp+e[k];
   }
   for(const k of ['energy','stress','happiness','cash'])if(e[k])state[k]+=e[k];
+  // Cash was paid above. Record it in the same transaction as the resolved draw.
+  if(e.cash>0)(state.financeLedger??=[]).push({
+   kind:'careerExtraIncome',month:state.month,source:'nurseMap',eventId:card.id,
+   title:card.title,amount:e.cash
+  });
   state.nurseEventXpRemainder=q.remainder;
   Object.assign(draw,{status:'resolved',choice,hours:e.hours||0});
   Object.assign(move,{resolved:true,landingRecorded:true,completedMonth:state.month});
