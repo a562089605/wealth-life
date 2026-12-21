@@ -180,3 +180,349 @@
   .school-effect .school-value strong {font-size:14px}
   .school-effects .school-effect {gap:3px;padding-inline:2px}
 }
+
+/* Reviewed map card layouts. Each override is scoped to its card. */
+#game .school-compact-card:is([data-card="pencil-case"], [data-card="handmade-card"]) {
+  & .school-option { display:grid!important;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);align-items:center;padding:3px 4px;gap:4px }
+  & .school-effects { width:auto;flex:1;justify-content:center }
+  & .school-effect { flex:0 1 auto;gap:3px;padding-inline:0 }
+  & .school-choice { width:100%;margin-top:0;padding-inline:48px 34px }
+  & .school-choice i { width:46px;left:4%;height:43px }
+  & .school-choice::after { width:24px;height:24px;font-size:19px;right:6% }
+  & .school-effect-icon { width:46px;height:44px;mask-image:radial-gradient(circle closest-side,#000 73%, transparent 92%) }
+  & .school-option { padding:2px 3px;gap:3px }
+  & .school-effect .school-value { font-size:15px;gap:5px }
+  & .school-effect strong { font-size:20px }
+  & .school-choice { padding-left:57px;padding-right:30px;min-height:46px }
+  & .school-effects { justify-content:center;align-self:stretch;border-radius:19px;background:#f2dc9b63 }
+  & .school-effect { width:100%;justify-content:center;gap:3px }
+  & .school-effect-icon { width:48px;height:44px }
+  & .school-choice::after { right:4% }
+}
+#game .school-compact-card[data-card="teacher-word-relay"] {
+  & .school-option { padding:0 4px 3px;gap:0 }
+  & .school-effects { width:100%;min-height:0 }
+  & .school-effect { justify-content:center;gap:6px;min-height:33px;padding:0 }
+  & .school-effect-icon { width:34px;height:34px;mask-image:radial-gradient(circle closest-side,#000 77%, transparent 96%) }
+  & .school-value { font-size:14px;white-space:nowrap;gap:6px }
+  & .school-value strong { font-size:18px }
+  & .school-choice { margin-top:0 }
+  & .school-choice i { width:38px;height:38px }
+}
+#game .school-compact-card[data-card="teacher-grading-correction"] {
+  & .school-option { display:grid!important;grid-template-columns:minmax(0,.94fr) minmax(0,1.16fr);align-items:center;padding:3px 4px;gap:4px }
+  & .school-effects { width:auto;flex:1;justify-content:center }
+  & .school-effect { flex:0 1 auto;gap:3px;padding-inline:0 }
+  & .school-choice { width:100%;margin-top:0;padding-inline:48px 34px }
+  & .school-choice i { width:36px;left:3%;height:38px }
+  & .school-choice::after { width:24px;height:24px;font-size:19px;right:6% }
+  & .school-effect-icon { width:46px;height:44px;mask-image:radial-gradient(circle closest-side,#000 73%, transparent 92%) }
+  & .school-option { padding:2px 3px;gap:3px }
+  & .school-effect .school-value { font-size:13px;gap:3px }
+  & .school-effect strong { font-size:17px;white-space:nowrap }
+  & .school-choice { padding-left:38px;padding-right:30px;font-size:15px;line-height:1.16;min-height:47px }
+  & .school-effects { justify-content:center;align-self:stretch;border-radius:19px;background:#f2dc9b63 }
+  & .school-effect { width:100%;justify-content:center;gap:3px }
+  & .school-effect-icon { width:48px;height:44px }
+  & .school-choice::after { right:4% }
+  & .school-hero { height:166px;object-position:center 40% }
+  & .school-effect-icon { width:40px;height:38px }
+}
+#game .school-compact-card:is([data-card="transfer-breakfast"], [data-card="campus-open-day"]) {
+  & .school-option { display:grid!important;grid-template-columns:minmax(0,.94fr) minmax(0,1.16fr);align-items:center;padding:3px 4px;gap:4px }
+  & .school-effects { width:auto;flex:1;justify-content:center }
+  & .school-effect { flex:0 1 auto;gap:3px;padding-inline:0 }
+  & .school-choice { width:100%;margin-top:0;padding-inline:48px 34px }
+  & .school-choice i { width:36px;left:3%;height:38px }
+  & .school-choice::after { width:24px;height:24px;font-size:19px;right:6% }
+  & .school-effect-icon { width:46px;height:44px;mask-image:radial-gradient(circle closest-side,#000 73%, transparent 92%) }
+  & .school-option { padding:2px 3px;gap:3px }
+  & .school-effect .school-value { font-size:13px;gap:3px }
+  & .school-effect strong { font-size:17px;white-space:nowrap }
+  & .school-choice { padding-left:38px;padding-right:30px;font-size:15px;line-height:1.16;min-height:47px }
+  & .school-effects { justify-content:center;align-self:stretch;border-radius:19px;background:#f2dc9b63 }
+  & .school-effect { width:100%;justify-content:center;gap:3px }
+  & .school-effect-icon { width:48px;height:44px }
+  & .school-choice::after { right:4% }
+  & .school-hero { height:166px;object-position:center 40% }
+  & .school-effect-icon { width:44px;height:41px }
+  & .school-option > small { grid-column:1/-1;margin:2px 3px 2px;line-height:1.31 }
+  & .school-choice { font-size:14px;line-height:1.15 }
+}
+#game .school-compact-card[data-card="parent-ranking"] {
+  & .school-option > small { margin:2px 4px;line-height:1.32 }
+  & .school-effect { gap:6px;min-height:35px;padding-block:0 }
+  & .school-effect-icon { width:34px;height:34px }
+  & .school-value { display:flex;align-items:baseline;gap:5px }
+  & .school-choice { margin-top:0 }
+}
+#game .school-compact-card:is([data-card="bean-sprouts"], [data-card="hallway-display"]) {
+  & .school-option { display:grid!important;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);align-items:center;padding:3px 4px;gap:4px }
+  & .school-effects { width:auto;flex:1;justify-content:center }
+  & .school-effect { flex:0 1 auto;gap:3px;padding-inline:0 }
+  & .school-choice { width:100%;margin-top:0;padding-inline:48px 34px }
+  & .school-choice i { width:46px;left:4%;height:43px }
+  & .school-choice::after { width:24px;height:24px;font-size:19px;right:6% }
+  & .school-effect-icon { width:46px;height:44px;mask-image:radial-gradient(circle closest-side,#000 73%, transparent 92%) }
+  & .school-option { padding:2px 3px;gap:3px }
+  & .school-effect .school-value { font-size:15px;gap:5px }
+  & .school-effect strong { font-size:20px }
+  & .school-choice { padding-left:57px;padding-right:30px;min-height:46px }
+  & .school-effects { justify-content:center;align-self:stretch;border-radius:19px;background:#f2dc9b63 }
+  & .school-effect { width:100%;justify-content:center;gap:3px }
+  & .school-effect-icon { width:48px;height:44px }
+  & .school-choice::after { right:4% }
+  & .school-hero { height:166px;object-position:center 55% }
+}
+#game .school-compact-card:is([data-card="makeup-test"], [data-card="lunch-venue"], [data-card="computer-lab"]) {
+  & .school-option > small { margin:2px 4px;line-height:1.32 }
+  & .school-effect { gap:6px;min-height:35px;padding-block:0 }
+  & .school-effect-icon { width:34px;height:34px }
+  & .school-value { display:flex;align-items:baseline;gap:5px }
+  & .school-choice { margin-top:0 }
+  & .school-option { display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:stretch;gap:2px;padding:2px 4px 3px }
+  & .school-option > small { grid-column:1/-1;margin:1px 2px 2px }
+  & .school-effects { display:flex;flex-flow:column nowrap;justify-content:center;background:#f2dc9b56;border-radius:14px }
+  & .school-effect { justify-content:flex-start;min-height:26px;gap:4px;padding:0 3px }
+  & .school-effect:not(:last-child) { border-right:0;border-bottom:1px solid #c7995b77 }
+  & .school-effect-icon { width:28px;height:27px }
+  & .school-value { white-space:nowrap;font-size:12px }
+  & .school-value strong { font-size:15px }
+  & .school-choice { padding-inline:40px 31px;font-size:15px;line-height:1.15 }
+  & .school-choice i { width:34px;height:34px;left:4% }
+  & .school-choice::after { width:23px;height:23px;right:4%;font-size:18px }
+  & .school-option:has([data-effect="energy"]) { grid-template-columns:max-content minmax(0,1fr);gap:4px }
+  & .school-effect[data-effect="energy"] { justify-content:center;gap:3px;padding-inline:5px }
+  & .school-effect[data-effect="energy"] .school-effect-icon { width:32px;height:32px }
+}
+#game .school-compact-card[data-card="exchange-bus"] {
+  & .school-option > small { margin:2px 4px;line-height:1.32 }
+  & .school-effect { gap:6px;min-height:35px;padding-block:0 }
+  & .school-effect-icon { width:34px;height:34px }
+  & .school-value { display:flex;align-items:baseline;gap:5px }
+  & .school-choice { margin-top:0 }
+  & .school-option { display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:stretch;gap:2px;padding:2px 4px 3px }
+  & .school-option > small { grid-column:1/-1;margin:1px 2px 2px }
+  & .school-effects { display:flex;flex-flow:column nowrap;justify-content:center;background:#f2dc9b56;border-radius:14px }
+  & .school-effect { justify-content:flex-start;min-height:26px;gap:4px;padding:0 3px }
+  & .school-effect:not(:last-child) { border-right:0;border-bottom:1px solid #c7995b77 }
+  & .school-effect-icon { width:28px;height:27px }
+  & .school-value { white-space:nowrap;font-size:12px }
+  & .school-value strong { font-size:15px }
+  & .school-choice { padding-inline:40px 31px;font-size:15px;line-height:1.15 }
+  & .school-choice i { width:34px;height:34px;left:4% }
+  & .school-choice::after { width:23px;height:23px;right:4%;font-size:18px }
+  & .school-option:has([data-effect="energy"]) { grid-template-columns:max-content minmax(0,1fr);gap:4px }
+  & .school-effect[data-effect="energy"] { justify-content:center;gap:3px;padding-inline:5px }
+  & .school-effect[data-effect="energy"] .school-effect-icon { width:32px;height:32px }
+  & .school-header h2 { font-size:clamp(23px,7.6vw,30px) }
+  & { --school-exam:url(assets/map-life-daily-20261208/icons/bus.png) }
+  & .school-choice i { width:37px;height:34px }
+}
+#game .school-compact-card[data-card="grading-standard"] {
+  & .school-option > small { margin:2px 4px;line-height:1.32 }
+  & .school-effect { gap:6px;min-height:35px;padding-block:0 }
+  & .school-effect-icon { width:34px;height:34px }
+  & .school-value { display:flex;align-items:baseline;gap:5px }
+  & .school-choice { margin-top:0 }
+  & .school-option { display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:stretch;gap:2px;padding:2px 4px 3px }
+  & .school-option > small { grid-column:1/-1;margin:1px 2px 2px }
+  & .school-effects { display:flex;flex-flow:column nowrap;justify-content:center;background:#f2dc9b56;border-radius:14px }
+  & .school-effect { justify-content:flex-start;min-height:26px;gap:4px;padding:0 3px }
+  & .school-effect:not(:last-child) { border-right:0;border-bottom:1px solid #c7995b77 }
+  & .school-effect-icon { width:28px;height:27px }
+  & .school-value { white-space:nowrap;font-size:12px }
+  & .school-value strong { font-size:15px }
+  & .school-choice { padding-inline:40px 31px;font-size:15px;line-height:1.15 }
+  & .school-choice i { width:34px;height:34px;left:4% }
+  & .school-choice::after { width:23px;height:23px;right:4%;font-size:18px }
+  & .school-option:has([data-effect="energy"]) { grid-template-columns:max-content minmax(0,1fr);gap:4px }
+  & .school-effect[data-effect="energy"] { justify-content:center;gap:3px;padding-inline:5px }
+  & .school-effect[data-effect="energy"] .school-effect-icon { width:32px;height:32px }
+  & .school-header h2 { font-size:clamp(23px,7.6vw,30px) }
+}
+#game .school-compact-card[data-card="typhoon-notice"] {
+  & .school-option > small { margin:2px 4px;line-height:1.32 }
+  & .school-effect { gap:6px;min-height:35px;padding-block:0 }
+  & .school-effect-icon { width:34px;height:34px }
+  & .school-value { display:flex;align-items:baseline;gap:5px }
+  & .school-choice { margin-top:0 }
+  & .school-option { display:grid!important;grid-template-columns:max-content minmax(0,1fr);align-items:stretch;gap:2px;padding:2px 4px 3px }
+  & .school-option > small { grid-column:1/-1;margin:1px 2px 2px }
+  & .school-effects { display:flex;flex-flow:column nowrap;justify-content:center;background:#f2dc9b56;border-radius:14px }
+  & .school-effect { justify-content:center;min-height:26px;gap:4px;padding:0 6px }
+  & .school-effect:not(:last-child) { border-right:0;border-bottom:1px solid #c7995b77 }
+  & .school-effect-icon { width:28px;height:27px }
+  & .school-value { white-space:nowrap;font-size:12px }
+  & .school-value strong { font-size:15px }
+  & .school-choice { padding-inline:40px 31px;font-size:15px;line-height:1.15 }
+  & .school-choice i { width:34px;height:34px;left:4% }
+  & .school-choice::after { width:23px;height:23px;right:4%;font-size:18px }
+  & .school-option:has([data-effect="energy"]) { grid-template-columns:max-content minmax(0,1fr);gap:4px }
+  & .school-effect[data-effect="energy"] { justify-content:center;gap:3px;padding-inline:5px }
+  & .school-effect[data-effect="energy"] .school-effect-icon { width:32px;height:32px }
+  & .school-header h2 { font-size:clamp(23px,7.6vw,30px) }
+  & .school-option:has(.school-effect) { grid-template-columns:clamp(142px,39vw,158px) minmax(0,1fr) }
+  & .school-effect { justify-content:flex-start;gap:4px;padding-inline:6px }
+  & .school-effect-icon { width:32px;height:32px }
+  & .school-effect[data-effect=hours] .school-value { display:grid;gap:1px;line-height:1.12 }
+  & .school-option > small { margin-block:1px 2px }
+  & .school-choice { min-height:45px }
+  & .school-option:has(.school-effect) { grid-template-columns:clamp(91px,27vw,106px) minmax(0,1fr);padding:1px 3px 2px;gap:2px }
+  & .school-option > small { margin:1px 2px;line-height:1.27 }
+  & .school-effect { padding:0 4px;gap:4px }
+  & .school-effect .school-value { display:grid;gap:0;line-height:1.12 }
+  & .school-choice { min-height:40px;padding-inline:36px 27px }
+  & .school-choice > span { white-space:nowrap }
+  & .school-choice i { width:31px;height:31px;left:3% }
+}
+#game .school-compact-card[data-card="lunchtime-library"] {
+  & .school-option { display:grid!important;grid-template-columns:max-content minmax(0,1fr);align-items:stretch;gap:5px;padding:3px 5px }
+  & .school-option > small { grid-column:1/-1 }
+  & .school-effect { gap:5px;padding-inline:6px }
+  & .school-value { display:flex;align-items:baseline;gap:5px;white-space:nowrap }
+  & .school-choice { margin-top:0 }
+}
+#game .school-compact-card[data-card="proposal-rejected"] {
+  &[data-weekend] .school-effect { justify-content:center;min-height:38px;padding-inline:0;gap:6px; }
+  &[data-weekend] .school-effects { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));box-sizing:border-box;padding-inline:clamp(22px,8vw,34px) }
+  &[data-weekend] .school-value { text-align:center;align-items:center;justify-items:center }
+  & .school-story > span { display:block }
+  & .school-story > span + span { margin-top:5px }
+}
+#game .school-compact-card[data-card="principal-accessible-stage"] {
+  &[data-weekend] .school-effect { justify-content:center;min-height:31px;padding-inline:0;gap:6px; }
+  &[data-weekend] .school-effects { display:grid;grid-template-columns:minmax(0,1fr) }
+  &[data-weekend] .school-value { text-align:center;align-items:center;justify-items:center }
+  & .school-story > span { display:block }
+  & .school-story > span + span { margin-top:4px }
+  &[data-weekend] .school-option { display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:center;gap:5px;padding:4px }
+  &[data-weekend] .school-choice { margin:0;width:100%;font-size:17px;min-height:43px;padding-inline:34px }
+  &[data-weekend] .school-choice i { left:6%;height:32px }
+  &[data-weekend] .school-choice::after { right:5%;width:23px;height:23px;font-size:16px }
+  &[data-weekend] .school-value { display:flex;gap:4px;white-space:nowrap }
+}
+#game .school-compact-card[data-card="principal-press-visit"] {
+  & .school-option > small { margin:2px 4px;line-height:1.32 }
+  & .school-effect { gap:6px;min-height:35px;padding-block:0 }
+  & .school-effect-icon { width:34px;height:34px }
+  & .school-value { display:flex;align-items:baseline;gap:5px }
+  & .school-choice { margin-top:0 }
+  & .school-option { display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:stretch;gap:2px;padding:2px 4px 3px }
+  & .school-option > small { grid-column:1/-1;margin:1px 2px 2px }
+  & .school-effects { display:flex;flex-flow:column nowrap;justify-content:center;background:#f2dc9b56;border-radius:14px }
+  & .school-effect { justify-content:flex-start;min-height:26px;gap:4px;padding:0 3px }
+  & .school-effect:not(:last-child) { border-right:0;border-bottom:1px solid #c7995b77 }
+  & .school-effect-icon { width:28px;height:27px }
+  & .school-value { white-space:nowrap;font-size:12px }
+  & .school-value strong { font-size:15px }
+  & .school-choice { padding-inline:40px 31px;font-size:15px;line-height:1.15 }
+  & .school-choice i { width:34px;height:34px;left:4% }
+  & .school-choice::after { width:23px;height:23px;right:4%;font-size:18px }
+  & .school-option:has([data-effect="stress"]) { grid-template-columns:max-content minmax(0,1fr);gap:4px }
+  & .school-effect[data-effect="stress"] { justify-content:center;gap:3px;padding-inline:5px }
+  & .school-effect[data-effect="stress"] .school-effect-icon { width:32px;height:32px }
+}
+#game .school-compact-card[data-card="principal-press-visit-followup"] {
+  &[data-weekend] .school-effect { justify-content:center;min-height:38px;padding-inline:0;gap:6px; }
+  &[data-weekend] .school-effects { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));box-sizing:border-box;padding-inline:clamp(22px,8vw,34px) }
+  &[data-weekend] .school-value { text-align:center;align-items:center;justify-items:center }
+  & .school-story > span { display:block }
+  & .school-story > span + span { margin-top:5px }
+  &[data-weekend] .school-option { display:grid!important;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);align-items:center;gap:4px;padding:4px }
+  &[data-weekend] .school-effects { padding-inline:0 }
+  &[data-weekend] .school-effect { gap:3px }
+  &[data-weekend] .school-effect-icon { width:26px;height:26px }
+  &[data-weekend] .school-value { white-space:nowrap }
+  &[data-weekend] .school-choice { width:100%;margin:0;min-height:43px;font-size:16px;padding-inline:27px }
+  &[data-weekend] .school-choice i { left:4%;width:23px;height:29px }
+  &[data-weekend] .school-choice::after { right:4%;width:21px;height:21px;font-size:15px }
+}
+#game .school-compact-card[data-card="principal-teacher-vacancy"] {
+  &[data-weekend] .school-effect { justify-content:center;min-height:31px;padding-inline:0;gap:6px; }
+  &[data-weekend] .school-effects { display:grid;grid-template-columns:minmax(0,1fr) }
+  &[data-weekend] .school-value { text-align:center;align-items:center;justify-items:center }
+  & .school-story > span { display:block }
+  & .school-story > span + span { margin-top:4px }
+  &[data-weekend] .school-option { display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);align-items:center;gap:5px;padding:4px }
+  &[data-weekend] .school-choice { margin:0;width:100%;font-size:17px;min-height:43px;padding-inline:52px 34px }
+  &[data-weekend] .school-choice i { left:5%;width:43px;height:37px }
+  &[data-weekend] .school-choice::after { right:5%;width:23px;height:23px;font-size:16px }
+  &[data-weekend] .school-value { display:flex;gap:4px;white-space:nowrap }
+  &[data-weekend] .school-effect-icon { width:39px;height:39px }
+}
+#game .school-compact-card:is([data-card="principal-campus-budget"], [data-card="principal-campus-budget-track-scheduled"], [data-card="principal-campus-budget-canteen-scheduled"]) {
+  &[data-weekend] .school-effect { justify-content:center;min-height:31px;padding-inline:0;gap:6px; }
+  &[data-weekend] .school-effects { display:grid;grid-template-columns:minmax(0,1fr) }
+  &[data-weekend] .school-value { text-align:center;align-items:center;justify-items:center }
+  & .school-story > span { display:block }
+  & .school-story > span + span { margin-top:4px }
+  &[data-weekend] .school-option { display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.65fr);align-items:center;gap:5px;padding:4px }
+  &[data-weekend] .school-choice { margin:0;width:100%;font-size:17px;min-height:43px;padding-inline:36px 29px }
+  &[data-weekend] .school-choice i { left:6%;height:32px }
+  &[data-weekend] .school-choice::after { right:5%;width:23px;height:23px;font-size:16px }
+  &[data-weekend] .school-value { display:flex;gap:4px;white-space:nowrap }
+}
+#game .school-compact-card[data-card="principal-campus-budget-followup"] {
+  & .school-option > small { margin:2px 4px;line-height:1.32 }
+  & .school-effect { gap:6px;min-height:35px;padding-block:0 }
+  & .school-effect-icon { width:34px;height:34px }
+  & .school-value { display:flex;align-items:baseline;gap:5px }
+  & .school-choice { margin-top:0 }
+  & .school-option { display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);align-items:stretch;gap:2px;padding:2px 4px 3px }
+  & .school-option > small { grid-column:1/-1;margin:1px 2px 2px }
+  & .school-effects { display:flex;flex-flow:column nowrap;justify-content:center;background:#f2dc9b56;border-radius:14px }
+  & .school-effect { justify-content:flex-start;min-height:26px;gap:4px;padding:0 3px }
+  & .school-effect:not(:last-child) { border-right:0;border-bottom:1px solid #c7995b77 }
+  & .school-effect-icon { width:28px;height:27px }
+  & .school-value { white-space:nowrap;font-size:12px }
+  & .school-value strong { font-size:15px }
+  & .school-choice { padding-inline:40px 31px;font-size:15px;line-height:1.15 }
+  & .school-choice i { width:34px;height:34px;left:4% }
+  & .school-choice::after { width:23px;height:23px;right:4%;font-size:18px }
+  & .school-option:has([data-effect="stress"]) { grid-template-columns:max-content minmax(0,1fr);gap:4px }
+  & .school-effect[data-effect="stress"] { justify-content:center;gap:3px;padding-inline:5px }
+  & .school-effect[data-effect="stress"] .school-effect-icon { width:32px;height:32px }
+}
+#game .school-compact-card[data-card="principal-campus-budget-track"] {
+  & .school-option { padding:3px 4px;margin-block:3px 0 }
+  & .school-choice { min-height:40px;margin-top:0;padding-block:5px }
+  & .school-choice i { height:32px }
+  & .school-choice::after { width:25px;height:25px;font-size:18px }
+}
+#game .school-compact-card[data-card="principal-homework-trial"] {
+  & .school-option > small { margin:2px 4px;line-height:1.32 }
+  & .school-effect { gap:6px;min-height:35px;padding-block:0 }
+  & .school-effect-icon { width:34px;height:34px }
+  & .school-value { display:flex;align-items:baseline;gap:5px }
+  & .school-choice { margin-top:0 }
+  & .school-option { display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);align-items:stretch;gap:2px;padding:2px 4px 3px }
+  & .school-option > small { grid-column:1/-1;margin:1px 2px 2px }
+  & .school-effects { display:flex;flex-flow:column nowrap;justify-content:center;background:#f2dc9b56;border-radius:14px }
+  & .school-effect { justify-content:flex-start;min-height:26px;gap:4px;padding:0 3px }
+  & .school-effect:not(:last-child) { border-right:0;border-bottom:1px solid #c7995b77 }
+  & .school-effect-icon { width:28px;height:27px }
+  & .school-value { white-space:nowrap;font-size:12px }
+  & .school-value strong { font-size:15px }
+  & .school-choice { padding-inline:40px 31px;font-size:15px;line-height:1.15 }
+  & .school-choice i { width:34px;height:34px;left:4% }
+  & .school-choice::after { width:23px;height:23px;right:4%;font-size:18px }
+  & .school-option:has([data-effect="stress"]) { grid-template-columns:max-content minmax(0,1fr);gap:4px }
+  & .school-effect[data-effect="stress"] { justify-content:center;gap:3px;padding-inline:5px }
+  & .school-effect[data-effect="stress"] .school-effect-icon { width:32px;height:32px }
+}
+#game .school-compact-card[data-card="school-holiday"] {
+  & .school-hero { height:166px }
+  & .school-option { padding:0 4px;margin-block:3px 0;border:0!important;box-shadow:none;background:transparent }
+  & .school-choice { min-height:40px;margin-top:0;padding-block:5px }
+  & .school-choice i { height:32px }
+  & .school-choice::after { width:25px;height:25px;font-size:18px }
+}
+#game .school-compact-card[data-card="school-holiday"] .school-option { border: 0 !important; }
+#game .school-compact-card .school-effect img[data-reviewed-icon] { mask-image: none; mix-blend-mode: normal; }
+#game .school-compact-card[data-card="principal-accessible-stage"] .school-choice i {
+  background: url(assets/school-career/map-c/broadcast-mic.webp) center/contain no-repeat;
+}
+#game .school-compact-card .school-story > .school-story-paragraph + .school-story-paragraph { margin-top: 5px; }
+#game .school-compact-card .school-story-paragraph { display: block; }
+#game .school-compact-card .school-option:not(:has(.school-effects)) > .school-choice { grid-column: 1 / -1; }
