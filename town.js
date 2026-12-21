@@ -421,13 +421,13 @@ function openTownOpportunity(message=''){
   (shortfall>0?'<p>还差 '+priceText(shortfall)+'，可申请银行贷款。</p>':'')+'</div>';
  data.style.display='block';
  data.scrollTop=0;
- if(project.id==='subscription-takeover'||project.id==='laundryshare'){
-  const laundryShare=project.id==='laundryshare';
+ if(['subscription-takeover','laundryshare','parking'].includes(project.id)){
+  const subscription=project.id==='subscription-takeover';
   const loan=shortfall>0;
   const positions=loan?[[11,89.1,29,6],[41,89.1,23,6],[65,89.1,24,6]]:
    [[13,89.1,40,6],[54,89.1,33,6]];
-  const values=[[rows[0][1],[74,laundryShare?67.65:64.3,15,2.6]]];
-  if(loan)values.push(['还差 '+priceText(shortfall).replace(/\.00$/,''),[32,laundryShare?83.55:84.7,36,3.15]]);
+  const values=[[rows[0][1],[74,subscription?64.3:67.65,15,2.6]]];
+  if(loan)values.push(['还差 '+priceText(shortfall).replace(/\.00$/,''),[32,subscription?84.7:83.55,36,3.15]]);
   if(blocked)values.push([blocked,[28,loan?87.6:84.7,44,loan?1.45:3.15]]);
   const summary=[project.name,project.desc,'投入 '+priceText(project.cost),...rows.map(row=>row.join(' ')),blocked].filter(Boolean).join('。');
   showReviewedTownProjectPage(project.id+'-'+(loan?'loan':'ready'),summary,
