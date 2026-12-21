@@ -65,7 +65,8 @@
  const progress=mode==='progress',enrolling=mode==='enroll'&&!!r;
  const room=document.querySelector('#roomView .room-canvas>img')?.getAttribute('src');
  const teacherDegree=window.SchoolCareer?.role(state.job)&&['master','doctorate'].includes(target);
- const chefProgress=progress&&['备料厨工','厨师','副主厨','主厨'].includes(state.job);
+ const chef=CHEF_STAGES.some(stage=>stage.job===state.job);
+ const chefProgress=progress&&chef;
  const doctorNotice='博士毕业次月起，每月工资 +$600';
  if(teacherDegree&&enrolling){
   section.classList.add('school-degree-enrollment');
@@ -222,7 +223,7 @@
     fundingPanel.remove();
    }
   };
-  if(paintedEnrollment)EducationPainted.enrollment(paper,room,target!=='associate');
+  if(paintedEnrollment)EducationPainted.enrollment(paper,room,target!=='associate',chef);
   updateSubmit();
  }
  else if(mode==='enroll'){note('当前没有更高学历课程，可以继续职业技能学习。');button('返回房屋',returnRoom,true);}

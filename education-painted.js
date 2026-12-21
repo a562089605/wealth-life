@@ -41,10 +41,10 @@ window.EducationPainted = (() => {
   useRoom(overlay, room);
  }
 
- function enrollment(paper, room, isBachelor) {
+ function enrollment(paper, room, isBachelor, chef = false) {
   paper.classList.add('aa-painted');
   useRoom(paper.parentElement, room);
-  useArt(paper, 'enrollment');
+  useArt(paper, chef ? 'enrollment-chef' : 'enrollment');
   const heading = paper.querySelector('.education-enrollment-heading');
   heading.querySelector('div').hidden = true;
   heading.querySelector('h1').textContent = isBachelor ? '本科' : '副学士';
