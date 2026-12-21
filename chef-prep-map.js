@@ -1,0 +1,133 @@
+// Illustrated career encounters for the prep cook.
+window.ChefPrepMapCards=(()=>{
+ const cards=[
+  {id:'banquet',title:'宴席临时加了两桌',story:'今晚的宴席临时加了两桌。店长问你能不能提前来一小时，多备些配菜，加班费另算。',rows:[[61.8,20],[83.5,15]],
+   options:[{label:'提前来帮忙备菜',hours:1,energy:-2,cash:25,skill:'prep',xp:3},{label:'没办法早到'}]},
+  {id:'soy-sauce',title:'第一锅豉油鸡汁',story:'下班后，师傅问你想不想留下试一小锅，练练什么时候该转小火。',rows:[[61.8,19.3],[82.6,15.9]],
+   options:[{label:'留下来试一小锅',hours:1,energy:-2,skill:'cooking',xp:5},{label:'今天先回家歇歇',energy:2,stress:-2}]},
+  {id:'staff-meal',title:'员工餐，今天你掌勺？',story:'午市过后，师傅问你要不要炒一锅番茄炒蛋，给大家做员工餐。',rows:[[61.8,19.3],[82.6,15.9]],
+   options:[{label:'我来炒，师傅帮我看火',skill:'cooking',xp:4,energy:1},{label:'今天让师傅做，我先歇会儿',energy:3,stress:-2}]},
+  {id:'stations',title:'砧板还是炉台？',story:'晚市开档前，砧板和炉台都要人搭把手。你这一班只需要帮一边。',rows:[[61.8,19.3],[82.6,15.9]],
+   options:[{label:'去砧板，跟着给鲈鱼改刀',skill:'prep',xp:5,energy:-2},{label:'去炉台，帮忙盯第一轮蒸鱼',skill:'cooking',xp:4,stress:1}]},
+  {id:'new-colleague',title:'新来的跟你一组',story:'师傅说：这套分装你已经做熟了，能带新同事过一遍备料单和标签吗？',rows:[[61.2,18.9],[81.4,17]],
+   options:[{label:'我带他走一遍备料流程',skill:'management',xp:3,stress:1},{label:'请师傅带他，我先备完这批菜',skill:'prep',xp:3,energy:-1}]}
+ ];
+ const skillNames={prep:'备料与刀工',cooking:'烹饪技法',management:'厨房管理'};
+ const bounded=value=>Math.max(0,Math.min(100,value));
+ const skillXP=skill=>Math.max(0,Math.min(500,Math.floor(Number(state.chefCareer?.xp?.[skill])||0)));
+ const eligible=move=>move===state?.town?.movement&&state.job==='备料厨工'&&
+  isTownCareerLanding(move)&&canDrawTownCareer()&&!isRecoveryMonth(state)&&!timeReturnPending()&&
+  !move.relationshipLifeCard&&!move.careerDrawExhausted;
+ const beforeTime=currentCareerTime;
+ currentCareerTime=function(){
+  const time=beforeTime(),draw=state?.chefPrepMapDraw;
+  return draw?.hours&&draw.month===state.month?{...time,free:Math.max(0,time.free-draw.hours)}:time;
+ };
+ const attempts=new WeakMap();
+ function drawFor(move){
+  const existing=state.chefPrepMapDraw;
+  if(existing?.month===state.month)return existing;
+  if(move.opened)return null;
+  const record=attempts.get(move)||{month:state.month,moveId:move.id,card:cards[Math.floor(Math.random()*cards.length)].id,status:'pending'};
+  const result=CareerLearningRules.atomic(state,()=>{
+   state.chefPrepMapDraw=record;
+   move.opened=true;
+  },save);
+  if(result.ok)return record;
+  const retry=state.town.movement,owner=state,chosen=slot;
+  attempts.set(retry,record);
+  showEvent('职业事件','暂未保存',result.reason,[],[['重试',()=>{
+   if(state===owner&&slot===chosen&&state.town?.movement===retry){clearModals();resumeTownMove();}
+  },true]]);
+  return {failed:true};
+ }
+ function blocked(option){
+  if(option.hours&&currentCareerTime().free-necessaryPetCareHours()<option.hours)return '可用自由时间不足';
+  if(option.energy<0&&state.energy< -option.energy)return '能量不足';
+  return '';
+ }
+ function describe(option){
+  const changes=[];
+  if(option.hours)changes.push('自由时间 −'+option.hours+'小时');
+  if(option.energy)changes.push('能量 '+(option.energy>0?'+':'')+option.energy);
+  if(option.cash)changes.push('现金 +$'+option.cash);
+  if(option.stress)changes.push('压力 '+(option.stress>0?'+':'')+option.stress);
+  if(option.skill)changes.push(skillNames[option.skill]+'经验 +'+Math.min(option.xp,500-skillXP(option.skill)));
+  return changes.join('，')||'照常上班';
+ }
+ function settle(move,card,index){
+  const draw=state.chefPrepMapDraw,option=card.options[index];
+  const gain=option.skill?Math.min(option.xp,500-skillXP(option.skill)):0;
+  if(gain)((state.chefCareer??={}).xp??={})[option.skill]=skillXP(option.skill)+gain;
+  state.energy=bounded(state.energy+(option.energy||0));
+  state.stress=bounded(state.stress+(option.stress||0));
+  const eventId='chef-prep-'+card.id;
+  if(option.cash){
+   state.cash=roundCash(state.cash+option.cash);
+   (state.financeLedger??=[]).push({id:eventId+':'+state.month+':'+move.id,kind:'careerExtraIncome',
+    source:'chefPrepMap',eventId,month:state.month,title:card.title,amount:option.cash,instant:true});
+  }
+  Object.assign(draw,{status:'resolved',choice:index,hours:option.hours||0,xp:gain});
+  Object.assign(move,{resolved:true,landingRecorded:true,completedMonth:state.month});
+  (state.town.history??=[]).push({id:move.id,die:move.die,to:move.to,month:state.month,
+   type:'career',offerId:eventId,outcome:index===0?'A':'B'});
+ }
+ function open(move){
+  if(!eligible(move))return false;
+  const draw=drawFor(move);
+  if(draw?.failed)return true;
+  if(draw?.status!=='pending'||draw.moveId!==move.id)return false;
+  const card=cards.find(item=>item.id===draw.card);
+  if(!card)return false;
+  const owner=state,chosen=slot;
+  const dialog=document.createElement('dialog');
+  dialog.className='chef-prep-map-dialog';
+  dialog.setAttribute('aria-label',card.title);
+  const frame=document.createElement('div'),img=document.createElement('img'),msg=document.createElement('p');
+  frame.className='chef-prep-map-frame';
+  img.alt=card.title+'。'+card.story;
+  img.width=1024;
+  img.height=1536;
+  img.onerror=()=>{frame.classList.add('text-only');const story=document.createElement('p');story.textContent=img.alt;img.replaceWith(story);};
+  img.src='assets/career/restaurant/prep-map-'+card.id+'.webp';
+  msg.setAttribute('role','status');
+  frame.append(img);
+  const notices=[];
+  card.options.forEach((option,index)=>{
+   const button=document.createElement('button');
+   button.type='button';
+   button.textContent=option.label+'。'+describe(option);
+   button.setAttribute('aria-label',option.label);
+   const [top,height]=card.rows[index];
+   button.style.top=top+'%';
+   button.style.height=height+'%';
+   const reason=blocked(option);
+   button.disabled=!!reason;
+   if(reason)notices.push(option.label+'：'+reason+'。');
+   if(option.skill&&500-skillXP(option.skill)<option.xp)notices.push(option.label+'：'+describe(option)+'。');
+   button.onclick=()=>{
+    const current=state.town?.movement,record=state.chefPrepMapDraw;
+    if(!dialog.isConnected||state!==owner||slot!==chosen||!eligible(current)||record?.status!=='pending'||
+       record.month!==draw.month||record.moveId!==current.id||record.card!==card.id)return;
+    const block=blocked(option);
+    if(block){msg.textContent=block;return;}
+    const result=CareerLearningRules.atomic(state,()=>settle(current,card,index),save);
+    if(!result.ok){msg.textContent=result.reason;return;}
+    dialog.close();
+    dialog.remove();
+    clearModals();
+    render();
+    finish();
+   };
+   frame.append(button);
+  });
+  msg.textContent=notices.join(' ');
+  dialog.append(frame,msg);
+  dialog.oncancel=event=>event.preventDefault();
+  document.querySelector('.chef-prep-map-dialog')?.remove();
+  document.body.append(dialog);
+  dialog.showModal();
+  return true;
+ }
+ return {open};
+})();

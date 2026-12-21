@@ -1,0 +1,34 @@
+.chef-prep-map-dialog {
+ width:min(94vw, 470px, calc((100dvh - 32px) * 2 / 3));
+ max-height:calc(100dvh - 16px);
+ padding:0;
+ border:0;
+ border-radius:15px;
+ background:#fff5d9;
+ color:#213e27;
+}
+.chef-prep-map-dialog::backdrop {background:#252b1db5;}
+.chef-prep-map-frame {position:relative;}
+.chef-prep-map-frame img {display:block;width:100%;height:auto;}
+.chef-prep-map-frame button {
+ position:absolute;
+ left:2%;
+ width:96%;
+ border:0;
+ border-radius:18px;
+ background:transparent;
+ color:transparent;
+ cursor:pointer;
+}
+.chef-prep-map-frame button:focus-visible {outline:3px solid #426c2e;outline-offset:-4px;}
+.chef-prep-map-frame button:disabled {background:#332d2b38;cursor:default;}
+.chef-prep-map-dialog p {margin:0;padding:8px 12px;}
+.chef-prep-map-dialog p:empty {display:none;}
+.chef-prep-map-frame.text-only button {
+ position:static;
+ display:block;
+ width:100%;
+ height:auto !important;
+ padding:12px;
+ color:inherit;
+}
