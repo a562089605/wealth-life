@@ -459,7 +459,7 @@ function showReviewedTownProjectPage(page,description,dateCenter,positions,decor
    placeReviewedAction(frame,button,positions[index]);
    decorateButton?.(button,index);
   });
-  if(!page.startsWith('market-tents-')&&page!=='laundry-loan'&&page!=='laundry-ready'&&page!=='station-lockers-ready'&&page!=='station-lockers-loan'&&!page.startsWith('book-clearance-'))$('eventDesc').textContent='';
+  if(!page.startsWith('market-tents-')&&page!=='laundry-loan'&&page!=='laundry-ready'&&page!=='station-lockers-ready'&&page!=='station-lockers-loan'&&page!=='book-clearance-ready'&&page!=='book-clearance-loan')$('eventDesc').textContent='';
   data.replaceChildren(frame);
   data.style.display='block';
  }
