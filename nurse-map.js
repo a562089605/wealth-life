@@ -53,7 +53,9 @@ window.NurseMapCards=(()=>{
  function pool(){
   if(state.job==='护士长')return manager;
   if(state.job==='当班组长')return charge;
-  return state.job===JOBS.nurse[0]?registered:state.job==='资深护士'?senior:null;
+  if(state.job==='资深护士')return senior;
+  // Match both the current RN title and its legacy alias without rewriting saves.
+  return HospitalCareers.byId('nurse').jobs.includes(state.job)?registered:null;
  }
  const before=currentCareerTime;
  currentCareerTime=function(){

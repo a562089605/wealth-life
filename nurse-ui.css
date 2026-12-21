@@ -34,6 +34,12 @@ body .rn-card .rn-enroll .rn-confirm{inset:0;background:transparent;flex-directi
 body .rn-card .rn-message{background:#fff2ca;color:#972a09}
 body .rn-card .rn-message:empty,.rn-card [hidden]{display:none!important}
 .doctor-study-menu .rn-degree{position:absolute;inset:50.8% 13% 45.6% 48%;background:#fff1d2;pointer-events:none;font-weight:700;z-index:4}
+.doctor-study-menu .rn-study-paper{position:relative;container-type:inline-size}
+.doctor-study-menu .rn-study-hobbies{
+ position:absolute;left:49.4%;top:80.3%;width:33.6%;height:3.4%;z-index:4;pointer-events:none;
+ display:flex;align-items:center;color:#142e15;font:700 3.85cqw/1 "Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+ background:#faf0cf;box-shadow:0 0 1.3cqw .55cqw #faf0cf;border-radius:1cqw
+}
 body .rn-card .rn-options button *{font-size:3.4cqw!important;line-height:1.19!important;margin:0!important;padding:0!important}
 body .rn-card .rn-options button strong{font-size:4.1cqw!important}
 body .rn-card .rn-options .education-enrollment-facts{gap:1.1cqw!important;display:grid!important}

@@ -12,6 +12,11 @@ window.NurseUI=(()=>{
   p.section.classList.add('doctor-study-menu');
   const paper=p.section.querySelector('.career-paper');
   paper.style.backgroundImage='url("'+root+'study.png")';
+  paper.classList.add('rn-study-paper');
+  const hobbies=document.createElement('span');
+  hobbies.className='rn-study-hobbies';
+  hobbies.textContent='健身 · 瑜伽';
+  paper.append(hobbies);
   if(state.education!=='bachelor'){
    const label=document.createElement('span');
    label.className='rn-degree';
@@ -43,7 +48,7 @@ window.NurseUI=(()=>{
  function profile(nav,lead=false){
   const H=HospitalCareers,plan=H.nursePlan(state);
   if(!plan)return nav.room();
-  const {index,skill,degree:bonus,required,eligible,full,cut,hours}=plan;
+  const {index,skill,degree:bonus,required,eligible,pending,full,cut,hours}=plan;
   const {stages,next}=H.stageFor(state);
   const worked=state.hospitalService?.months||0;
   const p=CareerPages.panel(lead?'护士长竞聘':'我的职业','career',lead?nav.career:nav.room,state.month,true);
@@ -57,7 +62,7 @@ window.NurseUI=(()=>{
   const promote=b=>{
    if(lead&&!b.dataset.confirm){
     b.dataset.confirm='1';
-    b.textContent='确认任职护士长 · 每周 40 小时';
+    b.textContent='确认下月任职 · 每周 40 小时';
     return;
    }
    const result=CareerLearningRules.atomic(state,()=>H.advance(state,next.job)?{}:false,save);
@@ -120,8 +125,14 @@ window.NurseUI=(()=>{
    label(state.job+'任职　'+worked+' / '+required+' 个月',5,64.6,90,3.6);
    const bar=label('',8,68.3,84,2.4,'rn-bar');
    bar.style.setProperty('--progress',Math.min(100,100*worked/required)+'%');
-   label((bonus?'学历 −'+bonus+' 个月 · ':'')+(bonus===12?'已达最短期限':hint),4,71,92,5);
-   action(index===2?'查看护士长竞聘资格 →':eligible?'晋升'+next.job:next.job+' · '+status,index===2?()=>profile(nav,true):promote,7,76.5,86,6.9,'rn-cta').disabled=index!==2&&!eligible;
+   if(pending){
+    const leaving=state.pendingResignation||state.pendingJobChange;
+    label(leaving?'已安排离岗，原晋升不再生效':'本月岗位、薪资和工时不变',4,71,92,5);
+    label(leaving?'下月办理离岗':(index===2?'竞聘成功':'晋升成功')+' · 下月任职'+next.job,7,76.5,86,6.9,'rn-cta').setAttribute('role','status');
+   }else{
+    label((bonus?'学历 −'+bonus+' 个月 · ':'')+(bonus===12?'已达最短期限':hint),4,71,92,5);
+    action(index===2?'查看护士长竞聘资格 →':eligible?'下月晋升'+next.job:next.job+' · '+status,index===2?()=>profile(nav,true):promote,7,76.5,86,6.9,'rn-cta').disabled=index!==2&&!eligible;
+   }
   }else{
    label('护士长 · 已达到最高岗位',5,66,90,6,'rn-bold');
    label('税前年薪 $'+state.annualSalary.toLocaleString('en-US'),5,72,90,5);

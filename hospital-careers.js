@@ -134,9 +134,11 @@ window.HospitalCareers=(()=>{
   const full=!!skill&&s.nurseSkills?.[skill]?.xp>=100;
   const cut=full?Math.min(6,12-degree):0;
   const required=stage.next?stage.current.months-degree-cut:0;
-  const eligible=eligibleForNextStage(s,stage,required)&&s.licenses?.includes('RN')&&
+  const pending=s.pendingNursePromotion?.from===s.job&&stage.next?.job===s.pendingNursePromotion.to
+    ?s.pendingNursePromotion:null;
+  const eligible=!pending&&eligibleForNextStage(s,stage,required)&&s.licenses?.includes('RN')&&
     ['bachelor','master','professional','doctorate'].includes(s.education);
-  return {index,skill,degree,full,cut,required,eligible,base:nurseSalaries[index],hours:index===3?40:36};
+  return {index,skill,degree,full,cut,required,eligible,pending,base:nurseSalaries[index],hours:index===3?40:36};
  }
  // Salaries in saves already include any applied allowance. Keep annual raises and
  // pay adjustments, and reapply only when an appointment replaces the pay scale.
@@ -269,11 +271,32 @@ window.HospitalCareers=(()=>{
  function advance(s,expected){
   const stage=stageFor(s);
   if(!stage?.next||stage.next.job!==expected)return false;
-  if(stage.id==='nurse'?!nursePlan(s).eligible:(!eligibleForNextStage(s,stage)&&doctorEarlyReviewStatus(s)!=='approved'))return false;
+  if(stage.id==='nurse'){
+   if(!nursePlan(s).eligible)return false;
+   s.pendingNursePromotion={from:s.job,to:expected,effectiveMonth:s.month+1};
+   return true;
+  }
+  if(!eligibleForNextStage(s,stage)&&doctorEarlyReviewStatus(s)!=='approved')return false;
   if(stage.id==='doctor'&&stage.leadership){
    if(doctorLeadershipStatus(s)!=='offered')return false;
    delete s.doctorLeadershipApplication;
   }
+  return appoint(s,stage);
+ }
+ // Run after the outgoing month's payroll, resignations and accepted transfers.
+ function startNurseMonth(s){
+  const pending=s.pendingNursePromotion;
+  if(pending&&pending.effectiveMonth<=s.month){
+   delete s.pendingNursePromotion;
+   const stage=stageFor(s);
+   if(stage?.id==='nurse'&&s.job===pending.from&&stage.next?.job===pending.to&&
+      !s.retired&&!s.unemployedMonths){
+    return appoint(s,stage);
+   }
+  }
+  syncNurse(s);
+ }
+ function appoint(s,stage){
   delete s.doctorEarlyReview;
   s.job=stage.next.job;
   if(stage.id==='nurse')syncNurse(s,true);
@@ -321,5 +344,5 @@ window.HospitalCareers=(()=>{
     width:hitWidth/room.width*100+'%',height:height/room.height*100+'%'});
   });
  }
- return {nursePlan,nursePay,syncNurse,byId,roleFor,path,roomFor,positionRoom,stageFor,syncService,recordWorkMonth,advance,sameTrack,syncDoctorCredentials,syncDoctorTerms,doctorWeeklyHours,doctorLeadershipStatus,applyForDoctorLeadership,declineDoctorLeadership,doctorSkills,doctorSkillMaxXP,doctorSkillXPPerLevel,doctorSkillPracticeXP,doctorEarlyReviewMonths,doctorSkillXP,doctorSkillLevel,doctorPracticeHours,doctorSkillBenefitLevel,grantDoctorSkillXP,doctorPracticeBlock,practiceDoctorSkill,doctorEarlyReviewStatus,requestDoctorEarlyReview};
+ return {nursePlan,nursePay,syncNurse,startNurseMonth,byId,roleFor,path,roomFor,positionRoom,stageFor,syncService,recordWorkMonth,advance,sameTrack,syncDoctorCredentials,syncDoctorTerms,doctorWeeklyHours,doctorLeadershipStatus,applyForDoctorLeadership,declineDoctorLeadership,doctorSkills,doctorSkillMaxXP,doctorSkillXPPerLevel,doctorSkillPracticeXP,doctorEarlyReviewMonths,doctorSkillXP,doctorSkillLevel,doctorPracticeHours,doctorSkillBenefitLevel,grantDoctorSkillXP,doctorPracticeBlock,practiceDoctorSkill,doctorEarlyReviewStatus,requestDoctorEarlyReview};
 })();
