@@ -1575,7 +1575,7 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 #game #eventData .subscription-takeover-loan .reviewed-opportunity-value:nth-of-type(4) {
  font-size: clamp(.5rem, 3.6cqw, 1rem);
 }
-#game #eventData :is(.subscription-takeover-loan,.laundryshare-loan,.parking-loan) button.reviewed-opportunity-action:disabled {
+#game #eventData :is(.subscription-takeover-loan,.laundryshare-loan,.parking-loan,.website-loan) button.reviewed-opportunity-action:disabled {
  background: transparent;
 }
 
