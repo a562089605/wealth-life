@@ -412,6 +412,26 @@
  }
  function cookbook(back){
   const completed=H.cookingCollection(state);
+  if(isBarista()){
+   const ctx=baristaCookingCard('我的菜谱','barista-cookbook-a','我的菜谱',back);
+   const section=ctx.content.closest('.hobby-overlay');
+   section.classList.add('barista-cookbook-a');
+   const progress='已收录 '+completed.length+' / '+H.recipes.length;
+   ctx.content.append(node('p',progress,completed.length===H.recipes.length?'cooking-sr':'barista-cookbook-count'));
+   const list=node('div',null,'barista-cookbook-list');
+   ctx.content.append(list);
+   for(const recipe of H.recipes){
+    if(completed.includes(recipe)){
+     ctx.button(recipe.name,()=>cookingConfirm(recipe,()=>cookbook(back)),false,false,list);
+    }else{
+     list.append(node('div',null,'barista-cookbook-empty-row'));
+    }
+   }
+   if(!completed.length)ctx.content.append(node('p','首次做成后，菜谱会收录到这里。','barista-cookbook-empty'));
+   const returnButton=ctx.button('返回厨艺',back,true);
+   (list.querySelector('button')||returnButton).focus({preventScroll:true});
+   return;
+  }
   const ctx=panel('我的菜谱',cookingArt+'practice/cookbook.webp',back);
   const section=ctx.content.closest('.hobby-overlay');
   const exact=completed.length===1&&completed[0].id==='egg';
@@ -428,7 +448,7 @@
    const button=ctx.button(entry.name,()=>cookingConfirm(entry,()=>cookbook(back)),false,false,list);
    if(!exact){
     const thumb=node('span',null,'cookbook-thumbnail');
-    const thumbnail=(isBarista()?'barista-':'practice/')+entry.id+'-repeat-receipt.webp';
+    const thumbnail='practice/'+entry.id+'-repeat-receipt.webp';
     thumb.style.backgroundImage='url("'+cookingArt+thumbnail+'")';
     button.prepend(thumb);
     button.append(node('span','›'));
