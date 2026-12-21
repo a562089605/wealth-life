@@ -573,6 +573,11 @@ function openTownProjectDecision(item){
  if(item.id==='truck')rows.splice(1,0,['整修追加费',priceText(p.repair)],['验收通过率','80%'],['通过／未通过到账',priceText(p.payout)+'／'+priceText(p.sale)]);
  showTownProject(item.id,item.id==='truck'?'旧货车怎么处置':p.name,
   item.id==='vending'?(restocked?'本月已经补货。':'当月有空可以自行补货，其余月份由运营商代管。'):'',rows,actions);
+ if(item.id==='postoffice'&&$('eventTitle').textContent===p.name){
+  const summary=rows.map(row=>row.join(' ')).join('。');
+  showReviewedTownProjectPage('postoffice-decision',p.name+'。改造完工。'+summary,
+   [29,12.3,42,4.3],[[6.5,83.4,42.5,9.9],[50.5,83.4,43,9.9]]);
+ }
  if(item.id==='truck'&&$('eventTitle').textContent==='旧货车怎么处置'){
   const summary=rows.map(([label,value])=>label+' '+value).join('。');
   showReviewedTruckPage('decision','旧货车怎么处置。'+summary);
