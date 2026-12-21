@@ -20,6 +20,22 @@ window.EducationPainted = (() => {
   image.alt = sceneDescription;
  }
 
+ function chefAllowance(paper) {
+  const panel = element('section', null, 'chef-education-allowance');
+  panel.setAttribute('aria-label', '主厨路线学历津贴');
+  panel.append(element('h2', '毕业后每月津贴'));
+  const amounts = element('dl', null, 'chef-allowance-steps');
+  for (const [degree, amount] of [['硕士／博士', '+$900'], ['本科', '+$600'], ['副学士', '+$300']]) {
+   const row = element('div');
+   row.append(element('dt', degree), element('dd', amount));
+   amounts.append(row);
+  }
+  panel.append(amounts,
+   element('p', '税前 · 厨师及以上 · 暂定'),
+   element('p', '高中 $0。按最高已毕业学历计算，尚未计入工资。'));
+  paper.append(panel);
+ }
+
  function routes(section, room, chef = false) {
   const paper = section.querySelector('.career-paper');
   const content = paper.querySelector('.career-content');
@@ -27,10 +43,10 @@ window.EducationPainted = (() => {
   const title = element('div', null, 'edu-painted-title');
   title.append(content.querySelector('h1'), header.querySelector('span'));
   const art = element('img', null, 'edu-painted-surface');
-  art.src = assets + (chef ? 'routes-chef.webp' : 'routes.webp');
+  art.src = assets + (chef ? 'routes-chef-allowance.webp' : 'routes.webp');
   art.alt = '';
-  art.width = 1024;
-  art.height = 1484;
+  art.width = chef ? 608 : 1024;
+  art.height = chef ? 963 : 1484;
   const choices = [...content.querySelectorAll('.career-education-option')];
   for (const choice of choices) choice.querySelector('.career-thumb')?.remove();
   content.replaceChildren(art, title, content.querySelector('.career-education-level'), ...choices, content.querySelector('.career-back'));
@@ -39,6 +55,12 @@ window.EducationPainted = (() => {
   const overlay = paper.closest('.career-overlay');
   overlay.classList.add('edu-painted-overlay');
   useRoom(overlay, room);
+  if (chef) {
+   paper.classList.add('chef-education-routes');
+   chefAllowance(content);
+   const date = title.querySelector('span');
+   if (date.textContent === '第1年 · 1月') date.classList.add('chef-education-art-date');
+  }
  }
 
  function enrollment(paper, room, isBachelor, chef = false) {
@@ -101,5 +123,5 @@ window.EducationPainted = (() => {
   paper.append(back);
  }
 
- return {routes, enrollment, progress, arrangement};
+ return {routes, enrollment, progress, arrangement, chefAllowance};
 })();

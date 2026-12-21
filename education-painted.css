@@ -120,3 +120,47 @@
 @media (max-height:650px) {
  .career-overlay.edu-painted-overlay {overflow-y:auto;align-items:safe center}
 }
+
+.chef-education-allowance {
+ padding:12px 14px 4px;
+ background:#fff4d7 url("assets/finance/paper.webp");
+ color:#304b32;
+ font:500 13px/1.35 system-ui,sans-serif;
+ text-align:center;
+}
+.chef-education-allowance h2 {margin:0 0 6px;font:700 24px/1.2 WealthHand,serif}
+.chef-education-allowance p {margin:5px 0}
+.chef-allowance-steps {margin:0 auto;max-width:330px}
+.chef-allowance-steps > div {
+ display:flex;justify-content:center;align-items:center;gap:12px;
+ min-height:27px;margin:auto;padding:2px 8px;
+ border:1px solid #aa8a42;border-radius:7px 7px 4px 4px;
+ background:linear-gradient(#fff3c1,#eeca7e);
+ box-shadow:inset 0 0 0 2px #ffe7ab;
+}
+.chef-allowance-steps > div:first-child {width:58%;background:linear-gradient(#f1edba,#d4d397)}
+.chef-allowance-steps > div:nth-child(2) {width:73%}
+.chef-allowance-steps > div:last-child {width:88%}
+.chef-allowance-steps dt {font:700 18px/1.15 WealthHand,serif;white-space:nowrap}
+.chef-allowance-steps dd {margin:0;font-weight:800;white-space:nowrap}
+.chef-education-routes .edu-painted-surface {aspect-ratio:608 / 963}
+.career-education-route .chef-education-routes .career-education-level,
+.career-education-route .chef-education-routes .edu-painted-title h1,
+.chef-education-routes .chef-education-allowance,
+.chef-education-routes .chef-education-art-date {
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+.chef-education-routes .edu-painted-title > span:not(.chef-education-art-date) {
+ top:7.4%;left:18%;width:64%;padding:2px 0;border-radius:6px;
+ background:#fff0d1;
+}
+.career-education-route .chef-education-routes .career-education-option,
+.career-education-route .chef-education-routes .career-back {
+ left:3%;width:94%;min-height:0;overflow:hidden;color:transparent;
+}
+.career-education-route .chef-education-routes .career-education-option {top:35.2%;height:15%}
+.career-education-route .chef-education-routes .career-education-option + .career-education-option {top:50.4%;height:15%}
+.career-education-route .chef-education-routes .career-education-option > span,
+.career-education-route .chef-education-routes .career-education-option::after {opacity:0}
+.career-education-route .chef-education-routes .career-back {top:89%;left:9%;width:82%;height:8%}
+.career-overlay.edu-painted-overlay:has(.chef-education-routes) {align-items:safe center}

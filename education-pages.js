@@ -252,6 +252,7 @@
  if(window.HospitalCareers?.roleFor(state.job)==='nurse'&&window.NurseUI)
   NurseUI.education({section,paper,mode,target,st,actions,message,back,E,funding,money});
  if(paintedArrangement)EducationPainted.arrangement(paper,room,!!st.pending);
+ if(chef&&(mode==='enroll'||progress))EducationPainted.chefAllowance(paper);
  const focusableButtons=()=>[...section.querySelectorAll('button:not(:disabled)')].filter(button=>button.getClientRects().length);
  section.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();back.click();}if(e.key==='Tab'){const bs=focusableButtons(),first=bs[0],last=bs.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};(back.getClientRects().length?back:focusableButtons()[0])?.focus({preventScroll:true});
  }
