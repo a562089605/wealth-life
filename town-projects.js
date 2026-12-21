@@ -443,7 +443,7 @@ function showReviewedTownProjectPage(page,description,dateCenter,positions,decor
  frame.classList.add('reviewed-floating-card','town-market-floating','town-project-reviewed-page');
  if(page.startsWith('vending-'))frame.classList.add('vending-reviewed-page');
  else if(page.startsWith('auction-'))frame.classList.add('auction-reviewed-page',page);
- else if(page.startsWith('subscription-takeover-')||page.startsWith('laundryshare-')||page.startsWith('parking-')||page.startsWith('website-'))frame.classList.add('subscription-reviewed-page',page);
+ else if(page.startsWith('subscription-takeover-')||page.startsWith('laundryshare-')||page.startsWith('parking-')||page.startsWith('website-')||page.startsWith('community-solar-'))frame.classList.add('subscription-reviewed-page',page);
  else if(page.startsWith('laundry-')||page.startsWith('station-lockers-')||page.startsWith('solar-')||page.startsWith('book-clearance-'))frame.classList.add('laundry-reviewed-page',page);
  else frame.classList.add('truck-reviewed-page');
  const date=$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · ');
