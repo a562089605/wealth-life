@@ -1617,3 +1617,59 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 #game #eventData .school-flat-funding-card button.reviewed-opportunity-action:disabled {
  background: transparent;
 }
+
+#game #eventData .station-shop-funding-card:not(.reviewed-image-unavailable)::before,
+#game #eventData .station-shop-funding-card:not(.reviewed-image-unavailable)::after {
+ content: "";
+ position: absolute;
+ pointer-events: none;
+ left: 6%;
+ width: 88%;
+}
+#game #eventData .station-shop-funding-card:not(.reviewed-image-unavailable)::before {
+ top: 55.6%;
+ height: 8.4%;
+ background: radial-gradient(ellipse, #ffe299 50%, #f8d37e 66%, transparent 73%), #fff0cb;
+}
+#game #eventData .station-shop-funding-card:not(.reviewed-image-unavailable)::after {
+ top: 84.1%;
+ height: 11.8%;
+ background: radial-gradient(ellipse, #fff5d9, #fff0cb);
+}
+#game #eventData .station-shop-funding-card .station-shop-payment,
+#game #eventData .station-shop-funding-card #town-purchase-shortfall {
+ z-index: 1;
+ justify-content: center;
+ white-space: nowrap;
+}
+#game #eventData .station-shop-funding-card .station-shop-payment {
+ font-size: 4.6cqw;
+}
+#game #eventData .station-shop-funding-card #town-purchase-shortfall {
+ color: #883f25;
+ font-size: 3.3cqw;
+}
+#game #eventData .station-shop-funding-card button:is(.station-shop-funding-buy,.station-shop-funding-loan,.station-shop-funding-decline) {
+ z-index: 2;
+ color: #384620;
+ border: 2px solid var(--station-edge);
+ border-radius: 999px;
+ background: var(--station-fill);
+ box-shadow: inset 0 0 0 2px #fff6d6, inset 0 0 10px #91693b42;
+ font: 700 5.2cqw/1 system-ui, sans-serif;
+ text-indent: 0;
+ opacity: 1;
+}
+#game #eventData .station-shop-funding-card button.station-shop-funding-buy:disabled {
+ background: #e7b6a5;
+ color: #714e42;
+ --station-edge: #af7f69;
+}
+#game #eventData .station-shop-funding-card .station-shop-funding-loan {
+ --station-fill: #f8d27a;
+ --station-edge: #ad7c2d;
+}
+#game #eventData .station-shop-funding-card .station-shop-funding-decline {
+ --station-fill: #dce4b5;
+ --station-edge: #7b8346;
+}
