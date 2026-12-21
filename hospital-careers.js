@@ -148,7 +148,7 @@ window.HospitalCareers=(()=>{
   const annual=Math.round(s.annualSalary*100/12)===monthlyCents?s.annualSalary:monthlyCents*12/100;
   const base=active?Math.round(annual*100/1.1)/100:annual;
   const extra=Math.round(base*10)/100;
-  return {active,base,extra,total:Math.round((base+extra)*100)/100};
+  return {active,annual,base,extra,total:Math.round((base+extra)*100)/100};
  }
  function syncNurse(s,promoted=false){
   const plan=nursePlan(s);
@@ -156,9 +156,14 @@ window.HospitalCareers=(()=>{
   if(s.retired||s.unemployedMonths)return;
   s.licenses??=[];
   if(!s.licenses.includes('RN'))s.licenses.push('RN');
-  if(promoted&&plan.base){
-   s.annualSalary=plan.base;
-   s.salary=Math.round(plan.base*100/12)/100;
+  if(promoted){
+   // Use the outgoing base after annual raises, before the doctoral allowance.
+   const previousCents=Math.round(nursePay(s).base*100);
+   const raisePercent=s.job==='资深护士'?8:s.job==='护士长'?12:0;
+   const protectedCents=Math.round(previousCents*(100+raisePercent)/100);
+   const baseCents=Math.max((plan.base??0)*100,protectedCents);
+   s.annualSalary=baseCents/100;
+   s.salary=Math.round(baseCents/12)/100;
    delete s.nurseAllowanceApplied;
   }
   if(s.education==='doctorate'){

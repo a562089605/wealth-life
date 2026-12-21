@@ -4,7 +4,7 @@ window.NurseSkills = (() => {
  const skills = {
   observation: {name:'病情观察', lesson:'生命体征评估练习', cost:2, event:'病情突发变化时', effect:n=>'压力少增 '+n+' 点', promotion:'晋升资深护士'},
   handoff: {name:'护理交接', lesson:'模拟护理交接', cost:1, event:'护理交接类事件', effect:n=>'节省 '+n+' 小时', promotion:'晋升当班组长'},
-  coordination: {name:'当班协调', lesson:'模拟排班与任务分配', cost:2, event:'团队协作、调配及支援事件', effect:n=>'少耗 '+n+' 点能量', promotion:'竞聘护士长'}
+  coordination: {name:'当班协调', lesson:'模拟排班与任务分配', cost:2, event:'班内协作与调配', effect:n=>'少耗 '+n+' 点能量', promotion:'竞聘护士长'}
  };
  const keys = Object.keys(skills);
  const practiced = key => state.nurseSkills?.[key]?.lastPracticeMonth === state.month;
@@ -15,12 +15,28 @@ window.NurseSkills = (() => {
   const hours=keys.reduce((sum,key)=>sum+(practiced(key)?skills[key].cost:0),0);
   return hours ? {...t,free:Math.max(0,t.free-hours)} : t;
  };
+ function observationBonus(level){
+  return {prevent:Math.min(level,4),relief:level===5?2:0};
+ }
+ function observationEffect({prevent,relief}){
+  return '观察选项抵消最多'+prevent+'点压力，再减'+relief+'点';
+ }
+ function handoffBonus(level){
+  return {hours:Math.min(2,Math.ceil(level/2)),happiness:level===5?2:0};
+ }
+ function handoffEffect(level){
+  const {hours,happiness}=handoffBonus(level);
+  return '最多省'+hours+'小时'+(happiness?'，幸福度+'+happiness:'');
+ }
  function progress(key){
   const xp=Math.min(100,Math.max(0,state.nurseSkills?.[key]?.xp||0));
   const level=Math.floor(xp/20);
-  const benefit=key==='handoff' ? Math.ceil(level/2) : level;
+  const benefit=key==='handoff'?handoffBonus(level):key==='observation'?observationBonus(level):null;
   const skill=skills[key];
-  return {xp,level,gain:Math.min(5,100-xp),effect:level ? skill.event+' '+skill.effect(benefit) : '升至 Lv.1 后，'+skill.effect(1)};
+  let effect=level?skill.event+' '+skill.effect(level):'升至 Lv.1 后，'+skill.effect(1);
+  if(key==='handoff'&&level)effect='交接选项'+handoffEffect(level);
+  if(key==='observation'&&benefit.relief)effect=observationEffect(benefit);
+  return {xp,level,gain:Math.min(5,100-xp),effect,benefit};
  }
  function summary(key){
   const {level,xp}=progress(key);
@@ -108,7 +124,9 @@ window.NurseSkills = (() => {
   const count=Math.ceil((20-xp%20)/5);
   add(box,'div','ns-next',xp===100?'已达到最高等级':'再练 '+count+' 次，共 '+count*skill.cost+' 小时，升至 Lv.'+(level+1));
   add(card,'div','ns-current',effect);
-  add(card,'span','ns-sr','满级后，'+skill.effect(key==='handoff'?3:5)+'，'+skill.promotion+'可提前6个月。'+(key==='coordination'?'可与学历叠加，最短12个月。':'')+skill.lesson+'，每月限1次，免费，压力不变。');
+  const maxEffect=key==='handoff'?'耗时交接选项'+handoffEffect(5):key==='observation'?observationEffect(observationBonus(5)):skill.effect(5);
+  if(key!=='coordination')add(card,'div','ns-'+key+'-max',maxEffect).setAttribute('aria-hidden','true');
+  add(card,'span','ns-sr','满级后，'+maxEffect+'，'+skill.promotion+'可提前6个月。'+(key==='coordination'?'可与学历叠加，最短12个月。':'')+skill.lesson+'，每月限1次，免费，压力不变。');
   const action=button('','ns-action',()=>{
    const msg=practice(key);
    detail(key,back,label,msg);

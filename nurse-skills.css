@@ -36,6 +36,7 @@
 .ns-next {font-size:4.1cqw;text-align:center}
 .ns-current {position:absolute;left:19.7%;right:4%;top:51.2%;height:4.5%;font-size:3.7cqw;display:flex;align-items:center;background:#f5f5d5}
 .ns-coordination .ns-current {top:50.9%;height:4.7%;font-size:3.35cqw}
+.ns-handoff-max,.ns-observation-max {position:absolute;left:19.7%;right:4%;top:61.4%;height:3.65%;display:flex;align-items:center;background:#f5f5d5;font-size:3.7cqw}
 .ns-card .ns-action {bottom:1.9%;left:3%;width:94%;height:16%;border-radius:14cqw}
 .ns-card .ns-action:disabled {opacity:1;cursor:default;background:#f5e8ce;border:.6cqw solid #a58a5c;color:#665434}
 .ns-caption {position:absolute;left:12%;top:10%;width:76%;height:36%;font-size:8cqw;background:#ffcf18;line-height:1.1}

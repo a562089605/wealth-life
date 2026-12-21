@@ -6,7 +6,7 @@ window.NurseMapCards=(()=>{
    A:['留在床旁，复测血压',{observation:10,stress:2}],B:['请同事一起复评',{observation:5,coordination:5}]},
   {id:'rn-02',title:'床旁交接',story:'床旁交接已经完成。带教护士问你，要不要一起回顾这次交接的重点？',
    A:['留下来和带教护士复盘',{hours:1,handoff:10}],B:['按时下班，回家休息',{energy:2,handoff:5}]},
-  {id:'rn-03',title:'两盏呼叫灯',story:'两个病房的呼叫灯同时亮了。你和同事都在护士站，怎么配合？',
+  {id:'rn-03',coordinationChoice:'A',title:'两盏呼叫灯',story:'两个病房的呼叫灯同时亮了。你和同事都在护士站，怎么配合？',
    A:['和同事分头去查看',{energy:-2,coordination:10}],B:['用对讲机询问，请同事先去查看',{observation:5,coordination:5}]},
   {id:'rn-04',title:'夜班加班邀请',story:'快下班了，夜班临时缺人。护士长问你，今晚能多留 4 小时吗？',
    A:['留下来支援夜班',{cash:160,hours:4,energy:-6,stress:3}],B:['婉拒加班，按时回家',{energy:3,stress:-2}]},
@@ -16,7 +16,7 @@ window.NurseMapCards=(()=>{
  const senior=[
   {id:'senior-01',title:'第一次带教',story:'新护士练习交班时，把患者血压骤降的情况留到了最后。你会怎么教她？',
    A:['示范怎么讲，再陪她练一遍',{hours:1,handoff:10}],B:['一起圈出最关键的病情变化',{observation:5,handoff:5}]},
-  {id:'senior-02',title:'转科前的交接',story:'患者即将转科，还有一项化验没出结果。你怎么确认由谁跟进？',
+  {id:'senior-02',coordinationChoice:'A',title:'转科前的交接',story:'患者即将转科，还有一项化验没出结果。你怎么确认由谁跟进？',
    A:['召集两科护士，当面分好工',{energy:-2,coordination:10}],B:['在交接单上写明，请对方确认',{handoff:5,coordination:5}]},
   {id:'senior-03',title:'监护仪突然报警',story:'监护仪提示心率骤升。你已赶到床旁，患者清醒，能正常应答。',
    A:['复测脉搏，对照心率变化趋势',{observation:10,stress:3}],B:['复测脉搏，请同事检查导联',{observation:5,coordination:5}]},
@@ -26,7 +26,7 @@ window.NurseMapCards=(()=>{
    A:['联系上一班护士，逐项核对',{handoff:15,stress:2}],B:['请当班组长协助核实',{handoff:5,coordination:5}]}
  ];
  const charge=[
-  {id:'charge-01',title:'临时有人请假',story:'早班刚开始，一名护士突然请病假。病区人手不足，你会怎么安排？',
+  {id:'charge-01',coordinationChoice:'A',title:'临时有人请假',story:'早班刚开始，一名护士突然请病假。病区人手不足，你会怎么安排？',
    A:['重新分配患者，调整当班任务',{energy:-3,coordination:10}],B:['联系护理调度，申请机动护士支援',{handoff:5,coordination:5}]},
   {id:'charge-02',title:'病区突然满床',story:'病区已满床，急诊还有患者等待转入。床位管理部门来电，你会怎么安排？',
    A:['协调出院进度，及时腾出床位',{stress:2,coordination:15}],B:['联系床位管理，协调其他病区接收',{handoff:5,coordination:5}]},
@@ -34,7 +34,7 @@ window.NurseMapCards=(()=>{
    A:['亲自安抚家属，协调检查进度',{stress:3,coordination:15}],B:['请同事查询进度，自己陪同解释',{handoff:5,coordination:5}]},
   {id:'charge-04',title:'夜班临时带班邀请',story:'今晚的当班组长临时请假，护士长询问你能否额外带班4小时。',
    A:['接受邀请，留下来带班',{cash:240,hours:4,energy:-6,coordination:5}],B:['婉拒邀请，按时回家',{energy:3,stress:-2}]},
-  {id:'charge-05',title:'突发抢救协调',story:'一名患者病情突然恶化，抢救团队正在赶来。你会如何配合现场抢救？',
+  {id:'charge-05',coordinationChoice:'B',title:'突发抢救协调',story:'一名患者病情突然恶化，抢救团队正在赶来。你会如何配合现场抢救？',
    A:['留在床旁，协助评估病情变化',{stress:4,observation:15}],B:['协调人员分工，安排抢救支援',{energy:-4,coordination:10,handoff:5}]}
  ];
  const manager=[
@@ -42,7 +42,7 @@ window.NurseMapCards=(()=>{
    A:['逐一沟通，协调错峰休假',{hours:1,coordination:15}],B:['申请跨病区人员支援',{handoff:5,coordination:5}]},
   {id:'manager-02',title:'病区跌倒事件复盘',story:'本月病区发生两起患者跌倒事件。医院要求你提出护理改进方案。',
    A:['组织团队复盘，完善风险评估',{hours:2,observation:10,coordination:10}],B:['加强交班提醒，落实重点巡查',{handoff:10,coordination:5}]},
-  {id:'manager-03',title:'护理设备采购',story:'病区部分输液泵使用年限较长，医院已批准更新预算。你会如何安排？',
+  {id:'manager-03',coordinationChoice:'A',title:'护理设备采购',story:'病区部分输液泵使用年限较长，医院已批准更新预算。你会如何安排？',
    A:['组织试用评估，统一更换设备',{energy:-6,observation:5,coordination:15}],B:['分批更新，优先保障高需求病房',{handoff:5,coordination:10}]},
   {id:'manager-04',title:'护理人员招聘',story:'病区获批新增两个护士岗位，人力资源部邀请你参与招聘面试。',
    A:['亲自参与面试，评估候选人',{hours:2,observation:10,coordination:15}],B:['制定岗位要求，委托团队初筛',{handoff:5,coordination:10}]},
@@ -66,9 +66,17 @@ window.NurseMapCards=(()=>{
  function quote(card,choice){
   const base=card[choice][1],effects={...base};
   const level=k=>NurseSkills.progress(k).level;
-  if(base.observation&&base.stress>0)effects.stress=Math.max(0,base.stress-level('observation'));
-  if(base.hours&&base.handoff)effects.hours=Math.max(0,base.hours-Math.ceil(level('handoff')/2));
-  if(base.energy<0)effects.energy=Math.min(0,base.energy+level('coordination'));
+  if(base.observation){
+   const {prevent,relief}=NurseSkills.progress('observation').benefit;
+   if(base.stress>0)effects.stress=Math.max(0,base.stress-prevent);
+   if(relief)effects.stress=(effects.stress||0)-relief;
+  }
+  if(base.hours&&base.handoff){
+   const bonus=NurseSkills.progress('handoff').benefit;
+   effects.hours=Math.max(0,base.hours-bonus.hours);
+   if(bonus.happiness)effects.happiness=(effects.happiness||0)+bonus.happiness;
+  }
+  if(card.coordinationChoice===choice&&base.energy<0)effects.energy=Math.min(0,base.energy+level('coordination'));
   let overflow=0;
   for(const k of skills)if(base[k]){
    effects[k]=Math.min(base[k],100-NurseSkills.progress(k).xp);

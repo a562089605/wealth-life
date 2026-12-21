@@ -4,9 +4,9 @@ window.NurseUI=(()=>{
  const degree=()=>({bachelor:"本科",master:"硕士",doctorate:"博士",professional:"专业学位"}[state.education]||"本科");
  const dollars=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2});
  function doctoratePay(){
-  const {active,extra,base,total}=HospitalCareers.nursePay(state);
+  const {active,annual,extra,base,total}=HospitalCareers.nursePay(state);
   const when=active?'已生效':state.education==='doctorate'?'下月生效':'毕业次月起';
-  return {when,monthly:dollars(extra/12),annual:dollars(extra),decade:dollars(extra*10),base:dollars(base),total:dollars(total)};
+  return {when,currentAnnual:dollars(annual),monthly:dollars(extra/12),annual:dollars(extra),decade:dollars(extra*10),base:dollars(base),total:dollars(total)};
  }
  function study(p){
   p.section.classList.add('doctor-study-menu');
@@ -135,7 +135,7 @@ window.NurseUI=(()=>{
    }
   }else{
    label('护士长 · 已达到最高岗位',5,66,90,6,'rn-bold');
-   label('税前年薪 $'+state.annualSalary.toLocaleString('en-US'),5,72,90,5);
+   label('税前年薪 '+pay.currentAnnual,5,72,90,5);
    label('按现薪估算，博士津贴每年 '+pay.annual+' · 10 年 '+pay.decade,4,77,92,5);
   }
   action('查看其他工作机会',nav.opportunities,5,85,46,5);
