@@ -367,7 +367,7 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
  const action=$('actions');
  const buttons=[...action.querySelectorAll('button')];
  const acceptButton=buttons[0];
- const inlineSecurityFunding=['valley-stock','steady-fund','river-stock','river-fund'].includes(dealId)&&!selling&&!!reviewed;
+ const inlineSecurityFunding=['valley-stock','steady-fund','river-stock','river-fund','town-water'].includes(dealId)&&!selling&&!!reviewed;
  const securityLoan=inlineSecurityFunding?fundingButton():null;
  let list,frame,fields=[];
  if(securityLoan)securityLoan.textContent='贷款';
