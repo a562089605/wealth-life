@@ -1689,3 +1689,41 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  font-size: 3.2cqw;
  white-space: nowrap;
 }
+
+#game #eventData .photo-funding-card:not(.reviewed-image-unavailable)::after {
+ content: "";
+ position: absolute;
+ pointer-events: none;
+ left: 8.8%;
+ top: 89%;
+ width: 82.4%;
+ height: 8%;
+ border-radius: 999px;
+ background: radial-gradient(ellipse at center, #fff0c4, #ffefc8 78%, #fff0c9 95%);
+}
+#game #eventData .photo-funding-card #photo-funding-shortfall {
+ z-index: 1;
+ justify-content: start;
+ color: #883f25;
+ font: 700 3.3cqw/1 system-ui, sans-serif;
+ white-space: nowrap;
+}
+#game #eventData .photo-funding-card button.photo-funding-action {
+ z-index: 2;
+ color: #394525;
+ border: 1.5px solid var(--photo-button-edge, #7b8346);
+ border-radius: 999px;
+ background: var(--photo-button-fill, #dce4b5);
+ box-shadow: inset 0 0 0 1.5px #fff5d5, inset 0 0 8px #935c2c45;
+ font: 700 4.25cqw/1 system-ui, sans-serif;
+}
+#game #eventData .photo-funding-card button.photo-funding-action:disabled {
+ --photo-button-edge: #af7f69;
+ color: #724c3e;
+ background: #e7b6a5;
+ opacity: 1;
+}
+#game #eventData .photo-funding-card button.photo-funding-action:nth-of-type(2) {
+ --photo-button-edge: #ad7c2d;
+ --photo-button-fill: #f8d27a;
+}

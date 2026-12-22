@@ -274,6 +274,23 @@ function openSmallOpportunity(move,offer,project,message=''){
     return;
    }
   }
+  const photoFrame=id==='photo'?data.querySelector('.reviewed-opportunity'):null;
+  if(photoFrame){
+   const [participate,decline]=photoFrame.querySelectorAll('button.reviewed-opportunity-action');
+   if(participate&&decline){
+    photoFrame.classList.add('photo-funding-card');
+    loan.textContent='贷款';
+    const notice=reviewedValue(photoFrame,'还差 '+priceText(shortfall).replace(/\.00$/,''),[68,51.1,27,4.8]);
+    notice.id='photo-funding-shortfall';
+    participate.setAttribute('aria-describedby',notice.id);
+    const buttons=[participate,loan,decline];
+    buttons.forEach((button,index)=>{
+     button.classList.add('photo-funding-action');
+     placeReviewedAction(photoFrame,button,[[9.2,89.8,29.7,6.6],[40.4,89.8,19.2,6.6],[61.1,89.8,29.7,6.6]][index]);
+    });
+    return;
+   }
+  }
   const frame=id==='craft'?data.querySelector('.reviewed-opportunity'):null;
   if(frame){
    const buttons=frame.querySelectorAll('.reviewed-opportunity-action');
