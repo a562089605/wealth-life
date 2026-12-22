@@ -1844,3 +1844,10 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  width: 94%;
  height: 11.9%;
 }
+
+#game #eventData .security-funding-card:has(> img[src$="/library-bond-buy.webp"]):not(.reviewed-image-unavailable)::after {
+ left: 12.6%;
+ top: 86.6%;
+ width: 74.8%;
+ height: 9.1%;
+}

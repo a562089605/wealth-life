@@ -367,8 +367,9 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
  const action=$('actions');
  const buttons=[...action.querySelectorAll('button')];
  const acceptButton=buttons[0];
- const inlineSecurityFunding=['valley-stock','steady-fund','river-stock','river-fund','town-water','town-dividend'].includes(dealId)&&!selling&&!!reviewed;
+ const inlineSecurityFunding=['valley-stock','steady-fund','river-stock','river-fund','town-water','town-dividend','library-bond'].includes(dealId)&&!selling&&!!reviewed;
  const securityLoan=inlineSecurityFunding?fundingButton():null;
+ const bondFundingPositions=dealId==='library-bond'?[[13.5,87,26.5,8],[41,87,18,8],[60,87,26.5,8]]:null;
  let list,frame,fields=[];
  if(securityLoan)securityLoan.textContent='贷款';
  if(reviewed){
@@ -397,7 +398,7 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
    schoolFlatFunding?[[3,87.4,31,10],[34.8,87.4,30.5,10],[65.7,87.4,31.5,10]]:
    (!selling&&reviewed.buyButtons)||reviewed.buttons;
   buttons.forEach((button,index)=>{
-   if(securityLoan&&index===1)placeReviewedAction(frame,securityLoan,dealId.startsWith('river-')?[40.8,87,18.4,9]:[40.4,86.5,19.2,9.5]);
+   if(securityLoan&&index===1)placeReviewedAction(frame,securityLoan,bondFundingPositions?.[1]??(dealId.startsWith('river-')?[40.8,87,18.4,9]:[40.4,86.5,19.2,9.5]));
    placeReviewedAction(frame,button,positions[index]);
   });
   data.replaceChildren(frame);
@@ -493,7 +494,8 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
     if(deal.term&&!selling)values.push(priceText(roundCash(deal.coupon*quantity)));
     fields=values.map((value,index)=>{
      const inlineTotal=inlineSecurityFunding&&index===2&&roundCash(amount()-state.cash)>0;
-     const field=reviewedValue(frame,value instanceof Node?'':value,inlineTotal?[40,top+height*index,29,height]:Array.isArray(left)?layout[index]:[left,top+height*index,width,height]);
+     const rowPosition=Array.isArray(left)?layout[index]:[left,top+height*index,width,height];
+     const field=reviewedValue(frame,value instanceof Node?'':value,inlineTotal?[40,rowPosition[1],29,rowPosition[3]]:rowPosition);
      if(value instanceof Node)field.append(value);
      const labels=deal.term?(selling?['买家出价','卖出数量','预计到账','预计价差盈亏']:['认购价','认购数量','预计支出','每月利息']):
       selling?(deal.unit?['持仓成本','买家出价','卖出数量','预计到账','预计盈亏']:['原始出资','买家报价','预计到账','预计盈亏']):
@@ -502,7 +504,8 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
      return field;
     });
     if(inlineSecurityFunding&&roundCash(amount()-state.cash)>0){
-     const notice=reviewedValue(frame,'还差 '+priceText(roundCash(amount()-state.cash)),[65,top+height*2,28,height]);
+     const [,totalTop,,totalHeight]=Array.isArray(left)?layout[2]:[left,top+height*2,width,height];
+     const notice=reviewedValue(frame,'还差 '+priceText(roundCash(amount()-state.cash)),[65,totalTop,28,totalHeight]);
      notice.id='town-purchase-shortfall';
      fields.push(notice);
     }
@@ -544,8 +547,8 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
    securityLoan.hidden=!show;
    if(show)acceptButton.setAttribute('aria-describedby','town-purchase-shortfall');
    else acceptButton.removeAttribute('aria-describedby');
-   positionReviewedControl(acceptButton,show?(dealId==='town-dividend'?[3.5,86.5,35.4,9.5]:dealId.startsWith('river-')?[14,87,26,9]:[9,86.5,30,9.5]):reviewed.buttons[0]);
-   positionReviewedControl(buttons[1],show?(dealId==='town-dividend'?[61.1,86.5,35.4,9.5]:dealId.startsWith('river-')?[60,87,26,9]:[61,86.5,30,9.5]):reviewed.buttons[1]);
+   positionReviewedControl(acceptButton,show?(bondFundingPositions?.[0]??(dealId==='town-dividend'?[3.5,86.5,35.4,9.5]:dealId.startsWith('river-')?[14,87,26,9]:[9,86.5,30,9.5])):(reviewed.buyButtons||reviewed.buttons)[0]);
+   positionReviewedControl(buttons[1],show?(bondFundingPositions?.[2]??(dealId==='town-dividend'?[61.1,86.5,35.4,9.5]:dealId.startsWith('river-')?[60,87,26,9]:[61,86.5,30,9.5])):(reviewed.buyButtons||reviewed.buttons)[1]);
   }
   if(purchaseFunding){
    const show=acceptButton.disabled;
