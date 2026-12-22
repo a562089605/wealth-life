@@ -282,7 +282,8 @@ function openSmallOpportunity(move,offer,project,message=''){
    "market-research":{gap:[63,62.6,27,4.8],buttons:[[8.1,89.85,30.6,7.7],[40.1,89.85,19.8,7.7],[61.3,89.85,30.6,7.7]]},
    resale:{gap:[78,66.1,17.5,5],buttons:[[8.8,88.6,29.5,7.8],[40.2,88.6,19.6,7.8],[61.7,88.6,29.5,7.8]]},
    design:{gap:[64,58.6,27,4.8],buttons:[[7.15,89.1,31.6,7.8],[40.1,89.1,19.8,7.8],[61.25,89.1,31.6,7.8]]},
-   sound:{gap:[64.3,57,27,4.8],buttons:[[7.15,89.1,31.6,7.8],[40.1,89.1,19.8,7.8],[61.25,89.1,31.6,7.8]]}
+   sound:{gap:[64.3,57,27,4.8],buttons:[[7.15,89.1,31.6,7.8],[40.1,89.1,19.8,7.8],[61.25,89.1,31.6,7.8]]},
+   craft:{gap:[69.6,60.2,26,4.8],buttons:[[7.15,89.05,31.6,7.5],[40.1,89.05,19.8,7.5],[61.25,89.05,31.6,7.5]]}
   }[id];
   const fundingFrame=fundingLayout?data.querySelector('.reviewed-opportunity'):null;
   if(fundingFrame){
@@ -308,18 +309,7 @@ function openSmallOpportunity(move,offer,project,message=''){
     return;
    }
   }
-  const frame=id==='craft'?data.querySelector('.reviewed-opportunity'):null;
-  if(frame){
-   const buttons=frame.querySelectorAll('.reviewed-opportunity-action');
-   const row=document.createElement('div');
-   row.className='craft-funding-actions';
-   for(const button of buttons){
-    button.classList.remove('reviewed-opportunity-action');
-    button.removeAttribute('style');
-   }
-   row.append(buttons[0],loan,buttons[1]);
-   frame.append(row);
-  }else funding.append(loan);
+  funding.append(loan);
   funding.prepend(gap);
   data.append(funding);
  }
