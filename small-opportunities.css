@@ -346,7 +346,7 @@ body.town-map.event-open #game:has(> .card.event-active[data-town-opportunity] #
 .town-market-floating:has(> img[src$="/steady-fund-buyer.webp"]):not(.reviewed-image-unavailable) {
  clip-path: inset(1.1% 1.65% 1.55% round 3% / 2%);
 }
-.town-market-floating:has(> img[src$="/river-stock-buy.webp"]):not(.reviewed-image-unavailable) {
+.town-market-floating:has(> img:is([src$="/river-stock-buy.webp"], [src$="/river-fund-buy.webp"])):not(.reviewed-image-unavailable) {
  clip-path: inset(.8% .8% .7% round 4% / 3%);
 }
 .town-market-floating:has(> img:is([src$="/flower-equity-buy.webp"], [src$="/flower-equity-buyer.webp"])):not(.reviewed-image-unavailable) {
@@ -1833,7 +1833,7 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  width: 78%;
 }
 
-#game #eventData .security-funding-card:has(> img[src$="/river-stock-buy.webp"]):not(.reviewed-image-unavailable)::after {
+#game #eventData .security-funding-card:has(> img:is([src$="/river-stock-buy.webp"], [src$="/river-fund-buy.webp"])):not(.reviewed-image-unavailable)::after {
  left: 12.8%;
  top: 86.1%;
  width: 74.4%;
