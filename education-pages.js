@@ -256,6 +256,28 @@
  else if(['pace','pause','resume'].includes(mode)){const submit=button(({pace:'确认更改，下月生效',pause:'确认暂停，下月生效',resume:'确认恢复，下月生效'})[mode],()=>process(E.schedule(state,id,revision,mode,pace,{available:nextAvailable(),save}),()=>show('progress')),true);updateSubmit=()=>submit.disabled=mode!=='pause'&&blocked();updateSubmit();button('返回，保留原安排',()=>show('progress'));}
  else if(mode==='withdraw'||mode==='refund'){button('返回，保留学习计划',()=>show('progress'),true);button(mode==='refund'?'确认撤销，退回 '+money(st.receipt.tuition):'确认退出，不退学费',()=>process(E.withdraw(state,id,revision,mode==='refund',{save}),()=>show('enroll')));}
  else if(mode==='graduation'){const acknowledge=next=>{const snapshot=JSON.parse(JSON.stringify(state)),actual=state.educationPlans.graduates.find(g=>g.id===graduate.id);if(!actual||actual.seen)return false;actual.seen=true;try{if(save()===false)throw Error('save');}catch(e){for(const k of Object.keys(state))delete state[k];Object.assign(state,snapshot);message.textContent='未能保存，请重试。';return false;}next();};button('返回房屋',()=>acknowledge(returnRoom),true);if(EDU[target]?.next)button('查看'+names[EDU[target].next]+'课程',()=>acknowledge(()=>show('enroll')));}
+ if(mode==='graduation'&&window.SchoolCareer?.role(state.job)&&['associate','master','doctorate'].includes(target)){
+  const frame=node('div',null,'school-graduation-art'),art=node('img');
+  const [roomButton,courseButton]=actions.querySelectorAll('button');
+  art.alt='毕业啦！已获得'+names[target]+'学历。本次学习计划已完成。'+(target==='doctorate'?doctorNotice:'');
+  art.onload=()=>{
+   if(!paper.isConnected)return;
+   frame.dataset.degree=target;
+   const topButton=node('button','返回房屋','school-graduation-top');
+   topButton.type='button';
+   topButton.onclick=()=>roomButton.click();
+   roomButton.classList.add('school-graduation-room');
+   if(courseButton)courseButton.classList.add('school-graduation-next');
+   frame.append(art,topButton,roomButton);
+   if(courseButton)frame.append(courseButton);
+   paper.classList.add('school-graduation-reviewed');
+   scene.hidden=true;
+   content.hidden=true;
+   paper.append(frame,message);
+   if(section.contains(document.activeElement)||document.activeElement===document.body)roomButton.focus({preventScroll:true});
+  };
+  art.src='assets/school-career/graduation-'+target+'-reviewed.webp';
+ }
  if(window.HospitalCareers?.roleFor(state.job)==='nurse'&&window.NurseUI)
   NurseUI.education({section,paper,mode,target,st,actions,message,back,E,funding,money});
  if(paintedArrangement)EducationPainted.arrangement(paper,room,!!st.pending);

@@ -497,3 +497,34 @@
 .school-degree-reviewed .education-content .study-tuition-pay {
  background:#f6c846;color:#193a24;border:1px solid #9a7027;
 }
+
+.education-paper.school-graduation-reviewed {
+ width:min(100% - 16px, 408px);
+ min-height:0;
+ padding:0;
+ margin:8px auto;
+ border:0;
+ border-radius:16px;
+ box-shadow:none;
+ background:transparent;
+}
+.school-graduation-reviewed .school-certificate-title,
+.school-graduation-reviewed > [hidden],
+.school-graduation-reviewed > .education-message:empty {display:none}
+.school-graduation-art {position:relative;overflow:hidden;border-radius:16px}
+.school-graduation-art img {display:block;width:100%;height:auto}
+.school-graduation-art button {
+ position:absolute;border:0!important;background:transparent!important;
+ color:transparent!important;box-shadow:none!important;padding:0;margin:0;
+ min-height:0;border-radius:18px;
+}
+.school-graduation-art button:focus-visible {outline:2px solid #28503a;outline-offset:-3px}
+.school-graduation-top {top:.5%;left:1.5%;width:22%;height:5%}
+.school-graduation-room,.school-graduation-next {left:11%;width:78%;height:7.5%}
+.school-graduation-room {top:80.5%}
+.school-graduation-next {top:88.8%}
+.school-graduation-art[data-degree="associate"] .school-graduation-room {top:83.5%}
+.school-graduation-art[data-degree="associate"] .school-graduation-next {top:92%}
+.school-graduation-reviewed > .education-message {
+ color:#7c2115;background:#fff0d4;border-radius:8px;padding:8px;
+}
