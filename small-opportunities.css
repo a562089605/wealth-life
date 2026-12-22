@@ -1838,3 +1838,9 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  top: 86.1%;
  width: 74.4%;
 }
+
+#game #eventData .security-funding-card:has(> img[src$="/town-dividend-buy.webp"]):not(.reviewed-image-unavailable)::after {
+ left: 3%;
+ width: 94%;
+ height: 11.9%;
+}

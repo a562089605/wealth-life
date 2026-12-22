@@ -367,7 +367,7 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
  const action=$('actions');
  const buttons=[...action.querySelectorAll('button')];
  const acceptButton=buttons[0];
- const inlineSecurityFunding=['valley-stock','steady-fund','river-stock','river-fund','town-water'].includes(dealId)&&!selling&&!!reviewed;
+ const inlineSecurityFunding=['valley-stock','steady-fund','river-stock','river-fund','town-water','town-dividend'].includes(dealId)&&!selling&&!!reviewed;
  const securityLoan=inlineSecurityFunding?fundingButton():null;
  let list,frame,fields=[];
  if(securityLoan)securityLoan.textContent='贷款';
@@ -544,8 +544,8 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
    securityLoan.hidden=!show;
    if(show)acceptButton.setAttribute('aria-describedby','town-purchase-shortfall');
    else acceptButton.removeAttribute('aria-describedby');
-   positionReviewedControl(acceptButton,show?(dealId.startsWith('river-')?[14,87,26,9]:[9,86.5,30,9.5]):reviewed.buttons[0]);
-   positionReviewedControl(buttons[1],show?(dealId.startsWith('river-')?[60,87,26,9]:[61,86.5,30,9.5]):reviewed.buttons[1]);
+   positionReviewedControl(acceptButton,show?(dealId==='town-dividend'?[3.5,86.5,35.4,9.5]:dealId.startsWith('river-')?[14,87,26,9]:[9,86.5,30,9.5]):reviewed.buttons[0]);
+   positionReviewedControl(buttons[1],show?(dealId==='town-dividend'?[61.1,86.5,35.4,9.5]:dealId.startsWith('river-')?[60,87,26,9]:[61,86.5,30,9.5]):reviewed.buttons[1]);
   }
   if(purchaseFunding){
    const show=acceptButton.disabled;
