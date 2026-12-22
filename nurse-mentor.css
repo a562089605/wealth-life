@@ -1,0 +1,43 @@
+.nurse-mentor-card{width:100%;container-type:inline-size;box-sizing:border-box;background:#ffefd0 url(assets/shift-map-20261208/paper.webp) center/cover;border-radius:18px;overflow:hidden;position:relative;font-family:system-ui,sans-serif;text-align:center;color:#102e16;padding:9px 8px 11px}
+.nurse-mentor-card .mt-tag{display:inline-block;color:#fffaeb;background:linear-gradient(110deg,#344c04,#456818,#254104);border-radius:30px;font:800 4.5cqw/1.46 system-ui;padding:0 5cqw;letter-spacing:.045em;box-shadow:inset 0 0 3px #463e03}
+.nurse-mentor-card h2{font:900 8cqw/1.28 system-ui;letter-spacing:.08em;color:#092510;margin:0}
+.nurse-mentor-card img{width:100%;display:block;border-radius:4cqw}
+.nurse-mentor-card p{font:650 4.25cqw/1.42 system-ui;margin:5px 0;text-wrap:balance;color:#102e16}
+.nurse-mentor-card button{all:unset;box-sizing:border-box;cursor:pointer;display:block;width:100%;font:800 5.45cqw/1.4 system-ui;background:transparent;text-align:center;color:#0e2914;position:relative}
+.nurse-mentor-card strong{font:850 5.2cqw/1.18 system-ui;display:block}
+.nurse-mentor-card .later{background:linear-gradient(115deg,#edfaac,#faf4ce,#e4f59c);border:2px solid #7d9628;border-radius:4cqw;margin-top:4px;padding:2.2cqw 0;box-shadow:inset 0 0 4px #adc338}
+.nurse-mentor-card{padding-top:12px;padding-bottom:14px}
+.nurse-mentor-card h2{font-size:8.5cqw;margin-bottom:2px}
+.nurse-mentor-card p{font-size:4.45cqw;margin:6px 0 7px;text-wrap:pretty}
+.nurse-mentor-card .later{padding:3.1cqw 0}
+.nurse-mentor-card{isolation:isolate}
+.nurse-mentor-card:before{position:absolute;inset:0;content:"";z-index:-1;border:8px solid transparent;border-image:url(assets/career/hospital/nurse/manager-care.png) 24 stretch}
+.nurse-mentor-card .corner{position:absolute;width:24px;height:24px;background:url(assets/career/hospital/nurse/manager-care.png) left top/370px auto;pointer-events:none}
+.nurse-mentor-card p{white-space:pre-line}
+.nurse-mentor-card .corner{clip-path:polygon(0 0,100% 0,0 100%)}
+.nurse-mentor-card .ask{border:2.5px solid #ed841d;border-radius:5cqw;padding:1.1cqw 1cqw 1.6cqw;background:transparent;box-shadow:inset 0 0 3px #ed841d70}
+.nurse-mentor-card .caption{display:inline-block;background:linear-gradient(8deg,#ffa750,#ffba72);padding:0 3.2cqw;line-height:1.47;border-radius:2em;position:relative}
+.nurse-mentor-card .caption:before,.nurse-mentor-card .caption:after{content:"";position:absolute;top:45%;left:-4.6cqw;width:3cqw;height:1cqw;background:#ff8b17;border-radius:100px;box-shadow:2px -7px #ffab29,2px 7px #ffab29}
+.nurse-mentor-card .caption:after{left:auto;right:-4.6cqw;transform:scaleX(-1)}
+.nurse-mentor-card .effects{display:grid;grid-template-columns:repeat(3,1fr);margin-top:1cqw}
+.nurse-mentor-card .effect{display:flex;align-items:center;flex-direction:column;font:750 4.15cqw/1.2 system-ui}
+.nurse-mentor-card .effect+.effect{border-left:1px solid #e7b374}
+.nurse-mentor-card .effect:before{content:"";width:18cqw;height:11.35cqw;background:url(assets/career/hospital/nurse/manager-care.png) -11.4cqw -84.7cqw /104.52cqw auto no-repeat;mix-blend-mode:multiply;filter:brightness(1.24) contrast(1.22)}
+.nurse-mentor-card .effect.pressure:before{background-position:-75.6cqw -84.7cqw}
+.nurse-mentor-card .effect.bond:before{mix-blend-mode:normal;filter:none;background-image:url(assets/career/hospital/nurse/mentor-cards/bond.webp);background-size:29.2cqw auto}
+.nurse-mentor-card .effect.bond:before{width:16.389cqw;background-position:-12.664cqw -15.859cqw;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 68%,6% 56%,6% 0)}
+.nurse-mentor-card .later:has(.effects){padding:1cqw 1cqw 1.5cqw;margin-top:5px;background:linear-gradient(115deg,#f2f7c8,#fff4d8,#f0f4c6)}
+.nurse-mentor-card .later:has(.effects) .caption{background:#d1e980}
+.nurse-mentor-card .later:has(.effects) .caption:before,.nurse-mentor-card .later:has(.effects) .caption:after{background:#8cad39;box-shadow:2px -7px #abc34a,2px 7px #abc34a}
+.nurse-mentor-card .later:has(.effects) .effect+.effect{border-color:#b9c479}
+.nurse-mentor-card .effect.pressure:before{clip-path:inset(0 round 1.5cqw)}
+.nurse-mentor-card .effect.energy:before{background-position:-10.6cqw -117.9cqw}
+.nurse-mentor-card p{text-wrap:balance}
+.nurse-mentor-card .effect.energy:before{clip-path:polygon(4% 30%,13% 24%,66% 24%,78% 0,100% 0,100% 35%,83% 40%,90% 46%,90% 75%,81% 75%,76% 95%,10% 95%,4% 87%)}
+.nurse-mentor-card:is([data-scene="3"],[data-scene="4"]) p{font-size:4.17cqw}
+.nurse-mentor-card .effect.joy:before{background:url(assets/career/hospital/nurse/paid-training.png) -75.35cqw -87.25cqw /98cqw auto no-repeat;width:15.4cqw;filter:brightness(1.19) contrast(1.18);clip-path:inset(0 round 3cqw)}
+.nurse-mentor-card .effect.joy:before{clip-path:polygon(0 0,100% 0,100% 91%,50% 95%,0 91%)}
+.nurse-mentor-card .effects{grid-template-columns:repeat(auto-fit,minmax(21%,1fr))}
+.nurse-mentor-card button:focus-visible{outline:2px solid #254104;outline-offset:-3px}
+.nurse-mentor-wrap{width:min(370px,100%);margin:auto}
+.nurse-mentor-wrap .relationship-life-message:empty{display:none}
