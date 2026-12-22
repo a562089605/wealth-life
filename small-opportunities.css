@@ -1749,3 +1749,16 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  width: 89%;
  height: 10.1%;
 }
+
+#game #eventData .market-research-funding-card:not(.reviewed-image-unavailable)::after {
+ left: 7.5%;
+ top: 88.7%;
+ width: 85%;
+ height: 10.2%;
+}
+#game #eventData .market-research-funding-card button.illustrated-funding-action:first-of-type::before {
+ content: "⚄ ";
+}
+#game #eventData .market-research-funding-card button.illustrated-funding-action:last-of-type::before {
+ content: "× ";
+}

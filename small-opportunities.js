@@ -278,7 +278,8 @@ function openSmallOpportunity(move,offer,project,message=''){
    photo:{gap:[68,51.1,27,4.8],buttons:[[9.2,89.8,29.7,6.6],[40.4,89.8,19.2,6.6],[61.1,89.8,29.7,6.6]]},
    editing:{gap:[69,48.5,27,4.8],buttons:[[9.2,88.25,29.7,7.7],[40.4,88.25,19.2,7.7],[61.1,88.25,29.7,7.7]]},
    tutor:{gap:[62.4,58.5,27,4.8],buttons:[[7.2,89.05,30.8,7.1],[39.9,89.05,20.2,7.1],[62,89.05,30.8,7.1]]},
-   repair:{gap:[61.8,57.25,27,4.8],buttons:[[6.5,82.9,32.5,9.1],[40.9,82.9,20.2,9.1],[62.6,82.9,31.2,9.1]]}
+   repair:{gap:[61.8,57.25,27,4.8],buttons:[[6.5,82.9,32.5,9.1],[40.9,82.9,20.2,9.1],[62.6,82.9,31.2,9.1]]},
+   "market-research":{gap:[63,62.6,27,4.8],buttons:[[8.1,89.85,30.6,7.7],[40.1,89.85,19.8,7.7],[61.3,89.85,30.6,7.7]]}
   }[id];
   const fundingFrame=fundingLayout?data.querySelector('.reviewed-opportunity'):null;
   if(fundingFrame){
@@ -290,6 +291,10 @@ function openSmallOpportunity(move,offer,project,message=''){
     notice.id='illustrated-funding-shortfall';
     participate.setAttribute('aria-describedby',notice.id);
     const buttons=[participate,loan,decline];
+    if(id==='market-research'){
+     participate.setAttribute('aria-label',participate.textContent);
+     decline.setAttribute('aria-label',decline.textContent);
+    }
     buttons.forEach((button,index)=>{
      button.classList.add('illustrated-funding-action');
      placeReviewedAction(fundingFrame,button,fundingLayout.buttons[index]);
