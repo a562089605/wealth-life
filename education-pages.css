@@ -528,3 +528,57 @@
 .school-graduation-reviewed > .education-message {
  color:#7c2115;background:#fff0d4;border-radius:8px;padding:8px;
 }
+
+.education-paper.school-study-notebook-paper {
+ width:min(calc(100% - 16px),408px);
+ min-height:0;padding:0;margin:8px auto;border:0;
+ background:transparent;box-shadow:none;
+}
+.school-study-notebook-paper > [hidden],
+.school-study-notebook-paper > .education-message:empty {display:none}
+.school-study-notebook {position:relative;container-type:inline-size;color:#243e20}
+.school-study-notebook img {display:block;width:100%;height:auto}
+.school-study-summary {
+ position:absolute;inset:30.7% 5% 62% 24%;
+ display:flex;flex-direction:column;justify-content:center;gap:.6cqw;
+ padding:0 1cqw;
+ background:#f6eacb url("assets/finance/paper.webp") center;
+ font:650 3.65cqw/1.2 system-ui,sans-serif;
+}
+.school-study-summary strong {font-size:4.1cqw}
+.school-study-choices {
+ position:absolute;inset:50% 4.8% 27.5%;
+ display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5%;
+}
+.school-study-choices button.education-option {
+ display:flex;flex-direction:column;justify-content:center;gap:.65cqw;
+ margin:0;padding:1.5cqw;min-height:0;
+ border:1px solid transparent;border-radius:10px;
+ background:#f9efd3 url("assets/finance/paper.webp") center;
+ color:#243e20;text-align:left;
+ font:650 3.65cqw/1.2 system-ui,sans-serif;
+}
+.school-study-choices button.education-option[aria-checked="true"] {
+ border-color:#4e682e;background-color:#e8ebc4;background-blend-mode:multiply;
+}
+.school-study-choices .education-option strong {
+ margin:0;font:800 4.25cqw/1.15 system-ui,sans-serif;
+}
+.school-study-choices .education-option span {margin:0;font:inherit}
+.school-study-choices .education-option:disabled {opacity:1;color:#6a654f}
+.school-study-notebook .education-actions {
+ display:contents;
+}
+.school-study-notebook .education-actions button {
+ position:absolute;left:8%;width:84%;height:7.5%;
+ padding:0;margin:0;min-height:0;border-color:transparent!important;
+ background:transparent!important;color:transparent!important;box-shadow:none!important;
+}
+.school-study-notebook .education-actions button:first-child {top:82.5%}
+.school-study-notebook .education-actions button:last-child {top:91.2%}
+.school-study-notebook .education-actions button:disabled {background:#675d4d7a!important;cursor:not-allowed}
+.school-study-notebook button:focus-visible {outline:2px solid #325333;outline-offset:-3px}
+.school-study-notebook-paper > .education-message,
+.school-study-notebook-paper > .education-notice {
+ padding:8px;background:#fff4d9;border-radius:8px;
+}

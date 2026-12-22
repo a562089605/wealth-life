@@ -256,6 +256,42 @@
  else if(['pace','pause','resume'].includes(mode)){const submit=button(({pace:'确认更改，下月生效',pause:'确认暂停，下月生效',resume:'确认恢复，下月生效'})[mode],()=>process(E.schedule(state,id,revision,mode,pace,{available:nextAvailable(),save}),()=>show('progress')),true);updateSubmit=()=>submit.disabled=mode!=='pause'&&blocked();updateSubmit();button('返回，保留原安排',()=>show('progress'));}
  else if(mode==='withdraw'||mode==='refund'){button('返回，保留学习计划',()=>show('progress'),true);button(mode==='refund'?'确认撤销，退回 '+money(st.receipt.tuition):'确认退出，不退学费',()=>process(E.withdraw(state,id,revision,mode==='refund',{save}),()=>show('enroll')));}
  else if(mode==='graduation'){const acknowledge=next=>{const snapshot=JSON.parse(JSON.stringify(state)),actual=state.educationPlans.graduates.find(g=>g.id===graduate.id);if(!actual||actual.seen)return false;actual.seen=true;try{if(save()===false)throw Error('save');}catch(e){for(const k of Object.keys(state))delete state[k];Object.assign(state,snapshot);message.textContent='未能保存，请重试。';return false;}next();};button('返回房屋',()=>acknowledge(returnRoom),true);if(EDU[target]?.next)button('查看'+names[EDU[target].next]+'课程',()=>acknowledge(()=>show('enroll')));}
+ if(teacherDegree&&st&&['pace','pause','resume'].includes(mode)){
+  const frame=node('div',null,'school-study-notebook'),art=node('img');
+  const group=content.querySelector('[role="radiogroup"]');
+  frame.dataset.mode=mode;
+  art.alt=section.getAttribute('aria-label');
+  art.onload=()=>{
+   if(!paper.isConnected)return;
+   const progressLabel=course.querySelector('.education-progress-count').textContent;
+   const detail=course.querySelector('.education-notice').textContent;
+   const summary=node('div',null,'school-study-summary');
+   summary.append(node('strong',names[target]+' · '+(st.paused?'学习已暂停':progressLabel)),node('span',detail));
+   const pending=st.pending&&course.querySelector('.education-notice:last-child');
+   frame.append(art,summary);
+   if(group){
+    group.classList.add('school-study-choices');
+    for(const choice of group.children){
+     for(const line of choice.querySelectorAll('span')){
+      line.textContent=line.textContent.replace('下月预计剩余可安排时间','下月剩余')
+       .replace('恢复后预计还需','预计还需').replace('时间不足，需保留必要宠物照护时间','时间不足');
+     }
+    }
+    frame.append(group);
+   }
+   frame.append(actions);
+   paper.classList.add('school-study-notebook-paper');
+   scene.hidden=true;
+   content.hidden=true;
+   paper.append(frame);
+   if(pending)paper.append(pending);
+   paper.append(message);
+   if(section.contains(document.activeElement)||document.activeElement===document.body)
+    (group?.querySelector('[aria-checked="true"]:not(:disabled)')||actions.querySelector('button:not(:disabled)'))?.focus({preventScroll:true});
+  };
+  const artwork=mode==='pace'&&target==='doctorate'?'pace-doctorate':mode;
+  art.src='assets/school-career/study-notebook-'+artwork+'.webp';
+ }
  if(mode==='graduation'&&window.SchoolCareer?.role(state.job)&&['associate','master','doctorate'].includes(target)){
   const frame=node('div',null,'school-graduation-art'),art=node('img');
   const [roomButton,courseButton]=actions.querySelectorAll('button');
