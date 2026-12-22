@@ -84,7 +84,27 @@
    },true],
    ['返回选项',()=>open(move),false]
   ]);
+  if ($('eventTitle').textContent !== '确认预用下月额度') return;
   window.modalReturn=()=>open(move);
+  const panel=compactElement('article','school-borrow-card');
+  panel.setAttribute('aria-label','确认预用下月额度');
+  const summary=compactElement('div','school-borrow-summary');
+  const choice=compactElement('strong','school-borrow-label',option.label);
+  const line=compactElement('p','school-borrow-amount');
+  const icon=compactElement('i',budget.energyDebt?'school-borrow-energy':'school-borrow-time');
+  icon.setAttribute('aria-hidden','true');
+  line.append(icon,compactElement('span','','预用下月'),compactElement('strong','',borrowText(budget).slice('预用下月 '.length)));
+  summary.append(choice,line);
+  const [confirm,back]=$('actions').querySelectorAll('button');
+  confirm.classList.add('school-borrow-confirm');
+  back.classList.add('school-borrow-back');
+  const close=compactElement('button','school-borrow-close','关闭');
+  close.type='button';
+  close.onclick=()=>open(move);
+  panel.append(summary,confirm,back,close);
+  const data=$('eventData');
+  data.replaceChildren(panel);
+  data.style.display='block';
  }
 
  function accept(move, card, option, stage, confirmed) {

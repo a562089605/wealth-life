@@ -1,4 +1,4 @@
-#game > .event.event-active:has(.school-compact-card) {
+#game > .event.event-active:has(:is(.school-compact-card, .school-borrow-card)) {
   width:min(378px, calc(100vw - 16px));
   max-height:calc(100dvh - max(24px, env(safe-area-inset-top)) - max(24px, env(safe-area-inset-bottom))) !important;
   top:max(24px, env(safe-area-inset-top)) !important;
@@ -13,8 +13,8 @@
   box-shadow:none !important;
   overflow:auto;
 }
-#game > .event:has(.school-compact-card) > :not(#eventData) {display:none}
-#game > .event:has(.school-compact-card) #eventData {display:block;margin:0;padding:0;max-height:none;overflow:visible}
+#game > .event:has(:is(.school-compact-card, .school-borrow-card)) > :not(#eventData) {display:none}
+#game > .event:has(:is(.school-compact-card, .school-borrow-card)) #eventData {display:block;margin:0;padding:0;max-height:none;overflow:visible}
 :is(#game, .school-relationship-wrap) .school-compact-card {
   --school-plate:url("assets/barista-painted/busy.webp");
   --school-exam:url("assets/school-career/map-c/exam-option.png");
@@ -556,3 +556,63 @@
 .school-relationship-wrap .school-effects[data-count="4"] .school-effect-icon {width:34px;height:34px}
 .school-relationship-wrap [data-card="school-coworker-basketball"] h2 {font-size:clamp(19px,6.4vw,25px)}
 .school-relationship-wrap [data-card="school-coworker-carpool"] .school-effects {grid-template-columns:0.9fr 1.1fr}
+
+.school-borrow-card {
+  position:relative;
+  aspect-ratio:1122 / 1402;
+  container-type:inline-size;
+  background:url("assets/school-career/map-c/next-month-borrow.webp") center / 100% 100% no-repeat;
+  color:#12371b;
+  font-family:system-ui,"Noto Sans CJK SC",sans-serif;
+}
+.school-borrow-summary {
+  position:absolute;
+  inset:61% 8% 17.5%;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:1.5cqw;
+  text-align:center;
+}
+.school-borrow-label {font-size:clamp(14px,7cqw,26px);line-height:1.2;overflow-wrap:anywhere}
+.school-borrow-amount {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:baseline;
+  justify-content:center;
+  gap:0 2cqw;
+  margin:0;
+  font-size:clamp(12px,5.5cqw,21px);
+  line-height:1.25;
+}
+.school-borrow-amount strong {font-size:1.12em}
+.school-borrow-energy,.school-borrow-time {
+  display:inline-block;
+  align-self:center;
+  width:5.5cqw;
+  height:7cqw;
+  background:#b77b16 url("assets/shift-map-20261208/paper.webp") center / 100% 100%;
+  background-blend-mode:multiply;
+  clip-path:polygon(55% 0,13% 56%,43% 56%,31% 100%,88% 40%,56% 40%,69% 0);
+}
+.school-borrow-time {
+  clip-path:polygon(9% 0,91% 0,91% 13%,63% 50%,91% 87%,91% 100%,9% 100%,9% 87%,37% 50%,9% 13%);
+}
+#game .school-borrow-card button {
+  position:absolute;
+  min-height:0;
+  padding:0;
+  margin:0;
+  border:0 !important;
+  border-radius:12px;
+  background:transparent !important;
+  color:transparent !important;
+  box-shadow:none !important;
+  opacity:1;
+}
+#game .school-borrow-card button:focus-visible {outline:3px solid #174c2b;outline-offset:-3px}
+.school-borrow-confirm,.school-borrow-back {top:83.4%;width:44.6%;height:12.6%}
+.school-borrow-confirm {left:4.4%}
+.school-borrow-back {right:4.4%}
+.school-borrow-close {top:3.5%;right:3.5%;width:11%;height:8.3%}
