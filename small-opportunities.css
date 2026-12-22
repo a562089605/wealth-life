@@ -1735,3 +1735,10 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 #game #eventData .editing-funding-card button.illustrated-funding-action {
  font-size: 4.05cqw;
 }
+
+#game #eventData .tutor-funding-card:not(.reviewed-image-unavailable)::after {
+ left: 6%;
+ top: 88.6%;
+ width: 88%;
+ height: 8.6%;
+}

@@ -274,20 +274,24 @@ function openSmallOpportunity(move,offer,project,message=''){
     return;
    }
   }
-  const inlineFundingCard=id==='photo'||id==='editing';
-  const fundingFrame=inlineFundingCard?data.querySelector('.reviewed-opportunity'):null;
+  const fundingLayout={
+   photo:{gap:[68,51.1,27,4.8],buttons:[[9.2,89.8,29.7,6.6],[40.4,89.8,19.2,6.6],[61.1,89.8,29.7,6.6]]},
+   editing:{gap:[69,48.5,27,4.8],buttons:[[9.2,88.25,29.7,7.7],[40.4,88.25,19.2,7.7],[61.1,88.25,29.7,7.7]]},
+   tutor:{gap:[62.4,58.5,27,4.8],buttons:[[7.2,89.05,30.8,7.1],[39.9,89.05,20.2,7.1],[62,89.05,30.8,7.1]]}
+  }[id];
+  const fundingFrame=fundingLayout?data.querySelector('.reviewed-opportunity'):null;
   if(fundingFrame){
    const [participate,decline]=fundingFrame.querySelectorAll('button.reviewed-opportunity-action');
    if(participate&&decline){
     fundingFrame.classList.add('illustrated-funding-card',id+'-funding-card');
     loan.textContent='贷款';
-    const notice=reviewedValue(fundingFrame,'还差 '+priceText(shortfall).replace(/\.00$/,''),[id==='editing'?69:68,id==='editing'?48.5:51.1,27,4.8]);
+    const notice=reviewedValue(fundingFrame,'还差 '+priceText(shortfall).replace(/\.00$/,''),fundingLayout.gap);
     notice.id='illustrated-funding-shortfall';
     participate.setAttribute('aria-describedby',notice.id);
     const buttons=[participate,loan,decline];
     buttons.forEach((button,index)=>{
      button.classList.add('illustrated-funding-action');
-     placeReviewedAction(fundingFrame,button,[[9.2,40.4,61.1][index],id==='editing'?88.25:89.8,index===1?19.2:29.7,id==='editing'?7.7:6.6]);
+     placeReviewedAction(fundingFrame,button,fundingLayout.buttons[index]);
     });
     return;
    }
