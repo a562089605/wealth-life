@@ -1742,3 +1742,10 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  width: 88%;
  height: 8.6%;
 }
+
+#game #eventData .repair-funding-card:not(.reviewed-image-unavailable)::after {
+ left: 6%;
+ top: 82.2%;
+ width: 89%;
+ height: 10.1%;
+}
