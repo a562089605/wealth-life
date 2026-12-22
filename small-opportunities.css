@@ -1782,7 +1782,7 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  font: 700 4.2cqw/1 system-ui, sans-serif;
 }
 
-#game #eventData .design-funding-card:not(.reviewed-image-unavailable)::after {
+#game #eventData :is(.design-funding-card,.sound-funding-card):not(.reviewed-image-unavailable)::after {
  left: 6.7%;
  top: 88.15%;
  width: 86.6%;
