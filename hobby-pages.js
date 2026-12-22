@@ -73,8 +73,12 @@
   const id='yoga',xp=H.xp(state,id),lv=H.level(xp),max=lv===5;
   const q=H.quote(state,id,options()),expected=H.token(state,id);
   const teacher=window.SchoolCareer?.working(state);
-  const ctx=panel('瑜伽',teacher?'assets/hobbies/yoga/yoga-teacher.webp':'assets/hobbies/yoga/training.png',back);
+  const doctor=window.HospitalCareers?.roleFor(state.job)==='doctor';
+  const separateFeedback=teacher||doctor;
+  const art=doctor?'yoga-doctor.webp':teacher?'yoga-teacher.webp':'training.png';
+  const ctx=panel('瑜伽','assets/hobbies/yoga/'+art,back);
   overlay.classList.add('yoga-training');
+  if(doctor)overlay.classList.add('doctor-yoga');
   if(teacher)overlay.classList.add('teacher-yoga');
   window.showRoomBehindPanel?.();
   const paper=ctx.content.parentElement;
@@ -98,8 +102,8 @@
   const next=max?null:H.yogaEffects(lv+1);
   const tip=max?'已满级，仍可参加训练':'Lv.'+(lv+1)+' 起，'+(next.stress!==e.stress?'每次压力减少 '+(-next.stress)+' 点':'每次幸福度增加 '+next.happiness+' 点');
   const warning=!q.ok&&blockedText[q.reason];
-  const status=node('span',teacher?warning||notice||'':warning||notice||tip,teacher?'yoga-feedback':'yoga-tip');
-  if(teacher)ctx.content.append(node('span',tip,'yoga-tip'));
+  const status=node('span',separateFeedback?warning||notice||'':warning||notice||tip,separateFeedback?'yoga-feedback':'yoga-tip');
+  if(separateFeedback)ctx.content.append(node('span',tip,'yoga-tip'));
   status.setAttribute('role','status');ctx.content.append(status);
   ctx.button('去瑜伽馆',button=>{
    button.disabled=true;
@@ -170,8 +174,9 @@
  function cooking(back=()=>CareerPages.hobbies()){
   const teacher=window.SchoolCareer?.working(state);
   const barista=isBarista();
-  if((barista||teacher)&&H.cookingLevel(state)===5&&H.cookingCollection(state).length===H.recipes.length){
-   const ctx=baristaCookingCard('厨艺',teacher?'teacher-mastered':'barista-mastered',
+  const doctor=window.HospitalCareers?.roleFor(state.job)==='doctor';
+  if((barista||teacher||doctor)&&H.cookingLevel(state)===5&&H.cookingCollection(state).length===H.recipes.length){
+   const ctx=baristaCookingCard('厨艺',doctor?'doctor-mastered':teacher?'teacher-mastered':'barista-mastered',
     '当前进度 Lv.5，500 / 500 XP。五道菜均已收录：'+H.recipes.map(recipe=>recipe.name).join('、'),back);
    ctx.button('返回兴趣爱好',back).className='barista-cooking-back';
    ctx.button('我的菜谱 5 / 5',()=>cookbook(()=>cooking(back)),true).focus({preventScroll:true});

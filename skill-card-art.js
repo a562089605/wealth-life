@@ -15,8 +15,8 @@
  for(const id of ['instruction','communication','administration']){
   details[id]={...wide,action:[231,788,273,69],school:true};
  }
- for(const [id,index] of ['clinicalJudgment','coordination','teamwork'].map((id,index)=>[id,index])){
-  details[id]={...wide,action:index===0?[138,797,329,67]:[124,797,360,67],doctor:true};
+ for(const id of ['clinicalJudgment','coordination','teamwork']){
+  details[id]={...wide,effect:[198,648,352,44],action:[138,797,329,67],doctor:true};
  }
  function place(node,[x,y,w,h],[width,height],name){
   node.classList.add('skill-art-position',name);
@@ -108,7 +108,17 @@
   const stats=content.querySelector('.approved-skill-stats');
   if(effect&&stats){
    const last=stats.lastElementChild;
-   field(frame,last.querySelector('dt').textContent+' '+last.querySelector('dd').textContent,effect,size,'skill-art-effect');
+   const experience=last.querySelector('dt').textContent+' '+last.querySelector('dd').textContent;
+   if(id==='coordination'||id==='teamwork'){
+    const results=document.createElement('div');
+    const benefit=id==='teamwork'?['每升一级，次月起有效','在岗月结算少 1 点压力']:['每升一级，次月起每月','多 1 小时自由时间'];
+    for(const text of [experience,'每月最多一次 · 压力不变',...benefit]){
+     const line=document.createElement('span');
+     line.textContent=text;
+     results.append(line);
+    }
+    frame.append(place(results,[225,648,322,146],size,'doctor-practice-effects'));
+   }else field(frame,experience,effect,size,'skill-art-effect');
   }
   if(school){
    const notes=content.querySelector('.approved-skill-note').textContent.split(' · ');
@@ -165,11 +175,13 @@
   const barista=window.CareerLearningRules?.role(state.job)==='barista';
   const teacher=window.SchoolCareer?.working(state);
   if(teacher)section.classList.add('teacher-hobby-detail');
-  if((barista&&!fitness)||teacher){
+  const doctor=['tasting','baking','photography','drawing','personalReading','gardening','fitness'].includes(id)&&window.HospitalCareers?.roleFor(state.job)==='doctor';
+  if(doctor)section.classList.add('doctor-hobby-detail');
+  if((barista&&!fitness)||teacher||doctor){
    section.classList.add('barista-hobby-over-home');
    window.showRoomBehindPanel?.();
   }
-  const frame=stage(paper,teacher?id+'-teacher':barista&&id==='drawing'?'drawing-barista':id,size,'hobby-cards-confirmed');
+  const frame=stage(paper,doctor?id+'-doctor':teacher?id+'-teacher':barista&&id==='drawing'?'drawing-barista':id,size,'hobby-cards-confirmed');
   const header=paper.querySelector('header');
   const back=fitness?content.querySelector('.fitness-back'):header.querySelector('button');
   back.textContent='← 返回个人爱好';

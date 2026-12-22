@@ -150,56 +150,56 @@
 .hobby-overlay.hobby-confirmed-detail.fitness-floating {background: transparent}
 
 
-:is(.barista-practice,.teacher-hobby-detail).hobby-confirmed-detail .skill-art-stage:has(> img:is([src$="/tasting.webp"],[src$="/tasting-teacher.webp"])) .skill-art-feedback {
+:is(.barista-practice,.teacher-hobby-detail,.doctor-hobby-detail).hobby-confirmed-detail .skill-art-stage:has(> img:is([src$="/tasting.webp"],[src$="/tasting-teacher.webp"],[src$="/tasting-doctor.webp"])) .skill-art-feedback {
  top:95.6%;left:50%;right:auto;width:max-content;max-width:70%;
  transform:translateX(-50%);padding:0 .55em;border:0;font-size:2.9cqw;
 }
-:is(.barista-practice,.teacher-hobby-detail).hobby-confirmed-detail .skill-art-stage:has(> img:is([src$="/tasting.webp"],[src$="/tasting-teacher.webp"])) button.skill-art-control.hobby-primary:disabled {
+:is(.barista-practice,.teacher-hobby-detail,.doctor-hobby-detail).hobby-confirmed-detail .skill-art-stage:has(> img:is([src$="/tasting.webp"],[src$="/tasting-teacher.webp"],[src$="/tasting-doctor.webp"])) button.skill-art-control.hobby-primary:disabled {
  color:transparent;background:transparent;backdrop-filter:saturate(.4);
 }
 
 
-.barista-practice.hobby-confirmed-detail .skill-art-stage:has(> img[src$="/baking.webp"]) .skill-art-feedback {
+:is(.barista-practice,.doctor-hobby-detail).hobby-confirmed-detail .skill-art-stage:has(> img:is([src$="/baking.webp"],[src$="/baking-doctor.webp"])) .skill-art-feedback {
  top:95.6%;left:50%;right:auto;width:max-content;max-width:70%;
  transform:translateX(-50%);padding:0 .55em;border:0;font-size:2.9cqw;
 }
-.barista-practice.hobby-confirmed-detail .skill-art-stage:has(> img[src$="/baking.webp"]) button.skill-art-control.hobby-primary:disabled {
+:is(.barista-practice,.doctor-hobby-detail).hobby-confirmed-detail .skill-art-stage:has(> img:is([src$="/baking.webp"],[src$="/baking-doctor.webp"])) button.skill-art-control.hobby-primary:disabled {
  color:transparent;background:transparent;backdrop-filter:saturate(.4);
 }
 
 
-.barista-practice.hobby-confirmed-detail .skill-art-stage:has(> img[src$="/photography.webp"]) .skill-art-feedback {
+:is(.barista-practice,.doctor-hobby-detail).hobby-confirmed-detail .skill-art-stage:has(> img:is([src$="/photography.webp"],[src$="/photography-doctor.webp"])) .skill-art-feedback {
  top:95.6%;left:50%;right:auto;width:max-content;max-width:70%;
  transform:translateX(-50%);padding:0 .55em;border:0;font-size:2.9cqw;
 }
-.barista-practice.hobby-confirmed-detail .skill-art-stage:has(> img[src$="/photography.webp"]) button.skill-art-control.hobby-primary:disabled {
+:is(.barista-practice,.doctor-hobby-detail).hobby-confirmed-detail .skill-art-stage:has(> img:is([src$="/photography.webp"],[src$="/photography-doctor.webp"])) button.skill-art-control.hobby-primary:disabled {
  color:transparent;background:transparent;backdrop-filter:saturate(.4);
 }
 
 
-.barista-practice.hobby-confirmed-detail .skill-art-stage:has(> img[src$="/drawing-barista.webp"]) .skill-art-feedback {
+:is(.barista-practice,.doctor-hobby-detail).hobby-confirmed-detail .skill-art-stage:has(> img:is([src$="/drawing-barista.webp"],[src$="/drawing-doctor.webp"])) .skill-art-feedback {
  top:95.6%;left:50%;right:auto;width:max-content;max-width:70%;
  transform:translateX(-50%);padding:0 .55em;border:0;font-size:2.9cqw;
 }
-.barista-practice.hobby-confirmed-detail .skill-art-stage:has(> img[src$="/drawing-barista.webp"]) button.skill-art-control.hobby-primary:disabled {
+:is(.barista-practice,.doctor-hobby-detail).hobby-confirmed-detail .skill-art-stage:has(> img:is([src$="/drawing-barista.webp"],[src$="/drawing-doctor.webp"])) button.skill-art-control.hobby-primary:disabled {
  color:transparent;background:transparent;backdrop-filter:saturate(.4);
 }
 
 
-.barista-practice.hobby-confirmed-detail .skill-art-stage:has(> img[src$="/personalReading.webp"]) .skill-art-feedback {
+:is(.barista-practice,.doctor-hobby-detail).hobby-confirmed-detail .skill-art-stage:has(> img:is([src$="/personalReading.webp"],[src$="/personalReading-doctor.webp"])) .skill-art-feedback {
  top:95.6%;left:50%;right:auto;width:max-content;max-width:70%;
  transform:translateX(-50%);padding:0 .55em;border:0;font-size:2.9cqw;
 }
-.barista-practice.hobby-confirmed-detail .skill-art-stage:has(> img[src$="/personalReading.webp"]) button.skill-art-control.hobby-primary:disabled {
+:is(.barista-practice,.doctor-hobby-detail).hobby-confirmed-detail .skill-art-stage:has(> img:is([src$="/personalReading.webp"],[src$="/personalReading-doctor.webp"])) button.skill-art-control.hobby-primary:disabled {
  color:transparent;background:transparent;backdrop-filter:saturate(.4);
 }
 
 
-.barista-practice.hobby-confirmed-detail .skill-art-stage:has(> img[src$="/gardening.webp"]) .skill-art-feedback {
+:is(.barista-practice,.doctor-hobby-detail).hobby-confirmed-detail .skill-art-stage:has(> img:is([src$="/gardening.webp"],[src$="/gardening-doctor.webp"])) .skill-art-feedback {
  top:95.6%;left:50%;right:auto;width:max-content;max-width:70%;
  transform:translateX(-50%);padding:0 .55em;border:0;font-size:2.9cqw;
 }
-.barista-practice.hobby-confirmed-detail .skill-art-stage:has(> img[src$="/gardening.webp"]) button.skill-art-control.hobby-primary:disabled {
+:is(.barista-practice,.doctor-hobby-detail).hobby-confirmed-detail .skill-art-stage:has(> img:is([src$="/gardening.webp"],[src$="/gardening-doctor.webp"])) button.skill-art-control.hobby-primary:disabled {
  color:transparent;background:transparent;backdrop-filter:saturate(.4);
 }
 
@@ -276,4 +276,39 @@ body:has(#roomView:not([hidden])) .hobby-overlay.barista-hobby-over-home {
  color:transparent;
  background:transparent;
  backdrop-filter:saturate(.4);
+}
+
+.doctor-skill-feedback .skill-art-stage .skill-art-feedback {
+ top:97.6%;
+ left:50%;
+ right:auto;
+ width:max-content;
+ max-width:86%;
+ transform:translateX(-50%);
+ padding:0 .4em;
+ border:0;
+ background:#fff0d5;
+ font-size:2.65cqw;
+ line-height:1.1;
+}
+.doctor-skill-feedback .skill-art-stage button.skill-art-control.hobby-primary:disabled {min-height:0!important}
+.doctor-skill-feedback .skill-art-stage button.skill-art-control.hobby-primary:disabled {
+ color:transparent;
+ background:transparent;
+ backdrop-filter:grayscale(1);
+}
+.doctor-skill-feedback .skill-art-effect {background:#fff0d1}
+.doctor-practice-effects {
+ display:grid;
+ grid-template-rows:1fr 1fr .8fr .8fr;
+ align-items:stretch;
+ background:#fff0d1;
+ font:700 3.75cqw/1.15 system-ui,sans-serif;
+}
+.doctor-practice-effects > span {
+ display:grid;
+ place-items:center;
+}
+.doctor-practice-effects > span:nth-child(-n+2) {
+ border-bottom:1px solid #d7ac6e;
 }

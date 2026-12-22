@@ -212,7 +212,7 @@
     ['能量','−'+skill.energy,'assets/approved-skills/crayon-b/energy.webp'],
     [skill.name,effect,'assets/approved-skills/crayon-b/xp-management.webp']
    ],
-   note:notes,notice:[notice,blocked].filter(Boolean).join(' '),action:'完成'+skill.lesson,disabled:!!blocked,
+   note:notes,notice:notice||(xp<doctorSkillMaxXP?blocked:''),action:'完成'+skill.lesson,disabled:!!blocked,
    confirm(){
     const reason=hospital.doctorPracticeBlock(state,id,context());
     if(reason)return reason;
@@ -222,7 +222,8 @@
     render();doctorSkillCard(id,back,hospital.doctorSkillXP(state,id)-beforeXP);
    }
   });
-  detail.content.closest('.hobby-overlay').classList.add('clinical-judgment-over-home');
+  const overlay=detail.content.closest('.hobby-overlay');
+  overlay.classList.add('clinical-judgment-over-home','doctor-skill-feedback');
  }
  function hospitalSkills(id,back,origin){
   if(id==='nurse')return NurseSkills.overview(back);
