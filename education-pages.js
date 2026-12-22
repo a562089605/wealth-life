@@ -72,6 +72,7 @@
   section.classList.add('school-degree-enrollment');
   if(room)section.style.setProperty('--school-degree-room','url("'+room+'")');
  }
+ if(teacherDegree&&(enrolling||progress))paper.classList.add('school-degree-reviewed');
  if(teacherDegree&&mode==='graduation')paper.classList.add('school-degree-certificate');
  const paintedRoute=['associate','bachelor','bachelorDirect'].includes(target);
  const emergencyEnrollment=enrolling&&['associate','bachelorDirect'].includes(target);
@@ -97,12 +98,14 @@
   const bar=node('div');
   bar.append(back,node('span',names[r.from]+' → '+r.name));
   heading.append(bar,node('h1',r.name));
+  if(teacherDegree){scene.append(back);heading.classList.add('school-degree-heading-hidden');}
   paper.prepend(heading);
  }else if(progress){
   paper.classList.add('education-progress-paper','study-progress-redrawn');
   section.classList.add('study-progress-redrawn-overlay');
   const heading=node('header',null,'education-progress-heading');
   heading.append(node('h1','学习进度'),node('span','第 '+(Math.floor(month/12)+1)+' 年 · 第 '+(month%12+1)+' 月','study-progress-date'));
+  if(teacherDegree){scene.append(back);heading.classList.add('school-degree-heading-hidden');}
   paper.prepend(heading);
  }else if(!teacherDegree||mode!=='graduation')scene.append(back);
  const content=node('div',null,'education-content');paper.append(content);const message=node('p',null,'education-message');message.setAttribute('role','status');
@@ -140,6 +143,11 @@
   const total=node('div',null,'education-enrollment-total'),fees=node('div',null,'education-enrollment-breakdown');
   total.append(node('h2','课程总费用'),node('strong',money(r.cost)));
   fees.append(node('span','学费 '+money(r.tuition)),node('span','书籍费 '+money(r.books)));
+  if(teacherDegree){
+   const degree=node('div',null,'school-degree-enrollment-title');
+   degree.append(node('h2',names[target]),node('span',names[r.from]+' → '+r.name));
+   course.append(degree);
+  }
   course.append(total,fees);
   if(target==='associate')content.append(node('p','毕业后可申请副学士岗位，或继续读本科。','education-enrollment-note'));
   content.append(node('h3','选择学习安排'));blocked=options();
@@ -177,7 +185,6 @@
   const leadership=target==='master'&&window.SchoolCareer?.role(state.job);
   if(leadership)course.append(node('p','专业方向：教育领导'));
   if(teacherDegree){
-   content.insertBefore(course,actions);
    if(target==='doctorate')note(doctorNotice,course);
   }
   const first=()=>Math.round(r.cost*100/r.months[pace])/100;

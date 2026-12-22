@@ -445,3 +445,55 @@
 .study-progress-redrawn .education-actions .study-manage-button {--study-icon:url("assets/education/progress-frame/calendar.webp")}
 .study-progress-redrawn .education-actions button:not(:is(.study-manage-button,.study-tuition-pay,.study-return-room)) {order:3;flex:1 1 100%}
 .study-progress-redrawn :is(.study-manage-button,.study-return-room)::before {width:18px;height:19px;flex-basis:18px}
+
+/* Teacher degree pages use the commissioned header, with live course controls below. */
+.school-degree-reviewed:is(.education-enrollment-paper,.study-progress-redrawn) {
+ padding:0 0 10px;
+ overflow:hidden;
+ border:1px solid #b99358;
+ background:#fff5dc url("assets/finance/paper.webp") center;
+ color:#23492e;
+}
+.school-degree-reviewed .school-degree-heading-hidden {
+ position:absolute;
+ width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;
+ clip-path:inset(50%);white-space:nowrap;
+}
+.school-degree-reviewed:is(.education-enrollment-paper,.study-progress-redrawn) .education-scene {
+ position:relative;
+ width:100%;height:auto;aspect-ratio:auto;
+ margin:0;padding:0;border:0;border-radius:0;overflow:hidden;
+}
+.school-degree-reviewed:is(.education-enrollment-paper,.study-progress-redrawn) .education-scene img {
+ display:block;width:100%;height:auto;object-fit:contain;
+}
+.school-degree-reviewed .education-scene > button {
+ position:absolute;top:1%;left:1.5%;width:26%;height:17%;
+ padding:0;margin:0;border:0;background:transparent;color:transparent;box-shadow:none;
+}
+.school-degree-reviewed .education-scene > button:focus-visible {
+ outline:2px solid #315a39;outline-offset:-4px;border-radius:20px;
+}
+.school-degree-enrollment .school-degree-reviewed .education-content,
+.school-degree-reviewed.study-progress-redrawn .education-content {
+ padding:6px 11px 0;
+}
+.school-degree-enrollment-title h2 {
+ margin:0 0 3px;text-align:center;font:750 clamp(24px,7vw,32px)/1.12 WealthHand,serif;
+}
+.school-degree-enrollment-title span {
+ display:inline-block;padding:2px 12px;border-radius:14px;background:#e5e8ba;font-weight:700;
+}
+.school-degree-reviewed [role="radiogroup"] {grid-template-columns:1fr}
+.school-degree-reviewed [role="radio"] {
+ display:grid;grid-template-columns:1fr 1.9fr;align-items:center;gap:9px;
+ text-align:left;background:#fff3d0;border-color:#d3ab5b;
+}
+.school-degree-reviewed [role="radio"][aria-checked="true"] {
+ background:#edf0cf;border-color:#64834a;
+}
+.school-degree-reviewed .education-content > h3 {text-align:center}
+.school-degree-reviewed.education-enrollment-paper .education-actions .education-primary:not(:disabled),
+.school-degree-reviewed .education-content .study-tuition-pay {
+ background:#f6c846;color:#193a24;border:1px solid #9a7027;
+}
