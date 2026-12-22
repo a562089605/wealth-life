@@ -1,6 +1,6 @@
-// Illustrated career encounters for the prep cook.
+// Illustrated career encounters for the restaurant kitchen.
 window.ChefPrepMapCards=(()=>{
- const cards=[
+ const prepCards=[
   {id:'banquet',title:'宴席临时加了两桌',story:'今晚的宴席临时加了两桌。店长问你能不能提前来一小时，多备些配菜，加班费另算。',rows:[[61.8,20],[83.5,15]],
    options:[{label:'提前来帮忙备菜',hours:1,energy:-2,cash:25,skill:'prep',xp:3},{label:'没办法早到'}]},
   {id:'soy-sauce',title:'第一锅豉油鸡汁',story:'下班后，师傅问你想不想留下试一小锅，练练什么时候该转小火。',rows:[[61.8,19.3],[82.6,15.9]],
@@ -12,10 +12,23 @@ window.ChefPrepMapCards=(()=>{
   {id:'new-colleague',title:'新来的跟你一组',story:'师傅说：这套分装你已经做熟了，能带新同事过一遍备料单和标签吗？',rows:[[61.2,18.9],[81.4,17]],
    options:[{label:'我带他走一遍备料流程',skill:'management',xp:3,stress:1},{label:'请师傅带他，我先备完这批菜',skill:'prep',xp:3,energy:-1}]}
  ];
+ const cookCards=[
+  {id:'first-wok',title:'你来掌第一锅',story:'晚市有一桌点了三份干炒牛河。师傅问你要不要独立炒第一份，他在旁边看着。',rows:[[61.7,19],[82,16.5]],
+   options:[{label:'第一份我来炒',skill:'cooking',xp:6,stress:3},{label:'师傅先炒，我在旁边看',skill:'cooking',xp:2}]},
+  {id:'tangerine-peel',title:'这批陈皮味道更浓',story:'新到的陈皮比平时香，照原配方做蒸排骨容易盖过肉味。旧料还够今天用。',rows:[[61.7,19],[82,16.5]],
+   options:[{label:'用新陈皮蒸一小碟试味',skill:'cooking',xp:5,stress:1},{label:'今天先用熟悉的那批'}]},
+  {id:'portions',title:'大份小份，别拿混了',story:'晚市的蒸排骨分大份和小份，两种托盘长得一样。开档前，你可以负责分区交接，也可以上秤分装。',rows:[[63.5,17],[82,16.5]],
+   options:[{label:'把大小份分区，跟蒸档交接',skill:'management',xp:5,stress:1},{label:'我来称重分装',skill:'prep',xp:4,energy:-1}]},
+  {id:'difference',title:'区别在哪里？',story:'开档前，前厅新同事问你：白切鸡和豉油鸡，客人问起来该怎么介绍？',rows:[[61.7,19],[82,16.5]],
+   options:[{label:'带前厅试吃，讲讲两道菜的区别',skill:'management',xp:4,happiness:1},{label:'请领班来讲，我先歇一会儿',energy:2,stress:-1}]},
+  {id:'menu-photo',title:'菜单拍摄',story:'歇市后，摄影师来补拍菜单。店长问你愿不愿意下班后留一小时，炒一份干炒牛河给菜单拍照。',rows:[[67.4,17.7],[86.7,11.4]],
+   options:[{label:'留一小时，做菜单上的那一盘',hours:1,skill:'cooking',xp:5,happiness:2},{label:'让师傅负责拍摄'}]}
+ ];
+ const decks={'备料厨工':prepCards,'厨师':cookCards};
  const skillNames={prep:'备料与刀工',cooking:'烹饪技法',management:'厨房管理'};
  const bounded=value=>Math.max(0,Math.min(100,value));
  const skillXP=skill=>Math.max(0,Math.min(500,Math.floor(Number(state.chefCareer?.xp?.[skill])||0)));
- const eligible=move=>move===state?.town?.movement&&state.job==='备料厨工'&&
+ const eligible=move=>!!move&&move===state?.town?.movement&&!!decks[state.job]&&
   isTownCareerLanding(move)&&canDrawTownCareer()&&!isRecoveryMonth(state)&&!timeReturnPending()&&
   !move.relationshipLifeCard&&!move.careerDrawExhausted;
  const beforeTime=currentCareerTime;
@@ -24,7 +37,7 @@ window.ChefPrepMapCards=(()=>{
   return draw?.hours&&draw.month===state.month?{...time,free:Math.max(0,time.free-draw.hours)}:time;
  };
  const attempts=new WeakMap();
- function drawFor(move){
+ function drawFor(move,cards){
   const existing=state.chefPrepMapDraw;
   if(existing?.month===state.month)return existing;
   if(move.opened)return null;
@@ -53,7 +66,7 @@ window.ChefPrepMapCards=(()=>{
   if(option.cash)changes.push('现金 +$'+option.cash);
   if(option.stress)changes.push('压力 '+(option.stress>0?'+':'')+option.stress);
   if(option.skill)changes.push(skillNames[option.skill]+'经验 +'+Math.min(option.xp,500-skillXP(option.skill)));
-  return changes.join('，')||'照常上班';
+  return changes.join('，');
  }
  function settle(move,card,index){
   const draw=state.chefPrepMapDraw,option=card.options[index];
@@ -61,7 +74,8 @@ window.ChefPrepMapCards=(()=>{
   if(gain)((state.chefCareer??={}).xp??={})[option.skill]=skillXP(option.skill)+gain;
   state.energy=bounded(state.energy+(option.energy||0));
   state.stress=bounded(state.stress+(option.stress||0));
-  const eventId='chef-prep-'+card.id;
+  if(option.happiness)state.happiness=bounded(state.happiness+option.happiness);
+  const eventId=(state.job==='厨师'?'chef-cook-':'chef-prep-')+card.id;
   if(option.cash){
    state.cash=roundCash(state.cash+option.cash);
    (state.financeLedger??=[]).push({id:eventId+':'+state.month+':'+move.id,kind:'careerExtraIncome',
@@ -74,7 +88,7 @@ window.ChefPrepMapCards=(()=>{
  }
  function open(move){
   if(!eligible(move))return false;
-  const draw=drawFor(move);
+  const cards=decks[state.job],draw=drawFor(move,cards);
   if(draw?.failed)return true;
   if(draw?.status!=='pending'||draw.moveId!==move.id)return false;
   const card=cards.find(item=>item.id===draw.card);
@@ -89,14 +103,15 @@ window.ChefPrepMapCards=(()=>{
   img.width=1024;
   img.height=1536;
   img.onerror=()=>{frame.classList.add('text-only');const story=document.createElement('p');story.textContent=img.alt;img.replaceWith(story);};
-  img.src='assets/career/restaurant/prep-map-'+card.id+'.webp';
+  img.src='assets/career/restaurant/'+(cards===cookCards?'cook-map-':'prep-map-')+card.id+'.webp';
   msg.setAttribute('role','status');
   frame.append(img);
   const notices=[];
   card.options.forEach((option,index)=>{
    const button=document.createElement('button');
    button.type='button';
-   button.textContent=option.label+'。'+describe(option);
+   const effects=describe(option);
+   button.textContent=effects?option.label+'。'+effects:option.label;
    button.setAttribute('aria-label',option.label);
    const [top,height]=card.rows[index];
    button.style.top=top+'%';
