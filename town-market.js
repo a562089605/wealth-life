@@ -367,7 +367,7 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
  const action=$('actions');
  const buttons=[...action.querySelectorAll('button')];
  const acceptButton=buttons[0];
- const inlineSecurityFunding=['valley-stock','steady-fund'].includes(dealId)&&!selling&&!!reviewed;
+ const inlineSecurityFunding=['valley-stock','steady-fund','river-stock'].includes(dealId)&&!selling&&!!reviewed;
  const securityLoan=inlineSecurityFunding?fundingButton():null;
  let list,frame,fields=[];
  if(securityLoan)securityLoan.textContent='贷款';
@@ -397,7 +397,7 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
    schoolFlatFunding?[[3,87.4,31,10],[34.8,87.4,30.5,10],[65.7,87.4,31.5,10]]:
    (!selling&&reviewed.buyButtons)||reviewed.buttons;
   buttons.forEach((button,index)=>{
-   if(securityLoan&&index===1)placeReviewedAction(frame,securityLoan,[40.4,86.5,19.2,9.5]);
+   if(securityLoan&&index===1)placeReviewedAction(frame,securityLoan,dealId==='river-stock'?[40.8,87,18.4,9]:[40.4,86.5,19.2,9.5]);
    placeReviewedAction(frame,button,positions[index]);
   });
   data.replaceChildren(frame);
@@ -544,8 +544,8 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
    securityLoan.hidden=!show;
    if(show)acceptButton.setAttribute('aria-describedby','town-purchase-shortfall');
    else acceptButton.removeAttribute('aria-describedby');
-   positionReviewedControl(acceptButton,show?[9,86.5,30,9.5]:reviewed.buttons[0]);
-   positionReviewedControl(buttons[1],show?[61,86.5,30,9.5]:reviewed.buttons[1]);
+   positionReviewedControl(acceptButton,show?(dealId==='river-stock'?[14,87,26,9]:[9,86.5,30,9.5]):reviewed.buttons[0]);
+   positionReviewedControl(buttons[1],show?(dealId==='river-stock'?[60,87,26,9]:[61,86.5,30,9.5]):reviewed.buttons[1]);
   }
   if(purchaseFunding){
    const show=acceptButton.disabled;

@@ -1832,3 +1832,9 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  left: 11%;
  width: 78%;
 }
+
+#game #eventData .security-funding-card:has(> img[src$="/river-stock-buy.webp"]):not(.reviewed-image-unavailable)::after {
+ left: 12.8%;
+ top: 86.1%;
+ width: 74.4%;
+}
