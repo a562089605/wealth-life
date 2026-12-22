@@ -279,7 +279,8 @@ function openSmallOpportunity(move,offer,project,message=''){
    editing:{gap:[69,48.5,27,4.8],buttons:[[9.2,88.25,29.7,7.7],[40.4,88.25,19.2,7.7],[61.1,88.25,29.7,7.7]]},
    tutor:{gap:[62.4,58.5,27,4.8],buttons:[[7.2,89.05,30.8,7.1],[39.9,89.05,20.2,7.1],[62,89.05,30.8,7.1]]},
    repair:{gap:[61.8,57.25,27,4.8],buttons:[[6.5,82.9,32.5,9.1],[40.9,82.9,20.2,9.1],[62.6,82.9,31.2,9.1]]},
-   "market-research":{gap:[63,62.6,27,4.8],buttons:[[8.1,89.85,30.6,7.7],[40.1,89.85,19.8,7.7],[61.3,89.85,30.6,7.7]]}
+   "market-research":{gap:[63,62.6,27,4.8],buttons:[[8.1,89.85,30.6,7.7],[40.1,89.85,19.8,7.7],[61.3,89.85,30.6,7.7]]},
+   resale:{gap:[78,66.1,17.5,5],buttons:[[8.8,88.6,29.5,7.8],[40.2,88.6,19.6,7.8],[61.7,88.6,29.5,7.8]]}
   }[id];
   const fundingFrame=fundingLayout?data.querySelector('.reviewed-opportunity'):null;
   if(fundingFrame){
@@ -289,6 +290,9 @@ function openSmallOpportunity(move,offer,project,message=''){
     loan.textContent='贷款';
     const notice=reviewedValue(fundingFrame,'还差 '+priceText(shortfall).replace(/\.00$/,''),fundingLayout.gap);
     notice.id='illustrated-funding-shortfall';
+    if(id==='resale'){
+     reviewedValue(fundingFrame,priceText(rules.cost).replace(/\.00$/,''),[66,66.1,12,5]).classList.add('resale-funding-cost');
+    }
     participate.setAttribute('aria-describedby',notice.id);
     const buttons=[participate,loan,decline];
     if(id==='market-research'){

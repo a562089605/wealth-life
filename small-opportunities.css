@@ -1762,3 +1762,22 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 #game #eventData .market-research-funding-card button.illustrated-funding-action:last-of-type::before {
  content: "× ";
 }
+
+#game #eventData .resale-funding-card:not(.reviewed-image-unavailable)::before {
+ content: "";
+ position: absolute;
+ pointer-events: none;
+ left: 65.3%;
+ top: 65.8%;
+ width: 28.4%;
+ height: 5.8%;
+ background: #fff2cb;
+}
+#game #eventData .resale-funding-card:not(.reviewed-image-unavailable)::after {
+ top: 87.5%;
+ height: 9.5%;
+}
+#game #eventData .resale-funding-card .resale-funding-cost {
+ z-index: 1;
+ font: 700 4.2cqw/1 system-ui, sans-serif;
+}
