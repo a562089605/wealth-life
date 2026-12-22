@@ -417,7 +417,7 @@
   dialog.dataset.card=card.art;
   dialog.setAttribute('aria-label',(cards===residents?'住院医师':state.job)+' · '+card.title);
   dialog.innerHTML=`
-   <img src="assets/career/hospital/doctor/${card.art}.gif" alt="${card.story}">
+   <img src="assets/career/hospital/doctor/crayon/${card.art}.webp" alt="${card.story}">
    ${card.accept
     ? `<button type="button" data-choice="accept">${card.accept}</button>`
     : `<button type="button" data-choice="A">A ${card.A}</button>

@@ -10,8 +10,6 @@ dialog.resident-handoff {
  background:transparent;color:transparent;box-shadow:none;text-shadow:none;
  border-radius:12% / 25%;font-size:0;
 }
-.resident-handoff [data-choice=A] {top:58.4%;height:22.4%}
-.resident-handoff [data-choice=B] {top:82%;height:16%}
 .resident-handoff button:focus-visible {outline:3px solid #245d40;outline-offset:-4px}
 .resident-handoff button[data-choice]:disabled {background:#fff9;opacity:1}
 .resident-handoff output:not(:empty) {
@@ -24,28 +22,50 @@ dialog.resident-handoff.text-only {aspect-ratio:auto;padding:12px;box-sizing:bor
  position:static;display:block;width:100%;height:auto;padding:10px;margin:6px 0;
  font:600 16px/1.5 system-ui,sans-serif;color:#163724;background:#edf4ce;border-radius:12px;
 }
-.resident-handoff[data-card="morning-rounds"] [data-choice=A] {top:66%;height:15.9%}
-.resident-handoff[data-card="morning-rounds"] [data-choice=B] {top:82.3%;height:16.3%}
-.resident-handoff[data-card="family-update"] [data-choice=A] {top:66.8%;height:14.9%}
-.resident-handoff[data-card="family-update"] [data-choice=B] {top:82.3%;height:16%}
-.resident-handoff[data-card="overtime"] [data-choice=A] {top:55.3%;height:22.1%}
-.resident-handoff[data-card="overtime"] [data-choice=B] {top:79%;height:16%}
-.resident-handoff:not(.text-only) button[data-choice=accept] {
- left:5%;width:90%;top:86.4%;height:10%;border-radius:8% / 50%;
+.resident-handoff:not(.text-only) button[data-choice] {
+ top:var(--choice-top);
+ height:var(--choice-height);
 }
-.resident-handoff:is([data-card="mentoring"],[data-card="consultation"],[data-card="insurance-review"]) [data-choice=A] {top:56.2%;height:22.4%}
-.resident-handoff:is([data-card="mentoring"],[data-card="consultation"],[data-card="insurance-review"]) [data-choice=B] {top:80.3%;height:17.5%}
-.resident-handoff:is([data-card="extra-shift"],[data-card="invited-talk"]) [data-choice=A] {top:53%;height:28%}
-.resident-handoff:is([data-card="extra-shift"],[data-card="invited-talk"]) [data-choice=B] {top:82.7%;height:15.2%}
-.resident-handoff:not(.text-only):is([data-card="annual-award"],[data-card="medical-lawsuit"]) button[data-choice=accept] {top:85.7%;height:10%}
-.resident-handoff[data-card="treatment-disagreement"] [data-choice=A] {top:49%;height:26.5%}
-.resident-handoff[data-card="treatment-disagreement"] [data-choice=B] {top:76.7%;height:22%}
-.resident-handoff[data-card="peer-review"] [data-choice=A] {top:51.3%;height:27%}
-.resident-handoff[data-card="peer-review"] [data-choice=B] {top:79.4%;height:16.9%}
-.resident-handoff[data-card="complex-referral"] [data-choice=A] {top:48.9%;height:21.4%}
-.resident-handoff[data-card="complex-referral"] [data-choice=B] {top:71.4%;height:27.3%}
-.resident-handoff:not(.text-only):is([data-card="student-gratitude"],[data-card="patient-loss"]) button[data-choice=accept] {left:4%;width:92%;top:85.6%;height:10.1%}
-
-.resident-handoff:is([data-card="clinic-backlog"],[data-card="safety-review"],[data-card="physician-retention"],[data-card="budget-cuts"]) [data-choice=A] {top:49%;height:26.5%}
-.resident-handoff:is([data-card="clinic-backlog"],[data-card="safety-review"],[data-card="physician-retention"],[data-card="budget-cuts"]) [data-choice=B] {top:76.6%;height:22.2%}
-.resident-handoff:not(.text-only):is([data-card="department-award"],[data-card="ehr-downtime"]) button[data-choice=accept] {top:85.3%;height:10.5%}
+.resident-handoff:not(.text-only) button[data-choice=accept] {
+ left:4%;width:92%;border-radius:8% / 50%;
+}
+.resident-handoff[data-card="morning-rounds"] [data-choice=A] { --choice-top:66%;--choice-height:15.50%; }
+.resident-handoff[data-card="morning-rounds"] [data-choice=B] { --choice-top:82.5%;--choice-height:15.90%; }
+.resident-handoff[data-card="night-handoff"] [data-choice=A] { --choice-top:57.3%;--choice-height:21.80%; }
+.resident-handoff[data-card="night-handoff"] [data-choice=B] { --choice-top:80.4%;--choice-height:16.80%; }
+.resident-handoff[data-card="peer-review"] [data-choice=A] { --choice-top:50.5%;--choice-height:27.30%; }
+.resident-handoff[data-card="peer-review"] [data-choice=B] { --choice-top:78.6%;--choice-height:18.40%; }
+.resident-handoff[data-card="consultation"] [data-choice=A] { --choice-top:54%;--choice-height:20.60%; }
+.resident-handoff[data-card="consultation"] [data-choice=B] { --choice-top:75.8%;--choice-height:20.80%; }
+.resident-handoff[data-card="family-update"] [data-choice=A] { --choice-top:64%;--choice-height:15.40%; }
+.resident-handoff[data-card="family-update"] [data-choice=B] { --choice-top:80.2%;--choice-height:17.60%; }
+.resident-handoff[data-card="treatment-disagreement"] [data-choice=A] { --choice-top:48%;--choice-height:25.30%; }
+.resident-handoff[data-card="treatment-disagreement"] [data-choice=B] { --choice-top:74.3%;--choice-height:23.20%; }
+.resident-handoff[data-card="thank-you-letter"] [data-choice=accept] { --choice-top:84.2%;--choice-height:11.30%; }
+.resident-handoff[data-card="extra-shift"] [data-choice=A] { --choice-top:51.6%;--choice-height:27.50%; }
+.resident-handoff[data-card="extra-shift"] [data-choice=B] { --choice-top:80.3%;--choice-height:16.70%; }
+.resident-handoff[data-card="clinic-backlog"] [data-choice=A] { --choice-top:49.2%;--choice-height:25.30%; }
+.resident-handoff[data-card="clinic-backlog"] [data-choice=B] { --choice-top:75.6%;--choice-height:21.90%; }
+.resident-handoff[data-card="ehr-downtime"] [data-choice=accept] { --choice-top:83.4%;--choice-height:10.70%; }
+.resident-handoff[data-card="mentoring"] [data-choice=A] { --choice-top:55.4%;--choice-height:22.00%; }
+.resident-handoff[data-card="mentoring"] [data-choice=B] { --choice-top:78.5%;--choice-height:18.90%; }
+.resident-handoff[data-card="invited-talk"] [data-choice=A] { --choice-top:51%;--choice-height:28.00%; }
+.resident-handoff[data-card="invited-talk"] [data-choice=B] { --choice-top:80.3%;--choice-height:16.20%; }
+.resident-handoff[data-card="student-gratitude"] [data-choice=accept] { --choice-top:83.6%;--choice-height:10.70%; }
+.resident-handoff[data-card="department-award"] [data-choice=accept] { --choice-top:82.8%;--choice-height:11.20%; }
+.resident-handoff[data-card="budget-cuts"] [data-choice=A] { --choice-top:47.3%;--choice-height:26.10%; }
+.resident-handoff[data-card="budget-cuts"] [data-choice=B] { --choice-top:74.4%;--choice-height:23.60%; }
+.resident-handoff[data-card="safety-review"] [data-choice=A] { --choice-top:49%;--choice-height:25.60%; }
+.resident-handoff[data-card="safety-review"] [data-choice=B] { --choice-top:75.4%;--choice-height:22.80%; }
+.resident-handoff[data-card="complex-referral"] [data-choice=A] { --choice-top:48.1%;--choice-height:20.30%; }
+.resident-handoff[data-card="complex-referral"] [data-choice=B] { --choice-top:69.4%;--choice-height:26.80%; }
+.resident-handoff[data-card="physician-retention"] [data-choice=A] { --choice-top:47.5%;--choice-height:25.70%; }
+.resident-handoff[data-card="physician-retention"] [data-choice=B] { --choice-top:74.5%;--choice-height:22.80%; }
+.resident-handoff[data-card="patient-loss"] [data-choice=accept] { --choice-top:82.5%;--choice-height:10.90%; }
+.resident-handoff[data-card="patient-dispute"] [data-choice=accept] { --choice-top:83.1%;--choice-height:11.10%; }
+.resident-handoff[data-card="annual-award"] [data-choice=accept] { --choice-top:83%;--choice-height:11.10%; }
+.resident-handoff[data-card="insurance-review"] [data-choice=A] { --choice-top:51.8%;--choice-height:21.60%; }
+.resident-handoff[data-card="insurance-review"] [data-choice=B] { --choice-top:74.7%;--choice-height:22.30%; }
+.resident-handoff[data-card="medical-lawsuit"] [data-choice=accept] { --choice-top:84.8%;--choice-height:10.80%; }
+.resident-handoff[data-card="overtime"] [data-choice=A] { --choice-top:53.8%;--choice-height:22.90%; }
+.resident-handoff[data-card="overtime"] [data-choice=B] { --choice-top:77.9%;--choice-height:17.10%; }
