@@ -15,7 +15,7 @@
 }
 #game > .event:has(.school-compact-card) > :not(#eventData) {display:none}
 #game > .event:has(.school-compact-card) #eventData {display:block;margin:0;padding:0;max-height:none;overflow:visible}
-#game .school-compact-card {
+:is(#game, .school-relationship-wrap) .school-compact-card {
   --school-plate:url("assets/barista-painted/busy.webp");
   --school-exam:url("assets/school-career/map-c/exam-option.png");
   --school-book:url("assets/map-life-daily-20261208/icons/book.png");
@@ -64,24 +64,24 @@
   letter-spacing:.025em;
   overflow-wrap:anywhere;
 }
-#game .school-compact-card .school-hero {
+:is(#game, .school-relationship-wrap) .school-compact-card .school-hero {
   display:block;
   width:100%;
   height:151px;
   object-fit:cover;
   border-radius:14px;
 }
-#game .school-compact-card[data-weekend] .school-header {min-height:84px}
-#game .school-compact-card[data-weekend] .school-header h2 {font-size:clamp(23px, 8.7vw, 34px)}
-#game .school-compact-card[data-weekend] .school-hero {height:166px}
-#game .school-compact-card .school-story {
+:is(#game, .school-relationship-wrap) .school-compact-card[data-weekend] .school-header {min-height:84px}
+:is(#game, .school-relationship-wrap) .school-compact-card[data-weekend] .school-header h2 {font-size:clamp(23px, 8.7vw, 34px)}
+:is(#game, .school-relationship-wrap) .school-compact-card[data-weekend] .school-hero {height:166px}
+:is(#game, .school-relationship-wrap) .school-compact-card .school-story {
   margin:4px 7px 5px;
   color:#302a1e;
   font:500 15px/1.42 system-ui,sans-serif;
   white-space:pre-line;
 }
-#game .school-compact-card[data-weekend] .school-story {margin:5px 7px 7px;line-height:1.53}
-#game .school-compact-card .school-option {
+:is(#game, .school-relationship-wrap) .school-compact-card[data-weekend] .school-story {margin:5px 7px 7px;line-height:1.53}
+:is(#game, .school-relationship-wrap) .school-compact-card .school-option {
   display:flex;
   flex-direction:column;
   width:calc(100% - 6px);
@@ -96,9 +96,9 @@
   box-shadow:none;
   text-align:left;
 }
-#game .school-compact-card .school-option + .school-option {margin-top:4px}
-#game .school-compact-card .school-option:last-child {margin-bottom:2px}
-#game .school-compact-card .school-option small {
+:is(#game, .school-relationship-wrap) .school-compact-card .school-option + .school-option {margin-top:4px}
+:is(#game, .school-relationship-wrap) .school-compact-card .school-option:last-child {margin-bottom:2px}
+:is(#game, .school-relationship-wrap) .school-compact-card .school-option small {
   display:block;
   margin:4px 5px 2px;
   color:#302a1e;
@@ -182,7 +182,7 @@
 }
 
 /* Reviewed map card layouts. Each override is scoped to its card. */
-#game .school-compact-card:is([data-card="pencil-case"], [data-card="handmade-card"]) {
+:is(#game, .school-relationship-wrap) .school-compact-card:is([data-card="pencil-case"], [data-card="handmade-card"]) {
   & .school-option { display:grid!important;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);align-items:center;padding:3px 4px;gap:4px }
   & .school-effects { width:auto;flex:1;justify-content:center }
   & .school-effect { flex:0 1 auto;gap:3px;padding-inline:0 }
@@ -199,7 +199,7 @@
   & .school-effect-icon { width:48px;height:44px }
   & .school-choice::after { right:4% }
 }
-#game .school-compact-card[data-card="teacher-word-relay"] {
+:is(#game, .school-relationship-wrap) .school-compact-card[data-card="teacher-word-relay"] {
   & .school-option { padding:0 4px 3px;gap:0 }
   & .school-effects { width:100%;min-height:0 }
   & .school-effect { justify-content:center;gap:6px;min-height:33px;padding:0 }
@@ -209,7 +209,7 @@
   & .school-choice { margin-top:0 }
   & .school-choice i { width:38px;height:38px }
 }
-#game .school-compact-card[data-card="teacher-grading-correction"] {
+:is(#game, .school-relationship-wrap) .school-compact-card[data-card="teacher-grading-correction"] {
   & .school-option { display:grid!important;grid-template-columns:minmax(0,.94fr) minmax(0,1.16fr);align-items:center;padding:3px 4px;gap:4px }
   & .school-effects { width:auto;flex:1;justify-content:center }
   & .school-effect { flex:0 1 auto;gap:3px;padding-inline:0 }
@@ -228,7 +228,7 @@
   & .school-hero { height:166px;object-position:center 40% }
   & .school-effect-icon { width:40px;height:38px }
 }
-#game .school-compact-card:is([data-card="transfer-breakfast"], [data-card="campus-open-day"]) {
+:is(#game, .school-relationship-wrap) .school-compact-card:is([data-card="transfer-breakfast"], [data-card="campus-open-day"]) {
   & .school-option { display:grid!important;grid-template-columns:minmax(0,.94fr) minmax(0,1.16fr);align-items:center;padding:3px 4px;gap:4px }
   & .school-effects { width:auto;flex:1;justify-content:center }
   & .school-effect { flex:0 1 auto;gap:3px;padding-inline:0 }
@@ -249,14 +249,14 @@
   & .school-option > small { grid-column:1/-1;margin:2px 3px 2px;line-height:1.31 }
   & .school-choice { font-size:14px;line-height:1.15 }
 }
-#game .school-compact-card[data-card="parent-ranking"] {
+:is(#game, .school-relationship-wrap) .school-compact-card[data-card="parent-ranking"] {
   & .school-option > small { margin:2px 4px;line-height:1.32 }
   & .school-effect { gap:6px;min-height:35px;padding-block:0 }
   & .school-effect-icon { width:34px;height:34px }
   & .school-value { display:flex;align-items:baseline;gap:5px }
   & .school-choice { margin-top:0 }
 }
-#game .school-compact-card:is([data-card="bean-sprouts"], [data-card="hallway-display"]) {
+:is(#game, .school-relationship-wrap) .school-compact-card:is([data-card="bean-sprouts"], [data-card="hallway-display"]) {
   & .school-option { display:grid!important;grid-template-columns:minmax(0,.94fr) minmax(0,1.06fr);align-items:center;padding:3px 4px;gap:4px }
   & .school-effects { width:auto;flex:1;justify-content:center }
   & .school-effect { flex:0 1 auto;gap:3px;padding-inline:0 }
@@ -274,7 +274,7 @@
   & .school-choice::after { right:4% }
   & .school-hero { height:166px;object-position:center 55% }
 }
-#game .school-compact-card:is([data-card="makeup-test"], [data-card="lunch-venue"], [data-card="computer-lab"]) {
+:is(#game, .school-relationship-wrap) .school-compact-card:is([data-card="makeup-test"], [data-card="lunch-venue"], [data-card="computer-lab"]) {
   & .school-option > small { margin:2px 4px;line-height:1.32 }
   & .school-effect { gap:6px;min-height:35px;padding-block:0 }
   & .school-effect-icon { width:34px;height:34px }
@@ -295,7 +295,7 @@
   & .school-effect[data-effect="energy"] { justify-content:center;gap:3px;padding-inline:5px }
   & .school-effect[data-effect="energy"] .school-effect-icon { width:32px;height:32px }
 }
-#game .school-compact-card[data-card="exchange-bus"] {
+:is(#game, .school-relationship-wrap) .school-compact-card[data-card="exchange-bus"] {
   & .school-option > small { margin:2px 4px;line-height:1.32 }
   & .school-effect { gap:6px;min-height:35px;padding-block:0 }
   & .school-effect-icon { width:34px;height:34px }
@@ -319,7 +319,7 @@
   & { --school-exam:url(assets/map-life-daily-20261208/icons/bus.png) }
   & .school-choice i { width:37px;height:34px }
 }
-#game .school-compact-card[data-card="grading-standard"] {
+:is(#game, .school-relationship-wrap) .school-compact-card[data-card="grading-standard"] {
   & .school-option > small { margin:2px 4px;line-height:1.32 }
   & .school-effect { gap:6px;min-height:35px;padding-block:0 }
   & .school-effect-icon { width:34px;height:34px }
@@ -341,7 +341,7 @@
   & .school-effect[data-effect="energy"] .school-effect-icon { width:32px;height:32px }
   & .school-header h2 { font-size:clamp(23px,7.6vw,30px) }
 }
-#game .school-compact-card[data-card="typhoon-notice"] {
+:is(#game, .school-relationship-wrap) .school-compact-card[data-card="typhoon-notice"] {
   & .school-option > small { margin:2px 4px;line-height:1.32 }
   & .school-effect { gap:6px;min-height:35px;padding-block:0 }
   & .school-effect-icon { width:34px;height:34px }
@@ -376,21 +376,21 @@
   & .school-choice > span { white-space:nowrap }
   & .school-choice i { width:31px;height:31px;left:3% }
 }
-#game .school-compact-card[data-card="lunchtime-library"] {
+:is(#game, .school-relationship-wrap) .school-compact-card[data-card="lunchtime-library"] {
   & .school-option { display:grid!important;grid-template-columns:max-content minmax(0,1fr);align-items:stretch;gap:5px;padding:3px 5px }
   & .school-option > small { grid-column:1/-1 }
   & .school-effect { gap:5px;padding-inline:6px }
   & .school-value { display:flex;align-items:baseline;gap:5px;white-space:nowrap }
   & .school-choice { margin-top:0 }
 }
-#game .school-compact-card[data-card="proposal-rejected"] {
+:is(#game, .school-relationship-wrap) .school-compact-card[data-card="proposal-rejected"] {
   &[data-weekend] .school-effect { justify-content:center;min-height:38px;padding-inline:0;gap:6px; }
   &[data-weekend] .school-effects { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));box-sizing:border-box;padding-inline:clamp(22px,8vw,34px) }
   &[data-weekend] .school-value { text-align:center;align-items:center;justify-items:center }
   & .school-story > span { display:block }
   & .school-story > span + span { margin-top:5px }
 }
-#game .school-compact-card[data-card="principal-accessible-stage"] {
+:is(#game, .school-relationship-wrap) .school-compact-card[data-card="principal-accessible-stage"] {
   &[data-weekend] .school-effect { justify-content:center;min-height:31px;padding-inline:0;gap:6px; }
   &[data-weekend] .school-effects { display:grid;grid-template-columns:minmax(0,1fr) }
   &[data-weekend] .school-value { text-align:center;align-items:center;justify-items:center }
@@ -402,7 +402,7 @@
   &[data-weekend] .school-choice::after { right:5%;width:23px;height:23px;font-size:16px }
   &[data-weekend] .school-value { display:flex;gap:4px;white-space:nowrap }
 }
-#game .school-compact-card[data-card="principal-press-visit"] {
+:is(#game, .school-relationship-wrap) .school-compact-card[data-card="principal-press-visit"] {
   & .school-option > small { margin:2px 4px;line-height:1.32 }
   & .school-effect { gap:6px;min-height:35px;padding-block:0 }
   & .school-effect-icon { width:34px;height:34px }
@@ -423,7 +423,7 @@
   & .school-effect[data-effect="stress"] { justify-content:center;gap:3px;padding-inline:5px }
   & .school-effect[data-effect="stress"] .school-effect-icon { width:32px;height:32px }
 }
-#game .school-compact-card[data-card="principal-press-visit-followup"] {
+:is(#game, .school-relationship-wrap) .school-compact-card[data-card="principal-press-visit-followup"] {
   &[data-weekend] .school-effect { justify-content:center;min-height:38px;padding-inline:0;gap:6px; }
   &[data-weekend] .school-effects { display:grid;grid-template-columns:repeat(2,minmax(0,1fr));box-sizing:border-box;padding-inline:clamp(22px,8vw,34px) }
   &[data-weekend] .school-value { text-align:center;align-items:center;justify-items:center }
@@ -438,7 +438,7 @@
   &[data-weekend] .school-choice i { left:4%;width:23px;height:29px }
   &[data-weekend] .school-choice::after { right:4%;width:21px;height:21px;font-size:15px }
 }
-#game .school-compact-card[data-card="principal-teacher-vacancy"] {
+:is(#game, .school-relationship-wrap) .school-compact-card[data-card="principal-teacher-vacancy"] {
   &[data-weekend] .school-effect { justify-content:center;min-height:31px;padding-inline:0;gap:6px; }
   &[data-weekend] .school-effects { display:grid;grid-template-columns:minmax(0,1fr) }
   &[data-weekend] .school-value { text-align:center;align-items:center;justify-items:center }
@@ -451,7 +451,7 @@
   &[data-weekend] .school-value { display:flex;gap:4px;white-space:nowrap }
   &[data-weekend] .school-effect-icon { width:39px;height:39px }
 }
-#game .school-compact-card:is([data-card="principal-campus-budget"], [data-card="principal-campus-budget-track-scheduled"], [data-card="principal-campus-budget-canteen-scheduled"]) {
+:is(#game, .school-relationship-wrap) .school-compact-card:is([data-card="principal-campus-budget"], [data-card="principal-campus-budget-track-scheduled"], [data-card="principal-campus-budget-canteen-scheduled"]) {
   &[data-weekend] .school-effect { justify-content:center;min-height:31px;padding-inline:0;gap:6px; }
   &[data-weekend] .school-effects { display:grid;grid-template-columns:minmax(0,1fr) }
   &[data-weekend] .school-value { text-align:center;align-items:center;justify-items:center }
@@ -463,7 +463,7 @@
   &[data-weekend] .school-choice::after { right:5%;width:23px;height:23px;font-size:16px }
   &[data-weekend] .school-value { display:flex;gap:4px;white-space:nowrap }
 }
-#game .school-compact-card[data-card="principal-campus-budget-followup"] {
+:is(#game, .school-relationship-wrap) .school-compact-card[data-card="principal-campus-budget-followup"] {
   & .school-option > small { margin:2px 4px;line-height:1.32 }
   & .school-effect { gap:6px;min-height:35px;padding-block:0 }
   & .school-effect-icon { width:34px;height:34px }
@@ -484,13 +484,13 @@
   & .school-effect[data-effect="stress"] { justify-content:center;gap:3px;padding-inline:5px }
   & .school-effect[data-effect="stress"] .school-effect-icon { width:32px;height:32px }
 }
-#game .school-compact-card[data-card="principal-campus-budget-track"] {
+:is(#game, .school-relationship-wrap) .school-compact-card[data-card="principal-campus-budget-track"] {
   & .school-option { padding:3px 4px;margin-block:3px 0 }
   & .school-choice { min-height:40px;margin-top:0;padding-block:5px }
   & .school-choice i { height:32px }
   & .school-choice::after { width:25px;height:25px;font-size:18px }
 }
-#game .school-compact-card[data-card="principal-homework-trial"] {
+:is(#game, .school-relationship-wrap) .school-compact-card[data-card="principal-homework-trial"] {
   & .school-option > small { margin:2px 4px;line-height:1.32 }
   & .school-effect { gap:6px;min-height:35px;padding-block:0 }
   & .school-effect-icon { width:34px;height:34px }
@@ -511,18 +511,48 @@
   & .school-effect[data-effect="stress"] { justify-content:center;gap:3px;padding-inline:5px }
   & .school-effect[data-effect="stress"] .school-effect-icon { width:32px;height:32px }
 }
-#game .school-compact-card[data-card="school-holiday"] {
+:is(#game, .school-relationship-wrap) .school-compact-card[data-card="school-holiday"] {
   & .school-hero { height:166px }
   & .school-option { padding:0 4px;margin-block:3px 0;border:0!important;box-shadow:none;background:transparent }
   & .school-choice { min-height:40px;margin-top:0;padding-block:5px }
   & .school-choice i { height:32px }
   & .school-choice::after { width:25px;height:25px;font-size:18px }
 }
-#game .school-compact-card[data-card="school-holiday"] .school-option { border: 0 !important; }
-#game .school-compact-card .school-effect img[data-reviewed-icon] { mask-image: none; mix-blend-mode: normal; }
-#game .school-compact-card[data-card="principal-accessible-stage"] .school-choice i {
+:is(#game, .school-relationship-wrap) .school-compact-card[data-card="school-holiday"] .school-option { border: 0 !important; }
+:is(#game, .school-relationship-wrap) .school-compact-card .school-effect img[data-reviewed-icon] { mask-image: none; mix-blend-mode: normal; }
+:is(#game, .school-relationship-wrap) .school-compact-card[data-card="principal-accessible-stage"] .school-choice i {
   background: url(assets/school-career/map-c/broadcast-mic.webp) center/contain no-repeat;
 }
-#game .school-compact-card .school-story > .school-story-paragraph + .school-story-paragraph { margin-top: 5px; }
-#game .school-compact-card .school-story-paragraph { display: block; }
-#game .school-compact-card .school-option:not(:has(.school-effects)) > .school-choice { grid-column: 1 / -1; }
+:is(#game, .school-relationship-wrap) .school-compact-card .school-story > .school-story-paragraph + .school-story-paragraph { margin-top: 5px; }
+:is(#game, .school-relationship-wrap) .school-compact-card .school-story-paragraph { display: block; }
+:is(#game, .school-relationship-wrap) .school-compact-card .school-option:not(:has(.school-effects)) > .school-choice { grid-column: 1 / -1; }
+
+.relationship-life-wrap.school-relationship-wrap {width:min(100%, 378px)}
+.school-relationship-wrap .relationship-life-message:empty {display:none}
+.school-relationship-wrap .school-story {display:grid;gap:4px}
+.school-relationship-wrap .school-relationship-note {
+  margin:4px 7px;color:#405329;font:500 12px/1.35 system-ui,sans-serif;
+}
+.school-relationship-wrap .school-option .school-relationship-timing {
+  margin:0 5px 3px;text-align:center;color:#405329;font-size:12px;
+}
+.school-relationship-wrap .school-choice i {
+  background-image:url("assets/relationships/school-reviewed/reply.webp");
+}
+.school-relationship-wrap .school-effects {
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+}
+.school-relationship-wrap .school-effects[data-count="1"] {grid-template-columns:1fr}
+.school-relationship-wrap .school-effects[data-count="3"] {
+  grid-template-columns:minmax(0,1.35fr) repeat(2,minmax(0,1fr));
+}
+.school-relationship-wrap .school-effect {min-width:0;gap:3px;padding-inline:1px}
+.school-relationship-wrap .school-effect .school-value {
+  display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:2px 4px;
+}
+.school-relationship-wrap .school-effect-icon {width:clamp(26px,11vw,43px);height:clamp(26px,11vw,43px)}
+.school-relationship-wrap .school-effects[data-count="3"] .school-effect-icon {width:27px;height:27px}
+.school-relationship-wrap .school-effects[data-count="4"] .school-effect {border:0}
+.school-relationship-wrap .school-effects[data-count="4"] .school-effect-icon {width:34px;height:34px}
+.school-relationship-wrap [data-card="school-coworker-basketball"] h2 {font-size:clamp(19px,6.4vw,25px)}
+.school-relationship-wrap [data-card="school-coworker-carpool"] .school-effects {grid-template-columns:0.9fr 1.1fr}

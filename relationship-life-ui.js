@@ -162,6 +162,62 @@
   if(b.intimacy!==3)field(454,101,reward(b.intimacy),true);
   if(b.happiness!==3)field(892,105,reward(b.happiness),true);
  }
+ const schoolReviewArt='assets/relationships/school-reviewed/';
+ const schoolReviewChoices={
+  'school-classmate-credit':['继续'],
+  'school-classmate-seat':['继续'],
+  'school-classmate-paper':['继续'],
+  'school-coworker-duty':['和她换班','照常值日'],
+  'school-coworker-basketball':['一起打球','这次先不去'],
+  'school-coworker-umbrella':['继续'],
+  'school-coworker-carpool':['继续']
+ };
+ const schoolReviewEffects=[
+  ['hours','自由时间','assets/shift-map-20261208/time.webp'],
+  ['energy','能量','assets/shift-map-20261208/energy.webp'],
+  ['cash','奖金','assets/hobby-review/stat-cost.webp'],
+  ['intimacy','亲密度',schoolReviewArt+'intimacy.webp'],
+  ['happiness','幸福度',schoolReviewArt+'happiness.webp'],
+  ['stress','压力','assets/shift-map-20261208/stress.webp'],
+  ['commuteSaving','每月通勤支出','assets/hobby-review/stat-cost.webp']
+ ];
+ function schoolReviewedCard(wrap,r,def,title){
+  wrap.classList.add('school-relationship-wrap');
+  const card=SchoolMapCards.compactCard(wrap,'关系生活卡 · '+def.role,title,
+   r.story||def.story,r.kind,schoolReviewArt+r.kind.slice('school-'.length)+'.webp');
+  const story=card.querySelector('.school-story');
+  story.replaceChildren(...story.textContent.split(/\n{2,}/).map(copy=>el('span',copy)));
+  if(def.minIntimacy){
+   const text=def.oncePerSave?'与这位同学的亲密度达到 '+def.minIntimacy+' 才可触发 · 每个存档限领一次':
+    '亲密度 ≥'+def.minIntimacy+' · 每个存档限一次';
+   const note=el('p',text,'school-relationship-note');
+   if(def.oncePerSave)story.after(note);
+   else story.before(note);
+  }
+  return card;
+ }
+ function schoolReviewedOption(button,q,caption,kind){
+  button.className='school-option';
+  button.append(el('small',q.label));
+  const effects=el('span',null,'school-effects');
+  for(const [key,label,asset] of schoolReviewEffects){
+   if(!q[key])continue;
+   const row=el('span',null,'school-effect'),icon=el('img');
+   icon.src=asset;icon.alt='';icon.className='school-effect-icon';
+   const value=el('span',null,'school-value');
+   const sign=key==='hours'||key==='commuteSaving'||q[key]<0?'−':'+';
+   const amount=key==='cash'?priceText(Math.abs(q.cash)):
+    key==='commuteSaving'?'$'+q[key]:Math.abs(q[key])+(key==='hours'?'小时':'');
+   value.append(el('span',label),el('strong',sign+amount));row.append(icon,value);
+   if(kind==='school-coworker-basketball'&&key==='happiness')effects.prepend(row);
+   else effects.append(row);
+  }
+  effects.dataset.count=effects.childElementCount;
+  if(effects.childElementCount)button.append(effects);
+  if(q.commuteSaving)button.append(el('small','次月起生效 · 永久','school-relationship-timing'));
+  button.append(SchoolMapCards.compactChoice(caption,kind));
+ }
+
  function open(){const r=current();if(!waiting()||!canOpen())return false;
   if(window.townHousingBlocked?.())return true;
   close();clearModals();window.PetPages?.close();window.RelationshipPages?.close();const owner=state,chosen=slot,id=r.id,phase=r.status,def=C.cards[r.kind];if(!def)return false;
@@ -249,8 +305,11 @@
   const optionLabel=(q,i)=>shortfall&&i===0?'筹措学费':doctorCoworker?doctorCoworker.labels[i]:doctorCare&&i===1?'谢谢关心，我还应付得来':q.label;
   const cardStory=doctorCoworker?doctorCoworker.story:doctorBonus?'最近，你收到了好几封患者和家属写来的感谢信。上司特意找到你，转达了医院的表扬，并送上了一份小额奖励。':
    doctorCare?'结束了一天的工作，上司叫住了你。“最近工作挺忙的，还好吗？有什么困难，可以跟我聊聊。”':'';
+  const reviewed=!f&&schoolReviewChoices[r.kind]?.length===displayOptions.length;
   const wrap=el('div',null,'relationship-life-wrap'),canvas=el('div',null,'relationship-life-canvas'),img=el('img');if(!nurseExperience||caseDiscussion)img.src=art;img.alt=title+'。'+cardStory+(regularBoxes||doctorIllustrated||nurseRace||def.chefPrivate||def.chefManager?(r.story||def.story||''):'')+(def.introduction?(r.nurseIntroduction?'我认识另一家医院的资深护士，可以介绍你们认识。认识资深护士，初始亲密度':'我认识另一家咖啡店的合伙人，可以介绍你们认识。认识咖啡店合伙人，初始亲密度')+r.newIndustryContact?.relation+'。':'')+(def.schoolRentRenewal?'现任房东亲密度达到 80，租约临近到期，每个存档限一次。续租后次月起，每月房租减 $100，搬离这套住房时优惠结束。':'')+displayOptions.map((q,i)=>optionLabel(q,i)+'：'+(q.newRegular?'熟客加入关系网，初始亲密度10。':'')+[['hours','自由时间−'],['freeHours','自由时间'],['cash','金钱'],['energy','能量'],['stress','压力'],['happiness','幸福'],['intimacy','亲密度'],['studyMonths','学习剩余时间−'],['doctorCoordinationXP','沟通协调经验'],['doctorClinicalXP','临床判断经验'],['chefCookingXP','烹饪技法经验'],['chefSkillXP',({prep:'备料与刀工',cooking:'烹饪技法',management:'厨房管理'})[q.chefSkill]+'经验'],['careCoupons','免费外出护理次数＋']].filter(([k])=>q[k]).map(([k,label])=>label+(q[k]>0&&!['hours','studyMonths'].includes(k)?'+':'')+q[k]+(['hours','freeHours'].includes(k)?'小时':k==='studyMonths'?'个月':'')).join('，')).join('；');
-  if(teacherStory){
+  if(reviewed){
+   schoolReviewedCard(wrap,r,def,title);
+  }else if(teacherStory){
    wrap.classList.add('relationship-teacher-wrap');
    canvas.classList.add('relationship-redraw','relationship-teacher-card');
    if(!f)canvas.classList.add('relationship-teacher-map');
@@ -356,9 +415,9 @@
    canvas.append(live);
   }
   if(!['房东','同事','经理','宠友','同学','熟客','教师'].includes(def.role))wrap.append(el('p',(r.role||def.role)+'：'+r.personName,'relationship-life-person'));
-  if(def.role==='同学'&&!nurseTwoChoices&&!nurseNotes)wrap.classList.add('relationship-classmate-card');
+  if(!reviewed&&def.role==='同学'&&!nurseTwoChoices&&!nurseNotes)wrap.classList.add('relationship-classmate-card');
   if(f?.key==='classmate')wrap.classList.add('relationship-new-classmate-card');
-  wrap.append(canvas);
+  if(!reviewed)wrap.append(canvas);
   if(!f&&def.chefManager&&options[0].chefSkillXP){
    const gain=C.chefEventGain(state,options[0]);
    if(gain<options[0].chefSkillXP){
@@ -374,7 +433,7 @@
   if(!nursePlan&&!f&&options[0]?.studyMonths&&EducationPlans.current(state.study))wrap.append(el('p','接受帮助前，需先付清剩余学费 '+EducationPlans.balance(state.study).toLocaleString('en-US',{style:'currency',currency:'USD'})+'；结清与帮助效果一并保存。','relationship-life-person'));
   const msg=el('p',null,'relationship-life-message');msg.setAttribute('role','status');
   const valid=()=>active===node&&node.isConnected&&state===owner&&slot===chosen&&current()?.id===id&&current()?.status===phase&&state.month===r.month;
-  displayOptions.forEach((q,i)=>{const b=el('button',null,(redraw||teacherStory)?'relationship-redraw-option':'relationship-life-hit');b.type='button';if(redraw||teacherStory){if((def.schoolCoworker||def.schoolClassmate||def.schoolDirector||def.schoolSupervisorJob)&&options.length===2)b.dataset.choice=i===0?'A':'B';drawOption(b,mentorScene?{...q,label:q.label.replace('和老师聊聊','和导师聊聊')}:q,def,teacherStory);
+  displayOptions.forEach((q,i)=>{const b=el('button',null,(redraw||teacherStory)?'relationship-redraw-option':'relationship-life-hit');b.type='button';if(reviewed){schoolReviewedOption(b,q,schoolReviewChoices[r.kind][i],r.kind);}else if(redraw||teacherStory){if((def.schoolCoworker||def.schoolClassmate||def.schoolDirector||def.schoolSupervisorJob)&&options.length===2)b.dataset.choice=i===0?'A':'B';drawOption(b,mentorScene?{...q,label:q.label.replace('和老师聊聊','和导师聊聊')}:q,def,teacherStory);
    if(nurseExperience&&i===0){
     if(!q.observationXP)b.append(el('span','病情观察已满级','relationship-redraw-note'));
     const free=currentCareerTime().free;
@@ -433,7 +492,7 @@
    const panel=el('div',null,'relationship-life-wrap relationship-redraw');
    const next=el('button','继续','relationship-redraw-option');next.type='button';next.onclick=()=>{close();finish();};
    panel.append(el('h2',title),el('p',result.receipt.resultText,'relationship-redraw-story'),next);resultCard.append(panel);document.body.append(resultCard);document.body.classList.add('relationship-card-open');next.focus();
-  }else finish();};canvas.append(b);});
+  }else finish();};(reviewed?wrap.firstElementChild:canvas).append(b);});
   wrap.append(msg);node.append(wrap);
   node.onkeydown=e=>{if(e.key==='Tab'){const buttons=[...wrap.querySelectorAll('button:not(:disabled)')];const first=buttons[0],last=buttons.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}}};wrap.querySelector('button')?.focus({preventScroll:true});return true;
  }

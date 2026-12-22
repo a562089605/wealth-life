@@ -541,5 +541,5 @@
   presentConfirmedResult('principal-campus-budget-'+project.kind,project.story);
  }
 
- window.SchoolMapCards = {open,settleCampusProject,showCampusProject};
+ window.SchoolMapCards = {open,settleCampusProject,showCampusProject,compactCard,compactChoice};
 })();
