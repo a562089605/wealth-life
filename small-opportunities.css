@@ -1792,7 +1792,7 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  font-size: 4.05cqw;
 }
 
-#game #eventData .valley-stock-funding-card:not(.reviewed-image-unavailable)::after {
+#game #eventData .security-funding-card:not(.reviewed-image-unavailable)::after {
  content: "";
  position: absolute;
  pointer-events: none;
@@ -1803,12 +1803,12 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  border-radius: 999px;
  background: radial-gradient(ellipse, #fff5d9, #fff0cb);
 }
-#game #eventData .valley-stock-funding-card #town-purchase-shortfall {
+#game #eventData .security-funding-card #town-purchase-shortfall {
  color: #883f25;
  font-size: 3.1cqw;
  white-space: nowrap;
 }
-#game #eventData .valley-stock-funding-card button.reviewed-opportunity-action {
+#game #eventData .security-funding-card button.reviewed-opportunity-action {
  z-index: 2;
  color: #394525;
  border: 1.5px solid #7b8346;
@@ -1818,12 +1818,17 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  font: 700 4.25cqw/1 system-ui, sans-serif;
  opacity: 1;
 }
-#game #eventData .valley-stock-funding-card button.reviewed-opportunity-action:disabled {
+#game #eventData .security-funding-card button.reviewed-opportunity-action:disabled {
  border-color: #af7f69;
  color: #724c3e;
  background: #e7b6a5;
 }
-#game #eventData .valley-stock-funding-card button.reviewed-opportunity-action:nth-of-type(2) {
+#game #eventData .security-funding-card button.reviewed-opportunity-action:nth-of-type(2) {
  border-color: #ad7c2d;
  background: #f8d27a;
+}
+
+#game #eventData .security-funding-card:has(> img[src$="/steady-fund-buy.webp"]):not(.reviewed-image-unavailable)::after {
+ left: 11%;
+ width: 78%;
 }

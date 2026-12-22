@@ -367,7 +367,7 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
  const action=$('actions');
  const buttons=[...action.querySelectorAll('button')];
  const acceptButton=buttons[0];
- const inlineSecurityFunding=dealId==='valley-stock'&&!selling&&!!reviewed;
+ const inlineSecurityFunding=['valley-stock','steady-fund'].includes(dealId)&&!selling&&!!reviewed;
  const securityLoan=inlineSecurityFunding?fundingButton():null;
  let list,frame,fields=[];
  if(securityLoan)securityLoan.textContent='贷款';
@@ -540,7 +540,7 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
   acceptButton.disabled=selling?amount()<0&&state.cash< -amount():alreadyOwned||state.cash<amount();
   if(securityLoan){
    const show=roundCash(amount()-state.cash)>0;
-   frame.classList.toggle('valley-stock-funding-card',show);
+   frame.classList.toggle('security-funding-card',show);
    securityLoan.hidden=!show;
    if(show)acceptButton.setAttribute('aria-describedby','town-purchase-shortfall');
    else acceptButton.removeAttribute('aria-describedby');
