@@ -367,7 +367,10 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
  const action=$('actions');
  const buttons=[...action.querySelectorAll('button')];
  const acceptButton=buttons[0];
+ const inlineSecurityFunding=dealId==='valley-stock'&&!selling&&!!reviewed;
+ const securityLoan=inlineSecurityFunding?fundingButton():null;
  let list,frame,fields=[];
+ if(securityLoan)securityLoan.textContent='贷款';
  if(reviewed){
   const stage=selling?'buyer':schoolFlatFunding?'buy-loan':'buy';
   frame=reviewedFrame('reviewed/'+dealId+'-'+stage+'.webp',deal.name+' · '+title+(propertyCard&&selling?(riverHome?'。卖出后停止领取房屋租金。':'。卖出后停止领取铺面租金。'):''));
@@ -393,7 +396,10 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
    stationShopFunding?[[7.1,85.3,27.5,9.6],[36.2,85.3,27.5,9.6],[65.3,85.3,27.5,9.6]]:
    schoolFlatFunding?[[3,87.4,31,10],[34.8,87.4,30.5,10],[65.7,87.4,31.5,10]]:
    (!selling&&reviewed.buyButtons)||reviewed.buttons;
-  buttons.forEach((button,index)=>placeReviewedAction(frame,button,positions[index]));
+  buttons.forEach((button,index)=>{
+   if(securityLoan&&index===1)placeReviewedAction(frame,securityLoan,[40.4,86.5,19.2,9.5]);
+   placeReviewedAction(frame,button,positions[index]);
+  });
   data.replaceChildren(frame);
  }else{
   const art='assets/confirmed-20261128/'+(valleyBuyer?'valley-buyer':dealId+(selling?'-buyer':'-purchase'))+'.webp';
@@ -486,7 +492,8 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
     if(selling)values.push((profit()>0?'+':'')+priceText(profit()));
     if(deal.term&&!selling)values.push(priceText(roundCash(deal.coupon*quantity)));
     fields=values.map((value,index)=>{
-     const field=reviewedValue(frame,value instanceof Node?'':value,Array.isArray(left)?layout[index]:[left,top+height*index,width,height]);
+     const inlineTotal=inlineSecurityFunding&&index===2&&roundCash(amount()-state.cash)>0;
+     const field=reviewedValue(frame,value instanceof Node?'':value,inlineTotal?[40,top+height*index,29,height]:Array.isArray(left)?layout[index]:[left,top+height*index,width,height]);
      if(value instanceof Node)field.append(value);
      const labels=deal.term?(selling?['买家出价','卖出数量','预计到账','预计价差盈亏']:['认购价','认购数量','预计支出','每月利息']):
       selling?(deal.unit?['持仓成本','买家出价','卖出数量','预计到账','预计盈亏']:['原始出资','买家报价','预计到账','预计盈亏']):
@@ -494,6 +501,11 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
      field.setAttribute('aria-label',labels[index]+(value instanceof Node?'':' '+value));
      return field;
     });
+    if(inlineSecurityFunding&&roundCash(amount()-state.cash)>0){
+     const notice=reviewedValue(frame,'还差 '+priceText(roundCash(amount()-state.cash)),[65,top+height*2,28,height]);
+     notice.id='town-purchase-shortfall';
+     fields.push(notice);
+    }
    }
    updateAvailability();
    return;
@@ -526,6 +538,15 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
  }
  function updateAvailability(){
   acceptButton.disabled=selling?amount()<0&&state.cash< -amount():alreadyOwned||state.cash<amount();
+  if(securityLoan){
+   const show=roundCash(amount()-state.cash)>0;
+   frame.classList.toggle('valley-stock-funding-card',show);
+   securityLoan.hidden=!show;
+   if(show)acceptButton.setAttribute('aria-describedby','town-purchase-shortfall');
+   else acceptButton.removeAttribute('aria-describedby');
+   positionReviewedControl(acceptButton,show?[9,86.5,30,9.5]:reviewed.buttons[0]);
+   positionReviewedControl(buttons[1],show?[61,86.5,30,9.5]:reviewed.buttons[1]);
+  }
   if(purchaseFunding){
    const show=acceptButton.disabled;
    purchaseFunding.hidden=!show;
@@ -567,7 +588,7 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
   };
   return button;
  }
- const purchaseFunding=!selling&&!deal.share&&!alreadyOwned&&!schoolFlatFunding&&!stationShopFunding&&!tablePropertyFunding?document.createElement('section'):null;
+ const purchaseFunding=!selling&&!deal.share&&!alreadyOwned&&!schoolFlatFunding&&!stationShopFunding&&!tablePropertyFunding&&!inlineSecurityFunding?document.createElement('section'):null;
  if(purchaseFunding){
   purchaseFunding.className='town-purchase-funding';
   const notice=document.createElement('p');
