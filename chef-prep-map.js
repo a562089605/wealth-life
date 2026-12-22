@@ -24,7 +24,20 @@ window.ChefPrepMapCards=(()=>{
   {id:'menu-photo',title:'菜单拍摄',story:'歇市后，摄影师来补拍菜单。店长问你愿不愿意下班后留一小时，炒一份干炒牛河给菜单拍照。',rows:[[67.4,17.7],[86.7,11.4]],
    options:[{label:'留一小时，做菜单上的那一盘',hours:1,skill:'cooking',xp:5,happiness:2},{label:'让师傅负责拍摄'}]}
  ];
- const decks={'备料厨工':prepCards,'厨师':cookCards};
+ const sousCards=[
+  {id:'returned-dish',title:'同一道菜，退了两次',story:'晚市，两桌客人都说豉汁蒸排骨偏咸。你和主厨暂停这批出菜，前厅已安排替换菜。',rows:[[61.2,19.5],[82.8,14.5]],
+   options:[{label:'带人复核腌料和分量',skill:'management',xp:6,stress:2},{label:'我来试味，把关替换菜',skill:'cooking',xp:4,stress:1}]},
+  {id:'closing-stock',title:'收档盘点',story:'晚市收档，冷藏柜里有两盒备料的数量和登记对不上。',rows:[[61,18.6],[80.6,18]],
+   options:[{label:'和师傅一起复点库存',skill:'management',xp:5,stress:2},{label:'请师傅复点，我来称重分装备料。',skill:'prep',xp:3}]},
+  {id:'lead-shift',title:'独立带班',story:'周二午市，主厨问你要不要独立带一班。你接班的话，他就趁午市和店长核对下周菜单。',rows:[[63.7,18],[82.5,16.2]],
+   options:[{label:'这一班由我带',skill:'management',xp:7,stress:3},{label:'今天先跟主厨带一班',skill:'management',xp:3}]},
+  {id:'seasonal-dish',title:'时令菜试做',story:'今天到了一批嫩芥兰，主厨想在开市前试一道腊味炒芥兰。',rows:[[61,18.6],[80.6,18]],
+   options:[{label:'我来试炒一份',skill:'cooking',xp:6,energy:-2},{label:'我来择菜切配，请师傅掌锅',skill:'prep',xp:4}]},
+  {id:'roster',title:'排班调整',story:'两位师傅想换班，灶台上也有一道菜等着试味。',rows:[[61,18.6],[80.6,18]],
+   options:[{label:'和两位师傅核对可换的班次',skill:'management',xp:6,stress:2},{label:'把调班需求交给主厨，我去试味',skill:'cooking',xp:3}]}
+ ];
+ const decks={'备料厨工':prepCards,'厨师':cookCards,'副主厨':sousCards};
+ const prefixes={'备料厨工':'prep','厨师':'cook','副主厨':'sous'};
  const skillNames={prep:'备料与刀工',cooking:'烹饪技法',management:'厨房管理'};
  const bounded=value=>Math.max(0,Math.min(100,value));
  const skillXP=skill=>Math.max(0,Math.min(500,Math.floor(Number(state.chefCareer?.xp?.[skill])||0)));
@@ -75,7 +88,7 @@ window.ChefPrepMapCards=(()=>{
   state.energy=bounded(state.energy+(option.energy||0));
   state.stress=bounded(state.stress+(option.stress||0));
   if(option.happiness)state.happiness=bounded(state.happiness+option.happiness);
-  const eventId=(state.job==='厨师'?'chef-cook-':'chef-prep-')+card.id;
+  const eventId='chef-'+prefixes[state.job]+'-'+card.id;
   if(option.cash){
    state.cash=roundCash(state.cash+option.cash);
    (state.financeLedger??=[]).push({id:eventId+':'+state.month+':'+move.id,kind:'careerExtraIncome',
@@ -103,7 +116,7 @@ window.ChefPrepMapCards=(()=>{
   img.width=1024;
   img.height=1536;
   img.onerror=()=>{frame.classList.add('text-only');const story=document.createElement('p');story.textContent=img.alt;img.replaceWith(story);};
-  img.src='assets/career/restaurant/'+(cards===cookCards?'cook-map-':'prep-map-')+card.id+'.webp';
+  img.src='assets/career/restaurant/'+prefixes[state.job]+'-map-'+card.id+'.webp';
   msg.setAttribute('role','status');
   frame.append(img);
   const notices=[];
