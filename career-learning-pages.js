@@ -371,7 +371,8 @@
     field('住院培训',next.get('住院培训（3 个游戏年）'),'0 / 36个月',[69.5,61.65,18.5,2.6],'green');
     field('转岗基础年薪',next.get('转岗基础年薪'),'$230,000.00',[66,65.65,24,2.7],'green');
     field('转岗基础工时',next.get('转岗基础工时'),'44小时/周',[69,69.55,21,2.7],'green');
-    action(advance,[26.3,73.1,47.5,4.2],'完成培训，转为独立执业');
+    action(advance,[26.3,72.5,47.5,4.8],'完成培训，转为独立执业');
+    advance.classList.add('doctor-promotion-action','resident-reviewed-label');
    }else{
     const art=profile.art;
     const schedule={
@@ -388,11 +389,25 @@
      field('转岗待遇',next.get('转岗基础年薪')+' · '+next.get('转岗基础工时'),'$260,000.00 · 44小时/周',[41,66.2,39,2.6],'green');
      field('提前评审',next.get('提前评审'),'0 / 100 XP · 12 / 48个月',[41,69.9,38,2.4],'green');
      const review=growthButtons.find(button=>button.textContent.includes('提前'));
-     if(review)action(review,[12.2,73.05,36,4.3],'申请提前评审');
+     if(review){
+      action(review,[12.2,73.05,36,4.3],'申请提前评审');
+      review.classList.add('doctor-promotion-action');
+     }
      else if(growth.querySelector('p:not(.career-message)')){
       field('提前评审状态','院方下月完成评审','',[12.2,73.05,36,4.3],'green');
-     }else action(null,[12.2,73.05,36,4.3],'申请提前评审');
-     action(growthButtons.find(button=>button.textContent==='确认晋升'),[51.5,73.05,36,4.3],'确认晋升');
+     }else{
+      const unavailable=node('button','申请提前评审');
+      unavailable.type='button';
+      unavailable.disabled=true;
+      unavailable.classList.add('doctor-promotion-action');
+      action(unavailable,[12.2,73.05,36,4.3],'申请提前评审');
+     }
+     const promote=growthButtons.find(button=>button.textContent==='确认晋升');
+     action(promote,[51.5,73.05,36,4.3],'确认晋升');
+     if(promote){
+      promote.classList.remove('resident-reviewed-enabled');
+      promote.classList.add('doctor-promotion-action','doctor-promotion-printed');
+     }
     }else if(art==='senior'){
      field('竞聘岗位',next.get('竞聘岗位'),'科室负责人',[40,59.25,22,2.7],'yellow');
      field('本岗位任职',next.get('本岗位任职'),'12 / 36个月',[70,63.7,19,2.4],'green');

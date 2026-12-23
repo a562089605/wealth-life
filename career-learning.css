@@ -2839,3 +2839,19 @@ body:has(#roomView:not([hidden])) .cafe-equity-purchase.career-overlay.career-fi
 body:has(#roomView:not([hidden])) .career-overlay.career-hobbies-over-home {
  background:transparent;
 }
+
+.resident-reviewed-frame > button.doctor-promotion-action {
+ min-height:0!important;
+ margin:0;
+}
+
+.resident-reviewed-frame > button.doctor-promotion-printed:not(:disabled) {
+ background:transparent;
+ color:transparent;
+ border-radius:999px;
+ outline:1px solid #7c8c49;
+ outline-offset:-2px;
+}
+.resident-reviewed-frame > button.doctor-promotion-printed:focus-visible {
+ outline:2px solid #38572a;
+}
