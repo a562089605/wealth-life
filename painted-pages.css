@@ -359,6 +359,7 @@ body.painted-screen #game > #paintedView.painted-room-backdrop:not([hidden]) {
 .painted-scene-rest-extra {left:4%;top:18%;width:92%;height:28%}
 .painted-scene-housing-apartment-detail {left:6%;top:22%;width:88%;height:39%}
 .painted-scene-life-overview {left:52%;top:1.2%;width:46%;height:17.8%}
+.painted-scene-life-overview.doctor-life-scene {height:20.1%;object-fit:cover;border-radius:0 0 10px 13px}
 
 .painted-canvas.teacher-rest {
  width:min(100vw,calc((100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))*868/1742));
@@ -497,59 +498,3 @@ body.painted-screen #game > #paintedView.painted-room-backdrop:not([hidden]) {
 .priority-rest-card:has([data-painted="rest-schedule"]) button:last-child {background:transparent;color:#244128}
 .priority-rest-card button:focus-visible {outline:3px solid #94783e;outline-offset:2px}
 .priority-rest-message:empty {display:none}
-
-body.painted-screen #game > #paintedView:has(.doctor-life-card):not([hidden]) {
- padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom));
-}
-.doctor-life-card {
- container-type:inline-size;
- width:min(100%, 440px);
- max-height:100%;
- overflow:auto;
- overscroll-behavior:contain;
- color:#1c442a;
- background:#fff2d3;
- border:1px solid #cfad72;
- border-radius:18px;
- box-shadow:var(--room-card-shadow);
-}
-.doctor-life-hero {position:relative}
-.doctor-life-hero>img {display:block;width:100%;mask-image:linear-gradient(#000 88%,transparent)}
-.doctor-life-title {position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.doctor-life-date {
- position:absolute;top:23.8%;left:26%;width:46%;height:10%;
- display:grid;place-items:center;background:#f9ebc6;
- color:#254a2b;font-size:4cqw;font-weight:800;border-radius:999px;
-}
-.doctor-life-section {margin:0 4% 2%}
-.doctor-life-section h2 {margin:0 0 1.5%;font-size:5cqw;color:#1c442a}
-.doctor-life-stats {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.doctor-life-card :is(.doctor-life-stat,.doctor-life-home,.doctor-life-time) {
- display:flex;align-items:center;text-align:left;gap:2.5cqw;
- width:100%;padding:1.4cqw 2cqw;margin:0;border:1px solid #c7b581;
- border-radius:10px;background:#faf0d3;color:inherit;box-shadow:none;
- font:650 3.6cqw/1.2 system-ui,sans-serif;
-}
-.doctor-life-card .doctor-life-stat.health,.doctor-life-card .doctor-life-time {background:#edf0d7;border-color:#acb37a}
-.doctor-life-card .doctor-life-stat.energy {background:#fff0c4;border-color:#dcc477}
-.doctor-life-card .doctor-life-stat.happiness {background:#ffe6d2;border-color:#edb6a0}
-.doctor-life-card .doctor-life-stat.stress {background:#e4edf1;border-color:#a6bfd0}
-.doctor-life-stat img {width:37%;mix-blend-mode:multiply}
-.doctor-life-stat strong,.doctor-life-card small {display:block}
-.doctor-life-stat strong,.doctor-life-time strong {font-size:6.2cqw}
-.doctor-life-card small {margin-top:2px;font-size:3.05cqw}
-.doctor-life-card .doctor-life-time {margin-top:6px;justify-content:center}
-.doctor-life-time img {width:15%;mix-blend-mode:multiply}
-.doctor-life-home img {width:19%;mix-blend-mode:multiply}
-.doctor-life-home>span:last-child {margin-left:auto;font-size:6cqw}
-.doctor-life-card .life-bill {
- position:static;width:auto;height:auto;margin:0 4% 2%;padding:2cqw 3cqw;
- background:#fff2d3;border:1px solid #c7a46a;border-radius:10px;
-}
-.doctor-life-card .life-bill::before {display:none}
-.doctor-life-card .life-actions {grid-template-columns:1fr;gap:6px;margin:0 12% 4%}
-.doctor-life-card .life-back-button {background:#fff4d8;box-shadow:none}
-.doctor-life-card .painted-funding {margin:0 4% 2%}
-.doctor-life-stat img,.doctor-life-time img,.doctor-life-home img {
- mask-image:radial-gradient(ellipse at center,#000 57%,transparent 76%);
-}

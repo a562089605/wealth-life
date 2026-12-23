@@ -23,23 +23,6 @@
    +patch(stress,'left:72%;top:39.7%;width:15%;height:4%','life-stat life-stat-stress')
    +patch(free,'left:35.5%;top:52.9%;width:29%;height:4.4%','life-stat life-stat-time');
  }
- const doctorLifeArt='assets/career/hospital/doctor/life/';
- function doctorLifeOverview(housingSelected){
-  const icon=name=>'<img src="'+doctorLifeArt+name+'.webp" alt="">';
-  const stat=(kind,label,value,action,detail)=>'<button type="button" class="doctor-life-stat '+kind+'" data-painted="'+action+'">'+
-   icon(kind)+'<span><span>'+label+'</span><strong>'+Math.round(value)+'</strong><small>'+detail+' ›</small></span></button>';
-  return '<div class="doctor-life-hero"><img src="'+doctorLifeArt+'header.webp" alt=""><h1 class="doctor-life-title">生活</h1>'+
-   '<span class="doctor-life-date">'+esc(townCalendar())+'</span></div>'+
-   '<section class="doctor-life-section"><h2>个人状态</h2><div class="doctor-life-stats">'+
-   stat('health','健康',state.health,'health','治疗与康复')+
-   stat('energy','能量',state.energy,'rest','安排休息')+
-   stat('happiness','幸福度',state.happiness,'activities','生活活动')+
-   stat('stress','压力',state.stress,'rest','放松减压')+
-   '</div><div class="doctor-life-time">'+icon('time')+'<span>剩余自由时间</span><strong>'+esc(currentCareerTime().free)+'h</strong></div></section>'+
-   '<section class="doctor-life-section"><h2>生活安排</h2><button type="button" class="doctor-life-home" data-painted="current-home" aria-label="'+
-   (housingSelected?'查看当前住房详情':'选择住房')+'">'+icon('home')+'<span><strong>当前住房：'+esc(housingName())+
-   '</strong><small>查看住房 / 更换住房</small></span><span aria-hidden="true">›</span></button></section>';
- }
  function housingName(){return ({family:'与家人同住',shared:'合租',studio:'Studio',rent1:'小公寓',own:'自住房'})[state.housing]||'尚未选择';}
  const housingTitles={family:'与家人同住',shared:'合租',studio:'Studio',rent1:'小公寓'};
  function housingArt(key){
@@ -251,12 +234,12 @@
    const scene=restRole==='nurse'?'nurse/rest.png':'doctor/rest.webp';
    html+='<img class="'+restRole+'-rest-scene" src="assets/career/hospital/'+scene+'" alt="" style="position:absolute;left:0;top:0;width:100%;height:46.8%;pointer-events:none">';
   }
-  const doctorLife=page==='life'&&window.HospitalCareers?.roleFor(state.job)==='doctor';
-  const approvedScene=page==='life'&&!doctorLife?'life-overview':null;
+  const approvedScene=page==='life'?'life-overview':null;
   if(approvedScene){
-   const artFolder = page==='life' && window.SchoolCareer?.role(state.job)
-    ? 'assets/school-career/review-20261211/' : 'assets/confirmed-20261128/';
-   html+='<img class="painted-approved-scene painted-scene-'+approvedScene+'" src="'+artFolder+approvedScene+'.webp" alt="">';
+   const doctor=window.HospitalCareers?.roleFor(state.job)==='doctor';
+   const artFolder=doctor?'assets/career/hospital/doctor/life/':
+    window.SchoolCareer?.role(state.job)?'assets/school-career/review-20261211/':'assets/confirmed-20261128/';
+   html+='<img class="painted-approved-scene painted-scene-'+approvedScene+(doctor?' doctor-life-scene':'')+'" src="'+artFolder+approvedScene+'.webp" alt="">';
   }
   if(page==='rest'){
    const missing=restMissing(),blockedLabel=missing.join('；').replace('不足4h','不足 4 小时');restQuote={cycle:state.month,count:monthlyRest().entries.length};
@@ -266,30 +249,22 @@
     +button('room','返回房屋',teacherRest?'left:11.6%;top:92.9%;width:76.6%;height:5.3%':'left:11%;top:90.5%;width:78%;height:5%');
    if(!teacherRest)html+='<div class="painted-preview-cover" style="left:30%;top:96%;width:40%;height:2.5%"></div>';
   }else if(page==='life'){
-   html=doctorLife?'':html+patch(townCalendar(),'','painted-date')+stats(page);
+   html+=patch(townCalendar(),'','painted-date')+stats(page);
    billQuote=livingBillQuote();const q=billQuote,paid=paymentReceipt();
    billFunding=q.selected&&!q.blocked?(window.EmergencyPayment?.quote(q.total)||null):null;
-   if(doctorLife)html+=doctorLifeOverview(q.selected);
-   else html+=patch('当前住房：'+housingName(),'left:31%;top:65.9%;width:53%;height:3%','painted-caption life-current');
+   html+=patch('当前住房：'+housingName(),'left:31%;top:65.9%;width:53%;height:3%','painted-caption life-current');
    const status=q.blocked?'待交接':!q.selected?'待选住房':q.total>0?'待支付':'已支付';
    html+='<div class="life-bill" aria-live="polite"><header><strong>本月生活账单</strong><span>'+status+'</span></header><div><span>'+(livingTotal()>livingBaseAmount(state)?'基本生活及日常养护':'基本生活费')+'</span><b>'+esc(money(livingTotal()))+(q.living<=0?' · 已支付':paid.living>0?' · 待付 '+esc(money(q.living)):'')+'</b></div><div><span>'+esc(state.housing==='family'?'与家人同住 · 家用':state.housing==='own'?'自住房房贷':housingName()+'租金')+'</span><b>'+(!q.selected?'待选择':q.blocked?'待交接':esc(money(state.housingCost||0))+(q.housing<=0?' · 已支付':paid.housing>0?' · 待付 '+esc(money(q.housing)):''))+'</b></div><footer><strong>本月待付</strong><b>'+(!q.selected?'先选择住房':q.blocked?'先办理交接':esc(money(q.total)))+'</b></footer></div>';
-   if(doctorLife&&billFunding)html+=fundingRows(billFunding);
    html+='<div class="life-actions">';
    if(q.selected&&!q.blocked&&q.total<=0){
     html+='<p class="life-payment-button life-payment-complete">本月已支付</p>';
    }else{
-    const label=doctorLife&&billFunding?(billFunding.principal?'确认借款并支付账单':'用应急金支付账单'):q.blocked?'办理住房交接':!q.selected?'先选择住房':state.cash<q.total?'资金不足 · 查看补救':'确认支付本月生活账单';
+    const label=q.blocked?'办理住房交接':!q.selected?'先选择住房':state.cash<q.total?'资金不足 · 查看补救':'确认支付本月生活账单';
     html+='<button type="button" class="life-payment-button" data-painted="life-confirm">'+esc(label)+'</button>';
    }
    html+='<button type="button" class="life-back-button" data-painted="room">返回房屋</button></div>';
-   if(!doctorLife){
    html+=button('health','健康：治疗与康复','left:4%;top:23.5%;width:45%;height:11.5%')+button('rest','能量：安排休息','left:51%;top:23.5%;width:45%;height:11.5%')+button('activities','幸福度：生活活动','left:4%;top:35.5%;width:45%;height:12%')+button('rest','压力：放松减压','left:51%;top:35.5%;width:45%;height:12%');
    html+=button('current-home',q.selected?'查看当前住房详情':'选择住房','left:4%;top:64.3%;width:92%;height:7.6%');
-   }
-  }
-  if(doctorLife){
-   box.innerHTML='<article class="doctor-life-card" aria-label="生活">'+html+'</article>';
-   return;
   }
   box.innerHTML='<div class="painted-canvas '+page+(teacherRest?' teacher-rest':'')+'">'+html+'</div>';
   if(page==='life'&&billFunding)expandFundedLife(box,billFunding);
