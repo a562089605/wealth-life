@@ -600,14 +600,15 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
  }
  update();
  const shortfall=roundCash(amount()-state.cash);
- if(frame&&dealId==='flower-equity'&&!selling&&!alreadyOwned&&shortfall>0){
-  frame.classList.add('security-funding-card','flower-equity-funding-card');
+ const bookshopFunding=dealId==='bluestone-bookshop';
+ if(frame&&(dealId==='flower-equity'||bookshopFunding)&&!selling&&!alreadyOwned&&shortfall>0){
+  frame.classList.add('security-funding-card','illustrated-equity-funding-card',dealId+'-funding-card');
   const loan=fundingButton();
   loan.textContent='贷款';
-  const positions=[[10.1,86.1,30,9],[41,86.1,18,9],[59.9,86.1,30,9]];
+  const positions=bookshopFunding?[[4,87.7,33.8,9],[40,87.7,20,9],[62.2,87.7,33.8,9]]:[[10.1,86.1,30,9],[41,86.1,18,9],[59.9,86.1,30,9]];
   [acceptButton,loan,buttons[1]].forEach((button,index)=>placeReviewedAction(frame,button,positions[index]));
-  reviewedValue(frame,priceText(amount()).replace(/\.00$/,''),[51,68.6,18,4.6]).classList.add('flower-equity-funding-cost');
-  const notice=reviewedValue(frame,'还差 '+priceText(shortfall).replace(/\.00$/,''),[68,68.6,20,4.6]);
+  reviewedValue(frame,priceText(amount()).replace(/\.00$/,''),bookshopFunding?[50,69.1,23,4.6]:[51,68.6,18,4.6]).classList.add('equity-funding-cost');
+  const notice=reviewedValue(frame,'还差 '+priceText(shortfall).replace(/\.00$/,''),bookshopFunding?[70,69.1,24,4.6]:[68,68.6,20,4.6]);
   notice.id='town-purchase-shortfall';
   acceptButton.setAttribute('aria-describedby',notice.id);
  }else if(!selling&&deal.share&&!alreadyOwned&&shortfall>0){
