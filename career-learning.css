@@ -2855,3 +2855,33 @@ body:has(#roomView:not([hidden])) .career-overlay.career-hobbies-over-home {
 .resident-reviewed-frame > button.doctor-promotion-printed:focus-visible {
  outline:2px solid #38572a;
 }
+
+.career-overlay.chef-competition-card {
+ display:flex;
+ padding:16px;
+}
+.chef-competition-card .career-paper {
+ width:min(100%,480px,calc((100dvh - 32px) * 2 / 3));
+ flex:none;
+ margin:auto;
+ border:0;
+ border-radius:18px;
+ box-shadow:0 14px 40px #241c1266;
+}
+.chef-competition-card .career-content {padding:0;}
+.chef-competition-art {position:relative;}
+.chef-competition-art img {display:block;width:100%;height:auto;}
+.chef-competition-art button,
+.chef-competition-art button:hover {
+ position:absolute;
+ background:transparent;
+ border:0;
+ color:transparent;
+ min-height:0;
+ padding:0;
+}
+.chef-competition-art button:focus-visible {outline-offset:-4px;}
+.chef-competition-submit {left:7%;top:83%;width:86%;height:10.3%;}
+.chef-competition-back {left:24%;top:93.4%;width:52%;height:6.4%;}
+.chef-competition-card .career-message:empty {display:none;}
+.chef-competition-card .career-message {margin:0;padding:8px 14px;text-align:center;}

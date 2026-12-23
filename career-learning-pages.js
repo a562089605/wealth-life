@@ -764,6 +764,51 @@
 
   returnButton.focus({preventScroll:true});
  }
+ function chefPromotionReady(index){
+  const requirements=chefRequirements[index];
+  return !!requirements&&chefStage()===index&&!state.retired&&!state.unemployedMonths&&
+   Object.entries(requirements).every(([skill,required])=>chefLevel(skill)>=required)&&
+   (index!==2||(H.cookingLevel(state)===5&&H.cookingCollection(state).length===H.recipes.length));
+ }
+ function queueChefPromotion(index,button,message,back){
+  const blocked=jobChangeBlock(state);
+  if(!chefPromotionReady(index)||blocked){
+   message.textContent=blocked||'目前尚未满足晋升条件。';
+   return;
+  }
+  const target=CHEF_STAGES[index+1];
+  button.disabled=true;
+  const result=R.atomic(state,()=>{
+   state.pendingJobChange={from:state.job,effectiveMonth:state.month+1,
+    offer:{name:target.job,annualSalary:target.annualSalary,weeklyHours:target.weeklyHours,chefPromotion:true}};
+   return {};
+  },save);
+  if(!result.ok){button.disabled=false;message.textContent=result.reason;return;}
+  render();
+  back();
+ }
+ function pendingChefPromotion(){
+  const pending=state.pendingJobChange;
+  return pending?.from===state.job&&(pending.offer?.chefPromotion||pending.offer?.chefCompetition)?pending:null;
+ }
+ function chefCompetition(back){
+  const target=CHEF_STAGES[3],p=panel('主厨竞聘确认','chef-profile',back,state.month,true);
+  p.section.classList.add('chef-competition-card');
+  p.section.querySelector('.career-scene').remove();
+  const card=node('div',null,'chef-competition-art');
+  const art=node('img');
+  art.src='assets/career/restaurant/chef-competition.webp';
+  art.width=1024;
+  art.height=1536;
+  art.alt='主厨竞聘确认。副主厨晋升主厨，基础年薪 '+money(target.annualSalary)+'，每周 '+target.weeklyHours+' 小时。本月按副主厨待遇结算，下个游戏月起担任主厨。';
+  card.append(art);
+  p.content.replaceChildren(card,p.message);
+  p.button('提交竞聘申请',button=>{
+   queueChefPromotion(2,button,p.message,back);
+  },{parent:card}).classList.add('chef-competition-submit');
+  p.button('返回晋升条件',back,{parent:card}).classList.add('chef-competition-back');
+  card.querySelector('button').focus({preventScroll:true});
+ }
  function chefPromotion(back=career,backLabel='返回我的职业'){
   const p=chefSheet('晋升条件',back,backLabel);
   p.section.classList.add('chef-promotion-sheet');
@@ -782,11 +827,27 @@
     const cookingLevel=H.cookingLevel(state),recipes=H.cookingCollection(state).length;
     p.row(box,'厨艺 Lv.5','当前 Lv.'+cookingLevel,cookingLevel===5);
     p.row(box,'五道菜全部收录',recipes+' / '+H.recipes.length,recipes===H.recipes.length);
-    const ready=chefStage()===2&&!state.retired&&!state.unemployedMonths&&
-     Object.entries(requirements).every(([skill,required])=>chefLevel(skill)>=required)&&
-     cookingLevel===5&&recipes===H.recipes.length;
-    box.append(node('p',ready?'已取得主厨竞聘资格。':'副主厨须满足以上全部条件，方可竞聘主厨。'));
    }
+   const current=chefStage();
+   if(current>index){
+    box.append(node('p',current===index+1?'当前已担任'+CHEF_STAGES[current].job+'。':'该阶段已完成。'));
+    return;
+   }
+   if(current!==index)return;
+   const pending=pendingChefPromotion(),ready=chefPromotionReady(index);
+   if(pending){
+    box.append(node('p',(index===2?'竞聘申请已提交':'已确认晋升')+'，下个游戏月起担任'+pending.offer.name+'。'));
+    return;
+   }
+   if(index===2)box.append(node('p',ready?'已取得主厨竞聘资格。':'副主厨须满足以上全部条件，方可竞聘主厨。'));
+   if(!ready)return;
+   const blocked=jobChangeBlock(state),message=node('p',blocked||'本月待遇照常结算，下个游戏月起任职。');
+   box.append(message);
+   p.button(index===2?'申请竞聘主厨':'确认晋升为'+CHEF_STAGES[index+1].job,button=>{
+    const reopen=()=>chefPromotion(back,backLabel);
+    if(index===2)chefCompetition(reopen);
+    else queueChefPromotion(index,button,message,reopen);
+   },{parent:box,primary:true,disabled:!!blocked});
   });
  }
  function chefCareer(){
@@ -819,6 +880,9 @@
    term.append(node('dt',label),node('dd',value));
    terms.append(term);
   }
+
+  const pending=pendingChefPromotion();
+  if(pending)p.row(work,'晋升状态','下个游戏月起担任'+pending.offer.name);
 
   const progression=p.box('晋升路线');
   const table=node('table',null,'chef-ladder');

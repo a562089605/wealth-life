@@ -210,7 +210,15 @@ function deliverAcceptedJob(s,settlement){
   (s.timeline??=[]).push('未办理「'+pending.offer.name+'」的旧录取，原岗位与进度已保留');
   return;
  }
- startAcceptedJob(s,pending.offer);
+ const offer=pending.offer;
+ const chefIndex=CHEF_STAGES.findIndex(stage=>stage.job===pending.from);
+ const chefCurrent=CHEF_STAGES[chefIndex],chefTarget=CHEF_STAGES[chefIndex+1];
+ if((offer.chefPromotion||offer.chefCompetition)&&chefCurrent&&chefTarget?.job===offer.name){
+  const multiplier=Math.max(1,(s.annualSalary||s.salary*12||0)/chefCurrent.annualSalary);
+  const careerStartedAt=s.careerStartedAt;
+  startAcceptedJob(s,{...offer,annualSalary:roundCash(chefTarget.annualSalary*multiplier),weeklyHours:chefTarget.weeklyHours});
+  s.careerStartedAt=careerStartedAt??0;
+ }else startAcceptedJob(s,offer);
  for(const account of window.CafeEquity?.position(s)||[])account.managing=false;
  settlement.jobChange={from:pending.from,to:s.job,effectiveMonth:s.month};
 }
