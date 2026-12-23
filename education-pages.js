@@ -237,11 +237,18 @@
  else if(mode==='progress'){
   if(E.current(st)){
    const label=tuitionDue===0?'本月学费已缴清':funding?.principal?'借款缴清本期学费':funding?'使用应急金缴清本期学费':'缴清本期学费 · '+money(tuitionDue);
-   button(label,()=>{
+   const payment=button(label,()=>{
     if(JSON.stringify(funding)!==JSON.stringify(tuitionFunding(E.due(state.study))))return show('progress');
     const opts=funding?{save,fund:cost=>fundTuition(funding,cost)}:{save};
     return process(E.pay(state,id,revision,false,opts),()=>show('progress'));
-   },true,tuitionDue===0).classList.add('study-tuition-pay');
+   },true,tuitionDue===0);
+   payment.classList.add('study-tuition-pay');
+   if(teacherDegree&&tuitionDue>0){
+    payment.classList.add('school-tuition-pay-row');
+    const caption=funding?label:'缴清本期学费';
+    payment.replaceChildren(node('span',caption),node('strong',money(tuitionDue)));
+    payment.setAttribute('aria-label',caption+' · '+money(tuitionDue));
+   }
    if(!funding&&tuitionDue>state.cash)button('筹措学费',()=>{close();showFundingOptions(tuitionDue,()=>openEducation());});
   }
   const manage=node('div',null,'education-management');actions.append(manage);

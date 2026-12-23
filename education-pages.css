@@ -582,3 +582,20 @@
 .school-study-notebook-paper > .education-notice {
  padding:8px;background:#fff4d9;border-radius:8px;
 }
+
+.study-progress-redrawn.school-degree-reviewed .education-actions .school-tuition-pay-row {
+ flex:1 0 100%;
+ order:-1;
+ box-sizing:border-box;
+ justify-content:space-between;
+ gap:8px;
+ min-height:46px;
+ padding:6px 12px;
+ font:750 clamp(14px,4.5vw,18px)/1.25 system-ui,sans-serif;
+ text-align:left;
+}
+.school-tuition-pay-row strong {
+ font-size:1.12em;
+ white-space:nowrap;
+ font-variant-numeric:tabular-nums;
+}
