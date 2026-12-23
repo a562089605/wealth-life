@@ -36,8 +36,20 @@ window.ChefPrepMapCards=(()=>{
   {id:'roster',title:'排班调整',story:'两位师傅想换班，灶台上也有一道菜等着试味。',rows:[[61,18.6],[80.6,18]],
    options:[{label:'和两位师傅核对可换的班次',skill:'management',xp:6,stress:2},{label:'把调班需求交给主厨，我去试味',skill:'cooking',xp:3}]}
  ];
- const decks={'备料厨工':prepCards,'厨师':cookCards,'副主厨':sousCards};
- const prefixes={'备料厨工':'prep','厨师':'cook','副主厨':'sous'};
+ const headChefCards=[
+  {id:'banquet-menu',title:'宴席菜单确认',story:'周末有一场十二桌的宴席，两道热菜都要用蒸柜。开席时间已定，菜单还没和客人确认，店长请你定下最终菜单。',rows:[[59.5,18.4],[79,19]],
+   options:[{label:'保留两道蒸菜，重新安排出菜顺序',skill:'management',xp:8,stress:3,happiness:2},{label:'把其中一道换成豉椒炒牛肉，亲自试炒一份',skill:'cooking',xp:6,energy:-2}]},
+  {id:'stove-out',title:'炉台临时停用',story:'晚市开档前，一口炉灶点不着火，已经停用。前厅还没开始接单，店长来问今晚的菜单要怎么安排。',rows:[[59.5,18.4],[79,19]],
+   options:[{label:'保留菜单，重新分配炉台和出菜顺序',skill:'management',xp:7,stress:3,happiness:2},{label:'暂停两道最占炉台的菜，和前厅核对可售菜单',skill:'management',xp:4,stress:-1}]},
+  {id:'beef-yield',title:'牛肉出成率',story:'新到的一批牛肉筋膜比平时多，按原来的方法修切，能用来炒菜的分量偏少。开档前，你要和砧板师傅确定这批牛肉怎么处理。',rows:[[59.5,18.4],[79,19]],
+   options:[{label:'亲自修切一块，示范怎么沿筋膜下刀',skill:'prep',xp:7,energy:-2,happiness:2},{label:'让师傅称重抽检，我按净重核算可出份数',skill:'management',xp:5,stress:1}]},
+  {id:'cantonese-demo',title:'粤菜示范',story:'餐厅办了一场粤菜体验活动。店长问你，打烊后能不能留一小时，给报名的客人示范干炒牛河。餐厅会当场结一笔示范费。',rows:[[59.5,18.4],[79,19]],
+   options:[{label:'留一小时，现场示范干炒牛河',cash:60,hours:1,skill:'cooking',xp:5,energy:-2},{label:'做完晚市，按时下班',energy:2,stress:-2}]},
+  {id:'signature-flavor',title:'招牌菜定味',story:'午市结束后，你发现两位师傅做的豉油鸡咸淡有差别。趁下一轮备菜前，你想把店里的招牌味道统一下来。',rows:[[59,18],[78,20]],
+   options:[{label:'亲自调一小锅豉油汁，和两位师傅试味',skill:'cooking',xp:7,energy:-2,happiness:2},{label:'让两位师傅各做一小份，我组织试味并定下配方',skill:'management',xp:6,stress:1,happiness:1}]}
+ ];
+ const decks={'备料厨工':prepCards,'厨师':cookCards,'副主厨':sousCards,'主厨':headChefCards};
+ const prefixes={'备料厨工':'prep','厨师':'cook','副主厨':'sous','主厨':'head-chef'};
  const skillNames={prep:'备料与刀工',cooking:'烹饪技法',management:'厨房管理'};
  const bounded=value=>Math.max(0,Math.min(100,value));
  const skillXP=skill=>Math.max(0,Math.min(500,Math.floor(Number(state.chefCareer?.xp?.[skill])||0)));
@@ -78,6 +90,7 @@ window.ChefPrepMapCards=(()=>{
   if(option.energy)changes.push('能量 '+(option.energy>0?'+':'')+option.energy);
   if(option.cash)changes.push('现金 +$'+option.cash);
   if(option.stress)changes.push('压力 '+(option.stress>0?'+':'')+option.stress);
+  if(option.happiness)changes.push('幸福度 +'+option.happiness);
   if(option.skill)changes.push(skillNames[option.skill]+'经验 +'+Math.min(option.xp,500-skillXP(option.skill)));
   return changes.join('，');
  }
