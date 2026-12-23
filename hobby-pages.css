@@ -874,7 +874,7 @@ body:has(#roomView:not([hidden])) .hobby-overlay.approved-skill-card {
 .barista-cookbook-count {inset:14.6% 29.5% 79.8% 27%;background:#d8d397;border-radius:999px}
 .barista-cookbook-empty {inset:40% 9% 20%;pointer-events:none}
 
-:is(.teacher-yoga,.doctor-yoga) .yoga-feedback {
+:is(.teacher-yoga,.doctor-yoga,.nurse-yoga) .yoga-feedback {
  left:15%;
  width:70%;
  top:96.1%;
@@ -883,7 +883,7 @@ body:has(#roomView:not([hidden])) .hobby-overlay.approved-skill-card {
  background:#ffebd1;
  pointer-events:none;
 }
-:is(.teacher-yoga,.doctor-yoga) .yoga-feedback:empty {display:none}
+:is(.teacher-yoga,.doctor-yoga,.nurse-yoga) .yoga-feedback:empty {display:none}
 
 .hobby-overlay.teacher-recipe-card {
  display:flex;

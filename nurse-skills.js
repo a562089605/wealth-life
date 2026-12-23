@@ -82,7 +82,8 @@ window.NurseSkills = (() => {
   p.section.replaceChildren(card);
   const img=add(card,'img','ns-art');
   img.alt='';
-  img.src='assets/career/hospital/nurse/'+key+'.png';
+  const art=skills[key]?key+'-compact.webp':key+'.png';
+  img.src='assets/career/hospital/nurse/'+art;
   const button=(label,cls,fn)=>{
    const b=p.button(label,fn,{parent:card});
    b.className=cls;
@@ -113,6 +114,11 @@ window.NurseSkills = (() => {
  }
  function detail(key,back,label,notice=''){
   const {card,button}=page(key,back);
+  const compact=!!skills[key];
+  if(compact){
+   card.parentElement.classList.add('nurse-skill-floating');
+   window.showRoomBehindPanel?.();
+  }
   const skill=skills[key], {level,xp,gain,effect}=progress(key);
   const reason=blocked(key);
   button('← '+label,'ns-back',back).focus({preventScroll:true});
@@ -132,6 +138,14 @@ window.NurseSkills = (() => {
    detail(key,back,label,msg);
   });
   action.disabled=!!reason;
+  if(compact){
+   action.textContent=reason?(xp===100?'已满级':reason):'开始练习';
+   action.setAttribute('aria-label',reason||'开始'+skill.lesson+'，消耗'+skill.cost+'小时、'+skill.cost+'点能量，获得'+gain+' XP');
+   const feedback=notice&&practiced(key)?notice+' · 下月可再练':notice||(xp<100?reason:'');
+   if(feedback)add(card,'span','ns-notice',feedback).setAttribute('role','status');
+   else if(!reason)add(card,'span','ns-observation-caption','自由时间 −'+skill.cost+' 小时 · 能量 −'+skill.cost+' · +'+gain+' XP');
+   return;
+  }
   const title=add(action,'span',reason?'ns-caption':'ns-sr',reason||'开始练习');
   title.setAttribute('role','status');
   if(notice)add(card,'span','ns-notice',notice).setAttribute('role','status');

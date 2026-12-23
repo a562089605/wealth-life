@@ -74,11 +74,13 @@
   const q=H.quote(state,id,options()),expected=H.token(state,id);
   const teacher=window.SchoolCareer?.working(state);
   const doctor=window.HospitalCareers?.roleFor(state.job)==='doctor';
-  const separateFeedback=teacher||doctor;
-  const art=doctor?'yoga-doctor.webp':teacher?'yoga-teacher.webp':'training.png';
+  const nurse=window.HospitalCareers?.roleFor(state.job)==='nurse';
+  const separateFeedback=teacher||doctor||nurse;
+  const art=nurse?'yoga-nurse.webp':doctor?'yoga-doctor.webp':teacher?'yoga-teacher.webp':'training.png';
   const ctx=panel('瑜伽','assets/hobbies/yoga/'+art,back);
   overlay.classList.add('yoga-training');
   if(doctor)overlay.classList.add('doctor-yoga');
+  if(nurse)overlay.classList.add('nurse-yoga');
   if(teacher)overlay.classList.add('teacher-yoga');
   window.showRoomBehindPanel?.();
   const paper=ctx.content.parentElement;
@@ -175,8 +177,9 @@
   const teacher=window.SchoolCareer?.working(state);
   const barista=isBarista();
   const doctor=window.HospitalCareers?.roleFor(state.job)==='doctor';
-  if((barista||teacher||doctor)&&H.cookingLevel(state)===5&&H.cookingCollection(state).length===H.recipes.length){
-   const ctx=baristaCookingCard('厨艺',doctor?'doctor-mastered':teacher?'teacher-mastered':'barista-mastered',
+  const nurse=window.HospitalCareers?.roleFor(state.job)==='nurse';
+  if((barista||teacher||doctor||nurse)&&H.cookingLevel(state)===5&&H.cookingCollection(state).length===H.recipes.length){
+   const ctx=baristaCookingCard('厨艺',nurse?'nurse-mastered':doctor?'doctor-mastered':teacher?'teacher-mastered':'barista-mastered',
     '当前进度 Lv.5，500 / 500 XP。五道菜均已收录：'+H.recipes.map(recipe=>recipe.name).join('、'),back);
    ctx.button('返回兴趣爱好',back).className='barista-cooking-back';
    ctx.button('我的菜谱 5 / 5',()=>cookbook(()=>cooking(back)),true).focus({preventScroll:true});
