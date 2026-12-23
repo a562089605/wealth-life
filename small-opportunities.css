@@ -1851,3 +1851,24 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  width: 74.8%;
  height: 9.1%;
 }
+
+#game #eventData .flower-equity-funding-card:not(.reviewed-image-unavailable)::before {
+ content: "";
+ position: absolute;
+ left: 50.6%;
+ top: 68.6%;
+ width: 37.3%;
+ height: 4.6%;
+ background: #fff2cb;
+ pointer-events: none;
+}
+#game #eventData .flower-equity-funding-card .flower-equity-funding-cost,
+#game #eventData .flower-equity-funding-card #town-purchase-shortfall {
+ z-index: 1;
+}
+#game #eventData .flower-equity-funding-card:not(.reviewed-image-unavailable)::after {
+ left: 9.2%;
+ top: 85.4%;
+ width: 81.6%;
+ height: 10%;
+}

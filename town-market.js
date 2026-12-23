@@ -600,7 +600,17 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
  }
  update();
  const shortfall=roundCash(amount()-state.cash);
- if(!selling&&deal.share&&!alreadyOwned&&shortfall>0){
+ if(frame&&dealId==='flower-equity'&&!selling&&!alreadyOwned&&shortfall>0){
+  frame.classList.add('security-funding-card','flower-equity-funding-card');
+  const loan=fundingButton();
+  loan.textContent='贷款';
+  const positions=[[10.1,86.1,30,9],[41,86.1,18,9],[59.9,86.1,30,9]];
+  [acceptButton,loan,buttons[1]].forEach((button,index)=>placeReviewedAction(frame,button,positions[index]));
+  reviewedValue(frame,priceText(amount()).replace(/\.00$/,''),[51,68.6,18,4.6]).classList.add('flower-equity-funding-cost');
+  const notice=reviewedValue(frame,'还差 '+priceText(shortfall).replace(/\.00$/,''),[68,68.6,20,4.6]);
+  notice.id='town-purchase-shortfall';
+  acceptButton.setAttribute('aria-describedby',notice.id);
+ }else if(!selling&&deal.share&&!alreadyOwned&&shortfall>0){
   const funding=document.createElement('section');
   funding.className='town-equity-funding';
   const notice=document.createElement('p');
