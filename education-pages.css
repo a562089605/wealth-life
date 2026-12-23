@@ -379,6 +379,16 @@
 .study-progress-redrawn .study-tuition-caption h3 {
  background-image:url("assets/education/progress-frame/tuition.webp");
 }
+.school-degree-reviewed.study-progress-redrawn .study-tuition-funding .study-tuition-caption h3 {
+ height:auto;
+ margin:4px 0 1px;
+ color:#24472d;
+ background:none;
+ mask-image:none;
+ mix-blend-mode:normal;
+ text-align:center;
+ font:750 4.8cqw/1.2 WealthHand,serif;
+}
 .study-progress-redrawn .education-row {
  flex-direction:row;
  justify-content:space-between;
