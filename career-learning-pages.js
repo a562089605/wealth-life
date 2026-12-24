@@ -150,9 +150,9 @@
   yogaEntry(p);
   back.focus({preventScroll:true});
  }
- function hobbies(){if(window.HospitalCareers?.roleFor(state.job)==='nurse')return nurseHobbies();if(chefStage()!==-1)return chefHobbies();const floatOverRoom=R.role(state.job)==='barista';const p=panel('个人爱好','hobbies',learning,state.month,floatOverRoom),list=node('div',null,'career-list career-hobby-grid');p.section.classList.add('career-hobby-menu');const paper=p.section.querySelector('.career-paper'),heading=node('div',null,'career-skills-heading');heading.append(p.content.querySelector('header'),p.content.querySelector('h1'));paper.prepend(heading);paper.querySelector('.career-scene img').src='assets/learning-redraw/hobbies.webp';p.content.append(list);for(const id of H.hobbies){if(id==='yoga')continue;const a=H.activities[id],xp=H.xp(state,id);p.choice(list,a.name,'Lv.'+H.level(xp)+(xp>=800?' · 已满级':''),(id==='fitness'?'assets/hobby-review/':'assets/learning-redraw/')+id+'.webp',()=>{close();HobbyPages.detail(id);});const arrow=node('span','›','career-skills-arrow');arrow.setAttribute('aria-hidden','true');list.lastElementChild.append(arrow);}p.button('返回学习',learning).classList.add('career-back');
+ function hobbies(){const hospitalRole=window.HospitalCareers?.roleFor(state.job);if(hospitalRole==='nurse')return nurseHobbies();if(chefStage()!==-1)return chefHobbies();const floatOverRoom=R.role(state.job)==='barista'||hospitalRole==='rehab-therapist';const p=panel('个人爱好','hobbies',learning,state.month,floatOverRoom),list=node('div',null,'career-list career-hobby-grid');p.section.classList.add('career-hobby-menu');const paper=p.section.querySelector('.career-paper'),heading=node('div',null,'career-skills-heading');heading.append(p.content.querySelector('header'),p.content.querySelector('h1'));paper.prepend(heading);paper.querySelector('.career-scene img').src='assets/learning-redraw/hobbies.webp';p.content.append(list);for(const id of H.hobbies){if(id==='yoga')continue;const a=H.activities[id],xp=H.xp(state,id);p.choice(list,a.name,'Lv.'+H.level(xp)+(xp>=800?' · 已满级':''),(id==='fitness'?'assets/hobby-review/':'assets/learning-redraw/')+id+'.webp',()=>{close();HobbyPages.detail(id);});const arrow=node('span','›','career-skills-arrow');arrow.setAttribute('aria-hidden','true');list.lastElementChild.append(arrow);}p.button('返回学习',learning).classList.add('career-back');
   const cafeRole=R.role(state.job);
-  const role=cafeRole?'barista':window.SchoolCareer?.working(state)?'teacher':window.HospitalCareers?.roleFor(state.job)==='doctor'?'doctor':null;
+  const role=cafeRole?'barista':window.SchoolCareer?.working(state)?'teacher':hospitalRole==='doctor'?'doctor':hospitalRole==='rehab-therapist'?'rehab':null;
   const cookingLevel=H.cookingLevel(state);
   const cooking=p.button('厨艺 · Lv.'+cookingLevel+' →',()=>{close();HobbyPages.detail('cooking');});
   cooking.className='cooking-shared-entry';
@@ -237,13 +237,18 @@
    skillsList(role.label+'职业技能',hospital.path(id,'skills'),back,origin,entries,true,'doctor');
    return;
   }
-  const p=panel(role.label+'职业技能','career',back);
-  p.section.classList.remove('career-cafe-home');
-  p.section.querySelector('.career-scene img').src=hospital.path(id,'portrait');
-  const topics=p.box('工作技能');
-  for(const [title,description] of hospitalSkillTopics[id])p.row(topics,title,description);
-  p.content.append(node('p','晋升按现岗位的有效在职月数计算，进度可在「我的职业」查看。'));
-  p.button(origin==='career'?'返回我的职业':'返回学习',back).classList.add('career-back');
+  const p=panel(role.label+'职业技能','skills',back,state.month,true);
+  p.section.classList.add('career-skills-over-home');
+  window.showRoomBehindPanel?.();
+  const topics=node('dl',null,'rehab-skill-topics');
+  p.content.append(topics);
+  for(const [title,description] of hospitalSkillTopics[id]){
+   const topic=node('div');
+   topic.append(node('dt',title),node('dd',description));
+   topics.append(topic);
+  }
+  const note=node('p','晋升按有效在职月数计算，进度可在「我的职业」查看。','rehab-skill-note');
+  SkillCardArt.rehabOverview(p,topics,note,origin);
  }
  function skillsList(title,banner,back,origin,entries,keepRoom=false,artId){
   const p=panel(title,'skills',back,state.month,keepRoom);

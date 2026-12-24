@@ -138,10 +138,29 @@
   paper.querySelector('.hobby-scene').hidden=true;
   back.focus({preventScroll:true});
  }
+ function rehabOverview(p,topics,note,origin){
+  const {size,rows,date,back}=overviews.barista;
+  const paper=p.content.parentElement;
+  const frame=stage(paper,'rehab',size);
+  p.section.classList.add('skill-confirmed-overview','rehab-skill-overview');
+  const header=p.content.querySelector('header');
+  const button=header.querySelector('button');
+  button.textContent=origin==='career'?'← 返回我的职业':'← 返回学习';
+  control(frame,button,back,size,'← 返回学习');
+  field(frame,header.lastElementChild.textContent,date,size,'skill-art-date');
+  frame.append(topics);
+  [...topics.children].forEach((topic,index)=>{
+   place(topic,[280,rows[index]+32,470,192],size,'rehab-skill-copy');
+  });
+  paper.append(note);
+  paper.querySelector('.career-scene').hidden=true;
+  p.content.hidden=true;
+  button.focus({preventScroll:true});
+ }
  function hobbyOverview(p,role,heading,list,cooking,cookingLevel,roleLabel){
   const size=[852,2036],rows=[491,678,860,1046,1228,1403,1590];
   const levels=[543,731,916,1104,1278,1457,1644];
-  const recommended={barista:[0,1],teacher:[3,4],doctor:[6]}[role];
+  const recommended={barista:[0,1],teacher:[3,4],doctor:[6],rehab:[]}[role];
   const paper=p.content.parentElement;
   const frame=stage(paper,'hobby-'+role,size,'hobby-cards-confirmed');
   p.section.classList.add('skill-confirmed-overview','hobby-confirmed-overview');
@@ -180,11 +199,13 @@
   const nurse=['tasting','baking','photography','drawing','personalReading','gardening','fitness'].includes(id)&&hospitalRole==='nurse';
   if(doctor)section.classList.add('doctor-hobby-detail');
   if(nurse)section.classList.add('nurse-hobby-detail');
-  if((barista&&!fitness)||teacher||doctor||nurse){
+  const rehab=['tasting','baking','photography','drawing','personalReading','gardening','fitness'].includes(id)&&hospitalRole==='rehab-therapist';
+  if(rehab)section.classList.add('rehab-hobby-detail');
+  if((barista&&!fitness)||teacher||doctor||nurse||rehab){
    section.classList.add('barista-hobby-over-home');
    window.showRoomBehindPanel?.();
   }
-  const frame=stage(paper,nurse?id+'-nurse':doctor?id+'-doctor':teacher?id+'-teacher':barista&&id==='drawing'?'drawing-barista':id,size,'hobby-cards-confirmed');
+  const frame=stage(paper,rehab?id+'-rehab':nurse?id+'-nurse':doctor?id+'-doctor':teacher?id+'-teacher':barista&&id==='drawing'?'drawing-barista':id,size,'hobby-cards-confirmed');
   const header=paper.querySelector('header');
   const back=fitness?content.querySelector('.fitness-back'):header.querySelector('button');
   back.textContent='← 返回个人爱好';
@@ -207,5 +228,5 @@
   paper.querySelector('.hobby-scene').hidden=true;
   back.focus({preventScroll:true});
  }
- window.SkillCardArt={overview,detail,hobbyOverview,hobbyDetail};
+ window.SkillCardArt={overview,detail,hobbyOverview,hobbyDetail,rehabOverview};
 })();

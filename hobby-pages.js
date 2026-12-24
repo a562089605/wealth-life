@@ -75,12 +75,14 @@
   const teacher=window.SchoolCareer?.working(state);
   const doctor=window.HospitalCareers?.roleFor(state.job)==='doctor';
   const nurse=window.HospitalCareers?.roleFor(state.job)==='nurse';
-  const separateFeedback=teacher||doctor||nurse;
-  const art=nurse?'yoga-nurse.webp':doctor?'yoga-doctor.webp':teacher?'yoga-teacher.webp':'training.png';
+  const rehab=window.HospitalCareers?.roleFor(state.job)==='rehab-therapist';
+  const separateFeedback=teacher||doctor||nurse||rehab;
+  const art=rehab?'yoga-rehab.webp':nurse?'yoga-nurse.webp':doctor?'yoga-doctor.webp':teacher?'yoga-teacher.webp':'training.png';
   const ctx=panel('瑜伽','assets/hobbies/yoga/'+art,back);
   overlay.classList.add('yoga-training');
   if(doctor)overlay.classList.add('doctor-yoga');
   if(nurse)overlay.classList.add('nurse-yoga');
+  if(rehab)overlay.classList.add('rehab-yoga');
   if(teacher)overlay.classList.add('teacher-yoga');
   window.showRoomBehindPanel?.();
   const paper=ctx.content.parentElement;
@@ -178,8 +180,9 @@
   const barista=isBarista();
   const doctor=window.HospitalCareers?.roleFor(state.job)==='doctor';
   const nurse=window.HospitalCareers?.roleFor(state.job)==='nurse';
-  if((barista||teacher||doctor||nurse)&&H.cookingLevel(state)===5&&H.cookingCollection(state).length===H.recipes.length){
-   const ctx=baristaCookingCard('厨艺',nurse?'nurse-mastered':doctor?'doctor-mastered':teacher?'teacher-mastered':'barista-mastered',
+  const rehab=window.HospitalCareers?.roleFor(state.job)==='rehab-therapist';
+  if((barista||teacher||doctor||nurse||rehab)&&H.cookingLevel(state)===5&&H.cookingCollection(state).length===H.recipes.length){
+   const ctx=baristaCookingCard('厨艺',rehab?'rehab-mastered':nurse?'nurse-mastered':doctor?'doctor-mastered':teacher?'teacher-mastered':'barista-mastered',
     '当前进度 Lv.5，500 / 500 XP。五道菜均已收录：'+H.recipes.map(recipe=>recipe.name).join('、'),back);
    ctx.button('返回兴趣爱好',back).className='barista-cooking-back';
    ctx.button('我的菜谱 5 / 5',()=>cookbook(()=>cooking(back)),true).focus({preventScroll:true});
@@ -463,7 +466,8 @@
  }
  function cookbook(back){
   const completed=H.cookingCollection(state);
-  if(isBarista()||window.SchoolCareer?.working(state)){
+  const rehab=window.HospitalCareers?.roleFor(state.job)==='rehab-therapist';
+  if(isBarista()||window.SchoolCareer?.working(state)||rehab){
    const ctx=baristaCookingCard('我的菜谱','barista-cookbook-a','我的菜谱',back);
    const section=ctx.content.closest('.hobby-overlay');
    section.classList.add('barista-cookbook-a');
