@@ -145,7 +145,7 @@ window.ChefPrepMapCards=(()=>{
    const reason=blocked(option);
    button.disabled=!!reason;
    if(reason)notices.push(option.label+'：'+reason+'。');
-   if(option.skill&&500-skillXP(option.skill)<option.xp)notices.push(option.label+'：'+describe(option)+'。');
+   if(option.skill&&500-skillXP(option.skill)<option.xp)notices.push(option.label+'：'+skillNames[option.skill]+'实际到账 +'+Math.min(option.xp,500-skillXP(option.skill))+' XP。');
    button.onclick=()=>{
     const current=state.town?.movement,record=state.chefPrepMapDraw;
     if(!dialog.isConnected||state!==owner||slot!==chosen||!eligible(current)||record?.status!=='pending'||

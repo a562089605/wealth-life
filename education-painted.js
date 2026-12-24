@@ -25,14 +25,14 @@ window.EducationPainted = (() => {
   panel.setAttribute('aria-label', '主厨路线学历津贴');
   panel.append(element('h2', '毕业后每月津贴'));
   const amounts = element('dl', null, 'chef-allowance-steps');
-  for (const [degree, amount] of [['硕士／博士', '+$900'], ['本科', '+$600'], ['副学士', '+$300']]) {
+  for (const [degree, amount] of [['硕士／博士', '+$'+CHEF_EDUCATION_ALLOWANCES.master], ['本科', '+$'+CHEF_EDUCATION_ALLOWANCES.bachelor], ['副学士', '+$'+CHEF_EDUCATION_ALLOWANCES.associate]]) {
    const row = element('div');
    row.append(element('dt', degree), element('dd', amount));
    amounts.append(row);
   }
   panel.append(amounts,
-   element('p', '税前 · 厨师及以上 · 暂定'),
-   element('p', '高中 $0。按最高已毕业学历计算，尚未计入工资。'));
+   element('p', '税前 · 厨师及以上'),
+   element('p', '高中 $0。毕业次月起按最高学历计入工资。'));
   paper.append(panel);
  }
 
@@ -58,6 +58,7 @@ window.EducationPainted = (() => {
   if (chef) {
    paper.classList.add('chef-education-routes');
    chefAllowance(content);
+   content.append(element('p', '税前 · 厨师及以上 · 毕业次月起', 'chef-allowance-art-note'));
    const date = title.querySelector('span');
    if (date.textContent === '第1年 · 1月') date.classList.add('chef-education-art-date');
   }

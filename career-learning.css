@@ -2885,3 +2885,160 @@ body:has(#roomView:not([hidden])) .career-overlay.career-hobbies-over-home {
 .chef-competition-back {left:24%;top:93.4%;width:52%;height:6.4%;}
 .chef-competition-card .career-message:empty {display:none;}
 .chef-competition-card .career-message {margin:0;padding:8px 14px;text-align:center;}
+
+dialog.chef-work-xp {
+ box-sizing:border-box;
+ width:min(390px,calc(100vw - 32px),calc((100dvh - 32px) * .75));
+ aspect-ratio:3 / 4;
+ margin:auto;
+ padding:0;
+ border:0;
+ border-radius:24px;
+ background:transparent;
+ color:#4b3020;
+ box-shadow:0 14px 40px #241c1266;
+ container-type:inline-size;
+}
+.chef-work-xp::backdrop {background:#27221899;}
+.chef-work-xp-art {display:block;width:100%;height:100%;object-fit:fill;}
+.chef-work-xp header {position:absolute;inset:34% 0 auto;text-align:center;}
+.chef-work-xp header h2 {
+ margin:0;
+ font-family:"Ma Shan Zheng","Noto Serif CJK SC",serif;
+ font-size:8cqw;
+ line-height:1.15;
+}
+.chef-work-xp header p {
+ position:absolute;
+ top:10cqw;
+ inset-inline:0;
+ margin:0;
+ font-size:4.7cqw;
+ font-weight:700;
+ line-height:1.1;
+}
+.chef-work-xp ul {
+ position:absolute;
+ inset:49% 4.5% 19%;
+ display:grid;
+ grid-auto-rows:minmax(0,1fr);
+ gap:1.4cqw;
+ margin:0;
+ padding:0;
+ list-style:none;
+}
+.chef-work-xp li {
+ display:grid;
+ grid-template-columns:15cqw minmax(0,1fr) max-content;
+ align-items:center;
+ gap:1.8cqw;
+ padding:0 2cqw 0 1cqw;
+ border:1px solid #cfaa76;
+ border-radius:5cqw 4cqw 4.7cqw 4cqw;
+ background:#fff6df69;
+}
+.chef-work-xp li > span:nth-child(2) {
+ font-family:"Ma Shan Zheng","Noto Serif CJK SC",serif;
+ font-size:6cqw;
+}
+.chef-work-xp .chef-skill-icon {width:14cqw;max-width:100%;max-height:100%;}
+.chef-work-xp b {
+ padding:1cqw 2.3cqw;
+ border-radius:999px;
+ background:#f6c5ab;
+ color:#793e20;
+ font-size:4.2cqw;
+ white-space:nowrap;
+}
+.chef-work-xp form {position:absolute;inset:85% 15% 5%;display:grid;place-items:center;margin:0;}
+.chef-work-xp form button {
+ width:90%;
+ height:100%;
+ border:2px solid #d9a144;
+ border-radius:999px;
+ background:#ffdb7f url("assets/finance/paper.webp") center;
+ background-blend-mode:multiply;
+ color:#4b3020;
+ font-size:5.6cqw;
+ font-weight:700;
+}
+
+#game > .event.event-active[data-chef-month-bill] {
+ border:1px solid #bd925a!important;
+ border-radius:22px!important;
+ padding:14px 16px 16px!important;
+ background:#fff1d4 url("assets/finance/paper.webp") center;
+ color:#57371f;
+}
+[data-chef-month-bill] #eventType {
+ background:#f3d99e;
+ color:#5a3b20;
+ font-weight:700;
+}
+[data-chef-month-bill] #eventMonth {display:none;}
+[data-chef-month-bill] #eventTitle {
+ margin:8px 0 0;
+ color:#57371f;
+ text-align:center;
+ font-family:"Ma Shan Zheng",serif;
+ font-size:clamp(23px,6.5vw,34px);
+}
+[data-chef-month-bill] #eventTitle::before {
+ content:"";
+ display:block;
+ aspect-ratio:2.55;
+ margin-bottom:8px;
+ border-radius:14px;
+ background:url("assets/career/restaurant/chef-month-bill.webp") center/cover no-repeat;
+}
+[data-chef-month-bill] #eventDesc {margin:8px 0 10px;color:#694830;font-size:13px;}
+[data-chef-month-bill] #eventData .chef-bill-summary {
+ padding:0;
+ border:0;
+ background:transparent;
+}
+.chef-bill-cash {
+ margin:0;
+ padding:4px 9px;
+ border:1px solid #cda876;
+ border-radius:14px;
+ background:#f5dfb755;
+}
+.chef-bill-cash div {
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:8px;
+ padding:5px 0;
+}
+.chef-bill-cash div + div {border-top:1px solid #d8b98d;}
+.chef-bill-cash dt {font-weight:700;}
+.chef-bill-cash dd {
+ margin:0;
+ padding:2px 7px;
+ border-radius:999px;
+ background:#f7dfaa;
+ font-weight:700;
+ white-space:nowrap;
+}
+[data-chef-month-bill] #eventData summary {color:#663f20;font-weight:700;}
+[data-chef-month-bill] #eventData h3 {
+ display:table;
+ margin:9px 0 3px;
+ padding:2px 8px;
+ border-radius:999px;
+ background:#f4dfaa;
+ color:#57371f;
+ font-size:16px;
+}
+[data-chef-month-bill] #eventData > p {margin:2px 0 6px;}
+[data-chef-month-bill] #actions {background:transparent;}
+[data-chef-month-bill] #actions > button {
+ border:1px solid #b08b55;
+ border-radius:999px;
+ background:#fff0cd url("assets/finance/paper.webp") center;
+ background-blend-mode:multiply;
+ color:#57371f;
+ font-weight:700;
+}
+[data-chef-month-bill] #actions > button.primary {background-color:#f5d371;}

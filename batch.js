@@ -793,7 +793,7 @@ function auditRows(s){const list=s.ledger||[],sum=k=>roundCash(list.filter(x=>x.
  // Purchases retained from older modules may have no ledger; show an explicit reconciliation item.
  const settlementBase=roundCash(s.grossSalary-s.tax-s.kContrib+s.passive+(s.audiobookIncome||0)-(s.expenses-s.prepaidExpenses)+(s.loanPayments||[]).filter(x=>x.status==='overdue').reduce((n,x)=>n+x.due,0)+(s.cdPayout||0));
  const tracked=roundCash(inc-out+settlementBase),unclassified=roundCash(s.monthCashChange-tracked);
- return [['月初现金',s.monthOpeningCash],['现金转入住房押金 −',sum('housingDeposit')],['自住房首付 −',sum('ownerHomeDownpayment')],['自住房出售净额 +',sum('ownerHomeSale')],['退回住房押金 +',sum('housingDepositRefund')],['税前工资 +',s.grossSalary-(s.schoolAnnualBonus||0)],
+ return [['月初现金',s.monthOpeningCash],['现金转入住房押金 −',sum('housingDeposit')],['自住房首付 −',sum('ownerHomeDownpayment')],['自住房出售净额 +',sum('ownerHomeSale')],['退回住房押金 +',sum('housingDepositRefund')],['税前工资 +',s.grossSalary-(s.schoolAnnualBonus||0)-(s.chefEducationAllowance||0)],...(s.chefEducationAllowance?[['主厨路线学历津贴 +',s.chefEducationAllowance]]:[]),
  ...list.filter(x=>x.kind==='careerExtraIncome').map(x=>['职业额外收入 · '+x.title+' +',x.amount]),
  ...list.filter(x=>x.kind==='relationshipReward'||x.kind==='relationshipExpense').map(x=>{
   const income=x.kind==='relationshipReward';
@@ -801,12 +801,29 @@ function auditRows(s){const list=s.ledger||[],sum=k=>roundCash(list.filter(x=>x.
  }),
  ...(s.audiobookIncome?[['有声书录制报酬 +',s.audiobookIncome]]:[]),...(s.schoolAnnualBonus?[['年度绩效奖 +',s.schoolAnnualBonus]]:[]),['工资税 −',s.tax],['401(k)个人缴费 −',s.kContrib],['资产净收入 +',s.passive],['梦想专款存入 −',sum('dreamSavingsDeposit')],['梦想专款转回 +',sum('dreamSavingsWithdrawal')],['应急金转回现金 +',sum('emergencyWithdrawal')],['退休账户提款 +',sum('retirementWithdrawal')],['收入保障赔款 +',sum('incomeProtectionClaim')],['贷款到账 +',sum('loanDisbursement')],['本月已付住房/基本生活/保险 −',sum('housingPayment')+sum('livingPayment')+sum('premiumsPayment')],['共同兴趣事件收入 +',sum('sharedInterestIncome')],['共同兴趣事件支出 −',sum('sharedInterestExpense')],['兴趣练习 −',sum('hobbyPractice')],['专项技能练习 −',sum('specialistPractice')],['生活安排 −',sum('lifestyle')],['关系互动 −',sum('socialMeal')+sum('socialCoffee')],['机会投入 −',roundCash(sum('opportunity')-mapOut)],['机会一次性收入 +',roundCash(sum('opportunityIncome')-mapIn)],...mapRows.map(x=>[x.title+(x.kind==='opportunity'?' · 地图支出 −':' · 地图到账 +'),x.amount]),['家庭事件收入 +',sum('familyIncome')],['家庭事件支出 −',sum('familyExpense')],['合租事件收入 +',sum('sharedIncome')],['合租事件支出 −',sum('sharedExpense')],['独居事件收入 +',sum('studioIncome')],['独居事件支出 −',sum('studioExpense')],['小公寓事件收入 +',sum('apartmentIncome')],['小公寓事件支出 −',sum('apartmentExpense')],['学费支出 −',sum('tuitionPayment')],['学费退回 +',sum('tuitionReversal')],['月供已支付 −',loanPaid],['额外偿还本金 −',sum('extraPrincipal')],['本次月末支付（不含已付月供） −',roundCash(s.expenses-s.prepaidExpenses-(s.loanPayments||[]).filter(x=>x.status==='overdue').reduce((n,x)=>n+x.due,0))],['股票/ETF/债券买入 −',sum('investmentBuy')+sum('bondBuy')],['CD存入本金 −',sum('cdPurchase')],['CD提前支取本金 +',sum('cdEarlyPrincipal')],['CD提前支取实收利息 +',sum('cdEarlyInterest')],['车辆首付 −',sum('vehicleDownpayment')],['投资房首付 −',sum('propertyDownpayment')],['投资房全款 −',sum('propertyCashPurchase')],['IRA账户转入 −',sum('iraTransfer')],['出售资产到账 +',sum('assetSale')],['ETF分红到账 +',s.dividends||0],['分红再投资 −',s.dividendReinvested||0],['ETF自动购买 −',sum('autoInvest')],['债券票息 +',s.bondInterest||0],['债券到期本金返还 +',s.bondPrincipal||0],['CD到期本金及利息返还 +',s.cdPayout||0],['其他已记录支出 −',sum('movingCost')+sum('emergencyTransfer')+sum('lifeIncident')],['关系事件额外收入 +',sum('socialIncome')],['门店股份暂存款 −',sum('cafeEquityDeposit')],['门店股份出售到账 +',sum('cafeEquitySale')],['门店股份退款 +',sum('cafeEquityRefund')],['门店分红到账 +',sum('cafeDividend')],['其他现金变化（含旧模块未分类项）',unclassified],['整月现金实际变化',s.monthCashChange],['月末现金',s.endCash??state.cash]];
 }
+function showChefWorkXP(receipt){
+ const dialog=document.createElement('dialog');
+ dialog.className='chef-work-xp';
+ dialog.setAttribute('aria-labelledby','chef-work-xp-title');
+ const art='assets/career/restaurant/chef-work-xp-card.webp';
+ dialog.innerHTML='<img class="chef-work-xp-art" src="'+art+'" alt="">'+
+  '<header><h2 id="chef-work-xp-title">本月工作经验</h2><p>'+batchEscape(receipt.job)+'</p></header><ul>'+
+  [['prep','备料与刀工'],['cooking','烹饪技法'],['management','厨房管理']]
+   .filter(([skill])=>receipt.gains[skill]>0)
+   .map(([skill,label])=>'<li><span class="chef-skill-icon" data-skill="'+skill+'" aria-hidden="true"></span><span>'+label+
+    '</span><b>+'+batchEscape(receipt.gains[skill])+' XP</b></li>').join('')+
+  '</ul><form method="dialog"><button type="submit" autofocus>返回月结</button></form>';
+ dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+ document.body.append(dialog);
+ dialog.showModal();
+}
 function showMonthlyAudit(s){
  const advance=()=>{clearModals();monthlyEvent();};
  const actions=[['继续',advance,true]];
  if(canAllocateSlowLane())actions.unshift(['分配结算后的资金',()=>openSlowLaneAllocation(s,()=>showMonthlyAudit(s)),false]);
- showEvent('MONTH END','第 '+s.month+' 月结算完成','这是刚结束的第 '+s.month+' 月账单。住房、生活、兴趣与机会按实际付款汇总，已付款项不会重复扣除。',[],actions);
+ showEvent(s.chefMonthBill?'财富人生 · 月结账单':'MONTH END','第 '+s.month+' 月结算完成','这是刚结束的第 '+s.month+' 月账单。住房、生活、兴趣与机会按实际付款汇总，已付款项不会重复扣除。',[],actions);
  if($('eventTitle').textContent!=='第 '+s.month+' 月结算完成')return;
+ if(s.chefMonthBill)$('eventTitle').closest('.card').dataset.chefMonthBill='true';
  window.modalReturn=advance;
  window.modalReturnDirect=true;
  const cafeResults=Object.values(state.cafeEquity?.stores||{})
@@ -824,7 +841,18 @@ function showMonthlyAudit(s){
  const annualBonusSummary=s.schoolAnnualBonus?'<div class="wl-panel"><p>年度绩效奖（税前） <b>'+priceText(s.schoolAnnualBonus)+'</b></p></div>':'';
  const teamwork=s.doctorTeamwork;
  const teamworkSummary=teamwork?'<div class="wl-panel"><h3>团队协作</h3><p>Lv.'+batchEscape(teamwork.level)+' · 压力 '+batchEscape(teamwork.before)+' → '+batchEscape(teamwork.after)+'（减少 '+batchEscape(roundCash(teamwork.before-teamwork.after))+' 点）</p></div>':'';
- $('eventData').innerHTML=cafeSummary+skillPaySummary+annualBonusSummary+teamworkSummary+'<div class="wl-panel"><p>整月现金实际变化 <b>'+priceText(s.monthCashChange)+'</b><br>月末这一次收付 <b>'+priceText(s.settlementCashChange)+'</b><br>持续月度收支结余 <b>'+priceText(s.totalMonthlyCF)+'</b></p><details><summary>持续收支结余怎么计算？</summary><small>持续月度收支结余 = 税后工资 − 401(k)缴费 + 持续资产收入/本期分红票息 − 必要月支出及应付月供。它不含学费、兴趣、机会投入、买卖资产、借款本金或到期返本；自动再投资另外减少现金。</small></details></div><details><summary>展开完整现金明细</summary><table class="wl-review">'+auditRows(s).map(([k,v])=>'<tr><th>'+batchEscape(k)+'</th><td>'+priceText(v)+'</td></tr>').join('')+'</table></details><h3>贷款本月明细</h3>'+((s.loanPayments||[]).map(x=>'<p>'+batchEscape(x.name)+'：'+(x.status==='paid'?'已付 '+priceText(x.due)+'（本金 '+priceText(x.principal)+' / 利息 '+priceText(x.interest)+'）':'未付；当月利息 '+priceText(x.interest)+' + 逾期费用 '+priceText(x.penalty||0)+' 已入本金')+'</p>').join('')||'<p>无个人月供。</p>')+'<h3>自动购买执行情况</h3>'+((s.autoPurchases||[]).map(x=>'<p>'+batchEscape(V26_INSTRUMENTS.find(i=>i.id===x.instrument)?.name||x.instrument)+'：'+(x.status==='purchased'?'已购买 '+priceText(x.amount):'现金不足，已跳过 '+priceText(x.amount))+'</p>').join('')||'<p>未设置自动购买。</p>');$('eventData').style.display='block';
+ const chefPaySummary=s.chefEducationAllowance?'<div class="wl-panel"><h3>本月职业收入</h3><p>岗位工资 <b>'+
+  priceText(s.grossSalary-s.chefEducationAllowance)+'</b><br>学历津贴 <b>+'+priceText(s.chefEducationAllowance)+
+  '</b><br>税前合计 <b>'+priceText(s.grossSalary)+'</b></p></div>':'';
+ const cashSummary=[
+  ['整月现金实际变化',s.monthCashChange],
+  ['月末这一次收付',s.settlementCashChange],
+  ['持续月度收支结余',s.totalMonthlyCF]
+ ];
+ const cashMarkup=s.chefMonthBill?'<dl class="chef-bill-cash">'+cashSummary.map(([label,value])=>
+  '<div><dt>'+label+'</dt><dd>'+priceText(value)+'</dd></div>').join('')+'</dl>':
+  '<p>'+cashSummary.map(([label,value])=>label+' <b>'+priceText(value)+'</b>').join('<br>')+'</p>';
+ $('eventData').innerHTML=cafeSummary+chefPaySummary+skillPaySummary+annualBonusSummary+teamworkSummary+'<div class="wl-panel chef-bill-summary">'+cashMarkup+'<details><summary>持续收支结余怎么计算？</summary><small>持续月度收支结余 = 税后工资 − 401(k)缴费 + 持续资产收入/本期分红票息 − 必要月支出及应付月供。它不含学费、兴趣、机会投入、买卖资产、借款本金或到期返本；自动再投资另外减少现金。</small></details></div><details><summary>展开完整现金明细</summary><table class="wl-review">'+auditRows(s).map(([k,v])=>'<tr><th>'+batchEscape(k)+'</th><td>'+priceText(v)+'</td></tr>').join('')+'</table></details><h3>贷款本月明细</h3>'+((s.loanPayments||[]).map(x=>'<p>'+batchEscape(x.name)+'：'+(x.status==='paid'?'已付 '+priceText(x.due)+'（本金 '+priceText(x.principal)+' / 利息 '+priceText(x.interest)+'）':'未付；当月利息 '+priceText(x.interest)+' + 逾期费用 '+priceText(x.penalty||0)+' 已入本金')+'</p>').join('')||'<p>无个人月供。</p>')+'<h3>自动购买执行情况</h3>'+((s.autoPurchases||[]).map(x=>'<p>'+batchEscape(V26_INSTRUMENTS.find(i=>i.id===x.instrument)?.name||x.instrument)+'：'+(x.status==='purchased'?'已购买 '+priceText(x.amount):'现金不足，已跳过 '+priceText(x.amount))+'</p>').join('')||'<p>未设置自动购买。</p>');$('eventData').style.display='block';
 }
 function openMedicalEvent(){const insured=!!state.insurance.health?.active,gross=600+Math.floor(Math.random()*5)*200,due=insured?0:gross;
  showEvent('医疗事件','突发疾病需要就医','需要门诊检查和治疗。'+(insured?'本游戏健康保险全额承担本次涵盖的医疗费用，保费仍按月支付。':'未购买健康保险，本次医疗费用由自己承担。'),[['医疗费用',priceText(gross)],['保险承担',priceText(gross-due)],['实际自付',priceText(due)]],[['确认就医 · '+priceText(due),()=>{if(!spendConfirmed('lifeIncident',due,{incident:'疾病就医',insurancePaid:gross-due}))return;state.health=Math.min(100,state.health+3);state.medicalEvents??=[];state.medicalEvents.push({month:state.month,gross,insured,due});save();finish()},true,state.cash<due],['暂缓就医',()=>{state.health=Math.max(0,state.health-4);state.stress=Math.min(100,state.stress+4);save();finish()},false]])}

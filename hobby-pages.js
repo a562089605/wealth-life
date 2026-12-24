@@ -234,8 +234,9 @@
    content.append(card);
    if(recipe){
     const skill=H.cookingSkillName(recipe.skill);
+    const skillXP=Math.max(0,Math.min(500,Math.floor(Number(state.chefCareer?.xp?.[recipe.skill])||0)));
     card.append(node('strong',recipe.name),
-     node('p',first?'首次做成 · 厨艺 +20 XP、'+skill+' +10 XP':'本次练习 · 厨艺 +10 XP'),
+     node('p',first?'首次做成 · 厨艺 +'+(100-xp%100)+' XP、'+skill+' +'+Math.min(10,500-skillXP)+' XP':'本次练习 · 厨艺 +10 XP'),
      node('small','首次做成的职业经验计入对应晋升技能。'));
     ctx.button((first?'完成':'练习')+recipe.name,()=>cookingConfirm(recipe,open),true,false,card);
    }else card.append(node('strong','厨艺已满级'),node('p','五道菜均已收录，可从「我的菜谱」再做。'));

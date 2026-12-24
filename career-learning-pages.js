@@ -886,6 +886,11 @@
    terms.append(term);
   }
 
+  const allowance=chefEducationAllowance(state);
+  if(allowance){
+   p.row(work,'本月学历津贴','+'+money(allowance));
+   p.row(work,'本月预计税前收入',money(state.salary+allowance));
+  }
   const pending=pendingChefPromotion();
   if(pending)p.row(work,'晋升状态','下个游戏月起担任'+pending.offer.name);
 
