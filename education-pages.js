@@ -335,14 +335,14 @@
  if(chef&&mode==='graduation'){
   const amount=CHEF_EDUCATION_ALLOWANCES[target];
   if(amount){
-   const firstMonth=graduate.month+1;
+   const firstMonth=graduate.chefAllowanceStartMonth;
    const pending=state.pendingJobChange;
    const promotionMonth=pending?.from===state.job&&pending.offer?.chefPromotion?pending.effectiveMonth:null;
-   const start=chefPayrollStage(state)>=1?
-    '从第 '+firstMonth+' 月起，在岗月份随工资发放。':
-    promotionMonth?
-     '从第 '+Math.max(firstMonth,promotionMonth)+' 月起，在岗月份随工资发放。':
-     '最早从第 '+firstMonth+' 月起发放。你目前是备料厨工，须等晋升为厨师生效且在岗后才开始领。';
+   const eligibleMonth=firstMonth==null?null:Math.max(firstMonth,promotionMonth??firstMonth);
+   const start=chefPayrollStage(state)>=1||promotionMonth?
+    (eligibleMonth==null?'毕业次月起':'从第 '+(eligibleMonth+1)+' 月起')+'，在岗月份随工资发放。':
+    (firstMonth==null?'毕业次月起具备学历资格。':'最早从第 '+(firstMonth+1)+' 月起发放。')+
+     '你目前是备料厨工，须等晋升为厨师生效且在岗后才开始领。';
    note('税前学历津贴 '+money(amount).replace(/\.00$/,'')+'／月。'+start,course);
   }
  }

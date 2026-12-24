@@ -613,9 +613,9 @@
  const chefXP=id=>Math.max(0,Math.min(500,Math.floor(Number(state.chefCareer?.xp?.[id])||0)));
  const chefLevel=id=>Math.floor(chefXP(id)/100);
  const chefPractice={
-  prep:{title:'跟练备菜',energy:3,stress:1,minStage:0,buttonsTop:90},
-  cooking:{title:'跟练火候',energy:4,stress:2,minStage:0,buttonsTop:89.5},
-  management:{title:'协助带班',energy:2,stress:3,minStage:1,buttonsTop:89}
+  prep:{title:'跟练备菜',energy:3,stress:1,minStage:0,buttonsTop:90,gainTop:83.8},
+  cooking:{title:'跟练火候',energy:4,stress:2,minStage:0,buttonsTop:89.5,gainTop:83.05},
+  management:{title:'协助带班',energy:2,stress:3,minStage:1,buttonsTop:89,gainTop:84}
  };
  const chefPracticeHours=2,chefPracticeXP=10;
  const priorChefPracticeTime=currentCareerTime;
@@ -642,10 +642,12 @@
   art.src='assets/career/restaurant/chef-practice-'+skill.id+'.webp';
   const quotedGain=Math.min(chefPracticeXP,500-chefXP(skill.id));
   art.alt=practice.title+'，自由时间减少 '+chefPracticeHours+' 小时，能量减少 '+practice.energy+
-   '，压力增加 '+practice.stress+'，'+skill.name+'经验增加 '+quotedGain;
-  p.content.replaceChildren(art);
-  p.content.style.setProperty('--practice-buttons-top',practice.buttonsTop+'%');
+   '，压力增加 '+practice.stress;
   const initialBlock=chefPracticeBlock(skill,practice);
+  const gainLabel=node('p',initialBlock?'本次未安排跟练':skill.name+'经验 +'+quotedGain,'chef-practice-gain');
+  p.content.replaceChildren(art,gainLabel);
+  p.content.style.setProperty('--practice-buttons-top',practice.buttonsTop+'%');
+  p.content.style.setProperty('--practice-gain-top',practice.gainTop+'%');
   const confirm=p.button('确认安排',button=>{
    const blocked=chefPracticeBlock(skill,practice);
    if(blocked){p.message.textContent=blocked;return;}
@@ -668,7 +670,7 @@
   const cancel=p.button('返回技能',()=>back());
   cancel.className='chef-practice-cancel';
   p.section.querySelector('.career-paper').append(p.message);
-  p.message.textContent=initialBlock||(quotedGain<chefPracticeXP?'本次实际获得 '+skill.name+'经验 +'+quotedGain+'，达到满级。':'');
+  p.message.textContent=initialBlock;
  }
  const chefTransition=index=>CHEF_STAGES[index].job+' → '+CHEF_STAGES[index+1].job;
  function chefSheet(title,back,backLabel){

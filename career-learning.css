@@ -2821,6 +2821,11 @@ body:has(#roomView:not([hidden])) .cafe-equity-purchase.career-overlay.career-fi
  color:transparent;
  border-radius:999px;
 }
+.chef-approved-practice .chef-practice-gain {
+ position:absolute;top:var(--practice-gain-top);left:18%;width:64%;height:3.55%;
+ display:grid;place-items:center;margin:0;border-radius:4px;
+ background:#fcebc9;color:#382012;font:700 5.1cqw/1 system-ui,sans-serif;
+}
 .chef-practice-confirm {left:4%;}
 .chef-practice-cancel {right:4%;}
 .chef-approved-practice .career-message:empty {display:none;}
