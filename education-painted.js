@@ -32,7 +32,7 @@ window.EducationPainted = (() => {
   }
   panel.append(amounts,
    element('p', '税前 · 厨师及以上'),
-   element('p', '高中 $0。毕业次月起按最高学历计入工资。'));
+   element('p', '高中 $0。毕业次月起，按在岗的厨师及以上岗位与最高学历计薪。'));
   paper.append(panel);
  }
 
@@ -58,6 +58,12 @@ window.EducationPainted = (() => {
   if (chef) {
    paper.classList.add('chef-education-routes');
    chefAllowance(content);
+   const costs = element('div', null, 'chef-route-costs');
+   costs.setAttribute('aria-hidden', 'true');
+   for (const line of choices[0].querySelectorAll('small span:not(:first-child)')) {
+    costs.append(line.cloneNode(true));
+   }
+   content.append(costs);
    content.append(element('p', '税前 · 厨师及以上 · 毕业次月起', 'chef-allowance-art-note'));
    const date = title.querySelector('span');
    if (date.textContent === '第1年 · 1月') date.classList.add('chef-education-art-date');

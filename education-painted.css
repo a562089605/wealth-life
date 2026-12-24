@@ -170,3 +170,16 @@
  display:grid;place-items:center;background:#fff1ce;color:#5b321b;
  font:600 clamp(10px,3vw,17px)/1 system-ui,sans-serif;
 }
+
+.chef-education-routes .chef-route-costs {
+ position:absolute;top:42.2%;left:38.8%;width:55%;height:6.1%;
+ display:grid;align-content:center;padding:0 0 0 .6cqw;
+ background:#fff0d1;color:#644524;font:650 2.65cqw/1.17 system-ui,sans-serif;
+ pointer-events:none;border-radius:3px;
+}
+.chef-route-costs span {margin:0;}
+
+.aa-painted > .chef-enrollment-allowance {
+ margin:0 4% 5px;padding:8px 10px;line-height:1.45;
+}
+.aa-painted > .chef-enrollment-allowance + .education-enrollment-footer {margin-top:0;}

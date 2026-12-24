@@ -324,7 +324,29 @@
  if(window.HospitalCareers?.roleFor(state.job)==='nurse'&&window.NurseUI)
   NurseUI.education({section,paper,mode,target,st,actions,message,back,E,funding,money});
  if(paintedArrangement)EducationPainted.arrangement(paper,room,!!st.pending);
- if(chef&&(mode==='enroll'||progress))EducationPainted.chefAllowance(paper);
+ if(chef&&enrolling){
+  const amount=CHEF_EDUCATION_ALLOWANCES[r.target||target];
+  if(amount){
+   const allowance=node('p','税前学历津贴 '+money(amount).replace(/\.00$/,'')+'／月。毕业次月起，担任厨师或以上岗位的在岗月份随工资发放。若仍是备料厨工，从晋升生效且在岗的月份开始领。','education-notice chef-enrollment-allowance');
+   if(paintedEnrollment)paper.insertBefore(allowance,paper.querySelector('.education-enrollment-footer'));
+   else content.insertBefore(allowance,actions);
+  }
+ }
+ if(chef&&mode==='graduation'){
+  const amount=CHEF_EDUCATION_ALLOWANCES[target];
+  if(amount){
+   const firstMonth=graduate.month+1;
+   const pending=state.pendingJobChange;
+   const promotionMonth=pending?.from===state.job&&pending.offer?.chefPromotion?pending.effectiveMonth:null;
+   const start=chefPayrollStage(state)>=1?
+    '从第 '+firstMonth+' 月起，在岗月份随工资发放。':
+    promotionMonth?
+     '从第 '+Math.max(firstMonth,promotionMonth)+' 月起，在岗月份随工资发放。':
+     '最早从第 '+firstMonth+' 月起发放。你目前是备料厨工，须等晋升为厨师生效且在岗后才开始领。';
+   note('税前学历津贴 '+money(amount).replace(/\.00$/,'')+'／月。'+start,course);
+  }
+ }
+ if(chef&&progress)EducationPainted.chefAllowance(paper);
  const focusableButtons=()=>[...section.querySelectorAll('button:not(:disabled)')].filter(button=>button.getClientRects().length);
  section.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();back.click();}if(e.key==='Tab'){const bs=focusableButtons(),first=bs[0],last=bs.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};(back.getClientRects().length?back:focusableButtons()[0])?.focus({preventScroll:true});
  }

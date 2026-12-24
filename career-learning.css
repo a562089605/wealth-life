@@ -3042,3 +3042,10 @@ dialog.chef-work-xp {
  font-weight:700;
 }
 [data-chef-month-bill] #actions > button.primary {background-color:#f5d371;}
+
+.chef-competition-recipes {
+ padding:10px 16px 13px;background:#fff1ce;color:#3f5338;
+ border-top:1px solid #d6bc85;
+}
+.chef-competition-recipes h2 {margin:0;font:700 20px/1.2 WealthHand,serif;}
+.chef-competition-recipes p {margin:4px 0 0;font-size:13px;line-height:1.45;}

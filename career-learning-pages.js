@@ -81,7 +81,8 @@
   for(const [id,title,lines,image] of [
    ['associate','副学士起步',[
     '毕业可就业（如汽车技师、助理剪辑师），也可升读本科。',
-    '副学士 '+price(associate.cost)+' · 升读本科 '+price(transferTotal),
+    '副学士 '+price(associate.cost)+' · 升读本科另付 '+price(bachelor.cost),
+    '两段合计 '+price(transferTotal),
     '比直读本科省 '+price(bachelorDirect.cost-transferTotal)
    ],'aa'],
    ['bachelorDirect','直接读本科',[
@@ -93,7 +94,7 @@
    const choice=p.choice(list,title,lines.join('\n'),art+image+'.webp',()=>{close();EducationPages.route(id);});
    choice.classList.add('career-education-option');
    const small=choice.querySelector('small');
-   small.replaceChildren(...lines.map((line,index)=>node('span',line,['edu-route-copy','edu-route-price','edu-route-saving'][index])));
+   small.replaceChildren(...lines.map((line,index)=>node('span',line,index===0?'edu-route-copy':index===lines.length-1?'edu-route-saving':'edu-route-price')));
   }
   p.button('返回学习',learning).classList.add('career-back');
   EducationPainted.routes(p.section,elRoomArtwork(),chefStage()!==-1);
@@ -796,6 +797,7 @@
   const pending=state.pendingJobChange;
   return pending?.from===state.job&&(pending.offer?.chefPromotion||pending.offer?.chefCompetition)?pending:null;
  }
+ const chefRecipePurpose='餐厅要求把五道粤菜收录成作品集，用来检验主厨能否稳定掌握备料、调味和火候，并给团队示范。';
  function chefCompetition(back){
   const target=CHEF_STAGES[3],p=panel('主厨竞聘确认','chef-profile',back,state.month,true);
   p.section.classList.add('chef-competition-card');
@@ -807,7 +809,10 @@
   art.height=1536;
   art.alt='主厨竞聘确认。副主厨晋升主厨，基础年薪 '+money(target.annualSalary)+'，每周 '+target.weeklyHours+' 小时。本月按副主厨待遇结算，下个游戏月起担任主厨。';
   card.append(art);
-  p.content.replaceChildren(card,p.message);
+  const recipes=node('section',null,'chef-competition-recipes');
+  recipes.append(node('h2','五道菜作品集'),node('p',chefRecipePurpose),
+   node('p',H.recipes.map(({name})=>name).join('、')+'。'));
+  p.content.replaceChildren(card,recipes,p.message);
   p.button('提交竞聘申请',button=>{
    queueChefPromotion(2,button,p.message,back);
   },{parent:card}).classList.add('chef-competition-submit');
@@ -832,6 +837,7 @@
     const cookingLevel=H.cookingLevel(state),recipes=H.cookingCollection(state).length;
     p.row(box,'厨艺 Lv.5','当前 Lv.'+cookingLevel,cookingLevel===5);
     p.row(box,'五道菜全部收录',recipes+' / '+H.recipes.length,recipes===H.recipes.length);
+    box.append(node('p',chefRecipePurpose));
    }
    const current=chefStage();
    if(current>index){
