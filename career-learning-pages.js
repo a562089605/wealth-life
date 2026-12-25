@@ -811,7 +811,7 @@
   p.section.querySelector('.career-scene').remove();
   const card=node('div',null,'chef-competition-art');
   const art=node('img');
-  art.src='assets/career/restaurant/chef-competition.webp';
+  art.src='assets/career/restaurant/chef-competition.webp?v=chef-promotion-crayon1';
   art.width=1024;
   art.height=1536;
   art.alt='主厨竞聘确认。副主厨晋升主厨，基础年薪 '+money(target.annualSalary)+'，每周 '+target.weeklyHours+' 小时。本月按副主厨待遇结算，下个游戏月起担任主厨。';
@@ -819,6 +819,8 @@
   const recipes=node('section',null,'chef-competition-recipes');
   recipes.append(node('h2','五道菜作品集'),node('p',chefRecipePurpose),
    node('p',H.recipes.map(({name})=>name).join('、')+'。'));
+  // Printed portfolio block sits above the actions; retain its text for assistive technology.
+  recipes.classList.add('chef-promotion-reading-text');
   p.content.replaceChildren(card,recipes,p.message);
   p.button('提交竞聘申请',button=>{
    queueChefPromotion(2,button,p.message,back);
@@ -829,6 +831,31 @@
  function chefPromotion(back=career,backLabel='返回我的职业'){
   const p=chefSheet('晋升条件',back,backLabel);
   p.section.classList.add('chef-promotion-sheet');
+  const frame=node('div',null,'chef-promotion-art');
+  const art=node('img');
+  art.width=1024;
+  art.height=1536;
+  art.alt='';
+  frame.append(art);
+  p.content.prepend(frame);
+  const backButton=p.button(backLabel,back,{parent:frame});
+  backButton.classList.add('chef-promotion-art-back');
+  if(backLabel!=='返回我的职业')backButton.classList.add('chef-promotion-art-back-context');
+  art.onload=()=>{
+   if(!p.valid())return;
+   const focusWasOnBack=document.activeElement===p.content.querySelector('header button');
+   p.section.classList.add('chef-promotion-illustrated');
+   if(focusWasOnBack)backButton.focus({preventScroll:true});
+  };
+  art.src='assets/career/restaurant/chef-promotion-requirements.webp';
+  const rowTops=[[27.9,32.5],[44.5,48.5,52.6],[64.4,68.1,71.9,75.5,79.3]];
+  const addStatus=(top,label,met)=>{
+   const badge=node('span',(met?'✓ ':'')+label,'chef-promotion-badge');
+   if(met)badge.classList.add('chef-promotion-badge-met');
+   badge.style.top=top+'%';
+   badge.setAttribute('aria-hidden','true');
+   frame.append(badge);
+  };
   chefRequirements.forEach((requirements,index)=>{
    const box=p.box(chefTransition(index));
    if(index===2)box.querySelector('h2').append(node('small','竞聘资格'));
@@ -836,15 +863,20 @@
    icon.dataset.skill=chefSkills[index].id;
    icon.setAttribute('aria-hidden','true');
    box.prepend(icon);
+   let rowIndex=0;
    for(const skill of chefSkills){
     const required=requirements[skill.id];
-    if(required)p.row(box,skill.name,'要求 Lv.'+required,chefLevel(skill.id)>=required);
+    if(!required)continue;
+    const level=chefLevel(skill.id),met=level>=required;
+    p.row(box,skill.name,'要求 Lv.'+required,met);
+    addStatus(rowTops[index][rowIndex++],'Lv.'+level,met);
    }
    if(index===2){
     const cookingLevel=H.cookingLevel(state),recipes=H.cookingCollection(state).length;
     p.row(box,'厨艺 Lv.5','当前 Lv.'+cookingLevel,cookingLevel===5);
     p.row(box,'五道菜全部收录',recipes+' / '+H.recipes.length,recipes===H.recipes.length);
-    box.append(node('p',chefRecipePurpose));
+    addStatus(rowTops[2][3],'Lv.'+cookingLevel,cookingLevel===5);
+    addStatus(rowTops[2][4],recipes+' / '+H.recipes.length,recipes===H.recipes.length);
    }
    const current=chefStage();
    if(current>index){
@@ -852,13 +884,16 @@
     return;
    }
    if(current!==index)return;
+   box.classList.add('chef-promotion-current');
    const pending=pendingChefPromotion(),ready=chefPromotionReady(index);
    if(pending){
     box.append(node('p',(index===2?'竞聘申请已提交':'已确认晋升')+'，下个游戏月起担任'+pending.offer.name+'。'));
     return;
    }
-   if(index===2)box.append(node('p',ready?'已取得主厨竞聘资格。':'副主厨须满足以上全部条件，方可竞聘主厨。'));
-   if(!ready)return;
+   if(!ready){
+    box.append(node('p',index===2?'副主厨须满足以上全部条件，方可竞聘主厨。':'技能达标后可确认晋升。'));
+    return;
+   }
    const blocked=jobChangeBlock(state),message=node('p',blocked||'本月待遇照常结算，下个游戏月起任职。');
    box.append(message);
    p.button(index===2?'申请竞聘主厨':'确认晋升为'+CHEF_STAGES[index+1].job,button=>{
