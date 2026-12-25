@@ -56,3 +56,5 @@ body .chef-file .relationship-contact-grid .relationship-option small{word-break
 .chef-file .relationship-visit .relationship-visit-summary{background:#f2f0d3!important;border:1px dashed #998440!important}
 .chef-file .relationship-guests label{border:1px dashed #988340!important;background:#fff2d3!important}
 .chef-file .relationship-guests{max-height:32vh;overflow-y:auto}
+.chef-file .relationship-outcome-person{border:1px dashed #988340!important;background:#fff2d3!important}
+.chef-file .relationship-scene-note{text-align:center!important}

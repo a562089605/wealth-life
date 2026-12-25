@@ -378,6 +378,8 @@
   const everyday=forest||teacherChat;
   const schoolResult=schoolLayout()&&forest;
   const singleSchoolResult=schoolResult&&r.outcomes.length===1;
+  const chefCommon=r.kind==='visit'&&r.outcomes.length===1&&r.outcomes[0].success&&
+   r.outcomes[0].scene==='共同爱好'&&chefLayout()&&!schoolResult;
   if(everyday){
    pane.paper.classList.add('relationship-everyday-confirm');
    const groupVisit=r.kind==='visit'&&r.outcomes.length>1;
@@ -389,7 +391,8 @@
    const dogPhoto=r.kind==='visit'&&scene==='photos'&&state.pets?.some(p=>petCareSpecies(p)==='dog');
    const file=schoolResult&&groupVisit?'visit-group-result':dogPhoto?'visit-dog-result':
     scene?r.kind+'-'+scene+'-result':null;
-   const art=file?illustration('/assets/relationships/school-director/'+file+'.webp'):everydayArt(r.kind,people,true);
+   const art=chefCommon?illustration('/chef-visit-common.webp'):
+    file?illustration('/assets/relationships/school-director/'+file+'.webp'):everydayArt(r.kind,people,true);
    if(schoolLayout()){
     if(schoolResult){
      pane.paper.classList.add('school-relationship-c','school-activity-board');
@@ -427,6 +430,11 @@
   if(!forest)pane.paper.append(resources(r,true));
   const done=pane.button('返回关系网',contacts,'relationship-secondary');
   pane.paper.append(done);
+  if(chefCommon){
+   pane.stage.classList.add('chef-file');
+   pane.paper.classList.add('relationship-confirm');
+   bindChefNotebook(pane,9);
+  }
   if(schoolResult)done.focus({preventScroll:true});
  }
  function execute(ctx,kind,ids,token){if(!ctx.valid())return;const result=R.confirm(state,kind,ids,token,{free:freeFor(kind),recovery:recovery(),outcome,save});if(!result.ok){let message=ctx.paper.querySelector('[role=status]');if(!message){message=node('p',null,'relationship-message');message.setAttribute('role','status');ctx.paper.append(message)}message.textContent=result.reason;return;}
