@@ -510,7 +510,8 @@
  }
  const chefVisitArt=new Map([
   ['共同爱好','/chef-visit-common.webp'],
-  ['聊聊近况','/chef-visit-recent.webp']
+  ['聊聊近况','/chef-visit-recent.webp'],
+  ['意见分歧','/chef-visit-different.webp']
  ]);
  function receiptView(r){
   const pane=panel(r.outcomes.length===1?r.outcomes[0].scene:'做客记录',contacts);
