@@ -126,29 +126,32 @@
  }
  function chefHobbies(){
   const p=panel('兴趣爱好','chef-profile',learning,state.month,true);
-  p.section.classList.add('cooking-art-page','cooking-overview');
+  p.section.classList.add('chef-hobby-overview','career-hobbies-over-home');
+  window.showRoomBehindPanel?.();
   p.section.querySelector('.career-scene').remove();
   const art=node('img');
-  art.src='assets/hobbies/cooking/overview.webp';
-  art.width=941;
-  art.height=1672;
+  art.src='assets/career/restaurant/chef-hobbies-overview.webp';
   art.alt='';
   p.content.replaceChildren(art);
   const back=p.button('',learning);
-  back.className='cooking-back';
+  back.className='chef-hobby-back';
   back.setAttribute('aria-label','返回学习');
-  const positions=[28.1,38.8,47.2,55.4,63.8,71.5,79.5,87.7];
-  const ids=['cooking','tasting','baking','photography','drawing','personalReading','gardening','fitness'];
-  ids.forEach((id,index)=>{
-   const a=H.activities[id],level=id==='cooking'?H.cookingLevel(state):H.level(H.xp(state,id));
-   const b=p.button('',()=>{close();HobbyPages.detail(id);});
-   b.className='cooking-overview-choice';
-   b.style.top=positions[index]+'%';
-   b.style.height=(index===0?'10':'7.6')+'%';
-   b.setAttribute('aria-label',a.name+' · Lv.'+level);
-   if(level)b.append(node('span','Lv.'+level+' ›'));
+  p.content.append(node('span',state.job,'chef-hobby-stage'),node('span',date(state.month),'chef-hobby-date'));
+  for(const top of [28.0,35.7]){
+   const patch=node('span',null,'chef-hobby-label-background');
+   patch.style.top=top+'%';
+   p.content.append(patch);
+  }
+  const activities=['tasting','baking','photography','drawing','personalReading','gardening','fitness','yoga','cooking'];
+  const tops=[22.8,30.8,38.7,46.7,54.6,62.4,70.1,77.9,85.8];
+  activities.forEach((id,index)=>{
+   const {name}=H.activities[id],level=id==='cooking'?H.cookingLevel(state):H.level(H.xp(state,id));
+   const row=p.button('',()=>{close();HobbyPages.detail(id);});
+   row.className='chef-hobby-row';
+   row.style.top=tops[index]+'%';
+   row.setAttribute('aria-label',name+' · Lv.'+level+(id==='cooking'?' · 主厨推荐':''));
+   row.append(node('span','Lv.'+level,'chef-hobby-level'));
   });
-  yogaEntry(p);
   back.focus({preventScroll:true});
  }
  function hobbies(){const hospitalRole=window.HospitalCareers?.roleFor(state.job);if(hospitalRole==='nurse')return nurseHobbies();if(chefStage()!==-1)return chefHobbies();const floatOverRoom=R.role(state.job)==='barista'||hospitalRole==='rehab-therapist';const p=panel('个人爱好','hobbies',learning,state.month,floatOverRoom),list=node('div',null,'career-list career-hobby-grid');p.section.classList.add('career-hobby-menu');const paper=p.section.querySelector('.career-paper'),heading=node('div',null,'career-skills-heading');heading.append(p.content.querySelector('header'),p.content.querySelector('h1'));paper.prepend(heading);paper.querySelector('.career-scene img').src='assets/learning-redraw/hobbies.webp';p.content.append(list);for(const id of H.hobbies){if(id==='yoga')continue;const a=H.activities[id],xp=H.xp(state,id);p.choice(list,a.name,'Lv.'+H.level(xp)+(xp>=800?' · 已满级':''),(id==='fitness'?'assets/hobby-review/':'assets/learning-redraw/')+id+'.webp',()=>{close();HobbyPages.detail(id);});const arrow=node('span','›','career-skills-arrow');arrow.setAttribute('aria-hidden','true');list.lastElementChild.append(arrow);}p.button('返回学习',learning).classList.add('career-back');

@@ -949,3 +949,51 @@ body:has(#roomView:not([hidden])) .hobby-overlay.approved-skill-card {
  font-size:clamp(20px,6vw,28px);
  line-height:1.25;
 }
+
+body:has(#roomView:not([hidden])) .career-overlay.chef-hobby-overview {
+ display:flex;
+ align-items:center;
+}
+.chef-hobby-overview .career-paper {
+ width:min(100%,390px,calc((100dvh - 24px) * .364));
+ border:0;
+ border-radius:4cqw;
+}
+.chef-hobby-overview .career-content {position:relative;padding:0;container-type:inline-size}
+.chef-hobby-overview .career-content > img {display:block;width:100%;height:auto}
+.chef-hobby-overview .career-content button:is(.chef-hobby-back,.chef-hobby-row) {
+ position:absolute;
+ min-height:0;
+ padding:0;
+ border:0;
+ background:transparent;
+}
+.chef-hobby-back {inset:1.4% 56% auto 5%;height:4.7%}
+.chef-hobby-row {left:1.8%;width:96%;height:7.5%}
+.chef-hobby-level {
+ position:absolute;
+ left:80%;
+ width:15.7%;
+ top:32%;
+ font:700 5cqw/1.2 system-ui,sans-serif;
+ color:#51301b;
+}
+.chef-hobby-stage,.chef-hobby-date {
+ position:absolute;
+ left:62%;
+ right:6%;
+ text-align:center;
+ color:#51301b;
+ font:600 4.2cqw/1.4 system-ui,sans-serif;
+}
+.chef-hobby-stage {top:13.3%;background:#f4c4a4;border-radius:999px}
+.chef-hobby-date {top:16.1%;font-size:3.7cqw}
+.chef-hobby-label-background {
+ position:absolute;
+ left:42.5%;
+ width:16%;
+ height:2.55%;
+ background:#ffebcc;
+ border-radius:4px;
+ pointer-events:none;
+}
