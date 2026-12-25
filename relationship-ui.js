@@ -71,6 +71,7 @@
  const relationshipDate=()=>'第'+(Math.floor(state.month/12)+1)+'年 · 第'+(state.month%12+1)+'月';
  function needsProfile(p){return window.TeacherRelationships?.needsMentor?.(state,p)||window.RelationshipLifeCards?.classmateTarget?.(state,p);}
  function contacts(){if(!state)return;if(window.RelationshipAvatars?.needsSync(state)||state.people?.some(needsProfile))save();const ctx=panel('我的关系网',home);
+  if(['备料厨工','厨师','副主厨','主厨'].includes(state.job))ctx.stage.classList.add('chef-book');
   const career=window.HospitalCareers?.roleFor(state.job),journal=career==='nurse';
   const garden=career==='doctor';
   if(garden){
