@@ -2,7 +2,7 @@
 (function(root){'use strict';
  const routes={associate:{name:'副学士',from:'highschool',cost:6200,months:{slow:48,fast:36},units:144,rates:{slow:3,fast:4}},bachelor:{name:'学士',from:'associate',cost:12800,months:{slow:48,fast:36},units:144,rates:{slow:3,fast:4}},master:{name:'硕士',from:'bachelor',cost:13400,months:{slow:36,fast:24},units:72,rates:{slow:2,fast:3}},doctorate:{name:'博士',from:'master',cost:75000,months:{slow:96,fast:72},units:288,rates:{slow:3,fast:4}}};
  const copy=s=>JSON.parse(JSON.stringify(s)),modern=st=>st?.version===3&&!!routes[st.target];
- const hours=pace=>pace==='fast'?60:40;
+ const hours=pace=>pace==='mha'?24:pace==='fast'?60:40;
  function effective(st,month){return st.pending&&st.pending.month<=month?st.pending:{pace:st.pace,paused:!!st.paused};}
  function projection(st,pace){const r=routes[st.target];return Math.ceil(Math.max(0,st.requiredUnits-st.completedUnits)/r.rates[pace]);}
  function sync(st){const r=routes[st.target];st.total=st.requiredUnits/r.rates[st.pace];st.progress=st.completedUnits/r.rates[st.pace];}

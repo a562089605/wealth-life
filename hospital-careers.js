@@ -182,6 +182,7 @@ window.HospitalCareers=(()=>{
  }
  function syncService(s){
   syncNurse(s);
+  window.RehabCareer?.sync(s);
   const stage=stageFor(s);
   if(s.job!==tracks.doctor[2].job||s.hospitalService?.job!==s.job)delete s.doctorLeadershipApplication;
   if(s.job!==tracks.doctor[1].job||s.hospitalService?.job!==s.job)delete s.doctorEarlyReview;
@@ -276,6 +277,7 @@ window.HospitalCareers=(()=>{
  function advance(s,expected){
   const stage=stageFor(s);
   if(!stage?.next||stage.next.job!==expected)return false;
+  if(stage.id==='rehab-therapist')return window.RehabCareer.queue(s,expected);
   if(stage.id==='nurse'){
    if(!nursePlan(s).eligible)return false;
    s.pendingNursePromotion={from:s.job,to:expected,effectiveMonth:s.month+1};

@@ -11,7 +11,7 @@
  function nextAvailable(){const t=currentCareerTime(),base=t.baseFree??100;const debts=Object.values(state.eventTimeLedger?.events||{}).filter(e=>e.month<=state.month).reduce((n,e)=>n+(e.remaining||0),0)+Object.values(state.housingTimeDebt?.entries||{}).reduce((n,e)=>n+(e.remaining||0),0);return Math.max(0,base-debts-(typeof necessaryPetCareHours==='function'?necessaryPetCareHours():0));}
  const lateTime=currentCareerTime;currentCareerTime=function(){const t=lateTime();if(!state)return t;const recovery=isRecoveryMonth(state),h=recovery?0:E.reserved(state);return {...t,free:recovery?0:Math.max(0,t.free-h),educationHours:h};};
  const legacy=openEducation;
- openEducation=function(){if(!state)return;if(isRecoveryMonth(state)||state.health<30)return openHealthTreatment();if(state.study&&!E.modern(state.study))return legacy();const g=(state.educationPlans?.graduates||[]).find(g=>!g.seen);if(g)return show('graduation',g);return show(state.study?'progress':'enroll');};
+ openEducation=function(){if(!state)return;if(isRecoveryMonth(state)||state.health<30)return openHealthTreatment();if(state.study&&!E.modern(state.study))return legacy();const g=(state.educationPlans?.graduates||[]).find(g=>!g.seen);if(window.RehabPages?.education(g))return;if(g)return show('graduation',g);return show(state.study?'progress':'enroll');};
  $('studyBtn').onclick=()=>openEducation();
  const {quote:tuitionFunding,loanMonths}=EmergencyPayment;
  const fundTuition=(payment,cost)=>EmergencyPayment.apply(payment,cost,'tuition');
@@ -356,7 +356,7 @@
  const beforeRoom=openRoom;openRoom=function(){close();return beforeRoom.apply(this,arguments);};
  const beforeHome=home;home=function(){close();return beforeHome.apply(this,arguments);};
  const beforeRender=render;render=function(){const result=beforeRender();
- if(window.HospitalCareers?.roleFor(state?.job)==='doctor')$('studyBtn').disabled=false;
+ if(['doctor','rehab-therapist'].includes(window.HospitalCareers?.roleFor(state?.job))||state?.study?.field==='mha')$('studyBtn').disabled=false;
  if(E.modern(state?.study)){$('studyInfo').textContent=names[state.study.target]+' · '+(state.study.paused?'已暂停':'预计还需 '+E.projection(state.study,state.study.pace)+' 个月');$('studyBtn').textContent='查看学习进度';}return result;};
  window.EducationPages={open:()=>openEducation(),route:target=>show('enroll',null,target),close};
 })();

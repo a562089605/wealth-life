@@ -46,11 +46,12 @@ function scheduledCareerWeeklyHours(s,cycle=s.month){
 }
 function activeLeaveHours(s,scheduledHours){
  // Doctor promotions can change the schedule after leave has started.
- return ['doctor','nurse'].includes(window.HospitalCareers?.roleFor(s.job))?scheduledHours:(s.monthLeave.hours??scheduledHours);
+ return ['doctor','nurse','rehab-therapist'].includes(window.HospitalCareers?.roleFor(s.job))?scheduledHours:(s.monthLeave.hours??scheduledHours);
 }
 function currentCareerTime(){
  // Credit this month's earned leave before practice, recovery checks and activity deductions.
- const bonus=state?.relationshipLife?.bonusHours?.[state.month]||0;
+ const pt=globalThis.RehabCareer?.time(state);
+ const bonus=(state?.relationshipLife?.bonusHours?.[state.month]||0)+(pt?.bonus||0);
  const working=state?.job&&!state.retired&&!state.unemployedMonths;
  const weekly=working?scheduledCareerWeeklyHours(state):0,leave=working&&isMonthOnLeave(state);
  const time=careerTimeBudget(weekly,!working||leave?0:coffeeRecord()?.workHoursDelta||0);
@@ -61,7 +62,7 @@ function currentCareerTime(){
   time.weeklyHours=time.baseMonthlyWork=time.monthlyWork=0;
  }
  time.baseFree+=bonus;
- time.free+=bonus;
+ time.free=Math.max(0,time.free+bonus-(pt?.used||0));
  if(!working)return time;
  if(['小学教师','资深小学教师','年级组长'].includes(state.job))return time;
  const hospital=window.HospitalCareers;

@@ -230,6 +230,7 @@
   overlay.classList.add('clinical-judgment-over-home','doctor-skill-feedback');
  }
  function hospitalSkills(id,back,origin){
+  if(id==='rehab-therapist')return RehabPages.skills(back);
   if(id==='nurse')return NurseSkills.overview(back);
   const hospital=window.HospitalCareers,role=hospital.byId(id);
   if(id==='doctor'){
@@ -444,6 +445,7 @@
   art.decode().then(mount,()=>{});
  }
  function hospitalCareer(id){
+  if(id==='rehab-therapist')return RehabPages.profile({career,room,opportunities,resignation});
   if(id==='nurse')return NurseUI.profile({career,room,opportunities,resignation,close});
   const role=window.HospitalCareers.byId(id),p=panel('我的职业','career',room,state.month,true);
   p.section.classList.remove('career-cafe-home');
