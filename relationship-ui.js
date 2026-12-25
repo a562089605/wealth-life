@@ -512,7 +512,8 @@
   ['共同爱好','/chef-visit-common.webp'],
   ['聊聊近况','/chef-visit-recent.webp'],
   ['意见分歧','/chef-visit-different.webp'],
-  ['互相鼓励','/chef-visit-encourage.webp']
+  ['互相鼓励','/chef-visit-encourage.webp'],
+  ['一起筹划周末','/chef-visit-weekend.webp']
  ]);
  function receiptView(r){
   const pane=panel(r.outcomes.length===1?r.outcomes[0].scene:'做客记录',contacts);
