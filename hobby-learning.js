@@ -90,6 +90,36 @@
   drawSkills(skills,pool,count,draw);
   p.interestProfile={version:2,skills};return true;
  }
+ // Only for new contacts whose peers should have distinct hobby combinations.
+ function generateDistinct(p,peers,random=Math.random){
+  if(hasInterests(p))return false;
+  if(!peers.length)return generate(p,random);
+  const key=names=>names.sort().join('|');
+  const used=new Set(peers.map(q=>key(interestRows(q).map(row=>row.name))));
+  const sets=contactHobbies.flatMap((id,i)=>[[id],...contactHobbies.slice(i+1).map(other=>[id,other])]);
+  const choices=sets.filter(ids=>!used.has(key(ids.map(id=>activities[id].name))));
+  if(!choices.length){
+   // When all hobby sets are represented, distinguish proficiency as well.
+   const signature=q=>key(interestRows(q).map(r=>r.name+':'+r.level));
+   const seen=new Set(peers.map(signature));
+   generate(p,random);
+   if(!seen.has(signature(p)))return true;
+   for(const ids of sets)for(const first of thresholds)for(const second of ids.length===2?thresholds:[0]){
+    const skills=Object.fromEntries(ids.map((id,i)=>[activities[id].name,i?second:first]));
+    const candidate={interestProfile:{version:2,skills}};
+    if(seen.has(signature(candidate)))continue;
+    p.interestProfile=candidate.interestProfile;
+    return true;
+   }
+   return true;
+  }
+  const count=random()<.5?1:2,preferred=choices.filter(ids=>ids.length===count);
+  const available=preferred.length?preferred:choices;
+  const pool=available[Math.floor(random()*available.length)],skills={};
+  drawSkills(skills,pool,pool.length,random);
+  p.interestProfile={version:2,skills};
+  return true;
+ }
  function drawSkills(skills,pool,count,draw){
   const spans=[[0,49],[50,149],[150,299],[300,499],[500,799],[800,800]],edges=[.10,.35,.65,.85,.95,1];
   for(let i=0;i<count;i++){const id=pool.splice(Math.floor(draw()*pool.length),1)[0],n=draw(),lv=edges.findIndex(e=>n<e),[lo,hi]=spans[lv];skills[activities[id].name]=lo+Math.floor(draw()*(hi-lo+1));}
@@ -119,5 +149,5 @@
   const old=p.interests??p.hobbies,names=Array.isArray(old)?old:typeof old==='string'?[old]:old&&typeof old==='object'?Object.keys(old):Object.keys(p.hobbyXP||{});
   return names.filter(n=>typeof n==='string').map(name=>{const n=p.hobbyXP?.[name],stored=old&&!Array.isArray(old)&&typeof old==='object'?old[name]:null;return {name,xp:Number.isFinite(n)?n:null,level:Number.isFinite(n)?Math.floor(n/100):Number.isFinite(stored)?stored:null};});
  }
- const api={recipes,cookingXP,cookingLevel,cookingMapGain,cookingCollection,cookingSkillName,activities,hobbies,hobbyByName,thresholds,level,fitnessEffects,yogaEffects,xp,hours,token,quote,confirm,generate,syncNewContacts,interestRows,fillNursingInterests};root.HobbyLearning=api;if(typeof module!=='undefined')module.exports=api;
+ const api={recipes,cookingXP,cookingLevel,cookingMapGain,cookingCollection,cookingSkillName,activities,hobbies,hobbyByName,thresholds,level,fitnessEffects,yogaEffects,xp,hours,token,quote,confirm,generate,generateDistinct,syncNewContacts,interestRows,fillNursingInterests};root.HobbyLearning=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

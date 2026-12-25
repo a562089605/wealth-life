@@ -3107,3 +3107,185 @@ body:has(.nurse-journal[aria-label="我的关系网"],.nurse-journal :is(.nurse-
  white-space:nowrap;pointer-events:none;
 }
 .nurse-tuition-gap .tuition-value:last-of-type {color:#81130d}
+
+/* Rehabilitation contact album */
+.relationship-overlay.rehab-directory{
+ display:flex;flex-direction:column;align-items:center;box-sizing:border-box;
+ padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));
+ background:#40281555;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);
+}
+.rehab-album,.rehab-album *{box-sizing:border-box}
+.rehab-album{
+ position:relative;width:min(100%,360px);margin:auto;flex:none;padding:16px;
+ border-radius:22px;color:#244d3f;font:600 14px/1.3 "Noto Sans CJK SC","PingFang SC","Microsoft YaHei",sans-serif;
+ background:repeating-linear-gradient(90deg,#98533409 0 6px,transparent 6px 12px),repeating-linear-gradient(#98533409 0 6px,transparent 6px 12px),#f6dfbe;
+ box-shadow:0 8px 25px #27160866,inset 0 0 0 2px #ab7e40,inset 0 0 0 5px #fff6d9,inset 0 0 0 6px #dcb876;
+}
+.rehab-album button{appearance:none;cursor:pointer;font:inherit;color:inherit;margin:0;padding:0;min-height:0;border:none;text-shadow:none}
+.rehab-album button:focus-visible{outline:3px solid #2e6b58;outline-offset:1px}
+.rehab-album .album-close{position:absolute;right:7px;top:7px;width:44px;height:44px;background:transparent;box-shadow:none;font:normal 26px/44px Arial;color:#345641;isolation:isolate}
+.rehab-album .album-close::before{content:"";position:absolute;inset:7px;border-radius:50%;background:#ffefbf;box-shadow:0 1px 3px #72462142;border:1px solid #ceac6b;z-index:-1}
+.rehab-album h1{margin:0;display:flex;align-items:center;justify-content:center;gap:9px;font:inherit;font-size:clamp(20px,6.2vw,24px);letter-spacing:2px;color:#7a4128;font-weight:900}
+.rehab-album h1::before,.rehab-album h1::after{content:"";width:34px;height:18px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2234%22%20height%3D%2218%22%20viewBox%3D%220%200%2034%2018%22%20fill%3D%22%23a88e3f%22%3E%3Cpath%20d%3D%22M1%2014Q14%2016%2032%204%22%20fill%3D%22none%22%20stroke%3D%22%23a88e3f%22%20stroke-width%3D%221.5%22%2F%3E%3Cpath%20d%3D%22M11%2014Q2%2013%203%205Q11%205%2011%2014M19%2011Q12%208%2015%201Q22%204%2019%2011M23%209Q24%200%2034%201Q32%208%2023%209M12%2014Q21%2010%2024%2016Q17%2020%2012%2014%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+.rehab-album h1::after{transform:scaleX(-1)}
+.rehab-album .album-meta{display:flex;justify-content:space-between;font-size:12px;margin:7px 3px;color:#755e3e}
+.rehab-album .album-scene{width:100%;display:block;border-radius:11px;outline:1px solid #bf9b62;height:auto;aspect-ratio:942/338;object-fit:contain}
+.rehab-album .album-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:5px;margin:7px -5px;max-height:min(420px,calc(100dvh - 310px));min-height:210px;overflow-y:auto;scrollbar-width:thin;touch-action:pan-y pinch-zoom}
+.rehab-album .album-grid>:only-child{grid-column:1/-1;justify-self:center;width:min(100%,198px);text-align:center}
+.rehab-album .album-card{
+ display:flex;flex-direction:column;align-items:center;position:relative;gap:5px;
+ width:100%;padding:12px 10px 9px;border-radius:9px;border:1px solid #dec495;background:#fffaf0;
+ box-shadow:0 3px 4px #87593935;text-align:center;overflow-wrap:anywhere;
+}
+.rehab-album .relationship-avatar{display:grid;place-items:center;width:72px;height:72px;margin:0 0 1px;border-radius:50%;overflow:hidden;border:2px solid #fff8df;box-shadow:0 0 0 1.5px #c69e59}
+.rehab-album .album-tag,.rehab-album .album-stage{position:absolute;font-size:11px;top:8px}
+.rehab-album .album-tag{left:-3px;color:#fff7e1;background:#b65e3c;border-radius:2px 9px 9px 2px;padding:2px 6px}
+.rehab-album .album-tag.peer{background:#477465}
+.rehab-album .album-stage{right:6px;color:#826644;background:#fff9e8;border-radius:6px;padding:1px 3px;font-weight:500}
+.rehab-album .album-card strong{font-size:18px;font-weight:800}
+.rehab-album .album-job{font-size:13px;color:#69543e;margin:-4px 0 1px}
+.rehab-album .album-meter{margin-top:auto;width:100%;display:flex;gap:5px;align-items:center;color:#6b5135;font:bold 12px Arial}
+.rehab-album .album-meter b{color:#cf684c;font-size:15px}
+.rehab-album .album-meter i{flex:1;height:7px;border-radius:10px;background:#ebdfc6;overflow:hidden}
+.rehab-album .album-meter i span{display:block;height:100%;border-radius:10px;background:#e28155}
+.rehab-album .album-link{width:100%;background:linear-gradient(#ffe399,#ffca60);box-shadow:0 2px #c89337;border-radius:14px;padding:5px 0}
+.rehab-album .album-back{display:block;width:calc(100% - 24px);background:linear-gradient(#ffde7f,#f6b738);border:1px solid #cf963a;border-radius:22px;line-height:42px;font-size:17px;box-shadow:inset 0 1px 2px #fffee3,0 2px #bf8d42;margin:0 12px 4px}
+.rehab-album .album-back::before{content:"↶";margin-right:1em}
+@media(max-width:360px){
+ .rehab-album .album-card{padding:24px 6px 9px}
+ .rehab-album .album-tag,.rehab-album .album-stage{top:4px}
+}
+
+/* Contact detail inside the rehabilitation album */
+.rehab-file .record,.rehab-file .opt{position:relative;background:#fffaf0;border:1px solid #dec495;box-shadow:0 3px 4px #87593935;border-radius:12px}
+.rehab-file .record{margin-top:15px;padding:15px 14px 10px}
+.rehab-file .record .album-tag{position:absolute;left:-4px;top:9px;color:#fff7e1;background:#b65e3c;font-size:13px;padding:4px 9px;border-radius:3px 15px 15px 3px;z-index:1}
+.rehab-file .record .intro{display:flex;align-items:center;gap:15px;padding:3px 1px 13px 7px}
+.rehab-file .record .intro .relationship-avatar{width:97px;height:97px;flex:none;box-shadow:0 0 0 2px #c99e55,0 0 0 5px #f7e6be}
+.rehab-file .record .bio{flex:1}
+.rehab-file .record .name{font-size:26px;font-weight:800;display:flex;gap:8px;align-items:center}
+.rehab-file .record .name span{background:#f7e9ca;font-size:12px;padding:3px 7px;border-radius:9px;color:#785039}
+.rehab-file .record .job{font-size:16px;margin:4px 0 9px}
+.rehab-file .record .job span{font-size:14px;color:#98623d}
+.rehab-file .record .bond{display:flex;align-items:center;gap:5px;font-size:12px;color:#735032;white-space:nowrap}
+.rehab-file .record .album-meter{margin:0;flex:1}
+.rehab-file .record .facts>div{display:flex;border-top:1px dashed #ddbd8e;padding:7px 3px;line-height:1.5}
+.rehab-file .record .facts>div>span{color:#90613c;flex:0 0 80px}
+.rehab-file .choose{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:800;margin:15px 1px 9px;color:#714326}
+.rehab-file .choose span{font-size:12px;background:#fff0c9;color:#715230;padding:5px 8px;border-radius:15px}
+.rehab-file .choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:15px}
+.rehab-file .opt{display:flex;align-items:center;flex-direction:column;justify-content:center;min-height:119px;background:linear-gradient(#fff8d9,#ffe3a0);border-color:#d8a54d;padding:6px 0 8px;font-size:17px}
+.rehab-file .opt .icon{width:58px;overflow:hidden;mix-blend-mode:multiply}
+.rehab-file .opt .cost{font-size:11px;margin-top:3px}
+.rehab-file .opt .go{position:absolute;top:9px;right:9px;background:#e8b559;border-radius:50%;width:20px;height:20px;font:700 20px/18px Arial;text-align:center;color:#68461f}
+.rehab-file .locked{background:#f6eddb;border-color:#d4ba92;color:#7e6b55}
+.rehab-file .locked .icon{filter:saturate(.5);opacity:.73;width:48px}
+.rehab-file .lock{display:flex;gap:4px;align-items:center;background:#e8dbc4;color:#765934;font-size:11px;border-radius:9px;padding:2px 7px;margin-top:5px}
+.rehab-file .icon img{display:block;width:400%;max-width:none;height:auto}
+.rehab-file .opt:only-child{grid-column:1/-1}
+.rehab-file .opt:disabled{opacity:1;cursor:default}
+.rehab-file .record .album-tag.peer{background:#477465}
+.rehab-file .bio{min-width:0;overflow-wrap:anywhere}
+.rehab-file .lock::before{content:'';width:12px;height:14px;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2012%2014%22%3E%3Crect%20x%3D%221%22%20y%3D%226%22%20width%3D%2210%22%20height%3D%228%22%20rx%3D%222%22%20fill%3D%22%23765934%22%2F%3E%3Cpath%20d%3D%22M3%206V4a3%203%200%201%201%206%200V6%22%20fill%3D%22none%22%20stroke%3D%22%23765934%22%20stroke-width%3D%221.6%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat}
+@media(max-width:360px){
+ .rehab-file .record{padding:14px 8px 8px}
+ .rehab-file .record .intro .relationship-avatar{width:76px;height:76px}
+ .rehab-file .record .name{font-size:21px}
+ .rehab-file .record .facts>div>span{flex-basis:65px}
+ .rehab-file .choose{font-size:14px}
+ .rehab-file .opt .cost{text-wrap:balance}
+}
+
+/* Rehabilitation album: activity confirmation */
+.rehab-file.rehab-activity .record{padding:12px 8px 8px}
+.rehab-file.rehab-activity .intro{padding:4px 8px 14px 15px;gap:16px}
+.rehab-file.rehab-activity .intro .relationship-avatar{width:80px;height:80px}.rehab-file.rehab-activity .name{font-size:23px}.rehab-file.rehab-activity .job{font-size:15px;margin:3px 0 6px}.rehab-file.rehab-activity .moment{display:block;width:100%;height:auto;border-radius:8px;outline:1px solid #dbbb86}
+.rehab-file.rehab-activity :is(.chat-confirm,.meal-confirm,.walk-confirm,.visit-confirm,.teacherChat-confirm){display:block;width:calc(100% - 8px);background:linear-gradient(#ffe798,#ffc450);border:1px solid #d49838;box-shadow:0 3px #c88e31,inset 0 0 0 3px #ffe59e;border-radius:17px;margin:15px 4px 14px;text-align:center;padding:9px 12px 12px;font-size:21px;font-weight:900;letter-spacing:1px}
+.rehab-file.rehab-activity .spend{display:flex;justify-content:space-evenly;border-top:1px dashed #c88937;padding-top:8px;margin-top:7px;letter-spacing:0;font-size:13px;font-weight:700}.rehab-file.rehab-activity .spend span{display:flex;align-items:center;gap:4px}.rehab-file.rehab-activity .spend span+span{border-left:1px solid #d89538;padding-left:23px}.rehab-file.rehab-activity .spend b{font-size:15px}.rehab-file.rehab-activity .album-back{background:#fff5dc;box-shadow:0 2px #c69d64;margin:0 4px 4px;width:calc(100% - 8px);border:1px solid #c69d64}
+.rehab-activity .spend span::before{content:"";width:19px;height:19px;background:center/contain no-repeat}
+.rehab-activity .spend .clock::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Ccircle%20cx%3D%2212%22%20cy%3D%2212%22%20r%3D%229.4%22%20fill%3D%22%23fff4cf%22%20stroke%3D%22%23af532a%22%20stroke-width%3D%222%22%2F%3E%3Cpath%20d%3D%22M12%206v6l4%202%22%20fill%3D%22none%22%20stroke%3D%22%23af532a%22%20stroke-linecap%3D%22round%22%20stroke-width%3D%222%22%2F%3E%3C%2Fsvg%3E")}
+.rehab-activity .spend .bolt::before{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M14%201L3%2014h8l-1%209%2011-14h-8Z%22%20stroke%3D%22%23376248%22%20fill%3D%22%237c9a41%22%20stroke-linejoin%3D%22round%22%20stroke-width%3D%221.6%22%2F%3E%3C%2Fsvg%3E")}
+.rehab-activity .activity-reason{display:block;font-size:13px}
+@media(max-width:360px){
+ .rehab-file.rehab-activity .intro{padding-left:6px;gap:10px}
+ .rehab-file.rehab-activity .name{font-size:20px}
+ .rehab-file.rehab-activity .spend span+span{padding-left:8px}
+ .rehab-file.rehab-activity .spend{flex-wrap:wrap;row-gap:4px}
+}
+.rehab-file:is(.rehab-meal,.rehab-visit,.rehab-teacherChat) .spend{display:grid;grid-template-columns:1fr 1.2fr 1fr;padding-top:9px}
+.rehab-file:is(.rehab-meal,.rehab-visit,.rehab-teacherChat) .spend span{display:grid;grid-template-columns:auto auto;justify-content:center;gap:3px 4px;padding:0}
+.rehab-file:is(.rehab-meal,.rehab-visit,.rehab-teacherChat) .spend span+span{padding:0}
+.rehab-file:is(.rehab-meal,.rehab-visit,.rehab-teacherChat) .spend b{grid-column:1/-1;font-size:16px}
+.rehab-file:is(.rehab-meal,.rehab-visit,.rehab-teacherChat) .spend .cash::before{content:'$';font:bold 13px/16px Arial;border:1.5px solid #a0641e;box-sizing:border-box;border-radius:50%;color:#88501a;background:#ffe091;width:17px;height:17px}
+@media(max-width:360px){
+ .rehab-file:is(.rehab-meal,.rehab-visit,.rehab-teacherChat) .spend{font-size:12px;letter-spacing:0}
+ .rehab-file:is(.rehab-meal,.rehab-visit,.rehab-teacherChat) .spend b{font-size:14px}
+ .rehab-file:is(.rehab-meal,.rehab-visit,.rehab-teacherChat) .spend span{gap:3px 2px}
+}
+
+/* Rehabilitation album guest selection */
+.rehab-file.rehab-visit .moment{margin-top:12px}
+.rehab-file.rehab-visit .vis-label{display:flex;align-items:center;margin:11px 0 8px;gap:8px;font-size:12px;color:#805639}
+.rehab-file.rehab-visit .vis-label strong{font-size:16px;color:#6e4024}
+.rehab-file.rehab-visit .vis-label b{margin-left:auto;background:#376955;color:#fff9e1;border-radius:15px;padding:4px 10px}
+.rehab-file.rehab-visit .guest-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;max-height:clamp(170px,calc(100dvh - 480px),315px);padding:5px;margin:-5px;overflow:auto;touch-action:pan-y pinch-zoom;scrollbar-width:thin}
+.rehab-file.rehab-visit .album-card{padding:9px 10px 8px;gap:3px;border:1px solid #dcb989}
+.rehab-file.rehab-visit .album-card.selected{background:#f5f8df;border-color:#47775b;box-shadow:inset 0 0 0 1px #47775b,0 2px 3px #79462026}
+.rehab-file.rehab-visit .tick{position:absolute;top:8px;right:8px;width:21px;height:21px;border-radius:6px;border:1.5px solid #ccaf7c;background:#fffbef;line-height:18px;font-size:16px;font-family:Arial,sans-serif}
+.rehab-file.rehab-visit .selected .tick{background:#397055;border-color:#397055;color:white}
+.rehab-file.rehab-visit .relationship-avatar{width:57px;height:57px;margin-bottom:2px}
+.rehab-file.rehab-visit .album-card strong{font-size:16px}
+
+.rehab-file.rehab-visit .album-job{margin:0;font-size:12px}
+.rehab-file.rehab-visit .visit-note{font-size:12px;text-align:center;margin:11px 0 8px;color:#724a2f}
+.rehab-file.rehab-visit .visit-confirm{margin-top:0;margin-bottom:12px}
+
+.rehab-visit .guest-grid>:only-child{grid-column:1/-1;justify-self:center;max-width:198px}
+.rehab-visit button:disabled{opacity:.62;cursor:default}
+.rehab-file.rehab-visit .visit-confirm:disabled{opacity:1;background:#f0e3cd;color:#755639;box-shadow:none;border-color:#bca780}
+@media(max-width:360px){
+ .rehab-file.rehab-visit .guest-grid .album-card{padding:24px 6px 7px}
+ .rehab-file.rehab-visit .tick{top:4px}
+ .rehab-file.rehab-visit .vis-label{gap:4px;font-size:11px}
+}
+
+/* Teacher conversation in the rehabilitation album */
+.rehab-teacherChat .teacher-quota{text-align:center;margin:13px 0 8px;font-size:13px;color:#785134}
+.rehab-file.rehab-activity.rehab-teacherChat .teacherChat-confirm{margin-top:0}
+.rehab-file.rehab-activity.rehab-teacherChat .job{font-size:14px}
+.rehab-file.rehab-activity.rehab-teacherChat .spend{grid-template-columns:1.15fr .85fr 1fr}
+.rehab-file.rehab-activity.rehab-teacherChat .spend:not(:has(.gain)){grid-template-columns:1fr 1fr}
+.rehab-teacherChat .spend .gain::before{content:'♥';font:21px/18px Arial;color:#c45538}
+
+.rehab-file.rehab-activity.rehab-activity-result .album-back{margin-top:13px;background:linear-gradient(#ffde7f,#f6b738);box-shadow:inset 0 1px 2px #fffee3,0 2px #bf8d42;border-color:#cf963a;font-size:20px}
+.rehab-file.rehab-activity.rehab-activity-result .story{text-align:center;font-size:14px;font-weight:700;color:#264838;margin:10px 0 5px}
+ .rehab-file.rehab-activity.rehab-activity-result .scores{display:flex;margin:13px 5px 0;padding:11px 0;border:1px solid #dba353;background:#fff4d2;border-radius:14px;color:#244a39;font-size:15px;font-weight:bold;box-shadow:0 2px #dcb378}
+ .rehab-file.rehab-activity.rehab-activity-result .scores div{display:flex;align-items:center;justify-content:center;gap:6px;flex:1}
+ .rehab-file.rehab-activity.rehab-activity-result .scores div+div{border-left:1px dashed #ce9948}
+ .rehab-file.rehab-activity.rehab-activity-result .scores strong{font: bold 24px Arial;color:#e26e4e}
+ .rehab-file.rehab-activity.rehab-activity-result .scores strong.sun{color:#ec990b}
+ .rehab-file.rehab-activity.rehab-activity-result .scores b{font:bold 23px Arial}
+@media(max-width:360px){
+ .rehab-file.rehab-activity-result .scores div{font-size:13px;gap:3px}
+ .rehab-file.rehab-activity-result .scores div b,.rehab-file.rehab-activity-result .scores div strong{font-size:18px}
+}
+
+.rehab-visit .guests-summary{display:grid;gap:10px;padding:6px;margin:-6px;max-height:clamp(152px,calc(100dvh - 424px),420px);overflow-y:auto;scrollbar-width:thin}
+.rehab-visit .guest-line{display:grid;grid-template-columns:59px minmax(0,1fr) 108px;align-items:center;gap:7px 9px;background:#fffaf0;border-radius:13px;border:1px solid #dfbd88;box-shadow:0 2px 3px #86502022;padding:10px;color:#244c3f;text-align:left;font-weight:700}
+.rehab-visit .guest-line .relationship-avatar{width:57px;height:57px;border-radius:50%;justify-self:center}
+.rehab-visit .guest-line .who{font-size:17px;overflow-wrap:anywhere;flex-wrap:wrap;display:flex;align-items:center;gap:5px}
+.rehab-visit .guest-line small{font-size:11px;padding:2px 5px;background:#49775d;color:white;border-radius:6px}
+.rehab-visit .guest-line small.boss{background:#b46040}
+.rehab-visit .guest-line .topic{font-size:14px;color:#91502f;margin-top:3px}
+.rehab-visit .guest-line .gain{font-size:12px;text-align:center;color:#a34d30;background:#fff0cd;border-radius:10px;padding:4px 5px 7px}
+.rehab-visit .guest-line .gain b{font:bold 21px Arial;color:#254d40}
+.rehab-visit .guest-line .album-meter{display:flex;align-items:center;font-size:11px;margin-top:3px;gap:4px}
+.rehab-visit .guest-line .album-meter i{flex:1;background:#e8d9b9;height:6px;border-radius:5px;overflow:hidden}
+.rehab-visit .guest-line .album-meter i span{display:block;height:100%;background:#e48655;border-radius:5px}
+.rehab-visit .guest-line .explain{grid-column:1/-1;border-top:1px dashed #d9b483;padding-top:7px;font-size:13px;text-align:center}
+@media(max-width:370px){
+ .rehab-visit .guest-line{grid-template-columns:48px minmax(0,1fr) 92px;gap:6px;padding:7px}
+ .rehab-visit .guest-line .relationship-avatar{width:42px;height:42px}
+ .rehab-visit .guest-line .who{font-size:15px}
+ .rehab-visit .guest-line .gain b{font-size:17px}
+}

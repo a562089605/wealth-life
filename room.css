@@ -719,3 +719,79 @@
  --header-offset:-1.5cqw;
  --action-top:92.8%;
 }
+
+/* PT homes: keep the scene and its hit areas together below the painted header. */
+.room-screen #roomView.room-apartment.room-hospital:not([hidden]):has(.room-canvas>img[src$="/hospital/rehab-therapist/rent1.webp"]),
+.room-screen #roomView.room-studio.room-hospital:not([hidden]):has(.room-canvas>img[src$="/hospital/rehab-therapist/studio.webp"]),
+.room-screen #roomView.room-shared.room-hospital:not([hidden]):has(.room-canvas>img[src$="/hospital/rehab-therapist/shared.webp"]),
+.room-screen #roomView.room-family.room-hospital:not([hidden]):has(.room-canvas>img[src$="/hospital/rehab-therapist/family.webp"]){
+ background:#fff0cc url("assets/finance/paper.webp") center;
+ mask-image:none;
+ padding-block:env(safe-area-inset-top,0px) env(safe-area-inset-bottom,0px);
+ align-items:safe center;
+}
+#roomView.room-shared.room-hospital .room-canvas:has(>img[src$="/hospital/rehab-therapist/shared.webp"]){
+ /* The calendar is 25 source pixels lower in the shared home. */
+ --pt-art:url("assets/career/hospital/rehab-therapist/shared.webp");
+ --pt-offset:-2.47cqw;
+ --pt-menu:4.94cqw;
+ --pt-stats:20cqw;
+}
+#roomView.room-studio.room-hospital .room-canvas:has(>img[src$="/hospital/rehab-therapist/studio.webp"]){
+ --pt-art:url("assets/career/hospital/rehab-therapist/studio.webp");
+ --pt-offset:-1.68cqw;
+ --pt-menu:4.74cqw;
+ --pt-stats:19.5cqw;
+ --pt-footer-space:min(5vw,24px);
+ /* The painted pet label ends at y=1439, below the old exit's top (1425).
+    Leave room for the whole label and keep the action buttons below it. */
+ & .room-pets{width:17.59%!important;border-radius:1.5cqw}
+ & .room-month-actions{
+  top:91.5%;
+  clip-path:polygon(0 2.1cqw,20% 2.1cqw,23% 0,100% 0,100% 100%,0 100%);
+  padding-block:2.6cqw 0;
+ }
+}
+#roomView.room-apartment.room-hospital .room-canvas:has(>img[src$="/hospital/rehab-therapist/rent1.webp"]){
+ --pt-art:url("assets/career/hospital/rehab-therapist/rent1.webp");
+ --pt-offset:-1.48cqw;
+ --pt-menu:4.94cqw;
+ --pt-stats:19.5cqw;
+ --pt-footer-space:min(5.2vw,24.96px);
+ --pt-footer-height:16.5cqw;
+ /* Anchor the 44px target above the label's lower edge (1426/1552).
+    Start the footer between that edge and the painted exit at y=1440. */
+ & [data-room="relations"]{top:auto!important;bottom:8.12%!important}
+ & [data-room="relations"],& .room-pets{border-radius:1.5cqw}
+ & .room-month-actions{top:92.6%;padding-block:1cqw}
+}
+#roomView.room-apartment.room-hospital .room-canvas:has(>img[src$="/hospital/rehab-therapist/rent1.webp"]),
+#roomView.room-studio.room-hospital .room-canvas:has(>img[src$="/hospital/rehab-therapist/studio.webp"]),
+#roomView.room-shared.room-hospital .room-canvas:has(>img[src$="/hospital/rehab-therapist/shared.webp"]),
+#roomView.room-family.room-hospital .room-canvas:has(>img[src$="/hospital/rehab-therapist/family.webp"]){
+ --pt-extra:clamp(0px,(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - min(172.57vw,828.34px) - var(--pt-footer-space,0px))/4,min(12vw,57.6px));
+ --pt-header:calc(min(19vw,91.2px) + var(--pt-extra));
+ margin-bottom:calc(var(--pt-extra) + var(--pt-footer-space,0px));
+ margin-top:var(--pt-header);
+ &::before{
+  content:"";position:absolute;pointer-events:none;
+  inset:calc(-1 * var(--pt-header)) 0 auto;height:19cqw;
+  background:var(--pt-art,url("assets/career/hospital/rehab-therapist/family.webp")) center var(--pt-offset,0px) / 100% auto no-repeat;
+ }
+ & > .room-date{top:calc(2.57cqw - var(--pt-header))!important}
+ & > .room-menu{top:calc(var(--pt-menu,4.45cqw) - var(--pt-header))!important}
+ & > .room-status{
+  inset:calc(-1 * var(--pt-extra)) 0 auto;width:100%;height:calc(var(--pt-stats,17cqw) + var(--pt-extra));
+  padding:calc(1cqw + var(--pt-extra)*.26) 2cqw;grid-template-columns:1.3fr repeat(4,minmax(0,1fr));
+  background:linear-gradient(#af6738,#edb470 75%,#975427);
+  box-shadow:0 .55cqw #854621;
+ }
+ & .room-status div{align-content:center}
+ & .room-status dt{font-size:2.65cqw}
+ & .room-status dd{font-size:min(var(--room-value-size,3.3cqw),3.3cqw)}
+ & .room-month-actions{
+  bottom:calc(-1 * var(--pt-extra));min-height:calc(var(--pt-footer-height,18cqw) + var(--pt-extra));
+  background:linear-gradient(#e9bc7955,transparent 35%),#fff0cc url("assets/finance/paper.webp") center;
+  padding-inline:2%;
+ }
+}

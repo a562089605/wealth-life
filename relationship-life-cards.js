@@ -220,15 +220,33 @@
    (s.people||[]).filter(p=>eligible(s,p,c,opts)).map(p=>({kind:c.id,personId:p.id}))));
  }
  function atomic(s,fn,save){const before=copy(s);try{const result=fn();if(result===false||save()===false)throw Error('save');return result;}catch(e){for(const k of Object.keys(s))delete s[k];Object.assign(s,before);return false;}}
+ const isMHA=course=>course?.target==='master'&&course.field==='mha';
+ function mhaTarget(s,p,id){
+  if(p.id&&(p.id==='relationship-classmate-'+id||s.relationshipLife?.courses?.[id]===p.id))return 'mha';
+  if(typeof p.id==='string'&&p.id.startsWith('relationship-library-'))return 'mha-rn';
+ }
+ const classmateCourse=(s,p)=>p.studyProjectId??(p.id&&Object.keys(s.relationshipLife?.courses||{}).find(k=>s.relationshipLife.courses[k]===p.id));
  function classmateTarget(s,p){
-  if(!root.HobbyLearning||!p||p.nurseClassmate||role(p)!=='同学')return;
-  const id=p.studyProjectId??(p.id&&Object.keys(s.relationshipLife?.courses||{}).find(k=>s.relationshipLife.courses[k]===p.id));
+  if(!p||p.mhaClassmate||p.nurseClassmate||role(p)!=='同学')return;
+  const id=classmateCourse(s,p);
   if(!id)return;
   const course=project(s)===id?s.study:s.educationPlans?.graduates?.find(g=>g.id===id);
-  if(!['master','doctorate'].includes(course?.target)||course.field==='educationLeadership')return;
+  if(isMHA(course))return mhaTarget(s,p,id);
+  if(!root.HobbyLearning||!['master','doctorate'].includes(course?.target)||course.field==='educationLeadership')return;
   if(root.HospitalCareers?.roleFor(studySource(s,p,id))==='nurse')return course.target;
  }
  function fillClassmate(p,target){
+  if(target==='mha'||target==='mha-rn'){
+   p.mhaClassmate=true;
+   p.job=target==='mha-rn'?'注册护士':'医院行政协调员';
+   p.education='bachelor';
+   if(target==='mha-rn'){
+    p.educationSource='mha-classmate-bsn';
+    p.licenses??=[];
+    if(!p.licenses.includes('RN'))p.licenses.push('RN');
+   }
+   return;
+  }
   if(!p.job||['学生','未记录','同学'].includes(p.job))p.job='注册护士';
   if(!p.education||['未记录','bachelor','master'].includes(p.education))
    p.education=target==='master'?'护理学本科（BSN）':'护理学硕士（MSN）';
@@ -239,13 +257,25 @@
   const pending=s.town?.movement?.relationshipLifeCard?.newClassmate;
   for(const p of [...(s.people||[]),pending]){
    const target=classmateTarget(s,p);
+   if(target==='mha')p.studyProjectId=classmateCourse(s,p);
    if(target)fillClassmate(p,target);
   }
  }
  function makeStudent(s,id,courseId,study=s.study){const gender=Math.random()<.5?'female':'male',names=gender==='female'?['林悦','陈曦','许宁','苏晴','江月']:['林泽','陈远','许言','周明','江川'];let name=names.find(n=>!s.people?.some(p=>p.name===n))||'同学'+((s.people?.length||0)+1);const p={id,name,gender,origin:'school',relationshipRole:'classmate',status:'同学',job:'学生',education:s.education,studyProjectId:courseId,relation:10,metMonth:s.month,lastContactMonth:s.month,city:s.city};
   if(courseId&&courseId===(study?.id||study?.receipt?.id)&&['master','doctorate'].includes(study.target)){
    p.classmateSourceJob=s.job;
-   if(root.HospitalCareers?.roleFor(s.job)==='nurse'&&study.field!=='educationLeadership'&&root.HobbyLearning)fillClassmate(p,study.target);
+   if(isMHA(study)){
+    const target=mhaTarget(s,p,courseId);
+    if(target==='mha-rn'){
+     const peers=(s.people||[]).filter(q=>q.mhaClassmate&&classmateCourse(s,q)===courseId);
+     const nurses=peers.filter(q=>q.educationSource==='mha-classmate-bsn');
+     const admins=peers.filter(q=>q.job==='医院行政协调员');
+     // First library introduction is an RN. Later introductions balance the two backgrounds.
+     const nursing=!nurses.length||nurses.length<admins.length;
+     fillClassmate(p,nursing?'mha-rn':'mha');
+     root.HobbyLearning?.generateDistinct?.(p,nursing?nurses:admins);
+    }else if(target)fillClassmate(p,target);
+   }else if(root.HospitalCareers?.roleFor(s.job)==='nurse'&&study.field!=='educationLeadership'&&root.HobbyLearning)fillClassmate(p,study.target);
   }
   return p;
  }
