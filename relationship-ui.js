@@ -70,8 +70,9 @@
  }
  const relationshipDate=()=>'第'+(Math.floor(state.month/12)+1)+'年 · 第'+(state.month%12+1)+'月';
  function needsProfile(p){return window.TeacherRelationships?.needsMentor?.(state,p)||window.RelationshipLifeCards?.classmateTarget?.(state,p);}
+ const chefLayout=()=>['备料厨工','厨师','副主厨','主厨'].includes(state.job);
  function contacts(){if(!state)return;if(window.RelationshipAvatars?.needsSync(state)||state.people?.some(needsProfile))save();const ctx=panel('我的关系网',home);
-  if(['备料厨工','厨师','副主厨','主厨'].includes(state.job))ctx.stage.classList.add('chef-book');
+  if(chefLayout())ctx.stage.classList.add('chef-book');
   const career=window.HospitalCareers?.roleFor(state.job),journal=career==='nurse';
   const garden=career==='doctor';
   if(garden){
@@ -498,6 +499,15 @@
   if(!teacher)addOption('visit','邀请做客',()=>visit([id]),p.relation<51,school?'整场 '+R.plans.visit.hours+' 小时':null,school&&p.relation<R.plans.visit.min?'亲密度达到 '+R.plans.visit.min+' 解锁':(journal||garden)&&p.relation<51?'亲密度暂不足':null);
   ctx.paper.append(options);
   if(!school)ctx.paper.append(ctx.button('返回关系网',contacts,'relationship-secondary'));
+  if(chefLayout()&&!school){
+   ctx.stage.classList.add('chef-file');
+   hero.append(node('span',null,'chef-snapshot'));
+   ctx.paper.lastElementChild.append(node('i',null,'chef-leaf'),node('i',null,'chef-leaf'));
+   const rings=node('div',null,'chef-rings');
+   rings.setAttribute('aria-hidden','true');
+   for(let i=0;i<10;i++)rings.append(node('i'));
+   ctx.paper.append(rings);
+  }
   if(garden){
    const back=ctx.paper.lastElementChild;
    back.setAttribute('aria-label','返回关系网');

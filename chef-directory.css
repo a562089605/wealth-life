@@ -24,3 +24,25 @@ body .chef-book.relationship-overlay{padding:0!important;background:transparent!
 .chef-book .relationship-directory-paper .relationship-empty{background:#fff2dc;margin:0;padding:1em;text-align:center}
 .chef-book .relationship-directory-paper .relationship-subtitle{width:19.7cqw;letter-spacing:-.06em}
 .chef-book .relationship-directory-paper .relationship-contact:focus-visible{outline:3px solid #6c7832;outline-offset:-4px}
+body .relationship-overlay.chef-file{padding:8px 5px!important;background:transparent!important;display:block!important}
+body .relationship-overlay.chef-file .relationship-detail.relationship-contact-grid{
+ --art:url(/chef-directory.webp);container-type:inline-size;position:relative!important;overflow:visible!important;max-height:none!important;box-sizing:border-box!important;width:min(100%,480px)!important;margin:0 auto!important;
+ background:repeating-linear-gradient(0deg,#fff5e0d9 0 23px,#ebdcbe99 23px 24px),#ffedcc!important;
+ border:8px double #757039!important;border-radius:20px!important;padding:9px 11px 10px 29px!important;box-shadow:0 2px 3px #55341d88,inset 0 0 15px #c7975055!important
+}
+body .chef-file .relationship-detail.relationship-contact-grid .relationship-detail-hero{padding:4px 9px!important;min-height:0!important;background:#f7e7bd!important;border:1px dashed #9e813e!important;transform:rotate(-.6deg);margin:5px 0 8px!important}
+body .chef-file .relationship-contact-grid .relationship-detail-identity{flex:1!important}
+body .chef-file .relationship-contact-grid .relationship-profile{background:#fffaf0aa!important;border:0!important}
+body .chef-file .relationship-contact-grid .relationship-option{border:1px dashed #9d893c!important;background:#f2f0d3!important;padding:5px!important}
+body .chef-file .relationship-contact-grid .relationship-option small{font-size:11px!important}
+body .chef-file .relationship-contact-grid .relationship-secondary{color:#294122!important;width:62%!important;margin:12px auto 0!important;display:block!important;border:3px double #96622b!important;border-radius:22px!important}
+.chef-file .chef-rings{position:absolute;left:-12px;top:26px;bottom:22px;display:flex;flex-direction:column;justify-content:space-around}
+.chef-file .chef-rings i{width:39px;height:26px;background:var(--art) 0 -46px/405px auto;clip-path:polygon(0 65%,8% 38%,37% 17%,65% 15%,85% 25%,99% 45%,99% 85%,75% 86%,65% 60%,42% 55%,25% 64%,16% 100%,3% 100%)}
+body .chef-file .relationship-contact-grid .relationship-detail-hero{display:flex!important}
+body .chef-file .relationship-contact-grid .relationship-detail-identity h1{font-size:6cqw!important}
+body .chef-file .relationship-contact-grid .relationship-secondary{position:relative}
+.chef-file .chef-snapshot{width:31cqw;height:19cqw;flex:none;margin-right:6cqw;background:var(--art) center -16.5cqw/56cqw auto;border:3px solid #fffcf3;box-shadow:0 1px 3px #652f1866;transform:rotate(3deg)}
+.chef-file .chef-leaf{position:absolute;top:-1cqw;left:-18cqw;width:17cqw;height:12cqw;background:var(--art) -9cqw -92cqw/100cqw auto;clip-path:ellipse(50% 48% at center)}
+.chef-file .chef-leaf:last-child{left:auto;right:-18cqw;transform:scaleX(-1)}
+body .chef-file .relationship-contact-grid .relationship-option small{word-break:keep-all!important;white-space:normal!important}
+.chef-file .relationship-detail-identity{min-width:0;overflow-wrap:anywhere}.chef-file .chef-rings{pointer-events:none}
