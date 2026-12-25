@@ -835,15 +835,23 @@
   const art=node('img');
   art.width=1024;
   art.height=1536;
-  art.alt='';
+  art.alt='两次晋升达标后确认，主厨需提交竞聘。下个游戏月起生效。';
   frame.append(art);
   p.content.prepend(frame);
-  const backButton=p.button(backLabel,back,{parent:frame});
+  const footer=node('div',null,'chef-promotion-art-footer');
+  const backButton=p.button(backLabel,back,{parent:footer});
   backButton.classList.add('chef-promotion-art-back');
   if(backLabel!=='返回我的职业')backButton.classList.add('chef-promotion-art-back-context');
   art.onload=()=>{
    if(!p.valid())return;
    const focusWasOnBack=document.activeElement===p.content.querySelector('header button');
+   const current=p.content.querySelector('.chef-promotion-current');
+   frame.after(footer);
+   if(current?.querySelector('button,.chef-promotion-pending')){
+    current.classList.add('chef-promotion-has-action');
+    if(current.querySelector('button'))footer.classList.add('chef-promotion-art-footer-secondary');
+    footer.before(current);
+   }
    p.section.classList.add('chef-promotion-illustrated');
    if(focusWasOnBack)backButton.focus({preventScroll:true});
   };
@@ -852,7 +860,7 @@
   const addStatus=(top,label,met)=>{
    const badge=node('span',(met?'✓ ':'')+label,'chef-promotion-badge');
    if(met)badge.classList.add('chef-promotion-badge-met');
-   badge.style.top=top+'%';
+   badge.style.top=(top*1.5)+'cqw';
    badge.setAttribute('aria-hidden','true');
    frame.append(badge);
   };
@@ -887,14 +895,15 @@
    box.classList.add('chef-promotion-current');
    const pending=pendingChefPromotion(),ready=chefPromotionReady(index);
    if(pending){
-    box.append(node('p',(index===2?'竞聘申请已提交':'已确认晋升')+'，下个游戏月起担任'+pending.offer.name+'。'));
+    box.append(node('p',index===2?'竞聘申请已提交':'已确认晋升为'+pending.offer.name,'chef-promotion-pending'));
     return;
    }
    if(!ready){
     box.append(node('p',index===2?'副主厨须满足以上全部条件，方可竞聘主厨。':'技能达标后可确认晋升。'));
     return;
    }
-   const blocked=jobChangeBlock(state),message=node('p',blocked||'本月待遇照常结算，下个游戏月起任职。');
+   const blocked=jobChangeBlock(state),message=node('p',blocked||'','chef-promotion-message');
+   message.setAttribute('role','status');
    box.append(message);
    p.button(index===2?'申请竞聘主厨':'确认晋升为'+CHEF_STAGES[index+1].job,button=>{
     const reopen=()=>chefPromotion(back,backLabel);

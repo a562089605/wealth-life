@@ -3063,19 +3063,24 @@ dialog.chef-work-xp {
 .chef-promotion-illustrated .career-content > header {display:none;}
 .chef-promotion-illustrated .chef-promotion-art {
  display:block;position:relative;container-type:inline-size;
+ aspect-ratio:1024 / 1384;overflow:hidden;
 }
 .chef-promotion-art img {display:block;width:100%;height:auto;}
-.chef-promotion-art .chef-promotion-art-back,
-.chef-promotion-art .chef-promotion-art-back:hover {
- position:absolute;left:23%;top:91%;width:54%;height:7.3%;min-height:0;
+.chef-promotion-art-footer {
+ position:relative;container-type:inline-size;aspect-ratio:1024 / 152;
+ background:url("assets/career/restaurant/chef-promotion-requirements.webp") center bottom / 100% auto no-repeat;
+}
+.chef-promotion-art-footer .chef-promotion-art-back,
+.chef-promotion-art-footer .chef-promotion-art-back:hover {
+ position:absolute;left:23%;top:9%;width:54%;height:74%;min-height:0;
  padding:0;color:transparent;background:transparent;border:0;
 }
-.chef-promotion-art .chef-promotion-art-back-context,
-.chef-promotion-art .chef-promotion-art-back-context:hover {
+.chef-promotion-art-footer .chef-promotion-art-back-context,
+.chef-promotion-art-footer .chef-promotion-art-back-context:hover {
  left:25%;width:50%;border-radius:100px;color:#512c1d;background:#f9d480;
  font:700 5cqw/1 WealthHand,serif;
 }
-.chef-promotion-art .chef-promotion-art-back:focus-visible {outline-offset:-3px;}
+.chef-promotion-art-back:focus-visible {outline-offset:-3px;}
 .chef-promotion-badge {
  position:absolute;right:7.5%;translate:0 -50%;min-width:12%;padding:1px 4px;
  text-align:center;background:#f7dfb7;color:#664422;border-radius:12px;
@@ -3083,14 +3088,35 @@ dialog.chef-work-xp {
 }
 .chef-promotion-badge-met {background:#e6edc1;color:#32552b;}
 .chef-promotion-illustrated .chef-sheet-hero,
-.chef-promotion-illustrated .career-panel:not(.chef-promotion-current),
+.chef-promotion-illustrated .career-panel:not(.chef-promotion-has-action),
 .chef-promotion-illustrated .chef-promotion-current > :is(h2,.career-row,.chef-skill-icon),
 .chef-competition-card .chef-promotion-reading-text {
  position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
  padding:0;margin:0;border:0;
 }
-.chef-promotion-illustrated .chef-promotion-current {
- margin:0;padding:8px 14px 12px;border:0;background:#fff1ce;text-align:center;
+.chef-promotion-illustrated .chef-promotion-has-action {
+ margin:0 1px;padding:5px 16% 0;border:solid #a36b40;border-width:0 2px;
+ border-radius:0;background:#fff1d3 url("assets/finance/paper.webp") center / 100% auto;
+ text-align:center;
+}
+.chef-promotion-has-action > p {margin:2px 0 6px;}
+.chef-promotion-message:empty {display:none;}
+.chef-promotion-illustrated .chef-promotion-has-action > button {
+ width:100%;min-height:44px;margin:0;padding:6px 10px;
+ border:2px solid #9b5728;border-radius:48% 48% 49% 49% / 41% 42% 41% 42%;
+ background:#f6ca58 url("assets/finance/paper.webp") center / 100% auto;
+ background-blend-mode:multiply;
+ box-shadow:inset 0 0 0 2px #ffe7a3,0 1px 0 #ba7c39;
+ color:#4d2916;font:700 clamp(17px,5.4vw,23px)/1.15 WealthHand,serif;
+}
+.chef-promotion-illustrated .chef-promotion-has-action > button:not(:disabled):hover {background-color:#ffdb76;}
+.chef-promotion-illustrated .chef-promotion-has-action > button:disabled {opacity:.65;}
+.chef-promotion-art-footer-secondary .chef-promotion-art-back,
+.chef-promotion-art-footer-secondary .chef-promotion-art-back:hover {
+ left:22%;top:5%;width:56%;height:77%;border-radius:16px;
+ background:#fff0d0 url("assets/finance/paper.webp") center / 100% auto;
+ color:#704926;text-decoration:underline;text-underline-offset:3px;
+ font:700 4cqw/1.2 WealthHand,serif;
 }
 .chef-promotion-illustrated .chef-promotion-current > p {margin:2px 0 6px;}
 .chef-promotion-illustrated .chef-promotion-current > button {width:100%;margin:0;}
