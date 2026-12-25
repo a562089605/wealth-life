@@ -527,7 +527,7 @@
   }
  }
  function visit(ids=[]){
-  const previous=overlay?.querySelector(':is(.journal-visit,.garden-action) .relationship-guests');
+  const previous=overlay?.querySelector(':is(.journal-visit,.garden-action,.chef-file .relationship-visit) .relationship-guests');
   const scrollTop=previous?.scrollTop||0;
   const selected=ids.filter(id=>person(id)?.relation>=51),ctx=panel('邀请来家做客',contacts);
   const list=node('div',null,'relationship-guests');
@@ -554,7 +554,8 @@
   ctx.paper.classList.add('relationship-interaction','relationship-visit','relationship-forest-activity','relationship-activity-paper','relationship-everyday-confirm','relationship-visit-directory');
   const school=schoolLayout();
   const date=node('p',relationshipDate(),'relationship-activity-date');
-  const art=everydayArt('visit',selected.map(person));
+  const chefVisit=chefLayout()&&!school;
+  const art=chefVisit?illustration('/chef-visit.webp'):everydayArt('visit',selected.map(person));
   const guide=node('p','邀请 1–5 位亲密度达到 51 的联系人。','relationship-subtitle game-rule-tip');
   if(school){
    schoolPaper(ctx,contacts,'返回关系网');
@@ -569,6 +570,12 @@
   if(!q.ok)ctx.paper.append(node('p',q.reason,'relationship-reason'));
   ctx.paper.append(forestAction(ctx,'确认邀请','visit',()=>execute(ctx,'visit',selected,token),!q.ok));
   if(!school)ctx.paper.append(ctx.button('返回关系网',contacts,'relationship-secondary'));
+  if(chefVisit){
+   ctx.stage.classList.add('chef-file');
+   ctx.paper.classList.add('relationship-confirm');
+   bindChefNotebook(ctx,10);
+   list.scrollTop=scrollTop;
+  }
  }
  $('networkBtn').onclick=function(...args){return inHouse()?contacts():previousNetwork?.apply(this,args)};openSocialPerson=function(i){return inHouse()?state.people?.[i]?detail(R.identity(state.people[i])):contacts():previousPerson(i)};doSocial=function(...args){return inHouse()?false:previousSocial.apply(this,args)};
  const previousClear=clearModals;clearModals=function(){close();return previousClear.apply(this,arguments)};
