@@ -32,6 +32,19 @@
   'school-director-method':[[3,62.5,93,16],[3,80,93,18]],
   'school-director-lesson':[[3,60,93,18],[3,79,93,19]]
  };
+ const schoolConfirmedBoxes={
+  'school-classmate-morning':[[2,62.24,96,17.38],[2,80.92,96,16.86]],
+  'school-classmate-comedy':[[2,62.24,96,17.38],[2,80.92,96,16.86]],
+  'school-coworker-window':[[2,62.24,96,17.38],[2,80.92,96,16.86]],
+  'school-director-late':[[2,52.07,96,21.81],[2,75.54,96,21.81]],
+  'school-director-method':[[2,52.07,96,21.81],[2,75.54,96,21.81]],
+  'school-director-minutes':[[2,67.89,96,28.22]],
+  'school-director-talk':[[2,52.07,96,21.81],[2,75.54,96,21.81]],
+  'school-director-lesson':[[2,50.89,96,22.39],[2,74.98,96,22.31]],
+  'school-lead-grade-support':[[2,59.51,96,18.46],[2,79.37,96,18.39]],
+  'school-lead-feedback':[[2,57.21,96,19.44],[2,78.12,96,19.51]],
+  'school-lead-district-resources':[[2,57.21,96,19.44],[2,78.12,96,19.51]]
+ };
  const unavailableSchoolRelationshipArt=new Set();
  const managerEffects=['hours','energy','intimacy','happiness','stress','cash'];
  const doctorCoworkerCards={
@@ -350,10 +363,13 @@
   const node=el('section',null,'relationship-life-overlay');active=node;node.setAttribute('role','dialog');node.setAttribute('aria-modal','true');node.setAttribute('aria-label',title);document.body.append(node);document.body.classList.add('relationship-card-open');
   const nurseBoxes=[[2,54.8,96,24.5],[2,80.3,96,17.8]];
   const chefClassmate=!f&&RelationshipHomeRules.workKey(state.job)==='chef-restaurant'&&chefClassmateBoxes[r.kind];
-  const schoolRelationshipG=!f&&schoolRelationshipGBoxes[r.kind]&&!unavailableSchoolRelationshipArt.has(r.kind)&&
+  const confirmedSchoolBoxes=schoolConfirmedBoxes[r.kind];
+  const schoolArtBoxes=confirmedSchoolBoxes||schoolRelationshipGBoxes[r.kind];
+  const schoolRelationshipG=!f&&schoolArtBoxes&&(!confirmedSchoolBoxes||
+   ((!r.story||r.story===def.story)&&(!r.title||r.title===def.title)))&&!unavailableSchoolRelationshipArt.has(r.kind)&&
    options.length===def.options.length&&options.every((q,i)=>q.label===def.options[i].label&&
-    [...managerEffects,'instruction','communication','commuteSaving','lessonXP','lessonHours'].every(key=>(q[key]||0)===(def.options[i][key]||0)))&&
-   schoolRelationshipGBoxes[r.kind];
+    [...managerEffects,'instruction','communication','administration','commuteSaving','lessonXP','lessonHours'].every(key=>(q[key]||0)===(def.options[i][key]||0)))&&
+   schoolArtBoxes;
   const illustratedBoxes=schoolRelationshipG||chefClassmate||(doctorIllustrated&&boxes)||coworkerBoxes||((training||gathering)&&boxes)||(support&&[[2,55.2,96,26.3],[2,82.6,96,15]])||(caseDiscussion&&nurseBoxes)||(useConfirmedMeal&&[[2.4,61,95.2,35.5]])||
    petfriendBoxes||regularBoxes||(useManagerArt&&managerBoxes);
   const nurseMentor=!f&&!r.schoolMentor&&nurseMentorScenes[r.kind]&&
@@ -371,7 +387,8 @@
   const displayOptions=patientLetter?[{...options[0],label:'谢谢认可，我会继续努力！'}]:
    nurseExperience?[{...options[0],observationXP:C.observationGain(state)},options[1]]:directorCareArt?options.map((q,i)=>({...q,label:labels[i]})):options;
   const careFile=directorCare?'director-care.png':'manager-care.png';
-  const art=schoolRelationshipG?'assets/relationships/'+(def.schoolDirector?'school-director':'school-coworkers')+'/g/'+r.kind.split('-').at(-1)+'.webp':
+  const art=schoolRelationshipG&&confirmedSchoolBoxes?'assets/relationships/school-confirmed/'+r.kind+'.webp':
+   schoolRelationshipG?'assets/relationships/'+(def.schoolDirector?'school-director':'school-coworkers')+'/g/'+r.kind.split('-').at(-1)+'.webp':
    (chefClassmate||chefCoworker)?cardArtFolder+'chef-'+r.kind+'.webp':shortfall?'assets/career/hospital/nurse/classmate-tuition.png':nurseNotes?'assets/career/hospital/nurse/classmate-notes.png':
    nurseIntroduction?'assets/career/hospital/nurse/classmate-introduction.png':
    nurseTwoChoices?'assets/career/hospital/nurse/'+r.kind+'.png':
@@ -509,7 +526,7 @@
    canvas.append(live);
   }
   if(!['房东','同事','经理','宠友','同学','熟客','教师'].includes(def.role))wrap.append(el('p',(r.role||def.role)+'：'+r.personName,'relationship-life-person'));
-  if(!reviewed&&def.role==='同学'&&!nurseTwoChoices&&!nurseNotes)wrap.classList.add('relationship-classmate-card');
+  if(!reviewed&&!(schoolRelationshipG&&confirmedSchoolBoxes)&&def.role==='同学'&&!nurseTwoChoices&&!nurseNotes)wrap.classList.add('relationship-classmate-card');
   if(f?.key==='classmate')wrap.classList.add('relationship-new-classmate-card');
   if(!reviewed)wrap.append(canvas);
   if(!f&&def.chefManager&&options[0].chefSkillXP){
@@ -541,7 +558,7 @@
     b.append(pay);
    }}else{const label=optionLabel(q,i);b.setAttribute('aria-label',label);
     if(schoolRelationshipG){
-     const effects=[['hours','自由时间','小时',-1],['energy','能量','',1],['stress','压力','',1],['happiness','幸福度','',1],['intimacy','亲密度','',1],['instruction','教学经验',' XP',1],['communication','沟通协调',' XP',1],['commuteSaving','次月起每月通勤支出','美元',-1]];
+     const effects=[['hours','自由时间','小时',-1],['energy','能量','',1],['stress','压力','',1],['happiness','幸福度','',1],['intimacy','亲密度','',1],['cash','现金',' 美元',1],['instruction','教学设计',' XP',1],['administration','学校管理',' XP',1],['communication','沟通协调',' XP',1],['commuteSaving','次月起每月通勤支出','美元',-1]];
      const lesson=q.lessonXP?'次月完成'+(q.lessonHours?'备课（自由时间 −'+q.lessonHours+' 小时）':'听课')+'后，教学设计 +'+q.lessonXP+' XP':'';
      b.setAttribute('aria-label',[label,...effects.filter(([k])=>q[k]).map(([k,name,unit,sign])=>name+(q[k]*sign>0?'+':'')+q[k]*sign+unit),lesson].filter(Boolean).join('，'));
     }

@@ -1353,7 +1353,7 @@
   const requirementIcons=[
    'assets/shift-map-20261208/time.webp',
    'assets/school-career/skills-thumb-instruction.webp',
-   'assets/school-career/skills-thumb-administration.webp',
+   'assets/promotion-crayon/checklist.webp',
    'assets/school-career/skills-thumb-communication.webp'
   ];
   for(const [i,[label,value,met]] of S.requirements(state).entries()){
@@ -1462,6 +1462,12 @@
     Object.assign(item.style,{left:x+'%',top:y+'%',width:width+'%',height:height+'%'});
     frame.append(item);
    };
+   const assessment=node('span',null,'school-painted-assessment-icon');
+   const checklist=node('img');
+   checklist.src='assets/promotion-crayon/checklist.webp';
+   checklist.alt='';
+   assessment.append(checklist);
+   position(assessment,[8,58.5,9.5,4.7]);
    const date=paper.querySelector('.career-fixed-heading header > span');
    date.className='school-senior-painted-date';
    position(date,[75,4.6,20.5,3.4]);
