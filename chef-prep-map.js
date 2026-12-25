@@ -129,7 +129,8 @@ window.ChefPrepMapCards=(()=>{
   img.width=1024;
   img.height=1536;
   img.onerror=()=>{frame.classList.add('text-only');const story=document.createElement('p');story.textContent=img.alt;img.replaceWith(story);};
-  img.src='assets/career/restaurant/'+prefixes[state.job]+'-map-'+card.id+'.webp';
+  const artVersion=state.job==='主厨'?'?v=chef-portrait-refresh1':'';
+  img.src='assets/career/restaurant/'+prefixes[state.job]+'-map-'+card.id+'.webp'+artVersion;
   msg.setAttribute('role','status');
   frame.append(img);
   const notices=[];
