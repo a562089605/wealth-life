@@ -26,6 +26,9 @@
   'school-coworker-basketball':[[3,60,93,17],[3,79,93,19]],
   'school-coworker-umbrella':[[3,71.5,94,24]],
   'school-coworker-carpool':[[3,62.5,94,10]],
+  'school-director-late':[[3,58.5,93,18],[3,78,93,19]],
+  'school-director-minutes':[[3,70,93,27]],
+  'school-director-talk':[[3,61.5,93,16.5],[3,79.5,93,18]],
   'school-director-method':[[3,62.5,93,16],[3,80,93,18]],
   'school-director-lesson':[[3,60,93,18],[3,79,93,19]]
  };
@@ -349,7 +352,7 @@
   const chefClassmate=!f&&RelationshipHomeRules.workKey(state.job)==='chef-restaurant'&&chefClassmateBoxes[r.kind];
   const schoolRelationshipG=!f&&schoolRelationshipGBoxes[r.kind]&&!unavailableSchoolRelationshipArt.has(r.kind)&&
    options.length===def.options.length&&options.every((q,i)=>q.label===def.options[i].label&&
-    [...managerEffects,'instruction','commuteSaving','lessonXP','lessonHours'].every(key=>(q[key]||0)===(def.options[i][key]||0)))&&
+    [...managerEffects,'instruction','communication','commuteSaving','lessonXP','lessonHours'].every(key=>(q[key]||0)===(def.options[i][key]||0)))&&
    schoolRelationshipGBoxes[r.kind];
   const illustratedBoxes=schoolRelationshipG||chefClassmate||(doctorIllustrated&&boxes)||coworkerBoxes||((training||gathering)&&boxes)||(support&&[[2,55.2,96,26.3],[2,82.6,96,15]])||(caseDiscussion&&nurseBoxes)||(useConfirmedMeal&&[[2.4,61,95.2,35.5]])||
    petfriendBoxes||regularBoxes||(useManagerArt&&managerBoxes);
@@ -538,7 +541,7 @@
     b.append(pay);
    }}else{const label=optionLabel(q,i);b.setAttribute('aria-label',label);
     if(schoolRelationshipG){
-     const effects=[['hours','自由时间','小时',-1],['energy','能量','',1],['stress','压力','',1],['happiness','幸福度','',1],['intimacy','亲密度','',1],['instruction','教学经验',' XP',1],['commuteSaving','次月起每月通勤支出','美元',-1]];
+     const effects=[['hours','自由时间','小时',-1],['energy','能量','',1],['stress','压力','',1],['happiness','幸福度','',1],['intimacy','亲密度','',1],['instruction','教学经验',' XP',1],['communication','沟通协调',' XP',1],['commuteSaving','次月起每月通勤支出','美元',-1]];
      const lesson=q.lessonXP?'次月完成'+(q.lessonHours?'备课（自由时间 −'+q.lessonHours+' 小时）':'听课')+'后，教学设计 +'+q.lessonXP+' XP':'';
      b.setAttribute('aria-label',[label,...effects.filter(([k])=>q[k]).map(([k,name,unit,sign])=>name+(q[k]*sign>0?'+':'')+q[k]*sign+unit),lesson].filter(Boolean).join('，'));
     }
