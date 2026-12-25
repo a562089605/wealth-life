@@ -278,7 +278,7 @@
   if(forest)ctx.paper.classList.add('relationship-forest-activity');
   const everyday=['meal','chat','walk','teacherChat'].includes(kind);
   const schoolBoard=forest&&schoolLayout();
-  const chefActivity=(kind==='chat'||kind==='walk')&&chefLayout()&&!schoolBoard;
+  const chefActivity=['chat','walk','meal'].includes(kind)&&chefLayout()&&!schoolBoard;
   const art=chefActivity?illustration('/chef-'+kind+'.webp'):everyday?everydayArt(kind,[p]):illustration(actionArt[kind]);
   const subtitle=node('p',p.name+' · '+label(p),'relationship-subtitle');
   ctx.paper.classList.add('relationship-activity-paper');
