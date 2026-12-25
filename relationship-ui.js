@@ -364,6 +364,10 @@
   ['一起筹划周末','weekend'],
   ['老照片与回忆','photos']
  ]);
+ const chefVisitArt=new Map([
+  ['共同爱好','/chef-visit-common.webp'],
+  ['聊聊近况','/chef-visit-recent.webp']
+ ]);
  function receiptView(r){
   const pane=panel(r.outcomes.length===1?r.outcomes[0].scene:'做客记录',contacts);
   const {sheets,endLabel}=nurseReceipts[r.kind]||{};
@@ -378,8 +382,8 @@
   const everyday=forest||teacherChat;
   const schoolResult=schoolLayout()&&forest;
   const singleSchoolResult=schoolResult&&r.outcomes.length===1;
-  const chefCommon=r.kind==='visit'&&r.outcomes.length===1&&r.outcomes[0].success&&
-   r.outcomes[0].scene==='共同爱好'&&chefLayout()&&!schoolResult;
+  const chefArt=r.kind==='visit'&&r.outcomes.length===1&&r.outcomes[0].success&&
+   chefLayout()&&!schoolResult&&chefVisitArt.get(r.outcomes[0].scene);
   if(everyday){
    pane.paper.classList.add('relationship-everyday-confirm');
    const groupVisit=r.kind==='visit'&&r.outcomes.length>1;
@@ -391,7 +395,7 @@
    const dogPhoto=r.kind==='visit'&&scene==='photos'&&state.pets?.some(p=>petCareSpecies(p)==='dog');
    const file=schoolResult&&groupVisit?'visit-group-result':dogPhoto?'visit-dog-result':
     scene?r.kind+'-'+scene+'-result':null;
-   const art=chefCommon?illustration('/chef-visit-common.webp'):
+   const art=chefArt?illustration(chefArt):
     file?illustration('/assets/relationships/school-director/'+file+'.webp'):everydayArt(r.kind,people,true);
    if(schoolLayout()){
     if(schoolResult){
@@ -430,7 +434,7 @@
   if(!forest)pane.paper.append(resources(r,true));
   const done=pane.button('返回关系网',contacts,'relationship-secondary');
   pane.paper.append(done);
-  if(chefCommon){
+  if(chefArt){
    pane.stage.classList.add('chef-file');
    pane.paper.classList.add('relationship-confirm');
    bindChefNotebook(pane,9);
