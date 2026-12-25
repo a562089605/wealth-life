@@ -278,8 +278,8 @@
   if(forest)ctx.paper.classList.add('relationship-forest-activity');
   const everyday=['meal','chat','walk','teacherChat'].includes(kind);
   const schoolBoard=forest&&schoolLayout();
-  const chefChat=kind==='chat'&&chefLayout()&&!schoolBoard;
-  const art=chefChat?illustration('/chef-chat.webp'):everyday?everydayArt(kind,[p]):illustration(actionArt[kind]);
+  const chefActivity=(kind==='chat'||kind==='walk')&&chefLayout()&&!schoolBoard;
+  const art=chefActivity?illustration('/chef-'+kind+'.webp'):everyday?everydayArt(kind,[p]):illustration(actionArt[kind]);
   const subtitle=node('p',p.name+' · '+label(p),'relationship-subtitle');
   ctx.paper.classList.add('relationship-activity-paper');
   if(everyday){
@@ -298,7 +298,7 @@
   const confirm=()=>execute(ctx,kind,ids,token);
   ctx.paper.append(forest?forestAction(ctx,'确认'+name,kind,confirm,!q.ok):ctx.button('确认'+name,confirm,'relationship-primary',!q.ok));
   if(!schoolBoard)ctx.paper.append(ctx.button('返回联系人',back,'relationship-secondary'));
-  if(chefChat){
+  if(chefActivity){
    ctx.stage.classList.add('chef-file');
    bindChefNotebook(ctx,9);
   }
