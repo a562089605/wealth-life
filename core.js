@@ -84,7 +84,7 @@ function syncFinance(){
   s.assets=s.assets.filter(a=>{if(a.kind==='cd'&&a.matured){s.cash+=a.cost;return false}return true});
   s.major??=inferDomain(s.job);s.licenses??=[];
   if(/护士/.test(s.job||'')&&!s.licenses.includes('RN'))s.licenses.push('RN');
-  if(/教师/.test(s.job||''))s.licenses.push('teaching');
+  if(/教师/.test(s.job||'')&&!s.licenses.includes('teaching'))s.licenses.push('teaching');
   s.domainExperience??={};s.domainExperience[inferDomain(s.job)]??=(s.experienceYears||0)*12;
   s.carValue??=s.carOwned?24000:0;s.carRunningCost??=s.carOwned?150:0;
   s.taxRate??=.15;s.schemaVersion=247;s.yearStartNetWorth??=5000;
@@ -99,6 +99,11 @@ function syncFinance(){
  window.HospitalCareers?.syncService(s);
  window.HospitalCareers?.syncDoctorCredentials?.(s);
  window.HospitalCareers?.syncDoctorTerms?.(s);
+ // Previously initialized teachers can already have duplicate credentials.
+ const firstTeaching=s.licenses?.indexOf('teaching')??-1;
+ if(firstTeaching>=0&&firstTeaching!==s.licenses.lastIndexOf('teaching')){
+  s.licenses=s.licenses.filter((license,index)=>license!=='teaching'||index===firstTeaching);
+ }
  const firstRN=s.licenses?.indexOf('RN')??-1;
  if(firstRN>=0&&firstRN!==s.licenses.lastIndexOf('RN')){
   s.licenses=s.licenses.filter((license,index)=>license!=='RN'||index===firstRN);
