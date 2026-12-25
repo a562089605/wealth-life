@@ -261,6 +261,33 @@
   if(!effects.childElementCount){button.textContent=q.label;return;}
   button.append(el('span',q.label,'caption'),effects);
  }
+ // Approved doctor art replaces only the illustration. Keep the original
+ // canvas, live labels, saved quotes, button hit areas and overtime strips.
+ const doctorScenes={
+  'coworker-chat':[1,.25,53],
+  'coworker-snack':[1,50,56],
+  'coworker-birthday':[1,99.75,49],
+  'coworker-job':[2,.25,49],
+  'coworker-bookshelf':[2,50,50],
+  'moving-meal':[2,99.75,59],
+  'manager-care':[3,.25,49],
+  'manager-experience':[3,50.4,49],
+  'manager-bonus':[3,99.75,50],
+  'manager-lecture':[4,.35,50],
+  'manager-leave':[4,99.65,56]
+ };
+ function addDoctorScene(canvas,art){
+  const match=/^assets\/career\/hospital\/doctor\/([a-z-]+)\.png$/.exec(art);
+  const scene=match&&doctorScenes[match[1]];
+  if(!scene)return;
+  const [sheet,position,height]=scene;
+  const layer=el('span',null,'doctor-relationship-scene');
+  layer.setAttribute('aria-hidden','true');
+  layer.style.cssText='position:absolute;pointer-events:none;left:1%;width:98%;top:3px;border-radius:15px 15px 0 0;'+
+   'mask-image:linear-gradient(black 92%,transparent);height:'+height+'cqw;'+
+   'background:url(assets/career/hospital/doctor/q-scenes/'+sheet+'.webp) center '+position+'% / 100% '+(sheet===4?201.5:302)+'% no-repeat';
+  canvas.append(layer);
+ }
  function open(){const r=current();if(!waiting()||!canOpen())return false;
   if(window.townHousingBlocked?.())return true;
   close();clearModals();window.PetPages?.close();window.RelationshipPages?.close();const owner=state,chosen=slot,id=r.id,phase=r.status,def=C.cards[r.kind];if(!def)return false;
@@ -402,6 +429,7 @@
      'relationship-redraw-note'));
    }
   }else canvas.append(img);
+  if(doctorCoworker||doctorIllustrated||doctorCare||doctorBonus)addDoctorScene(canvas,art);
   if(doctorCoworker&&redrawKey==='coworker-bookshelf'){
    const heading=el('span',title,'doctor-cover-title');
    heading.setAttribute('aria-hidden','true');
