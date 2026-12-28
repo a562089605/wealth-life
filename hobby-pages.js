@@ -391,10 +391,10 @@
  }
  function cookingPracticeCard(title,recipe,kind,back){
   if(isBarista())return baristaRecipeCard(title,recipe.id,kind,back);
-  const chefEgg=recipe.id==='egg'&&kind==='confirm'&&CHEF_STAGES.some(stage=>stage.job===state.job);
-  const file=chefEgg?'chef-egg-confirm.webp':'practice/'+recipe.id+'-'+kind+'.webp';
+  const chefEgg=recipe.id==='egg'&&(kind==='confirm'||kind==='receipt')&&CHEF_STAGES.some(stage=>stage.job===state.job);
+  const file=chefEgg?'chef-egg-'+kind+'.webp':'practice/'+recipe.id+'-'+kind+'.webp';
   const ctx=panel(title,cookingArt+file,back);
-  if(chefEgg)overlay.classList.add('chef-kitchen','chef-egg-confirm');
+  if(chefEgg)overlay.classList.add('chef-kitchen','chef-egg-'+kind);
   const section=ctx.content.closest('.hobby-overlay');
   section.classList.add('cooking-practice-card','cooking-practice-'+kind);
   if(recipe.id==='egg')section.classList.add('cooking-practice-egg');
