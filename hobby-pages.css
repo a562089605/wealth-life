@@ -1065,3 +1065,8 @@ body .hobby-overlay.chef-kitchen{position:fixed;inset:0;display:flex;overflow:au
 }
 .chef-first-done .cooking-result-xp{left:5.7%;width:41.4%;background:#e3df77}
 .chef-first-done .cooking-result-skill-xp{left:49%;width:46%;background:#ffd391}
+
+.chef-egg-repeat-confirm.cooking-practice-card.cooking-practice-egg.cooking-practice-repeat-confirm .hobby-paper{width:min(94vw,62dvh,480px);border-radius:7%/4.7%;box-shadow:0 6px 18px #4b361849}
+.chef-egg-repeat-confirm.cooking-practice-card.cooking-practice-egg.cooking-practice-repeat-confirm .hobby-scene{aspect-ratio:2/3;border-radius:7%/4.7%}
+.chef-egg-repeat-confirm.cooking-practice-card.cooking-practice-egg.cooking-practice-repeat-confirm .hobby-content > button.hobby-primary{inset:78.5% 21% auto;height:9%}
+.chef-egg-repeat-confirm.cooking-practice-card.cooking-practice-egg.cooking-practice-repeat-confirm .hobby-content > button:last-child{inset:89% 28% auto;height:7%}
