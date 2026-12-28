@@ -1,0 +1,43 @@
+#gameplayIntro {
+ width: min(calc(100% - 24px), 420px, calc((100dvh - 24px) * 671 / 1172));
+ max-width: none;
+ max-height: none;
+ padding: 0;
+ border: 0;
+ border-radius: 5%;
+ background: #f8efd9;
+}
+#gameplayIntro::backdrop {
+ background: rgb(48 39 24 / 35%);
+}
+#gameplayIntro img {
+ display: block;
+ width: 100%;
+ height: auto;
+}
+#gameplayIntro button {
+ position: absolute;
+ min-width: 44px;
+ min-height: 44px;
+ padding: 0;
+ border: 0;
+ background: transparent;
+ box-shadow: none;
+}
+#gameplayIntro button:focus-visible {
+ outline: 2px solid #315122;
+ outline-offset: 2px;
+}
+#gameplayIntro [data-intro-back] {
+ left: 3%;
+ top: 1%;
+ width: 13%;
+ height: 9%;
+}
+#gameplayIntro [data-intro-next] {
+ left: 27%;
+ bottom: 3%;
+ width: 46%;
+ height: 9%;
+ border-radius: 999px;
+}
