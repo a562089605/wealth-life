@@ -3353,3 +3353,21 @@ body .cook-book.faculty-book .career-paper{width:min(100%,445px);max-width:445px
 .cook-book .book-skills img{height:11cqw}
 body .cook-book .book-pay h2:before{background-image:url('assets/education/progress-frame/coins.webp')}
 body .cook-book .book-track h2:before{background-image:url('assets/promotion-crayon/checklist.webp')}
+
+/* Keep the notebook frame around the scrollable cash details. */
+#game > .event.event-active[data-chef-month-bill]:has(details[open]) {
+ border:solid transparent!important;
+ border-width:48px 14px 19px!important;
+ border-image:url("assets/career/restaurant/chef-bill-frame.webp") 94 27 38 27 stretch!important;
+ clip-path:inset(0 round 15px);
+ padding:0 5px 8px!important;
+}
+[data-chef-month-bill]:has(details[open]) #eventTitle::before {
+ display:none;
+}
+[data-chef-month-bill]:has(details[open]) #eventTitle,
+[data-chef-month-bill]:has(details[open]) #eventTitle::after,
+[data-chef-month-bill]:has(details[open]) #eventData h3,
+#game > .event[data-chef-month-bill]:has(details[open]) #actions > button {
+ font-family:system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif!important;
+}
