@@ -508,11 +508,12 @@
    fallback();
   });
   if (year && year !== '1') {
-   const originalStory = compactElement('p','',story);
-   originalStory.setAttribute('aria-hidden','true');
-   originalStory.style.cssText = 'position:absolute;inset:57.5% 3% 21.5%;margin:0;padding:2% 4%;background:#fff5e1;color:#16341e;font:700 clamp(15px,5.6cqw,57px)/1.42 KaiTi,STKaiti,serif;display:grid;align-content:center';
+   const date = compactElement('span','school-project-year',year);
+   date.setAttribute('aria-hidden','true');
+   date.style.cssText = 'position:absolute;left:34.4%;top:65.5%;width:4.4%;height:5%;display:grid;place-items:center;background:radial-gradient(ellipse,#fff4e0 59%,transparent 80%);color:#132419;line-height:1;font-family:WealthHand,KaiTi,serif';
+   date.style.fontSize = (year.length === 1 ? 6.1 : 7 / year.length) + 'cqw';
    frame.style.containerType = 'inline-size';
-   frame.append(originalStory);
+   frame.append(date);
   }
   schoolGChoice(button,{label:button.textContent,effects},year ? [3,79.5,94,16] : [8,84.5,84,12]);
   frame.append(button);
