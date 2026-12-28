@@ -3332,3 +3332,89 @@ body:has(.nurse-journal[aria-label="我的关系网"],.nurse-journal :is(.nurse-
 .ab-info .relationship-profile :is(dt,dd){font:inherit;font-size:3.65cqw;margin:0;line-height:1.6}
 .ab-info .relationship-profile dt{font-weight:600}
 .agent-book .ab-card .relationship-avatar img{max-width:none;display:block}
+.agent-book.ac-page{border-radius:5cqw;overflow:hidden;width:min(94%,430px);box-shadow:0 0 0 2px #c29c63,0 10px 35px #43240f42}
+.ac-page .ac-art{aspect-ratio:2.04;background:url(assets/career/real-estate/chat.webp) center top/100% auto no-repeat}
+.ac-page .ac-sunset{background-position:center bottom}
+.ac-page .ab-body{padding:0 5cqw 4cqw}
+.ac-page .ac-who{position:relative;margin:-5cqw 0 4cqw;display:flex;gap:3cqw;align-items:center;background:#fffdf0;border:1px solid #dfbd80;border-radius:3.5cqw;padding:2.5cqw 3.5cqw;box-shadow:0 1cqw 2cqw #92592114}
+.ac-who .relationship-avatar{display:grid;place-items:center;border-radius:50%;border:2px solid #dbb06a;overflow:hidden;width:14cqw;height:14cqw;flex:none;background:#f5e9c5}
+.ac-who .relationship-avatar img{width:100%;height:100%;object-fit:cover;max-width:none}
+.ac-who div{min-width:0;overflow-wrap:anywhere}
+.ac-who b{font-size:4.9cqw}
+.ac-who small{display:block;font-size:3.45cqw;color:#795635}
+.ac-who strong{margin-left:auto;color:#b54831;background:#ffecd8;border-radius:6cqw;padding:1cqw 2.7cqw;white-space:nowrap}
+.ac-heading,.ac-stats div{display:flex;align-items:center;justify-content:space-between}
+.ac-heading h1{margin:0;color:#214937;font:700 6.8cqw/1.4 "Noto Serif CJK SC",serif}
+.ac-heading span{font-size:3.45cqw;color:#875c2f}
+.ac-page .ab-body p{margin:1.8cqw 0 4cqw;line-height:1.75;font-size:3.95cqw;color:#68492e}
+.ac-page .ac-stats{display:grid;grid-template-columns:1fr 1fr;background:#efeacd;border-radius:3cqw;padding:3.5cqw 0;color:#3f5636}
+.ac-stats div{padding:0 3.6cqw}.ac-stats div+div{border-left:1px dashed #b39d6d}
+.ac-stats b{font-size:4.35cqw;color:#1c4832}
+.ac-page button.ac-cancel{padding:3cqw 0 0;width:100%;font-weight:600;min-height:11cqw}
+.ac-page button:disabled{background:#827a67;cursor:default}
+/* Agent walk */
+.walk-card{width:min(100%,450px);container-type:inline-size;padding:0}
+.walk-card article{margin:5cqw 3.8cqw;background:#275440;border-radius:5cqw;padding:1.4cqw;box-shadow:0 .9cqw #183729,0 2.8cqw 5cqw #55321342;position:relative}
+.walk-card section{position:relative;isolation:isolate;background:#fff8e4 url(assets/finance/paper.webp);border-radius:4cqw;border:1px solid #e3be78;padding:2.6cqw 3cqw 4.5cqw;box-shadow:inset 0 0 7cqw #d99d4226}
+.walk-card section:before{content:'';position:absolute;inset:1.1cqw;pointer-events:none;border:1px solid #be924d96;border-radius:3.1cqw;z-index:-1}
+.walk-card header{display:flex;align-items:center;justify-content:space-between;font-size:3.25cqw;color:#875b32;font-weight:600;margin:1cqw 1.8cqw 2.4cqw;letter-spacing:.16cqw}
+.walk-card header span{display:flex;align-items:center;gap:1.3cqw}
+.walk-card svg{height:4.5cqw;width:4.5cqw}
+.walk-card .art{aspect-ratio:2.02;background:url(assets/career/real-estate/walk.webp) center top/100% auto;border-radius:2.1cqw;outline:1px solid #96663577;outline-offset:-1px}
+.walk-card figure{position:relative;margin:0;padding:1cqw;background:#fffdf2;border-radius:2.8cqw;box-shadow:0 .5cqw 1.3cqw #68371640;transform:rotate(-.8deg)}
+.walk-card figure:before,.walk-card figure:after{content:'';position:absolute;width:13cqw;height:4cqw;background:repeating-linear-gradient(90deg,#e2b95aa8 0 1cqw,#ffe6a685 1cqw 1.6cqw);top:-.3cqw;left:-2cqw;transform:rotate(-32deg);clip-path:polygon(0 0,100% 0,98% 25%,100% 45%,98% 70%,100% 100%,0 100%,2% 70%,0 40%,2% 25%)}
+.walk-card figure:after{left:auto;right:-2cqw;transform:rotate(32deg)}
+.walk-card h1{font:normal 9.2cqw/1.15 WealthHand,serif;letter-spacing:.6cqw;display:flex;align-items:center;justify-content:center;gap:3cqw;margin:4.3cqw 0 1.7cqw;color:#194b36}
+.walk-card h1:before,.walk-card h1:after{content:'';width:10cqw;height:7cqw;background:url(assets/approved-skills/crayon-b/leaf.webp) center/contain no-repeat}
+.walk-card h1:after{transform:scaleX(-1)}
+.walk-card p{font-size:3.75cqw;text-align:center;margin:0 auto 3.3cqw;color:#634730;line-height:1.7}
+.walk-card .person{display:flex;align-items:center;margin:0 2cqw 3.5cqw;gap:3cqw}
+.walk-card .face{width:14cqw;border-radius:50%;border:.7cqw solid #fffaf0;box-shadow:0 0 0 1px #c99c59,0 .5cqw .9cqw #7444122b;background:#ffddb9}
+.walk-card .person b{display:block;font-size:4.9cqw;line-height:1.25}
+.walk-card small{display:block;font-size:3.3cqw;color:#80572f;margin-top:.4cqw}
+.walk-card .heart{margin-left:auto;display:flex;gap:1cqw;align-items:center;font-weight:700;font-size:4.3cqw;color:#ae493a}
+.walk-card .heart svg{fill:#dc6c55;height:5cqw;width:5cqw}
+.walk-card .divider{display:flex;align-items:center;gap:2cqw;margin:0 1.3cqw;color:#ad8245}
+.walk-card .divider:before,.walk-card .divider:after{content:'';flex:1;border-top:1px dashed #b9955e}
+.walk-card .divider i{height:1.6cqw;width:1.6cqw;transform:rotate(45deg);background:#c29953;box-shadow:1cqw -1cqw 0 #f2dfb4,-1cqw 1cqw 0 #f2dfb4}
+.walk-card .stats{display:flex;align-items:center;padding:3.8cqw 0 4.5cqw}
+.walk-card .stats>div{display:flex;align-items:center;justify-content:center;gap:1.7cqw;width:50%;font-size:3.45cqw;color:#685236}
+.walk-card .stats>div+div{border-left:1px solid #c8ae78}
+.walk-card .stats img,.walk-card .stats svg{width:7.4cqw;height:7.4cqw;object-fit:contain}
+.walk-card .stats b{font-size:4.1cqw;color:#244b36;white-space:nowrap}
+.walk-card footer{display:flex;gap:2cqw;margin:0 1.2cqw}
+.walk-card button{border:1px solid #ad8850;padding:0;height:max(44px,12cqw);border-radius:3cqw;background:#fff8df;color:#6d492a;cursor:pointer;flex:4;font:600 3.8cqw system-ui;box-shadow:0 .65cqw #caa568}
+.walk-card button:last-child{flex:6;color:#fff8dd;background:linear-gradient(#387056,#22503b);border:1px solid #254835;font:5.65cqw WealthHand,serif;letter-spacing:.25cqw;box-shadow:inset 0 0 0 .62cqw #2a5b43,inset 0 0 0 .88cqw #d7bf83,0 .75cqw #173827}
+.walk-card button:active{transform:translateY(2px)}
+.walk-card .end .art{background-position:center bottom}
+.walk-card .end figure{transform:rotate(.8deg)}
+.walk-card .end .heart{color:#b75238}
+.walk-card [hidden]{display:none!important}
+
+.walk-card{margin:auto;color:#244b3e;font:16px/1.5 system-ui,sans-serif;text-align:left}
+.walk-card *{box-sizing:border-box}
+.walk-card .pair .art{background-image:url(assets/career/real-estate/walk-pair.webp)}
+.walk-card .person .relationship-avatar{height:14cqw;flex:none;display:grid;place-items:center;overflow:hidden}
+.walk-card .face img{width:100%;height:100%;object-fit:cover}
+.walk-card .person div{overflow-wrap:anywhere;min-width:0}
+.walk-card .person .heart{flex:none}
+.walk-card button{margin:0;letter-spacing:normal}
+.walk-card button:disabled{opacity:.6;cursor:default}
+.walk-card [role=status]{color:#933914}
+
+.walk-card.meal-card .art{background-image:url(assets/career/real-estate/meal.webp)}
+.walk-card.meal-card .pair .art{background-image:url(assets/career/real-estate/meal-pair.webp)}
+.meal-card .cost>div{display:grid;width:33.33%;grid-template-columns:auto auto;gap:0 1.35cqw;line-height:1.35;font-size:3.15cqw}
+.meal-card .cost img{grid-row:1/3;width:6.6cqw;height:6.6cqw}
+.meal-card .cost b{grid-column:2;font-size:3.95cqw}
+
+.walk-card.visit-card article:not(.end) .art{aspect-ratio:4}
+.walk-card.visit-card .pair .art{background:url(assets/career/real-estate/visit-pair.webp) center top/auto 201% no-repeat}
+.walk-card.visit-card .pair:not(.end) .art{background-size:100% 201%}
+.walk-card.visit-card .pair.end .art{background-position:center bottom}
+.visit-picker{margin:0 2cqw 3cqw;color:#31583f}
+.visit-picker summary{cursor:pointer;font-size:3.7cqw;padding:2cqw 0;font-weight:600}
+.visit-picker .relationship-guests{max-height:28cqw;overflow:auto;display:grid;grid-template-columns:1fr}
+.visit-picker label{display:flex;align-items:center;gap:2cqw;cursor:pointer;padding:1cqw}
+.visit-picker .relationship-guest-name{flex:1;display:grid;font-size:3.6cqw;overflow-wrap:anywhere}
+.visit-picker input{width:5cqw;height:5cqw;accent-color:#28533b}

@@ -379,12 +379,124 @@
    for(let i=0;i<count;i++)rings.append(node('i'));
    ctx.paper.append(rings);
  }
+ function agentPostcard(ctx,p,q,back,confirm,r,guests){
+  const {paper,stage,button}=ctx,o=r?.outcomes[0];
+  stage.classList.add('agent-social');
+  const meal=(q||r).kind==='meal';
+  const visiting=(q||r).kind==='visit';
+  paper.className=visiting?'walk-card meal-card visit-card':meal?'walk-card meal-card':'walk-card';
+  paper.innerHTML=`<article><section>
+<header><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22S4 14 4 9a8 8 0 1116 0c0 5-8 13-8 13Z"/><circle cx="12" cy="9" r="3"/></svg><span class="where">小镇街角</span></span><time></time></header>
+<figure><div class="art"></div></figure>
+<h1>散步交流</h1><p>沿着街边的树荫，一起走到河边吧。</p>
+<div class="person"><div><b></b><small></small></div><div class="heart"><svg viewBox="0 0 24 24"><path d="M12 22C10 20 1 14 1 7.6A6 6 0 0112 4a6 6 0 0111 3.6C23 14 14 20 12 22Z"/></svg><span></span></div></div>
+<div class="divider"><i></i></div>
+<div class="stats cost"><div><img src="assets/approved-skills/crayon-b/time.webp" alt="">自由时间<b></b></div><div><img src="assets/approved-skills/crayon-b/energy.webp" alt="">能量<b></b></div></div>
+<div class="stats gain"><div><svg viewBox="0 0 24 24" fill="#f2a289" stroke="#c65e47"><path d="M12 22C10 20 1 14 1 7.6A6 6 0 0112 4a6 6 0 0111 3.6C23 14 14 20 12 22Z"/></svg>亲密度<b></b></div><div><svg viewBox="0 0 24 24" stroke="#bf8626" stroke-width="1.5" stroke-linecap="round"><circle cx="12" cy="12" r="7" fill="#ffdb79"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M20 4l-1.5 1.5m-13 13L4 20" /></svg>幸福度<b></b></div></div>
+<footer></footer></section></article>`;
+  const find=sel=>paper.querySelector(sel);
+  find('time').textContent=relationshipDate();
+  const ids=visiting?(q||r).people:[R.identity(p)];
+  const group=ids.length>1;
+  const pair=!group&&p&&window.RelationshipAvatars?.portrait(p)?.id==='manager-female-01';
+  if(pair)find('article').classList.add('pair');
+  const template=find('.person');
+  for(const id of ids){
+   const guest=visiting?person(id):p;
+   if(!guest)continue;
+   const row=template.cloneNode(true),portrait=avatar(guest);
+   portrait.classList.add('face');
+   row.prepend(portrait);
+   row.querySelector('b').textContent=guest.name;
+   const title=guest.id!=null&&state.relationshipHome?.currentManagerId===guest.id?'门店经理':displayTitle(guest);
+   const result=group&&r?.outcomes.find(x=>x.person===id);
+   row.querySelector('small').textContent=result?result.scene+' · 亲密度 '+signed(result.appliedGain):title+' · '+R.stage(guest);
+   row.querySelector('.heart span').textContent=Math.round(guest.relation||0);
+   template.before(row);
+  }
+  template.remove();
+  if(visiting){
+   const home={family:'父母家',shared:'合租屋',studio:'租住的小屋',rent1:'租住的公寓'};
+   if(!pair){
+    const room=Object.hasOwn(home,state.housing)?state.housing:'studio';
+    find('.art').style.background='url(assets/career/real-estate/'+room+'.webp) center 30% / cover';
+   }
+   find('.where').textContent=(home[state.housing]||'当前住处')+(o?' · 傍晚':'');
+   find('h1').textContent=o?'小聚时光':'邀请做客';
+   find('p').textContent=o?(group?'小聚结束，看看大家聊了些什么。':pair&&o.success?'橘子剥完了，你们还在笑着聊门店的趣事。':o.scene):'泡壶热茶，请朋友来家里坐坐吧。';
+   if(guests){
+    const picker=node('details',null,'visit-picker');
+    picker.open=guests.open||!ids.length;
+    picker.append(node('summary','选择来客 · '+ids.length+' / 5'),node('small','可邀请亲密度达到 51 的朋友'),guests.list);
+    find('.divider').before(picker);
+    guests.list.scrollTop=guests.scrollTop;
+   }
+  }
+  find(o?'.cost':'.gain').remove();
+  const [a,b]=paper.querySelectorAll('.stats b'),footer=find('footer');
+  if(o){
+   find('article').classList.add('end');
+   if(!visiting){
+   find('.where').textContent=meal?'饭后小叙':'河畔长椅';
+   const scene=SOCIAL_SCENES.find(item=>item.title===o.scene);
+   find('h1').textContent=o.scene;
+   find('p').textContent=o.success&&scene?scene.desc:'这次你们聊得不太顺。';
+   }
+   if(group)a.parentElement.remove();
+   a.textContent=signed(o.appliedGain);b.textContent=signed(r.happinessChange);
+   footer.append(button('返回关系簿',contacts));
+  }else{
+   if(meal){
+    find('.where').textContent='河畔餐馆';
+    find('h1').textContent='一起吃饭';
+    find('p').textContent='窗边还有空位，坐下来一起挑几道菜吧。';
+   }
+   if(meal||visiting){
+    const fee=node('div'),icon=node('img');
+    icon.src='assets/approved-skills/crayon-b/cost.webp';icon.alt='';
+    fee.append(icon,visiting?'招待费':'餐费',node('b','$'+q.cost));
+    find('.cost').prepend(fee);
+   }
+   a.textContent='−'+q.hours+' 小时';b.textContent='−'+q.energy;
+   if(!q.ok)footer.before(node('p',q.reason));
+   footer.append(button('返回联系人',back),button(visiting?'确认邀请':meal?'确认用餐':'确认散步',confirm,'',!q.ok));
+  }
+  footer.querySelector('button:enabled').focus({preventScroll:true});
+ }
+ function agentChat(ctx,p,q,back,confirm,r){
+  const {stage,paper,button}=ctx,o=r?.outcomes[0];
+  stage.classList.add('agent-social');
+  paper.className='agent-book ac-page';
+  const banner=node('div',null,'ac-art'+(o?' ac-sunset':''));
+  const body=node('div',null,'ab-body'),who=node('div',null,'ac-who');
+  const identity=node('div'),role=p.id!=null&&p.id===state.relationshipHome?.currentManagerId?'门店经理':displayTitle(p);
+  identity.append(node('b',p.name),node('small',role+' · '+R.stage(p)));
+  who.append(avatar(p),identity,node('strong','♥ '+Math.round(p.relation||0)));
+  const heading=node('div',null,'ac-heading');
+  heading.append(node('h1',o?o.scene:'聊聊近况'),node('span',o?'通话结束':relationshipDate()));
+  const scene=o&&SOCIAL_SCENES.find(s=>s.title===o.scene);
+  const desc=o?(o.success&&scene?scene.desc:'这次聊得不太顺，你们决定改天再聊。'):'收好手边的房源资料，给对方打个电话吧。';
+  const stats=node('div',null,'ac-stats');
+  const pairs=o?[['亲密度',signed(o.appliedGain)],['幸福度',signed(r.happinessChange)]]:[['自由时间','−'+q.hours+' 小时'],['能量','−'+q.energy]];
+  for(const [key,value] of pairs){
+   const cell=node('div');cell.append(node('span',key),node('b',value));stats.append(cell);
+  }
+  body.append(who,heading,node('p',desc),stats);
+  if(!o&&!q.ok)body.append(node('p',q.reason,'ac-error'));
+  const primary=button(o?'返回关系簿':'确认聊天',o?contacts:confirm,'ab-back',!o&&!q.ok);
+  body.append(primary);
+  if(!o)body.append(button('返回联系人',back,'ac-cancel'));
+  paper.replaceChildren(banner,body);
+  (primary.disabled?body.lastElementChild:primary).focus({preventScroll:true});
+ }
  function confirmInteraction(kind,id,name){
   const p=person(id);
   if(!p)return contacts();
   const ids=[id],back=()=>detail(id),ctx=panel(name,back);
   const q=R.quote(state,kind,ids,{free:freeFor(kind),recovery:recovery()});
   const token=R.token(state,kind,ids);
+  if(state.job==='房产经纪人助理'&&['walk','meal'].includes(kind))return agentPostcard(ctx,p,q,back,()=>execute(ctx,kind,ids,token));
+  if(state.job==='房产经纪人助理'&&kind==='chat')return agentChat(ctx,p,q,back,()=>execute(ctx,kind,ids,token));
   if(['chat','meal','walk','teacherChat'].includes(kind)&&window.HospitalCareers?.roleFor(state.job)==='rehab-therapist')
    return rehabActivity(ctx,p,name,q,back,()=>execute(ctx,kind,ids,token));
   if(window.HospitalCareers?.roleFor(state.job)==='doctor'&&['chat','meal','walk'].includes(kind))
@@ -582,6 +694,15 @@
  }
  function receiptView(r){
   const pane=panel(r.outcomes.length===1?r.outcomes[0].scene:'做客记录',contacts);
+  if(state.job==='房产经纪人助理'&&r.kind==='visit')return agentPostcard(pane,person(r.people[0]),null,null,null,r);
+  if(state.job==='房产经纪人助理'&&['walk','meal'].includes(r.kind)&&r.outcomes.length===1){
+   const p=person(r.outcomes[0].person);
+   if(p)return agentPostcard(pane,p,null,null,null,r);
+  }
+  if(state.job==='房产经纪人助理'&&r.kind==='chat'&&r.outcomes.length===1){
+   const p=person(r.outcomes[0].person);
+   if(p)return agentChat(pane,p,null,null,null,r);
+  }
   if(r.kind==='visit'&&r.outcomes.length>1&&window.HospitalCareers?.roleFor(state.job)==='rehab-therapist'){
    const guests=r.outcomes.map(o=>person(o.person));
    if(guests.every(Boolean))return rehabGroupReceipt(pane,r,guests);
@@ -905,8 +1026,8 @@
   paper.append(scene,heading,grid,note,action,button('返回关系网',contacts,'album-back'));
   refresh();
  }
- function visit(ids=[]){
-  const previous=overlay?.querySelector(':is(.journal-visit,.garden-action,.chef-file .relationship-visit) .relationship-guests');
+ function visit(ids=[],origin=ids[0]){
+  const previous=overlay?.querySelector(':is(.visit-card,.journal-visit,.garden-action,.chef-file .relationship-visit) .relationship-guests');
   const scrollTop=previous?.scrollTop||0;
   const selected=ids.filter(id=>person(id)?.relation>=51),ctx=panel('邀请来家做客',contacts);
   if(window.HospitalCareers?.roleFor(state.job)==='rehab-therapist')return rehabVisit(ctx,selected);
@@ -914,13 +1035,18 @@
   for(const p of state.people.filter(p=>p.relation>=51)){
    const id=R.identity(p),labelRow=node('label'),input=node('input');
    input.type='checkbox';input.checked=selected.includes(id);input.disabled=!input.checked&&selected.length>=5;
-   input.onchange=()=>{if(ctx.valid())visit(input.checked?[...selected,id]:selected.filter(x=>x!==id));};
+   input.onchange=()=>{if(ctx.valid())visit(input.checked?[...selected,id]:selected.filter(x=>x!==id),origin);};
    const identity=node('span',null,'relationship-guest-name');
    identity.append(node('strong',p.name),node('span',label(p)));
    labelRow.append(avatar(p),identity,input);
    list.append(labelRow);
   }
   const q=R.quote(state,'visit',selected,{free:currentCareerTime().free,recovery:recovery()}),token=R.token(state,'visit',selected);
+  if(state.job==='房产经纪人助理'){
+   const back=origin!=null?()=>detail(origin):contacts;
+   const guests=list.childElementCount>1||!selected.length?{list,open:!!previous,scrollTop}:null;
+   return agentPostcard(ctx,person(selected[0]),q,back,()=>execute(ctx,'visit',selected,token),null,guests);
+  }
   if(window.HospitalCareers?.roleFor(state.job)==='doctor'){
    gardenActivity(ctx,'visit','邀请来家做客',selected,q,token,contacts,list);
    list.scrollTop=scrollTop;
