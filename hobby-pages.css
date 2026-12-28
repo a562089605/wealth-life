@@ -1020,3 +1020,21 @@ body .hobby-overlay.chef-kitchen{position:fixed;inset:0;display:flex;overflow:au
 .chef-spread .ck-lock{background:var(--sheet) -173cqw -88cqw/204.9cqw auto no-repeat}
 .ck-dish i{mix-blend-mode:normal;mask-image:radial-gradient(ellipse 53% 54%,black 80%,transparent 100%)}
 .chef-spread .ck-gold,.chef-spread .ck-name{border-radius:2cqw}
+
+.hobby-overlay.chef-egg-confirm.cooking-practice-card .hobby-paper {
+ width:min(94vw,62dvh,480px);
+ border-radius:7% / 4.7%;
+ box-shadow:0 6px 18px #4b361849;
+}
+.chef-egg-confirm.cooking-practice-card.cooking-practice-egg .hobby-scene {
+ aspect-ratio:2/3;
+ border-radius:7% / 4.7%;
+}
+.chef-egg-confirm.cooking-practice-card.cooking-practice-egg.cooking-practice-confirm .hobby-content > button.hobby-primary {
+ inset:79% 22% auto;
+ height:9%;
+}
+.chef-egg-confirm.cooking-practice-card.cooking-practice-egg.cooking-practice-confirm .hobby-content > button:last-child {
+ inset:88.5% 28% auto;
+ height:7%;
+}
