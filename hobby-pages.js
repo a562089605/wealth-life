@@ -538,7 +538,7 @@
    ctx.button('继续',back,true).focus({preventScroll:true});
    return;
   }
-  const chefDone=['egg','loofah'].includes(receipt.recipe)&&CHEF_STAGES.some(stage=>stage.job===state.job);
+  const chefDone=['egg','loofah','beef'].includes(receipt.recipe)&&CHEF_STAGES.some(stage=>stage.job===state.job);
   const file=chefDone?'chef-'+receipt.recipe+'-done':receipt.recipe;
   const ctx=panel(title,cookingArt+file+'.webp',back);
   if(chefDone)overlay.classList.add('chef-kitchen',receipt.recipe==='egg'?'chef-first-done':file);
