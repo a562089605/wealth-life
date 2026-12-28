@@ -997,3 +997,26 @@ body:has(#roomView:not([hidden])) .career-overlay.chef-hobby-overview {
  border-radius:4px;
  pointer-events:none;
 }
+
+/* Chef recipe notebook */
+body .hobby-overlay.chef-kitchen{position:fixed;inset:0;display:flex;overflow:auto;background:#38200826;align-items:center;justify-content:center;padding:0;backdrop-filter:blur(1px)}
+.chef-spread{--sheet:url('assets/hobbies/cooking/chef-kitchen.webp');width:min(94vw,62vh,480px);width:min(94vw,62dvh,480px);aspect-ratio:714/1068;position:relative;background:var(--sheet) 2.4% 50%/204.9% auto no-repeat;border-radius:7%/4.7%;box-shadow:0 0 0 1.5px #334318,0 6px 18px #4b361849;container-type:inline-size}
+.chef-spread.chef-book-page{background-position:97.7% 50%}
+.chef-spread button,.chef-spread button:hover,.chef-spread button:active{position:absolute;background:transparent;border:0;box-shadow:none;cursor:pointer;margin:0;padding:0;border-radius:6cqw;min-height:0}
+.chef-spread button:focus-visible{outline:2px solid #537326}
+.chef-spread .ck-field{position:absolute;display:flex;align-items:center;justify-content:center;font:700 4cqw/1 WealthHand,serif;white-space:nowrap;color:#402110;background:#ffebce;pointer-events:none}
+.chef-spread .ck-olive{background:#778211;color:white;border-radius:6cqw}
+.chef-spread .ck-level{background:#ffc197;border-radius:5cqw;font-family:Arial,sans-serif;font-style:italic}
+.chef-spread .ck-gold{background:#ffdc85}
+.chef-spread .ck-xp{font-family:Arial,sans-serif}
+.chef-spread .ck-name{justify-content:flex-start}
+.chef-spread .ck-muted{color:#825639}
+.chef-spread .ck-bar{justify-content:flex-start;border-radius:3cqw;overflow:hidden}
+.ck-bar i{height:100%;background:#849000;border-radius:3cqw}
+.ck-dish i{width:27cqw;height:16cqw;background:var(--sheet) no-repeat;background-size:307.35cqw auto;mix-blend-mode:multiply}
+.chef-spread .ck-ready,.chef-spread .ck-missing{position:absolute;border:0.5cqw solid #e98b19;border-radius:4cqw;pointer-events:none}
+.chef-spread .ck-missing{background:#fff0d540;border:0.4cqw dashed #bb7d39}
+.chef-spread .ck-count{border-radius:0;font-family:Arial,sans-serif}
+.chef-spread .ck-lock{background:var(--sheet) -173cqw -88cqw/204.9cqw auto no-repeat}
+.ck-dish i{mix-blend-mode:normal;mask-image:radial-gradient(ellipse 53% 54%,black 80%,transparent 100%)}
+.chef-spread .ck-gold,.chef-spread .ck-name{border-radius:2cqw}

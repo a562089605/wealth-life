@@ -177,6 +177,86 @@
   window.showRoomBehindPanel?.();
   return ctx;
  }
+ // Both notebook pages share one illustrated spread. Coordinates are in artwork pixels.
+ function chefNotebook(back,book=false){
+  const recipes=H.recipes,done=H.cookingCollection(state);
+  const level=H.cookingLevel(state),progress=H.cookingXP(state)%100;
+  const title=book?'我的菜谱':'厨艺',ctx=panel(title,cookingArt+'chef-kitchen.webp',back);
+  window.showRoomBehindPanel?.();
+  overlay.className='hobby-overlay chef-kitchen';
+  const page=node('div',null,'chef-spread'+(book?' chef-book-page':''));
+  overlay.replaceChildren(page);
+  const open=()=>cooking(back);
+  function place(e,x,y,w,h){
+   Object.assign(e.style,{left:x/714*100+'%',top:y/1068*100+'%',width:w/714*100+'%',height:h/1068*100+'%'});
+   page.append(e);
+   return e;
+  }
+  function field(label,x,y,w,h,size,cls=''){
+   const e=place(node('span',label,'ck-field '+cls),x,y,w,h);
+   e.style.fontSize=size/7.14+'cqw';
+   return e;
+  }
+  function hit(label,fn,x,y,w,h){
+   const b=place(ctx.button('',fn,false,false,page),x,y,w,h);
+   b.setAttribute('aria-label',label);
+   return b;
+  }
+  // Preserve the hand lettering for the printed values. Only replace differing fields.
+  const count=done.length;
+  if(book){
+   page.setAttribute('role','group');
+   page.setAttribute('aria-label','已收录 '+count+' / 5');
+   if(count!==2)field(count,376,367,40,43,35,'ck-olive ck-count');
+   const tops=[422,515,610,705,797];
+   recipes.forEach((r,i)=>{
+    const got=done.includes(r),y=tops[i];
+    if(got!==(i<2)){
+     field(r.name,201,y+12,291,65,42,got?'ck-name':'ck-name ck-muted');
+     if(got)field('再做  〉',504,y+14,151,59,36);
+     else field('',504,y+14,151,59,0,'ck-lock');
+     place(node('i',null,got?'ck-ready':'ck-missing'),37,y,635,86);
+    }
+    if(got)hit('再做'+r.name,()=>cookingConfirm(r,()=>cookbook(back)),35,y,641,89);
+    else page.append(node('span',r.name+' 未收录','cooking-sr'));
+   });
+   hit('返回厨艺',back,177,936,354,92);
+  }else{
+   const r=recipes[level],first=progress>=80,action=(first?'完成':'练习')+r.name;
+   hit('返回兴趣爱好',back,51,45,276,70);
+   page.append(node('span','Lv.'+level+' · '+progress+' / 100 XP','cooking-sr'));
+   if(level!==2)field('Lv.'+level,81,419,126,63,51,'ck-level');
+   if(progress!==30){
+    field(progress+' / 100 XP',333,419,225,33,33,'ck-xp');
+    const bar=field('',242,458,395,23,0,'ck-bar');
+    bar.append(node('i'));
+    bar.firstChild.style.width=progress+'%';
+   }
+   if(level!==2){
+    const dish=field('',75,552,208,124,0,'ck-dish');
+    const icon=node('i');
+    icon.style.backgroundPosition='-165cqw -'+([430,521,619,712,802][level]/7.14*1.5)+'cqw';
+    dish.append(icon);
+    field(r.name,291,555,299,51,42,'ck-name');
+   }
+   if(first){
+    const xp=Math.max(0,Math.min(500,Math.floor(Number(state.chefCareer?.xp?.[r.skill])||0)));
+    const gain=Math.min(10,500-xp);
+    field('首次做成 · 厨艺 +'+(100-progress)+' XP'+(gain?'、'+H.cookingSkillName(r.skill)+' +'+gain+' XP':''),286,606,377,42,21);
+   }else page.append(node('span','本次练习 · 厨艺 +10 XP','cooking-sr'));
+   if(first||level!==2)field(action,184,695,345,50,41,'ck-gold');
+   hit(action,()=>cookingConfirm(r,open),140,680,434,85);
+   recipes.slice(1).forEach((item,i)=>{
+    const label=i+1<level?'已收录':i+1===level?'当前练习':'Lv.'+(i+1)+' 可练';
+    if(label!==['已收录','当前练习','Lv.3 可练','Lv.4 可练'][i])
+     field(label,[58,215,378,538][i],890,127,31,22,i+1<=level?'ck-olive':'ck-level');
+    page.append(node('span',item.name+' '+label,'cooking-sr'));
+   });
+   if(count!==2)field(count,401,958,40,49,42,'ck-gold');
+   hit('我的菜谱 '+count+' / 5',()=>cookbook(open),170,940,366,92);
+  }
+  page.querySelector('button').focus({preventScroll:true});
+ }
  function cooking(back=()=>CareerPages.hobbies()){
   const teacher=window.SchoolCareer?.working(state);
   const barista=isBarista();
@@ -191,6 +271,7 @@
    ctx.button('我的菜谱 5 / 5',()=>cookbook(()=>cooking(back)),true).focus({preventScroll:true});
    return;
   }
+  if(chef&&H.cookingLevel(state)<5)return chefNotebook(back);
   const detailArt=cookingArt+(barista?'barista-detail.webp':teacher?'cooking-teacher.webp':'detail.webp');
   const ctx=panel('厨艺',detailArt,back);
   const {content}=ctx,section=content.closest('.hobby-overlay');
@@ -472,7 +553,8 @@
   const completed=H.cookingCollection(state);
   const rehab=window.HospitalCareers?.roleFor(state.job)==='rehab-therapist';
   const chef=CHEF_STAGES.some(stage=>stage.job===state.job);
-  if(isBarista()||window.SchoolCareer?.working(state)||rehab||chef){
+  if(chef)return chefNotebook(back,true);
+  if(isBarista()||window.SchoolCareer?.working(state)||rehab){
    const ctx=baristaCookingCard('我的菜谱','barista-cookbook-a','我的菜谱',back);
    const section=ctx.content.closest('.hobby-overlay');
    section.classList.add('barista-cookbook-a');
