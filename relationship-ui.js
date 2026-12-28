@@ -508,13 +508,17 @@
   paper.append(art,heading,list);
   rehabReceiptFooter(ctx,[['本次幸福度','☀',r.happinessChange]]);
  }
- const chefVisitArt=new Map([
-  ['共同爱好','/chef-visit-common.webp'],
-  ['聊聊近况','/chef-visit-recent.webp'],
-  ['意见分歧','/chef-visit-different.webp'],
-  ['互相鼓励','/chef-visit-encourage.webp'],
-  ['一起筹划周末','/chef-visit-weekend.webp']
+ const chefScenes=new Map([
+  ['共同爱好','common'],['聊聊近况','recent'],['意见分歧','different'],
+  ['互相鼓励','encourage'],['一起筹划周末','weekend'],['老照片与回忆','photos']
  ]);
+ function chefReceiptArt({kind,outcomes}){
+  if(!['visit','chat','meal','walk'].includes(kind))return null;
+  if(outcomes.length>1)return kind==='visit'?'/chef-visit-group.webp':null;
+  const result=outcomes[0];
+  const key=result.success?chefScenes.get(result.scene):'quiet';
+  return key?'/chef-'+kind+'-'+key+'.webp':null;
+ }
  function receiptView(r){
   const pane=panel(r.outcomes.length===1?r.outcomes[0].scene:'做客记录',contacts);
   if(r.kind==='visit'&&r.outcomes.length>1&&window.HospitalCareers?.roleFor(state.job)==='rehab-therapist'){
@@ -537,8 +541,7 @@
   const everyday=forest||teacherChat;
   const schoolResult=schoolLayout()&&forest;
   const singleSchoolResult=schoolResult&&r.outcomes.length===1;
-  const chefArt=r.kind==='visit'&&r.outcomes.length===1&&r.outcomes[0].success&&
-   chefLayout()&&!schoolResult&&chefVisitArt.get(r.outcomes[0].scene);
+  const chefArt=chefLayout()&&!schoolResult&&chefReceiptArt(r);
   if(everyday){
    pane.paper.classList.add('relationship-everyday-confirm');
    const groupVisit=r.kind==='visit'&&r.outcomes.length>1;
