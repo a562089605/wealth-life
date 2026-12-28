@@ -201,11 +201,13 @@
   if(nurse)section.classList.add('nurse-hobby-detail');
   const rehab=['tasting','baking','photography','drawing','personalReading','gardening','fitness'].includes(id)&&hospitalRole==='rehab-therapist';
   if(rehab)section.classList.add('rehab-hobby-detail');
-  if((barista&&!fitness)||teacher||doctor||nurse||rehab){
+  const chef=['tasting','baking','photography','drawing','personalReading','gardening','fitness'].includes(id)&&CHEF_STAGES.some(stage=>stage.job===state.job);
+  if(chef)section.classList.add('chef-hobby-detail');
+  if((barista&&!fitness)||teacher||doctor||nurse||rehab||chef){
    section.classList.add('barista-hobby-over-home');
    window.showRoomBehindPanel?.();
   }
-  const frame=stage(paper,rehab?id+'-rehab':nurse?id+'-nurse':doctor?id+'-doctor':teacher?id+'-teacher':barista&&id==='drawing'?'drawing-barista':id,size,'hobby-cards-confirmed');
+  const frame=stage(paper,chef?id+'-chef':rehab?id+'-rehab':nurse?id+'-nurse':doctor?id+'-doctor':teacher?id+'-teacher':barista&&id==='drawing'?'drawing-barista':id,size,'hobby-cards-confirmed');
   const header=paper.querySelector('header');
   const back=fitness?content.querySelector('.fitness-back'):header.querySelector('button');
   back.textContent='← 返回个人爱好';

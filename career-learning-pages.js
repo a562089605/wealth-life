@@ -774,7 +774,7 @@
   promotion.setAttribute('aria-label','查看全部晋升条件 →');
   const actions=node('div',null,'chef-detail-practice-entry');
   p.section.querySelector('.career-paper').append(actions);
-  p.button('开始练习 · '+chefPractice[skill.id].title,
+  p.button('开始练习',
    ()=>chefPracticePage(skill,message=>chefSkillDetail(skill,back,message)),{parent:actions,primary:true});
   if(notice){p.message.textContent=notice;actions.append(p.message);}
 

@@ -2814,6 +2814,55 @@ body:has(#roomView:not([hidden])) .cafe-equity-purchase.career-overlay.career-fi
 .career-study-story.doctor-study-menu:focus {outline: none}
 .chef-detail-practice-entry {padding:10px 14px;text-align:center;}
 .chef-detail-practice-entry button {width:100%;}
+.chef-approved-detail:has(img:is([src$="/chef-detail-prep.webp"],[src$="/chef-detail-cooking.webp"],[src$="/chef-detail-management.webp"])) .career-paper {
+ container-type:inline-size;
+ background:#ffebcd;
+}
+.chef-approved-detail:has(img:is([src$="/chef-detail-prep.webp"],[src$="/chef-detail-cooking.webp"],[src$="/chef-detail-management.webp"])) .career-content {
+ clip-path:inset(0 0 40.4cqw);
+ margin-bottom:-40.4cqw;
+}
+.chef-approved-detail:has(img:is([src$="/chef-detail-prep.webp"],[src$="/chef-detail-cooking.webp"],[src$="/chef-detail-management.webp"])) .chef-detail-practice-entry {
+ position:relative;
+ padding:50% 0 0;
+ background:var(--chef-practice-footer) center top / 100% auto no-repeat;
+}
+.chef-approved-detail:has(img:is([src$="/chef-detail-prep.webp"],[src$="/chef-detail-cooking.webp"],[src$="/chef-detail-management.webp"])) .chef-detail-practice-entry button {
+ position:absolute;
+ top:32.2cqw;
+ left:30.5%;
+ width:38%;
+ height:10cqw;
+ min-height:0;
+ margin:0;
+ padding:0;
+ border:0;
+ border-radius:999px;
+ background:transparent;
+ color:transparent;
+}
+
+.chef-approved-detail:has(img:is([src$="/chef-detail-prep.webp"],[src$="/chef-detail-cooking.webp"],[src$="/chef-detail-management.webp"])) .chef-detail-practice-entry .career-message {
+ position:absolute;
+ inset:44.9cqw 26% auto;
+ margin:0;
+ min-height:0;
+ color:#593622;
+ font:650 2.65cqw/1.15 system-ui,sans-serif;
+ text-align:center;
+}
+
+.chef-approved-detail:has(img[src$="/chef-detail-prep.webp"]) {
+ --chef-practice-footer:url("./assets/career/restaurant/chef-prep-practice-footer.webp");
+}
+.chef-approved-detail:has(img[src$="/chef-detail-cooking.webp"]) {
+ --chef-practice-footer:url("./assets/career/restaurant/chef-cooking-practice-footer.webp");
+}
+
+.chef-approved-detail:has(img[src$="/chef-detail-management.webp"]) {
+ --chef-practice-footer:url("./assets/career/restaurant/chef-management-practice-footer.webp");
+}
+
 .chef-approved-practice .career-content > button {
  top:var(--practice-buttons-top);
  width:46%;
