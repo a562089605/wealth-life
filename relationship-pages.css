@@ -3289,3 +3289,46 @@ body:has(.nurse-journal[aria-label="我的关系网"],.nurse-journal :is(.nurse-
  .rehab-visit .guest-line .who{font-size:15px}
  .rehab-visit .guest-line .gain b{font-size:17px}
 }
+
+.relationship-overlay.agent-social{background:#473b2b80;padding:0;display:flex;align-items:safe center;overflow:auto}
+.agent-book{width:min(100%,460px);margin:auto;container-type:inline-size;color:#254636;background:linear-gradient(115deg,#fff7df,#fff4d7 78%,#f6e4bf);font:15px/1.45 system-ui,sans-serif;text-align:left;box-shadow:0 6px 30px #51351f55}
+.agent-book *{box-sizing:border-box}
+.agent-book button{cursor:pointer;margin:0;min-height:0;font:inherit;color:inherit;border:0;padding:0;background:none;box-shadow:none;letter-spacing:normal;border-radius:0}
+.agent-book button:focus-visible{outline:3px solid #c77221;outline-offset:-3px}
+.agent-book button:active:not(:disabled){filter:brightness(.95)}
+.ab-art{height:40cqw;background:url(assets/career/real-estate/contacts.webp) center/cover;display:flex;flex-direction:column;justify-content:center;padding-left:5.5cqw;color:#7f4b26;font-size:3.35cqw;font-weight:600}
+.ab-art h1{font:700 8.6cqw/1.35 "Noto Serif CJK SC",serif;letter-spacing:.4cqw;color:#184a36;margin:1.3cqw 0}
+.ab-art small{font-size:3.2cqw}
+.ab-body{padding:4cqw 4.2cqw 5cqw;font-size:3.7cqw}
+.ab-tabs{display:flex;gap:1.5cqw;margin:0 1.4cqw}
+.agent-book .ab-tab{flex:1;border-radius:3cqw 3cqw 0 0;background:#efdbb5;padding:2.7cqw 0;font-weight:650;color:#805631;border:1px solid #dfc496;border-bottom:0}
+.agent-book .ab-tab[aria-pressed=true]{background:#285b45;color:#fff8df;border-color:#285b45}
+.ab-list,.ab-info{background:#fffcef;border-radius:1.7cqw 1.7cqw 4cqw 4cqw;border:1px solid #d5b783;border-top:4px solid #285b45;box-shadow:0 1cqw 2cqw #92662220;padding:0 3.5cqw}
+.agent-book .ab-card{display:flex;gap:3cqw;width:100%;padding:3.7cqw 0;align-items:center;text-align:left}
+.agent-book .ab-card+.ab-card,.ab-info .relationship-profile{border-top:1px dashed #dabe92}
+.agent-book .ab-card .relationship-avatar{width:16.4cqw;height:16.4cqw;flex:none;border:2px solid #d6ac68;overflow:hidden;display:grid;place-items:center;background:#fff2ce;border-radius:50%;box-shadow:0 .5cqw 1.2cqw #81581f21}
+.ab-card .relationship-avatar img{width:100%;height:100%;object-fit:cover}
+.ab-text{flex:1;min-width:0;display:grid;gap:1.8cqw}
+.ab-line,.ab-meter,.ab-head{display:flex;align-items:center;gap:2.4cqw}
+.ab-line b{font-size:4.9cqw;overflow-wrap:anywhere}
+.ab-line small{font-size:3.1cqw;padding:.55cqw 2cqw;border-radius:1.4cqw;white-space:nowrap}
+.ab-job{background:#e3edcf;color:#395d39}.ab-life{background:#f8e2bf;color:#895327}
+.ab-meter{font-size:3.25cqw;color:#775431}
+.ab-meter span:first-child{color:#bd543a;font-weight:700;font-variant-numeric:tabular-nums}
+.ab-track{flex:1;background:#efe2ca;height:1.65cqw;border-radius:3cqw;overflow:hidden}
+.ab-track i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#ee9e67,#d7674b)}
+.ab-go{font:6cqw Georgia;color:#ac7638}
+.agent-book .ab-back{display:block;width:100%;background:#285b45;color:#fffaea;font-size:4.25cqw;font-weight:bold;border-radius:7cqw;margin-top:4cqw;padding:3cqw;box-shadow:0 .7cqw #183f2f}
+.ab-empty{margin:5cqw auto;text-align:center;color:#805631;font-size:3.55cqw}
+.ab-info .relationship-profile{margin:0;padding:2cqw 0;display:block;font-size:3.5cqw;background:none;border-radius:0}
+.ab-info .relationship-profile div{display:flex;justify-content:space-between;padding:.7cqw 0;background:none;border:none}
+.ab-info dt{white-space:nowrap;color:#815832}.ab-info dd{margin:0;text-align:right;overflow-wrap:anywhere}
+.ab-info dd span{display:block}.ab-head{justify-content:space-between;margin:4cqw 0 2cqw;font-size:4.5cqw}
+.ab-head span{font-size:3.4cqw;color:#775431}
+.agent-book .ab-choice{width:100%;display:flex;align-items:center;gap:2cqw;background:#fffcf0;border:1px solid #dbb87e;border-radius:3cqw;margin:1.5cqw 0;padding:2.65cqw 3.5cqw}
+.ab-choice span{margin-left:auto;font-size:3.35cqw;color:#795530}.ab-choice i{font:5cqw/1 Georgia;color:#b67a34}
+.agent-book .ab-choice:disabled{background:#f2e7d1;color:#766754;cursor:default}
+.ab-info .relationship-profile{border:0;border-top:1px dashed #dabe92;padding:2.5cqw 0}
+.ab-info .relationship-profile :is(dt,dd){font:inherit;font-size:3.65cqw;margin:0;line-height:1.6}
+.ab-info .relationship-profile dt{font-weight:600}
+.agent-book .ab-card .relationship-avatar img{max-width:none;display:block}

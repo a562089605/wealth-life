@@ -116,7 +116,63 @@
   paper.append(meta,art,grid,back);
  }
  const chefLayout=()=>['备料厨工','厨师','副主厨','主厨'].includes(state.job);
+ function agentBook(ctx,p=null){
+  const {paper,button}=ctx;
+  ctx.stage.classList.add('agent-social');
+  paper.className='agent-book';
+  const make=(tag,cls,text)=>node(tag,text,cls);
+  const manager=x=>x.id!=null&&x.id===state.relationshipHome?.currentManagerId;
+  const work=x=>manager(x)||(R.role(x)==='同事'&&(!x.sourceJob||x.sourceJob===state.job));
+  const title=x=>manager(x)?'门店经理':work(x)?'门店同事':displayTitle(x);
+  const banner=make('div','ab-art');
+  banner.append(make('small','',relationshipDate()),make('h1','',p?'联系人':'关系簿'),make('span','',p?'个人档案':'房产经纪人助理'));
+  const body=make('div','ab-body');
+  paper.replaceChildren(banner,body);
+  const card=x=>{
+   const line=make('span','ab-line'),meter=make('span','ab-meter'),track=make('span','ab-track'),fill=make('i','');
+   const n=Math.min(100,Math.max(0,Math.round(x.relation||0)));
+   fill.style.width=n+'%';track.append(fill);
+   line.append(make('b','',x.name),make('small',work(x)?'ab-job':'ab-life',title(x)));
+   meter.append(make('span','','♥ '+n),track,make('span','',R.stage(x)));
+   const text=make('span','ab-text');text.append(line,meter);
+   const row=p?make('div','ab-card'):button('',()=>detail(R.identity(x)),'ab-card');
+   row.append(avatar(x),text);
+   if(!p)row.append(make('span','ab-go','›'));
+   row.setAttribute('aria-label',x.name+'，'+title(x)+'，亲密度 '+n+'，'+R.stage(x));
+   return row;
+  };
+  if(!p){
+   const people=[...(state.people||[])].sort((a,b)=>Number(manager(b))-Number(manager(a)));
+   const nav=make('div','ab-tabs'),list=make('div','ab-list');
+   const groups=[people,people.filter(work),people.filter(x=>!work(x))];
+   function select(i){
+    [...nav.children].forEach((el,j)=>el.setAttribute('aria-pressed',i===j));
+    list.replaceChildren(...groups[i].map(card));
+    if(!groups[i].length)list.append(make('p','ab-empty',i===1?'还没有认识门店同事。':'认识新朋友后，就能在这里找到他们。'));
+   }
+   ['全部','门店','生活'].forEach((label,i)=>nav.append(button(label+' '+groups[i].length,()=>select(i),'ab-tab')));
+   body.append(nav,list);
+   select(0);
+   if(people.length===1)body.append(make('p','ab-empty','点开联系人，聊聊近况或约一次散步。'));
+  }else{
+   const id=R.identity(p),info=make('div','ab-info');
+   info.append(card(p));profile(p,info);body.append(info);
+   const head=make('div','ab-head');head.append(make('b','','相处方式'),make('span','','自由时间 '+currentCareerTime().free+' 小时'));body.append(head);
+   const options=p.relationshipRole==='teacher'?[['teacherChat','聊聊近况']]:[['chat','聊天'],['walk','散步交流'],['meal','一起吃饭'],['visit','邀请做客']];
+   for(const [kind,name] of options){
+    const q=R.quote(state,kind,[id],{free:freeFor(kind),recovery:recovery()});
+    const reason=q.reason==='亲密度暂不足'?'亲密度 '+R.plans[kind].min+' 解锁':q.reason;
+    const b=button('',()=>kind==='visit'?visit([id]):confirmInteraction(kind,id,name),'ab-choice',!q.ok);
+    b.append(make('b','',name),make('span','',q.ok?q.hours+' 小时 · 能量 −'+q.energy+(q.cost?' · $'+q.cost:''):reason),make('i','',q.ok?'›':''));
+    body.append(b);
+   }
+  }
+  const back=button(p?'返回关系簿':'返回房屋',p?contacts:home,'ab-back');
+  body.append(back);
+  paper.querySelector('button')?.focus({preventScroll:true});
+ }
  function contacts(){if(!state)return;if(window.RelationshipAvatars?.needsSync(state)||state.people?.some(needsProfile))save();const ctx=panel('我的关系网',home);
+  if(state.job==='房产经纪人助理')return agentBook(ctx);
   if(chefLayout())ctx.stage.classList.add('chef-book');
   const career=window.HospitalCareers?.roleFor(state.job),journal=career==='nurse';
   if(career==='rehab-therapist')return rehabAlbum(ctx);
@@ -705,6 +761,7 @@
   paper.append(record,choose,choices,button('返回关系网',contacts,'album-back'));
  }
  function detail(id){if(needsProfile(person(id)||{}))save();const p=person(id);if(!p)return contacts();const ctx=panel(p.name,contacts);
+  if(state.job==='房产经纪人助理')return agentBook(ctx,p);
   const career=window.HospitalCareers?.roleFor(state.job);
   if(career==='rehab-therapist')return rehabDetail(ctx,p,id);
   const journal=career==='nurse',garden=career==='doctor';
