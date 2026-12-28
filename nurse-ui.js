@@ -110,12 +110,13 @@ window.NurseUI=(()=>{
    action('申请竞聘',promote,11.5,89.8,76.8,8.3,'rn-cta rl-apply').disabled=!eligible;
    return;
   }
+  careerLeaveNotice(p.section);
   const pay=doctoratePay();
   label('博士津贴 +10% · '+pay.when+' · 每月多 '+pay.monthly,6,18.95,88,3.8,'rn-pay-strip');
   label(state.job,74,9.3,22,3.1);
   label(degree(),74,12.2,22,3);
   label(state.licenses?.includes('RN')?'RN':'未取得',74,15.2,22,2.9);
-  label('$'+state.salary.toLocaleString('en-US',{maximumFractionDigits:2}),58,22.7,35,2.8,'rn-end');
+  label('$'+(isMonthOnLeave()?0:state.salary).toLocaleString('en-US',{maximumFractionDigits:2}),58,22.7,35,2.8,'rn-end');
   [hours+' 小时/周',index===3?'护理管理岗':'每周 3 班，每班 12 小时',currentCareerTime().free+' 小时'].forEach((v,i)=>label(v,49,25.6+i*3.15,44,3.1,'rn-end'));
   Object.keys(NurseSkills.skills).forEach((key,i)=>{
    const x=3+31.5*i;

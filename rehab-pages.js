@@ -13,7 +13,7 @@ window.RehabPages=(()=>{
   frame.className='pt-sheet';
   frame.style.aspectRatio='365/'+height;
   image.src=root+file+'.png';image.alt=title;
-  frame.append(image);p.section.replaceChildren(frame);
+  frame.append(image);p.section.replaceChildren(frame);if(title==='我的职业'&&profiles.includes(file))careerLeaveNotice(p.section);
   window.showRoomBehindPanel?.();
   function position(el,x,y,w,h){
    el.classList.add('pt-item');
@@ -53,8 +53,8 @@ window.RehabPages=(()=>{
   const {field,hit,bar}=sheet(profiles[i],790,'我的职业',nav.room,true);
   hit('返回',7,59,77,36,nav.room);
   const salary=R.active(state)?state.salary:0;
-  field(money(salary),220,director?201:i===2?201:205,117,20,15);
-  field(t.weeklyHours+'小时/周',237,director||i===2?221:228,100,19,14);
+  field(money(isMonthOnLeave()?0:salary),220,director?201:i===2?201:205,117,20,15);
+  field((isMonthOnLeave()?scheduledCareerWeeklyHours(state):t.weeklyHours)+'小时/周',237,director||i===2?221:228,100,19,14);
   field(t.free+'小时',236,director||i===2?261:273,101,19,14);
   if(state.ptMHA)field('DPT + MHA',259,143,89,17,11);
   const sy=[359,359,369,389][i];
