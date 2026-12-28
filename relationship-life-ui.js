@@ -306,6 +306,45 @@
    'background:url(assets/career/hospital/doctor/q-scenes/'+sheet+'.webp) center '+position+'% / 100% '+(sheet===4?201.5:302)+'% no-repeat';
   canvas.append(layer);
  }
+ function estateFace(node,wrap,canvas,r,options){
+  node.classList.add('estate-overlay');
+  wrap.className='estate-frame';
+  canvas.className='estate-card';
+  const tag=el('header'),art=el('div',null,'estate-art');
+  tag.append(el('b','关系卡 · 上司'));
+  art.style.backgroundImage='url("'+C.cards[r.kind].art+'")';
+  if(r.panel!=null){
+   art.style.backgroundSize='100% 307%';
+   art.style.backgroundPosition='center '+[0.2,r.kind==='agent-rain'?49.7:50.2,99.7][r.panel]+'%';
+  }
+  canvas.append(tag,el('h2',r.title),art);
+  for(const paragraph of r.story.split('\n'))canvas.append(el('p',paragraph));
+  if(r.kind==='agent-training')canvas.append(el('small','每个存档仅一次，婉拒后不再出现。'));
+  if(options.length>1)canvas.append(el('footer','你会怎么做？'));
+ }
+ function estateButton(canvas,b,q,i,single){
+  const rewards=el('span',null,'estate-values');
+  const fields=[['hours','时间','◷'],['energy','能量','ϟ'],['intimacy','亲密度','♥'],
+   ['happiness','幸福度','☀'],['stress','压力','☁'],['clientXP','客户沟通经验','★'],['dealXP','交易实务经验','★']];
+  for(const [key,label,icon] of fields){
+   if(!q[key])continue;
+   const skill=key.endsWith('XP');
+   const n=skill?C.estateGain(state,key,q[key]):key==='hours'?-q[key]:q[key];
+   const line=el('span',null,'estate-'+key+(n<0&&key!=='stress'?' estate-cost':''));
+   line.append(el('i',icon),label,el('b',n===0?'已满级':(n>0?'+':'−')+Math.abs(n)+(key==='hours'?'小时':'')));
+   rewards.append(line);
+  }
+  b.className='estate-option';
+  if(single){
+   canvas.append(el('footer','奖金 +'+q.cash),rewards);
+   b.classList.add('estate-accept');
+   b.textContent=q.label;
+   return;
+  }
+  const content=el('span',q.label);
+  if(rewards.childElementCount)content.append(rewards);
+  b.append(el('b','ABC'[i]),content);
+ }
  function open(){const r=current();if(!waiting()||!canOpen())return false;
   if(window.townHousingBlocked?.())return true;
   close();clearModals();window.PetPages?.close();window.RelationshipPages?.close();const owner=state,chosen=slot,id=r.id,phase=r.status,def=C.cards[r.kind];if(!def)return false;
@@ -414,7 +453,9 @@
     if(active===node&&node.isConnected)open();
    },{once:true});
   }
-  if(reviewed){
+  if(r.estateManager){
+   estateFace(node,wrap,canvas,r,options);
+  }else if(reviewed){
    schoolReviewedCard(wrap,r,def,title);
   }else if(nurseMentor){
    wrap.className='nurse-mentor-wrap';
@@ -555,7 +596,8 @@
   const msg=el('p',null,'relationship-life-message');msg.setAttribute('role','status');
   const valid=()=>active===node&&node.isConnected&&state===owner&&slot===chosen&&current()?.id===id&&current()?.status===phase&&state.month===r.month;
   displayOptions.forEach((q,i)=>{const b=el('button',null,(redraw||teacherStory)?'relationship-redraw-option':'relationship-life-hit');b.type='button';
-   if(def.agentChoice)b.textContent=q.label;
+   if(r.estateManager)estateButton(canvas,b,q,i,options.length===1);
+   else if(def.agentChoice)b.textContent=q.label;
    else if(nurseMentor)nurseMentorOption(b,q,i);
    else if(reviewed){schoolReviewedOption(b,q,schoolReviewChoices[r.kind][i],r.kind);}else if(redraw||teacherStory){if((def.schoolCoworker||def.schoolClassmate||def.schoolDirector||def.schoolSupervisorJob)&&options.length===2)b.dataset.choice=i===0?'A':'B';drawOption(b,mentorScene?{...q,label:q.label.replace('和老师聊聊','和导师聊聊')}:q,def,teacherStory);
    if(nurseExperience&&i===0){

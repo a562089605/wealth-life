@@ -77,7 +77,7 @@
   const d=data(s);s.people??=[];d.managers??={};
   let serial=0;for(const p of s.people)if(p.id==null){do{serial++;}while(s.people.some(q=>q.id==='relationship-legacy-'+serial));p.id='relationship-legacy-'+serial;}
   if(s.relationshipNewGame){delete s.relationshipNewGame;s.schoolNetworkVersion=1;}
-  if(s.job&&!s.retired&&!s.unemployedMonths){const k=managerKey(s.job);let manager=k===nurseUnit?unitManager(s,d):s.people.find(p=>p.id===d.managers[k]);
+  if(s.job&&s.job!=='房地产经纪公司负责人'&&!s.retired&&!s.unemployedMonths){const k=managerKey(s.job);let manager=k===nurseUnit?unitManager(s,d):s.people.find(p=>p.id===d.managers[k]);
    if(!manager&&k==='康复治疗师')manager=s.people.find(p=>p.id===d.managers['资深康复治疗师']&&role(p)==='经理');
    if(!manager&&k===chefRestaurant){
     const legacyIds=chefJobs.map(job=>d.managers[job]);
@@ -94,6 +94,8 @@
     }
    }else if(!manager)manager=s.people.find(p=>role(p)==='经理'&&managerKey(p.sourceJob||p.job)===k);
    if(!manager&&makePerson){manager=makePerson('manager');s.people.push(manager);}
+   const estateTitle={'房产经纪人助理':'门店经理','持牌房产经纪人':'门店经理','资深房产经纪人':'团队负责人','经纪团队负责人':'公司负责人'}[k];
+   if(manager&&estateTitle)manager.supervisorTitle=estateTitle;
    if(manager&&k===chefRestaurant)manager.supervisorTitle='店长';
    if(manager&&k==='coffee'){manager.supervisorTitle=/店长|Store Manager|合伙人|Partner/i.test(s.job)?'老板':'经理';}
    if(manager){d.managers[k]=manager.id;d.currentManagerId=manager.id;d.currentWorkKey=k;}

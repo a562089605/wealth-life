@@ -180,13 +180,17 @@
   const lease=state.housingLease;
   const hasAirConditioner=standardAirConditionedRental&&
    (lease?.key!==state.housing||lease.hasAirConditioner!==false);
-  const relationshipOpts={save,hasAirConditioner};
+  const relationshipOpts={save,hasAirConditioner,free:petOpts.free,estateOnLeave:isMonthOnLeave(state)};
   const contacts=window.RelationshipLifePages?.canOpen()?relationships.mapCandidates(state,relationshipOpts):[];
   const categories=[
    [window.hasMapLifeCard(),()=>window.openMapLife(move)],
    [P.canDraw(state,petOpts),()=>attemptPet()],
    [contacts.length,()=>{
-    const card=pick(contacts);
+    // Prefer a check-in only within the selected supervisor's pool.
+    let card=pick(contacts);
+    if(state.stress>=60&&relationships.cards[card.kind]?.estateManager){
+     card=contacts.find(c=>c.kind==='agent-care'&&c.personId===card.personId)||card;
+    }
     const opts=card.kind==='landlord-aircon'
      ? {...relationshipOpts,airconOutcome:Math.random()<.5?'success':'failure'}
      : relationshipOpts;

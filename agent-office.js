@@ -132,6 +132,11 @@ function createAssistantSchedule(art,onChange){
   q('#free').textContent=Math.max(0,available()-hours)+' 小时';
   q('#salary').textContent=usd(calcMetrics().grossSalary-(extra()?bonus:0)+(hours&&!blocked()?bonus:0));
   q('.tag').textContent=state.agentCareer?.stage===3?'已持牌':'尚未持牌';
+  const skills=state.agentCareer?.skills;
+  if(skills){
+   const xp=(label,value=0)=>label+' '+Math.min(5,1+Math.floor(value/100))+'级 · '+value+' 经验';
+   q('.duty').textContent=xp('客户沟通',skills.clientXP)+'　'+xp('交易实务',skills.dealXP);
+  }
   const reason=blocked()?'本月暂停工作，不能排班':hours>available()?'自由时间不足 4 小时':'';
   save.disabled=same||!!reason;
   save.textContent=reason||(same?(hours?'已确认加班 4 小时':'已确认正常上班'):confirmed===null?'确认本月安排':'确认更改排班');
