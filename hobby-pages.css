@@ -1079,3 +1079,7 @@ body .hobby-overlay.chef-kitchen{position:fixed;inset:0;display:flex;overflow:au
 .chef-loofah-confirm.cooking-practice-card.cooking-practice-confirm .hobby-scene{aspect-ratio:2/3;border-radius:7%/4.7%}
 .chef-loofah-confirm.cooking-practice-card.cooking-practice-confirm .hobby-content > button.hobby-primary{inset:79% 21% auto;height:9%}
 .chef-loofah-confirm.cooking-practice-card.cooking-practice-confirm .hobby-content > button:last-child{inset:89% 28% auto;height:7.5%}
+
+.chef-loofah-receipt.cooking-practice-card.cooking-practice-receipt .hobby-paper{width:min(94vw,74dvh,480px);border-radius:7%/5.6%;box-shadow:0 6px 18px #4b361849}
+.chef-loofah-receipt.cooking-practice-card.cooking-practice-receipt .hobby-scene{aspect-ratio:1122/1402;border-radius:7%/5.6%}
+.chef-loofah-receipt.cooking-practice-card.cooking-practice-receipt .hobby-content > button:last-child{inset:79% 19% auto;height:13%}
