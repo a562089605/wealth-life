@@ -418,61 +418,108 @@
    finish();
   }, true]]);
   if ($('eventTitle').textContent !== title) return;
-  if (project) presentConfirmedResult(card.id + '-' + project[0], stage.result);
+  if (project) {
+   const key = card.id + '-' + project[0];
+   const fallback = () => presentConfirmedResult(key, stage.result);
+   const original = card.options.flatMap(option => option.next?.options ?? []).find(option => option.summerProject === project[0]);
+   if (original?.result !== stage.result || !principalGResult(key,title,stage.result,{},fallback)) fallback();
+  }
   else if (card.id === 'principal-campus-budget' && title === '暑假工程已排期') {
    const kind = state.schoolCareer?.campusProject?.kind;
    const key = kind ? card.id + '-' + kind + '-scheduled' : card.id;
    const art = kind ? confirmedArtRoot + key + '.webp' : undefined;
-   compactResult(key, '职业后续 · 小学校长', stage.result, stage.earned ?? {}, art);
+   const fallback = () => compactResult(key, '职业后续 · 小学校长', stage.result, stage.earned ?? {}, art);
+   const year = /^施工安排已确认。工程将在暑假进行，第 (\d+) 年 8 月开学时查看完工回执。$/.exec(stage.result)?.[1];
+   if (!['track','canteen'].includes(kind) || !year || stage.earned?.administration !== 2 ||
+       !principalGResult(key,title,stage.result,stage.earned,fallback,year)) fallback();
   }
   else $('eventData').closest('.event').classList.add('school-map-event', 'coffee-painted-event');
   $('eventClose').hidden = true;
  }
 
- const vicePrincipalGBoxes = {
+ const principalGArt = 'assets/school-career/principal/g/';
+ const schoolGBoxes = {
   'typhoon-notice': [[3,43.2,94,18],[3,62.2,94,15],[3,78.2,94,20]],
   'lunch-venue': [[3,48,94,20.5],[3,70,94,28]],
   'computer-lab': [[3,48,94,18],[3,68,94,30]],
   'lunchtime-library': [[3,81,94,14]],
-  'proposal-rejected': [[3,73,94,24]]
+  'proposal-rejected': [[3,73,94,24]],
+  'principal-accessible-stage': [[3,81,94,14]],
+  'principal-press-visit': [[3,50,94,21],[3,73,94,25]],
+  'principal-teacher-vacancy': [[3,81,94,14]],
+  'principal-campus-budget': [[3,80,94,16]],
+  'principal-homework-trial': [[3,47,94,21],[3,69,94,26]],
+  'principal-press-visit-followup': [[3,79,94,16]],
+  'principal-campus-budget-followup': [[3,55,94,20],[3,76,94,22]]
  };
- const unavailableVicePrincipalG = new Set();
+ const unavailableSchoolG = new Set();
 
- function canShowVicePrincipalG(card, stage, role) {
-  const boxes = vicePrincipalGBoxes[card.id];
-  return role === '小学副校长' && !stage && !unavailableVicePrincipalG.has(card.id) &&
-   boxes?.length === card.options.length && card.options.every(option =>
-    !borrowText(optionBudget(option, card.options.length === 1)) &&
-    skills.every(([key]) => !option.effects[key] ||
-     SchoolCareer.xp(state, key) + option.effects[key] <= SchoolCareer.thresholds.at(-1)));
+ function canShowSchoolG(key, page, reference, role) {
+  const boxes = schoolGBoxes[key];
+  return ['小学副校长','小学校长'].includes(role) && !unavailableSchoolG.has(key) &&
+   boxes?.length === page.options.length && page.title === reference?.title &&
+   page.story === reference.story && page.options.length === reference.options.length &&
+   page.options.every((option,index) => {
+    const original = reference.options[index];
+    return option.label === original.label && option.description === original.description &&
+     stats.every(([stat]) => (option.effects[stat] || 0) === (original.effects[stat] || 0)) &&
+     !borrowText(optionBudget(option, page.options.length === 1)) &&
+     skills.every(([skill]) => !option.effects[skill] ||
+      SchoolCareer.xp(state, skill) + option.effects[skill] <= SchoolCareer.thresholds.at(-1));
+   });
  }
 
- function vicePrincipalGCard(box, move, card) {
-  const frame = compactElement('article', 'school-vice-principal-g');
+ function schoolGFrame(box, key, title, story, onError) {
+  const principal = key.startsWith('principal-');
+  const frame = compactElement('article', principal ? 'school-principal-g' : 'school-vice-principal-g');
   frame.style.position = 'relative';
-  frame.setAttribute('aria-label', card.title);
+  frame.setAttribute('aria-label', title);
   const img = compactElement('img');
-  img.alt = card.title + '。' + card.story;
+  img.alt = title + '。' + story;
   img.style.cssText = 'display:block;width:100%;height:auto';
   img.addEventListener('error', () => {
-   unavailableVicePrincipalG.add(card.id);
-   if (frame.isConnected && state.town?.movement === move && !move.resolved) open(move);
+   unavailableSchoolG.add(key);
+   if (frame.isConnected) onError();
   }, {once:true});
-  img.src = vicePrincipalArt + 'g/' + card.id + '.webp';
+  img.src = (principal ? principalGArt : vicePrincipalArt + 'g/') + key + '.webp';
   frame.append(img);
-  box.append(frame);
+  box.replaceChildren(frame);
+  box.style.display = 'block';
   return frame;
  }
 
- function vicePrincipalGChoice(button, option, bounds) {
+ function schoolGChoice(button, option, bounds) {
   const effects = stats.filter(([key]) => option.effects[key]).map(([key, label, unit]) => {
    const value = option.effects[key] * (key === 'hours' ? -1 : 1);
    return label + (value > 0 ? '+' : '−') + Math.abs(value) + unit;
   });
   button.className = 'relationship-life-hit';
   button.setAttribute('aria-label', [option.label, option.description, ...effects].filter(Boolean).join('，'));
-  ['left','top','width','height'].forEach((name, index) => {button.style[name] = bounds[index] + '%';});
+  ['left','top','width','height'].forEach((name,index) => {button.style[name] = bounds[index] + '%';});
  }
+
+ function principalGResult(key, title, story, effects, fallback, year) {
+  const button = $('actions').querySelector('button');
+  if (!button || unavailableSchoolG.has(key)) return false;
+  const box = $('eventData');
+  const frame = schoolGFrame(box, key, title, story, () => {
+   $('actions').append(button);
+   box.style.display = '';
+   fallback();
+  });
+  if (year && year !== '1') {
+   const originalStory = compactElement('p','',story);
+   originalStory.setAttribute('aria-hidden','true');
+   originalStory.style.cssText = 'position:absolute;inset:57.5% 3% 21.5%;margin:0;padding:2% 4%;background:#fff5e1;color:#16341e;font:700 clamp(15px,5.6cqw,57px)/1.42 KaiTi,STKaiti,serif;display:grid;align-content:center';
+   frame.style.containerType = 'inline-size';
+   frame.append(originalStory);
+  }
+  schoolGChoice(button,{label:button.textContent,effects},year ? [3,79.5,94,16] : [8,84.5,84,12]);
+  frame.append(button);
+  box.closest('.event').classList.add('school-map-event');
+  return true;
+ }
+
  function renderCard(move, card, stage) {
   const page = stage ?? card;
   const role = roleByCard[card.id];
@@ -487,9 +534,13 @@
    : card.id === 'group-discussion' ? 'assets/confirmed-20261128/group-discussion.webp' : artRoot + card.id + '.webp');
   box.replaceChildren();
   let optionTarget = box;
-  const illustrated = canShowVicePrincipalG(card, stage, role);
+  const artworkKey = card.id + (stage ? '-followup' : '');
+  const reference = stage ? card.options.find(option => option.label === stage.choice)?.next : card;
+  const illustrated = canShowSchoolG(artworkKey, page, reference, role);
   if (illustrated) {
-   optionTarget = vicePrincipalGCard(box, move, card);
+   optionTarget = schoolGFrame(box, artworkKey, page.title, page.story, () => {
+    if (state.town?.movement === move && !move.resolved) open(move);
+   });
   } else if (confirmed) {
    const key = card.id + (stage ? '-followup' : '');
    const art = confirmedArtRoot + key + '.webp';
@@ -505,7 +556,7 @@
    const button = document.createElement('button');
    button.type = 'button';
    if (illustrated) {
-    vicePrincipalGChoice(button, option, vicePrincipalGBoxes[card.id][index]);
+    schoolGChoice(button, option, schoolGBoxes[artworkKey][index]);
    } else {
     button.className = confirmed ? 'school-option' : 'career-event-option';
     if (!confirmed) button.textContent = option.label;
@@ -609,7 +660,11 @@
    clearModals();
    back();
   },true]]);
-  presentConfirmedResult('principal-campus-budget-'+project.kind,project.story);
+  const key = 'principal-campus-budget-'+project.kind;
+  const fallback = () => presentConfirmedResult(key,project.story);
+  const original = schoolMapCards['小学校长'].find(card => card.id === 'principal-campus-budget')
+   ?.options.flatMap(option => option.next?.options ?? []).find(option => option.summerProject === project.kind);
+  if (original?.result !== project.story || !principalGResult(key,title,project.story,{},fallback)) fallback();
  }
 
  window.SchoolMapCards = {open,settleCampusProject,showCampusProject,compactCard,compactChoice};
