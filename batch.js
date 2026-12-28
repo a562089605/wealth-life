@@ -213,7 +213,8 @@ function deliverAcceptedJob(s,settlement){
  const offer=pending.offer;
  const chefIndex=CHEF_STAGES.findIndex(stage=>stage.job===pending.from);
  const chefCurrent=CHEF_STAGES[chefIndex],chefTarget=CHEF_STAGES[chefIndex+1];
- if((offer.chefPromotion||offer.chefCompetition)&&chefCurrent&&chefTarget?.job===offer.name){
+ const chefPromotion=Boolean((offer.chefPromotion||offer.chefCompetition)&&chefCurrent&&chefTarget?.job===offer.name);
+ if(chefPromotion){
   const multiplier=Math.max(1,(s.annualSalary||s.salary*12||0)/chefCurrent.annualSalary);
   const careerStartedAt=s.careerStartedAt;
   startAcceptedJob(s,{...offer,annualSalary:roundCash(chefTarget.annualSalary*multiplier),weeklyHours:chefTarget.weeklyHours});
@@ -221,6 +222,7 @@ function deliverAcceptedJob(s,settlement){
  }else startAcceptedJob(s,offer);
  for(const account of window.CafeEquity?.position(s)||[])account.managing=false;
  settlement.jobChange={from:pending.from,to:s.job,effectiveMonth:s.month};
+ if(chefPromotion)settlement.jobChange.chefPromotion=true;
 }
 function appliedForJobThisMonth(s,name){
  const record=s.jobApplications;
@@ -865,7 +867,11 @@ function showMonthlyAudit(s){
  const sections=s.chefMonthBill?billStatus('贷款本月明细',loans)+billStatus('自动购买执行情况',autoPurchases):
   billSection('贷款本月明细',loans)+billSection('自动购买执行情况',autoPurchases);
  const billArt=s.chefMonthBill?'<div class="chef-bill-notebook-art" aria-hidden="true"></div>':'';
- $('eventData').innerHTML=billArt+cafeSummary+chefPaySummary+skillPaySummary+annualBonusSummary+teamworkSummary+'<div class="wl-panel chef-bill-summary">'+cashMarkup+'<details><summary>持续收支结余怎么计算？</summary><small>持续月度收支结余 = 税后工资 − 401(k)缴费 + 持续资产收入/本期分红票息 − 必要月支出及应付月供。它不含学费、兴趣、机会投入、买卖资产、借款本金或到期返本；自动再投资另外减少现金。</small></details></div><details><summary>展开完整现金明细</summary><table class="wl-review">'+auditRows(s).map(([k,v])=>'<tr><th>'+batchEscape(k)+'</th><td>'+priceText(v)+'</td></tr>').join('')+'</table></details>'+sections;
+ const jobChange=s.jobChange;
+ const promotionNote=jobChange?.chefPromotion
+  ? '<p>本月按'+batchEscape(jobChange.from)+'结算，下月起按'+batchEscape(jobChange.to)+'岗位计薪。</p>'
+  : '';
+ $('eventData').innerHTML=billArt+cafeSummary+chefPaySummary+skillPaySummary+annualBonusSummary+teamworkSummary+'<div class="wl-panel chef-bill-summary">'+cashMarkup+'<details><summary>持续收支结余怎么计算？</summary><small>持续月度收支结余 = 税后工资 − 401(k)缴费 + 持续资产收入/本期分红票息 − 必要月支出及应付月供。它不含学费、兴趣、机会投入、买卖资产、借款本金或到期返本；自动再投资另外减少现金。</small></details></div><details><summary>展开完整现金明细</summary>'+promotionNote+'<table class="wl-review">'+auditRows(s).map(([k,v])=>'<tr><th>'+batchEscape(k)+'</th><td>'+priceText(v)+'</td></tr>').join('')+'</table></details>'+sections;
  $('eventData').style.display='block';
 }
 function openMedicalEvent(){const insured=!!state.insurance.health?.active,gross=600+Math.floor(Math.random()*5)*200,due=insured?0:gross;
