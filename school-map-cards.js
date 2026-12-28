@@ -429,6 +429,49 @@
   $('eventClose').hidden = true;
  }
 
+ const vicePrincipalGBoxes = {
+  'lunch-venue': [[3,48,94,20.5],[3,70,94,28]],
+  'computer-lab': [[3,48,94,18],[3,68,94,30]],
+  'lunchtime-library': [[3,81,94,14]],
+  'proposal-rejected': [[3,73,94,24]]
+ };
+ const unavailableVicePrincipalG = new Set();
+
+ function canShowVicePrincipalG(card, stage, role) {
+  const boxes = vicePrincipalGBoxes[card.id];
+  return role === '小学副校长' && !stage && !unavailableVicePrincipalG.has(card.id) &&
+   boxes?.length === card.options.length && card.options.every(option =>
+    !borrowText(optionBudget(option, card.options.length === 1)) &&
+    skills.every(([key]) => !option.effects[key] ||
+     SchoolCareer.xp(state, key) + option.effects[key] <= SchoolCareer.thresholds.at(-1)));
+ }
+
+ function vicePrincipalGCard(box, move, card) {
+  const frame = compactElement('article', 'school-vice-principal-g');
+  frame.style.position = 'relative';
+  frame.setAttribute('aria-label', card.title);
+  const img = compactElement('img');
+  img.alt = card.title + '。' + card.story;
+  img.style.cssText = 'display:block;width:100%;height:auto';
+  img.addEventListener('error', () => {
+   unavailableVicePrincipalG.add(card.id);
+   if (frame.isConnected && state.town?.movement === move && !move.resolved) open(move);
+  }, {once:true});
+  img.src = vicePrincipalArt + 'g/' + card.id + '.webp';
+  frame.append(img);
+  box.append(frame);
+  return frame;
+ }
+
+ function vicePrincipalGChoice(button, option, bounds) {
+  const effects = stats.filter(([key]) => option.effects[key]).map(([key, label, unit]) => {
+   const value = option.effects[key] * (key === 'hours' ? -1 : 1);
+   return label + (value > 0 ? '+' : '−') + Math.abs(value) + unit;
+  });
+  button.className = 'relationship-life-hit';
+  button.setAttribute('aria-label', [option.label, option.description, ...effects].filter(Boolean).join('，'));
+  ['left','top','width','height'].forEach((name, index) => {button.style[name] = bounds[index] + '%';});
+ }
  function renderCard(move, card, stage) {
   const page = stage ?? card;
   const role = roleByCard[card.id];
@@ -443,7 +486,10 @@
    : card.id === 'group-discussion' ? 'assets/confirmed-20261128/group-discussion.webp' : artRoot + card.id + '.webp');
   box.replaceChildren();
   let optionTarget = box;
-  if (confirmed) {
+  const illustrated = canShowVicePrincipalG(card, stage, role);
+  if (illustrated) {
+   optionTarget = vicePrincipalGCard(box, move, card);
+  } else if (confirmed) {
    const key = card.id + (stage ? '-followup' : '');
    const art = confirmedArtRoot + key + '.webp';
    optionTarget = compactCard(box, category + ' · ' + role, page.title, page.story, key, art);
@@ -454,44 +500,48 @@
   }
   box.style.display = 'block';
   const owner = state, chosenSlot = slot, month = state.month;
-  for (const option of page.options) {
+  for (const [index, option] of page.options.entries()) {
    const button = document.createElement('button');
    button.type = 'button';
-   button.className = confirmed ? 'school-option' : 'career-event-option';
-   if (!confirmed) button.textContent = option.label;
-   if (option.description) {
-    const description = document.createElement('small');
-    description.textContent = option.description;
-    button.append(description);
-   }
-   const rows = document.createElement('div');
-   rows.className = 'career-event-effects';
-   for (const [key, label, unit] of stats) {
-    let value = option.effects[key] || 0;
-    if (key === 'hours') value = -value;
-    if (unit === ' XP') value = Math.min(value, Math.max(0,
-     SchoolCareer.thresholds.at(-1) - SchoolCareer.xp(state, key)));
-    if (!value) continue;
-    if (confirmed) {
-     appendEffect(rows, key, label, value, unit);
-     continue;
+   if (illustrated) {
+    vicePrincipalGChoice(button, option, vicePrincipalGBoxes[card.id][index]);
+   } else {
+    button.className = confirmed ? 'school-option' : 'career-event-option';
+    if (!confirmed) button.textContent = option.label;
+    if (option.description) {
+     const description = document.createElement('small');
+     description.textContent = option.description;
+     button.append(description);
     }
-    const row = document.createElement('div');
-    const name = document.createElement('span');
-    const amount = document.createElement('strong');
-    name.textContent = label;
-    amount.textContent = (value > 0 ? '+' : '−') + Math.abs(value) + unit;
-    row.append(name, amount);
-    rows.append(row);
+    const rows = document.createElement('div');
+    rows.className = 'career-event-effects';
+    for (const [key, label, unit] of stats) {
+     let value = option.effects[key] || 0;
+     if (key === 'hours') value = -value;
+     if (unit === ' XP') value = Math.min(value, Math.max(0,
+      SchoolCareer.thresholds.at(-1) - SchoolCareer.xp(state, key)));
+     if (!value) continue;
+     if (confirmed) {
+      appendEffect(rows, key, label, value, unit);
+      continue;
+     }
+     const row = document.createElement('div');
+     const name = document.createElement('span');
+     const amount = document.createElement('strong');
+     name.textContent = label;
+     amount.textContent = (value > 0 ? '+' : '−') + Math.abs(value) + unit;
+     row.append(name, amount);
+     rows.append(row);
+    }
+    if (confirmed) compactEffects(rows, optionTarget.dataset.card);
+    if (!confirmed || rows.childElementCount) button.append(rows);
+    const budget=optionBudget(option,page.options.length===1);
+    const borrowing=borrowText(budget);
+    if(borrowing){
+     const hint=document.createElement('small');hint.textContent=borrowing;button.append(hint);
+    }
+    if (confirmed) button.append(compactChoice(option.label, optionTarget.dataset.card));
    }
-   if (confirmed) compactEffects(rows, optionTarget.dataset.card);
-   if (!confirmed || rows.childElementCount) button.append(rows);
-   const budget=optionBudget(option,page.options.length===1);
-   const borrowing=borrowText(budget);
-   if(borrowing){
-    const hint=document.createElement('small');hint.textContent=borrowing;button.append(hint);
-   }
-   if (confirmed) button.append(compactChoice(option.label, optionTarget.dataset.card));
    button.onclick = () => {
     if (state !== owner || slot !== chosenSlot || state.month !== month || !button.isConnected || button.disabled) return;
     button.disabled = true;
