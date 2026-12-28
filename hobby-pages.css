@@ -1141,3 +1141,8 @@ body .hobby-overlay.chef-kitchen{position:fixed;inset:0;display:flex;overflow:au
 }
 .chef-beef-done .cooking-result-xp{left:5%;width:40.5%;background:#e3df77}
 .chef-beef-done .cooking-result-skill-xp{left:46.5%;width:49%;background:#ffd391}
+
+.chef-beef-repeat-confirm.cooking-practice-card.cooking-practice-repeat-confirm .hobby-paper{width:min(94vw,62dvh,480px);border-radius:7%/4.7%;box-shadow:0 6px 18px #4b361849}
+.chef-beef-repeat-confirm.cooking-practice-card.cooking-practice-repeat-confirm .hobby-scene{aspect-ratio:2/3;border-radius:7%/4.7%}
+.chef-beef-repeat-confirm.cooking-practice-card.cooking-practice-repeat-confirm .hobby-content > button.hobby-primary{inset:80% 21% auto;height:9%}
+.chef-beef-repeat-confirm.cooking-practice-card.cooking-practice-repeat-confirm .hobby-content > button:last-child{inset:90.5% 28% auto;height:7%}
