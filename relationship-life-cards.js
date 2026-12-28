@@ -169,6 +169,7 @@
  const chefEventGain=(s,option)=>Math.min(option.chefSkillXP,500-chefSkillXP(s,option.chefSkill));
  function eligible(s,p,c,opts={}){
   if(!p||!c||role(p)!==c.role||!Number.isFinite(p.relation)||(c.exclusiveMin?p.relation<=c.minIntimacy:p.relation<c.minIntimacy)||(!c.chefPrivate&&!c.annualChefReward&&used(s,p.id,c.id)))return false;
+  if(c.agentChoice&&(s.job!=='房产经纪人助理'||s.relationshipHome?.actions?.some(a=>a.outcomes?.[0]?.[c.agentChoice]!=null)))return false;
   if(c.chefManager&&(!activeChefManager(s,p)||(c.annualChefReward&&chefRewardUsed(s,c))))return false;
   if(c.chefPrivate&&(!privateChefEligible(s,p)||s.relationshipLife?.used?.some(entry=>entry.kind===c.id&&entry.leaseKey===chefLease(s))))return false;
   if(c.role==='经理'){
@@ -295,6 +296,15 @@
   const meeting=c?.regularMeet&&pid===regularId(c.regular)&&!p&&coffeeRole(s)&&!s.retired&&!s.unemployedMonths&&!used(s,pid,kind);if(!m||m.id!==moveId||m.resolved||m.relationshipLifeCard||m.month!==s.month||((m.opened||petEvent)&&!afterPetDraw)||(!meeting&&!eligible(s,p,c,opts))||typeof opts?.save!=='function')return null;
   return atomic(s,()=>{const r={id:s.month+':'+moveId+':'+kind,version:2,kind,month:s.month,moveId,personId:pid,personName:meeting?'咖啡厅常客':p.name,status:'pending',quotes:copy(c.options),art:c.art,title:c.title,boxes:c.boxes&&copy(c.boxes),role:c.role,studyProjectId:['同学','教师'].includes(c.role)?project(s):null,leaseKey:c.currentLandlord?s.relationshipHome?.leaseKey:null};
    if(c.story)r.story=c.story;
+   if(c.agentChoice){
+    const named=text=>text.replaceAll('Morgan',()=>p.name);
+    r.story=named(c.story);
+    for(const q of r.quotes){
+     q.resultText=named(q.resultText);
+     q.afterText=named(q.afterText);
+    }
+    if(root.RelationshipAvatars?.portrait(p)?.id!=='manager-female-01')r.art='assets/career/real-estate/office.webp';
+   }
    if(c.chefManager)r.role='店长';
    // Lock hospital variants at draw time so existing pending cards keep their original choices.
    if(c.role==='同事'){
@@ -414,10 +424,11 @@
  function confirm(s,id,index,opts){const m=s.town?.movement,r=m?.relationshipLifeCard,p=s.people?.find(p=>p.id===r?.personId)||r?.newRegular;let q=r?.quotes?.[index];
   if(!r||!m||m.resolved||r.id!==id||!['pending','followup'].includes(r.status)||r.month!==s.month||r.moveId!==m.id||!Number.isInteger(index)||!q||!Number.isFinite(opts.free)||opts.free<0||typeof opts.save!=='function')return {ok:false,reason:'stale'};
   if(r.status==='followup')return {ok:false,reason:'followup'};
-  if(cards[r.kind]?.chefManager&&!activeChefManager(s,p)){
+  if((cards[r.kind]?.chefManager&&!activeChefManager(s,p))||
+     (cards[r.kind]?.agentChoice&&(!p||s.job!=='房产经纪人助理'||s.retired||s.unemployedMonths||p.id!==s.relationshipHome?.currentManagerId))){
    return atomic(s,()=>{
     finishMove(s,m,r);
-    return {ok:true,expired:true,receipt:{resultText:'工作或店长已变更，本次事件已结束。没有发放奖励或消耗资源。'}};
+    return {ok:true,expired:true,receipt:{resultText:cards[r.kind]?.agentChoice?'工作或门店经理已变更，本次事件结束。':'工作或店长已变更，本次事件已结束。没有发放奖励或消耗资源。'}};
    },opts.save)||{ok:false,reason:'save'};
   }
   if(expiredNurseCard(s,r,p)){
@@ -479,7 +490,7 @@
   if(def?.contactPets&&!(s.pets||[]).some(p=>JSON.stringify([p.careId,p.id,p.species,p.type,p.adoptMonth])===r.petIdentity))return {ok:false,reason:'pet'};
   if(r.version===2){if(r.studyProjectId&&project(s)!==r.studyProjectId)return {ok:false,reason:'study'};if(r.leaseKey&&s.relationshipHome?.leaseKey!==r.leaseKey)return {ok:false,reason:'lease'};}
   const result=atomic(s,()=>{const d=data(s);if(!d.used.some(x=>x.id===r.id))d.used.push({id:r.id,personId:r.personId,kind:r.kind,month:s.month});let time=null;if(q.hours>opts.free){if(!opts.forcedTime)throw Error('missing time adapter');time=opts.forcedTime({id:'relationship-'+r.id,month:s.month,hours:q.hours,available:opts.free});if(!time||!Number.isFinite(time.used))throw Error('invalid time adapter');}
-   const usedHours=time?time.used:q.hours,prior=p.relation;
+   const usedHours=time?time.used:q.hours,prior=p.relation,priorHappy=s.happiness;
    if(q.newRegular){
     s.people??=[];
     if(!r.newRegular||s.people.some(person=>person.id===r.personId))throw Error('contact');
@@ -542,6 +553,7 @@
      amount:Math.abs(q.cash),personId:p.id
     });
    }
+   if(def?.agentChoice)skillReceipt.appliedHappiness=s.happiness-priorHappy;
    r.choice=index;r.receipt={...copy(q),...skillReceipt,used:usedHours,time,appliedIntimacy:p.relation-prior};d.receipts.push({id:r.id,kind:r.kind,personId:p.id,month:s.month,choice:index,...r.receipt});
    if(q.hours>0&&q.hours>=opts.free)s.forcedTimeReturn={month:s.month,id:'relationship-'+r.id,debt:time?.debt||0};
    if(q.followup){const k=q.followup==='aircon'?r.airconOutcome:q.followup==='moving-meal'?'moving-meal':'classmate';if(!D.followups[k]||k==='classmate'&&!r.newClassmate)throw Error('missing locked outcome');r.status='followup';r.followup={...copy(D.followups[k]),key:k};}else finishMove(s,m,r);return {ok:true,receipt:r.receipt,followup:r.status==='followup'};

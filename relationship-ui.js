@@ -444,6 +444,7 @@
    }
    if(group)a.parentElement.remove();
    a.textContent=signed(o.appliedGain);b.textContent=signed(r.happinessChange);
+   if(r.agentMoment)footer.before(node('div',r.agentMoment,'agent-moment'));
    footer.append(button('返回关系簿',contacts));
   }else{
    if(meal){
@@ -482,6 +483,7 @@
    const cell=node('div');cell.append(node('span',key),node('b',value));stats.append(cell);
   }
   body.append(who,heading,node('p',desc),stats);
+  if(r?.agentMoment)body.append(node('div',r.agentMoment,'agent-moment'));
   if(!o&&!q.ok)body.append(node('p',q.reason,'ac-error'));
   const primary=button(o?'返回关系簿':'确认聊天',o?contacts:confirm,'ab-back',!o&&!q.ok);
   body.append(primary);

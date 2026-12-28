@@ -1194,4 +1194,28 @@ const schoolLeadershipCards=[
 for(const {job,...card} of schoolLeadershipCards)data.cards.push({
  ...card,role:'经理',schoolSupervisorJob:job,minIntimacy:10,strictResources:true
 });
+// Independent town draws. The epilogue is optional reading, not another turn.
+function agentOption(label,resultTitle,resultText,intimacy,happiness,afterTitle,afterText){
+ return {label,resultTitle,resultText,intimacy,happiness,afterTitle,afterText,hours:0,energy:0,cash:0,stress:0};
+}
+for(const card of [
+ {id:'agent-rain',title:'雨夜来电',agentChoice:'rainChoice',art:'assets/career/real-estate/rain-call.webp',
+  story:'快下班时，门店经理 Morgan 给你打来电话。\n“下午带看的那组客户，刚刚跟我说已经在另一家中介签约了。”\n“前前后后带他们看了十几套房，周末也跑了好几趟。说实话，心里还挺不好受的。”',options:[
+   agentOption("忙了这么久，换成我也挺失落的。", "说说心里话", "Morgan 叹了口气。“干这行这么多年，还是有点想不开。谢谢你听我唠叨。”", 9, 2, "工作之外", "午休时，Morgan 坐到你旁边。“最近在店里还习惯吗？上次光顾着跟你说我的事了，都没问问你。”"),
+   agentOption("他们最后选的是哪套？是价格更合适吗？", "成交价", "“同一个小区，另一家帮他们谈下来的价格更低。看来我跟房东那边还得多沟通。”", 6, 3, "一次旁听", "征得房东同意后，Morgan 让你旁听了一次议价电话。挂断后，经理问你：“刚才房东说价格不能再低了，你听出来他最在意什么了吗？”"),
+   agentOption("今天也挺晚了，先回去休息吧。", "准备下班", "“也是，明天上午还有两组客户要带看。你也早点下班，别忙太晚。”", 4, 5, "下班时间", "快下班了，你还在核对明天带看要用的资料。Morgan 拉过一把椅子。“你核对地址，户型图我来整理。咱们争取准点走。”")
+  ]},
+ {id:'agent-secret',title:'分享秘密',agentChoice:'secretChoice',art:'assets/career/real-estate/secret.webp',
+  story:'早会散了，Morgan 把你叫到桌边，翻开手里的本子。\n“公司在招内部讲师，我报了名，想教新人怎么带看。下周要试讲，还不知道能不能选上。你先别跟店里其他人说啊。”',options:[
+   agentOption("放心，我不说。你怎么想起教课了？", "第一回带看", "“我刚入行那会儿，带客户绕了半个小区，愣是没找着单元门。要是有人提前提醒我踩个点就好了。”", 9, 2, "名单贴出来了", "晨会上，新人培训的讲师名单公布了。散会后，Morgan 悄悄跟你说：“你还真守得住秘密。他们刚才都问我，怎么一点风声都没有。”"),
+   agentOption("现在店里没人，要不拿我练练？", "十分钟试讲", "讲到第二套房子，计时器响了。Morgan 看看手里剩下的三页纸，笑了。“还好先跟你讲了一遍。”", 7, 4, "只讲一套房", "Morgan 把试讲用的那张户型图递给你。“我把另外几套都删了，还留了两分钟让大家提问。”\n你问结果怎么样。她摇摇头：“还得等通知。”"),
+   agentOption("我刚来时，最怕答不上客户的问题。", "没把握的问题", "“比如客户问这面墙能不能拆？”你点点头。Morgan 翻到空白页，写下了这个问题。", 6, 3, "讲义第一页", "你在打印机旁看见一份讲义，第一行就是“这面墙能拆吗？”\nMorgan 说：“试讲没选上。不过下周店里来新人，我打算先拿这页带他们练练。”")
+  ]},
+ {id:'agent-advice',title:'寻求建议',agentChoice:'adviceChoice',art:'assets/career/real-estate/advice.webp',
+  story:'下午两点半，客户发来消息：“三点赶不过去了，能改到四点吗？”\n房东还没回消息，客户又追问了一句。你拿着手机去找 Morgan。',options:[
+   agentOption("客户催我给个准话，我怎么回？", "三点前回电", "“就说四点还没定，让他先别出发。跟他约好三点前回电话。到点了，就算房东没回，你也给他打一个。”", 7, 4, "一通没忘的电话", "上次没约成的客户又来了，点名找你帮忙约时间。\n“上回我都准备出门了，还好你准时打来电话，省得我白跑一趟。”"),
+   agentOption("房东没回消息，我再打个电话吗？", "原来的约定", "“打吧。先告诉他，客户三点肯定来不了，别让他在家等。再问四点方不方便，没接就留条消息。”", 8, 3, "房东的备注", "再约这套房时，你翻到上次记的备注，“房东上夜班，下午两点后再打电话。”\n这回你两点半拨过去，响了两声就接通了。"),
+   agentOption("客户只有今天有空，还有别的办法吗？", "顺路看一套", "Morgan 翻了翻房源表。“隔壁楼还有套空房。我问问带看的同事能不能安排，你先把户型图发给客户，看看他有没有兴趣。”", 6, 5, "得有电梯", "客户没看那套空房。直到这次再联系，你才知道，他父亲腿脚不便，没电梯的房子不考虑。\n你把“必须有电梯”补进了看房需求里。")
+  ]}
+])data.cards.push({...card,role:'经理',oncePerSave:true,minIntimacy:0});
 root.RelationshipCardData=data;if(typeof module!=="undefined")module.exports=data;})(typeof window==="undefined"?globalThis:window);

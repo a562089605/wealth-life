@@ -3418,3 +3418,13 @@ body:has(.nurse-journal[aria-label="我的关系网"],.nurse-journal :is(.nurse-
 .visit-picker label{display:flex;align-items:center;gap:2cqw;cursor:pointer;padding:1cqw}
 .visit-picker .relationship-guest-name{flex:1;display:grid;font-size:3.6cqw;overflow-wrap:anywhere}
 .visit-picker input{width:5cqw;height:5cqw;accent-color:#28533b}
+
+.relationship-redraw.agent-map-card{border:5px solid #275440;background:#fff8e4;color:#234d3e;padding:16px}
+.agent-map-card .relationship-redraw-story{white-space:pre-line;text-align:left;font:15px/1.65 system-ui}
+.relationship-redraw.agent-map-card>img{width:100%;height:auto;aspect-ratio:2;object-fit:cover;object-position:center 35%}
+.agent-map-card summary{cursor:pointer;font:600 15px/1.6 system-ui;padding:12px 0;border-top:1px dashed #bb9865}
+.relationship-redraw.agent-map-card .relationship-redraw-option{font:15px/1.5 system-ui;background:#fffbef;border:1px solid #c29a61;text-align:left;color:#234d3e;padding:11px}
+.relationship-redraw.agent-map-card .relationship-redraw-option:hover,.agent-map-card details+button.relationship-redraw-option{background:#275440;color:#fff9e2}
+
+.agent-social .agent-moment{background:#f6ebcf;border-left:3px solid #be9654;border-radius:2px 10px 10px 2px;padding:9px 12px;color:#594126;font:clamp(14px,3.65cqw,16px)/1.55 system-ui;text-align:left}
+.walk-card .agent-moment{margin:0 1.2cqw 3.6cqw}

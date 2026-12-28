@@ -176,12 +176,38 @@
   if(!Number.isFinite(s.energy)||s.energy<q.energy)return fail('能量不足');return {...q,ok:true};
  }
  const token=(s,kind,ids)=>JSON.stringify([s.month,kind,ids,s.relationshipHome?.sequence||0]);
+ // One draw per completed activity, including group visits. Store the line with the receipt.
+ const agentMoments={
+  chat:[
+   '挂了电话，你收到一张照片，原来刚才一直在叫的是邻居家的猫。',
+   '电话刚挂，消息又来了。“刚才忘了说，明天降温，记得多穿点。”',
+   '几分钟后，对方发来一首歌。“刚才一直想不起歌名，终于找到了。”'
+  ],
+  walk:[
+   '走到路口才发现，你们俩都以为自己在送对方回家。',
+   '分别后，手机里多了一张刚才的晚霞。照片一角还拍到了你的背影。',
+   '快到岔路口时，一只小狗叼着球跑来，你们又陪它玩了一会儿。'
+  ],
+  meal:[
+   '走出餐厅，对方忽然笑了。“咱俩刚才是不是都在等对方吃最后一口？”',
+   '回去的路上，你收到餐厅的定位。“存一下，下回就不用绕远路了。”',
+   '刚走出几步，服务员追了出来，把你落在椅背上的外套递给你。'
+  ],
+  visit:[
+   '送走客人，你回到厨房才发现，茶杯已经洗好了。',
+   '门刚关上，敲门声又响了。原来有人把手机落在了沙发缝里。',
+   '收拾桌子时，你发现最后两块饼干被包好，旁边留了张纸条。“给你当明早的点心。”'
+  ]
+ };
  function confirm(s,kind,ids,expected,{free,recovery=false,outcome,save}){
   if(token(s,kind,ids)!==expected)return {ok:false,reason:'页面已过期，请重新打开'};const q=quote(s,kind,ids,{free,recovery});if(!q.ok)return q;
   const before=copy(s);try{const outcomes=ids.map(id=>{const p=s.people.find(p=>identity(p)===id);return {...(kind==='teacherChat'?{scene:p.teacherLabel==='导师'?'与导师聊聊':'与老师聊聊',success:true,gain:teacherChatGain,happiness:0}:outcome(p)),person:id,name:p.name};});if(outcomes.some(o=>!Number.isFinite(o.gain)||!Number.isFinite(o.happiness)))throw Error('invalid outcome');
    const d=data(s),id='relationship-home-'+(++d.sequence),happy=s.happiness;s.cash=Math.round((s.cash-q.cost)*100)/100;s.energy=clamp(s.energy-q.energy);s.happiness=clamp(s.happiness+outcomes.reduce((n,o)=>n+o.happiness,0));
    for(const o of outcomes){const p=s.people.find(p=>identity(p)===o.person),prior=p.relation;p.relation=clamp(prior+o.gain);o.appliedGain=Math.round((p.relation-prior)*100)/100;p.lastContactMonth=s.month;}
-   const receipt={id,month:s.month,...q,outcomes,happinessChange:s.happiness-happy};d.actions.push(receipt);if(q.cost)(s.financeLedger??=[]).push({kind:kind==='visit'?'socialVisit':'socialMeal',source:'relationshipHome',month:s.month,amount:q.cost,eventId:id});
+   const receipt={id,month:s.month,...q,outcomes,happinessChange:s.happiness-happy};
+   const moments=s.job==='房产经纪人助理'&&agentMoments[kind];
+   if(moments&&Math.random()<0.5)receipt.agentMoment=moments[Math.floor(Math.random()*moments.length)];
+   d.actions.push(receipt);if(q.cost)(s.financeLedger??=[]).push({kind:kind==='visit'?'socialVisit':'socialMeal',source:'relationshipHome',month:s.month,amount:q.cost,eventId:id});
    if(save()===false)throw Error('save failed');return {ok:true,receipt};
   }catch(e){for(const k of Object.keys(s))delete s[k];Object.assign(s,before);return {ok:false,reason:'保存失败，本次互动未结算，请重试'};}
  }
