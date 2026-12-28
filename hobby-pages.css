@@ -1184,3 +1184,7 @@ body .hobby-overlay.chef-kitchen{position:fixed;inset:0;display:flex;overflow:au
 .chef-fish-repeat-confirm.cooking-practice-card.cooking-practice-repeat-confirm .hobby-scene{aspect-ratio:2/3;border-radius:7%/4.7%}
 .chef-fish-repeat-confirm.cooking-practice-card.cooking-practice-repeat-confirm .hobby-content > button.hobby-primary{inset:80% 21% auto;height:9%}
 .chef-fish-repeat-confirm.cooking-practice-card.cooking-practice-repeat-confirm .hobby-content > button:last-child{inset:90.5% 28% auto;height:7%}
+
+.chef-fish-repeat-receipt.cooking-practice-card.cooking-practice-repeat-receipt .hobby-paper{width:min(94vw,74dvh,480px);border-radius:7%/5.6%;box-shadow:0 6px 18px #4b361849}
+.chef-fish-repeat-receipt.cooking-practice-card.cooking-practice-repeat-receipt .hobby-scene{aspect-ratio:1122/1402;border-radius:7%/5.6%}
+.chef-fish-repeat-receipt.cooking-practice-card.cooking-practice-repeat-receipt .hobby-content > button:last-child{inset:79% 19% auto;height:13%}
