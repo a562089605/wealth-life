@@ -430,6 +430,7 @@
  }
 
  const vicePrincipalGBoxes = {
+  'typhoon-notice': [[3,43.2,94,18],[3,62.2,94,15],[3,78.2,94,20]],
   'lunch-venue': [[3,48,94,20.5],[3,70,94,28]],
   'computer-lab': [[3,48,94,18],[3,68,94,30]],
   'lunchtime-library': [[3,81,94,14]],
