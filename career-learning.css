@@ -3339,3 +3339,17 @@ body .faculty-book .career-content .book-home{background:linear-gradient(#768f4c
  .faculty-book .book-rail div::before{background:#749245;box-shadow:inset 0 0 0 1px #456635,0 0 0 1px #ffdfa3}
 }
 @media (min-width:601px) and (not (pointer:coarse)){.faculty-book .book-rail{display:none}}
+
+body .cook-book.faculty-book .career-paper{width:min(100%,445px);max-width:445px;background:#fff6df url('assets/finance/paper.webp') center;border:2px solid #a87034;border-radius:22px 17px 25px 18px;box-shadow:inset 0 0 0 3px #ffe6ae,inset 0 0 0 5px #d3ab66;color:#2f4b32}
+.cook-book .book-scene{position:relative}
+.cook-book .book-scene img{display:block;width:100%}
+.cook-book .book-scene div{position:absolute;left:4%;top:12%;display:grid;gap:1cqw;color:#8d4520;font:700 4.4cqw system-ui}
+.cook-book .book-scene strong{font:700 9cqw/1.17 WealthHand,serif;color:#284429}
+.cook-book .book-scene small{font:600 3.55cqw system-ui;color:#634632}
+.cook-book .book-step b{text-align:right}
+.cook-book .book-step em{font-size:3.65cqw}
+.cook-book .book-grid{grid-template-columns:1.16fr 1fr 1fr}
+.cook-book .book-skills{grid-template-columns:repeat(3,1fr)}
+.cook-book .book-skills img{height:11cqw}
+body .cook-book .book-pay h2:before{background-image:url('assets/education/progress-frame/coins.webp')}
+body .cook-book .book-track h2:before{background-image:url('assets/promotion-crayon/checklist.webp')}

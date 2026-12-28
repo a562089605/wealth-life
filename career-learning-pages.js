@@ -936,78 +936,95 @@ function careerLeaveNotice(parent,regularPay=state.salary){
    },{parent:box,primary:true,disabled:!!blocked});
   });
  }
+ function attachCareerBookRail(p){
+  const viewport=p.section,rail=node('div',null,'book-rail'),thumb=node('div');
+  rail.setAttribute('aria-hidden','true');
+  rail.append(thumb);viewport.append(rail);
+  function syncRail(){
+   const range=viewport.scrollHeight-viewport.clientHeight;
+   rail.hidden=range<=1;
+   if(rail.hidden)return;
+   const height=Math.max(32,rail.clientHeight*viewport.clientHeight/viewport.scrollHeight);
+   thumb.style.height=height+'px';
+   thumb.style.transform='translateY('+((rail.clientHeight-height)*Math.max(0,Math.min(1,viewport.scrollTop/range)))+'px)';
+  }
+  let grip=null;
+  function dragRail(e){
+   if(grip===null||e.pointerId!==grip.id)return;
+   const travel=rail.clientHeight-thumb.offsetHeight;
+   if(travel>0)viewport.scrollTop=(e.clientY-rail.getBoundingClientRect().top-grip.offset)*(viewport.scrollHeight-viewport.clientHeight)/travel;
+  }
+  rail.onpointerdown=e=>{
+   if(!e.isPrimary||e.button!==0)return;
+   rail.setPointerCapture(e.pointerId);
+   grip={id:e.pointerId,offset:e.target===thumb?e.clientY-thumb.getBoundingClientRect().top:thumb.offsetHeight/2};
+   dragRail(e);
+  };
+  rail.onpointermove=dragRail;
+  rail.onlostpointercapture=()=>{grip=null;};
+  viewport.addEventListener('scroll',syncRail,{passive:true});
+  const resizeRail=new ResizeObserver(syncRail);
+  resizeRail.observe(viewport);resizeRail.observe(p.content.parentElement);
+  const previousCleanup=viewport._careerCleanup;
+  viewport._careerCleanup=()=>{resizeRail.disconnect();previousCleanup?.call(viewport);};
+  syncRail();
+ }
  function chefCareer(){
   const role=RESTAURANT_CAREERS['restaurant-chef'];
   const p=panel('我的职业','chef-profile',room,state.month,true);
-  p.section.classList.add('career-chef');
-  const portrait=p.section.querySelector('.career-scene img');
-  portrait.alt='戴厨师帽、穿砖红围裙，端着备料碗的备料厨工';
-
-  const profile=node('section',null,'chef-profile');
-  p.content.append(profile);
-  const scene=portrait.parentElement;
-  profile.append(node('p',role.label,'chef-route-label'),node('h2',state.job),
-   node('p',state.age+' 岁 · '+(state.education==='highschool'?'高中学历':EDU[state.education]?.name||''),'chef-education'),scene);
-
-  const time=currentCareerTime();
-  const working=!state.retired&&!state.unemployedMonths;
+  p.section.classList.add('faculty-book','cook-book');
+  p.section.querySelector('.career-scene').remove();
+  const header=p.content.querySelector('header');
+  header.insertBefore(p.content.querySelector('h1'),header.lastChild);
+  const scene=node('div',null,'book-scene'),art=node('img');
+  art.src='assets/career/restaurant/kitchen-break.png';art.alt='暖阳下，白帽厨师在厨房里端着备料碗';
+  const title=node('div');
+  title.append(node('span',role.label),node('strong',state.job),node('small',state.age+' 岁 · '+(state.education==='highschool'?'高中学历':EDU[state.education]?.name||'')));
+  scene.append(art,title);p.content.append(scene);
+  const time=currentCareerTime(),leave=isMonthOnLeave(state),working=!state.retired&&!state.unemployedMonths;
   const annual=state.annualSalary??state.salary*12;
-  const work=p.box('薪资与工时');
-  const terms=node('dl',null,'chef-terms');
-  work.append(terms);
-  const entries=[
-   ['税前年薪',money(working?annual:0).replace(/\.00$/,'')],
-   ['税前月薪',money(working?state.salary:0)],
-   ['基础工时',time.weeklyHours+' 小时／周'],
-   ['本月工作',time.monthlyWork+' 小时']
-  ];
-  for(const [label,value] of entries){
-   const term=node('div');
-   term.append(node('dt',label),node('dd',value));
-   terms.append(term);
+  const work=p.box('薪资与工时');work.classList.add('book-pay');
+  work.querySelector('h2').append(node('small','税前'));
+  if(leave)work.append(node('div','整月请假中','leave-flag'));
+  const cells=node('div',null,'book-grid');
+  for(const [name,value,icon] of [[leave?'本月工资':'岗位月薪',money(leave?calcMetrics().grossSalary:working?state.salary:0),'coins'],['本月工作',time.monthlyWork+' 小时','calendar'],['自由时间',time.free+' 小时','clock']]){
+   const cell=node('div'),img=node('img');img.src='assets/education/progress-frame/'+icon+'.webp';img.alt='';
+   cell.append(img,node('span',name),node('b',value));cells.append(cell);
   }
-
+  work.append(cells);
+  const pay=money(working?annual:0).replace(/\.00$/,''),hours=leave?scheduledCareerWeeklyHours(state):time.weeklyHours;
+  work.append(node('small','岗位年薪 '+pay+'　·　基础工时 '+hours+' 小时/周','book-normal'));
+  if(leave)p.row(work,'岗位月薪',money(working?state.salary:0));
   const allowance=chefEducationAllowance(state);
-  if(allowance){
+  if(allowance&&!leave){
    p.row(work,'本月学历津贴','+'+money(allowance));
    p.row(work,'本月预计税前收入',money(state.salary+allowance));
   }
   const pending=pendingChefPromotion();
   if(pending)p.row(work,'晋升状态','下个游戏月起担任'+pending.offer.name);
-
-  const progression=p.box('晋升路线');
-  const table=node('table',null,'chef-ladder');
-  table.setAttribute('aria-label','晋升路线与税前基础待遇');
-  const heading=node('tr');
-  for(const label of ['岗位','小时／周','小时／月','税前年薪','税前月薪']){
-   const column=node('th',label);
-   column.scope='col';
-   heading.append(column);
+  const growth=p.box('职业成长'),list=node('div',null,'book-grid book-skills');
+  for(const skill of chefSkills){
+   const item=node('div'),img=node('img');img.src='assets/career/restaurant/book-'+skill.id+'.svg';img.alt='';
+   item.append(img,node('b',skill.name),node('span','Lv.'+chefLevel(skill.id)));list.append(item);
   }
-  const head=node('thead'),body=node('tbody');
-  head.append(heading);
-  for(const {job,weeklyHours,annualSalary} of CHEF_STAGES){
-   const row=node('tr');
-   const position=node('th',job);
-   position.scope='row';
-   if(job===state.job)position.setAttribute('aria-current','true');
-   row.append(position,node('td',weeklyHours),node('td',careerTimeBudget(weeklyHours).baseMonthlyWork),
-    node('td',money(annualSalary).replace(/\.00$/,'')),node('td',money(annualSalary/12)));
-   body.append(row);
+  growth.append(list);
+  p.button('职业技能',()=>chefSkillList(),{parent:growth});
+  p.button('晋升条件',()=>chefPromotion(),{parent:growth});
+  const track=p.box('主厨晋升路线');track.classList.add('book-track');
+  track.querySelector('h2').append(node('small','税前基础待遇'));
+  for(const [i,{job,weeklyHours,annualSalary}] of CHEF_STAGES.entries()){
+   const row=node('div',null,'book-step'),label=node('strong',job),salary=node('b',money(annualSalary).replace(/\.00$/,'')+' / 年');
+   if(job===state.job){row.classList.add('book-current');label.setAttribute('aria-current','true');label.append(node('small','当前'));}
+   label.append(node('em',weeklyHours+' 小时/周 · '+careerTimeBudget(weeklyHours).baseMonthlyWork+' 小时/月'));
+   salary.append(node('em',money(annualSalary/12)+' / 月'));
+   row.append(node('i',String(i+1)),label,salary);track.append(row);
   }
-  table.append(head,body);
-  progression.append(table);
-
-  const links=node('div',null,'chef-career-links');
-  p.content.append(links);
-  p.button('职业技能 →',()=>chefSkillList(),{parent:links});
-  p.button('晋升条件 →',()=>chefPromotion(),{parent:links});
-
-  const other=node('details',null,'chef-other');
-  other.append(node('summary','其他选择'));
-  p.content.append(other);
+  const other=p.box('其他选择');
   p.button('查看其他工作机会',()=>{close();openCareerMarket();},{parent:other});
   p.button(state.pendingResignation?'已安排下个月离职':'申请辞职',resignation,{parent:other});
+  p.button('返回房屋',room,{primary:true}).classList.add('book-home');
+  header.querySelector('button').focus({preventScroll:true});
+  attachCareerBookRail(p);
  }
  function career(){
   if(chefStage()!==-1)return chefCareer();
@@ -1164,37 +1181,7 @@ p.row(work,'岗位',state.job||'未就业');p.row(work,'工资',money(k&&isMonth
   p.button(state.pendingResignation?'已安排下个月离职':'申请辞职',resignation,{parent:other});
   p.button('返回房屋',room,{primary:true}).classList.add('book-home');
   header.querySelector('button').focus({preventScroll:true});
-  const viewport=p.section,rail=node('div',null,'book-rail'),thumb=node('div');
-  rail.setAttribute('aria-hidden','true');
-  rail.append(thumb);viewport.append(rail);
-  function syncRail(){
-   const range=viewport.scrollHeight-viewport.clientHeight;
-   rail.hidden=range<=1;
-   if(rail.hidden)return;
-   const height=Math.max(32,rail.clientHeight*viewport.clientHeight/viewport.scrollHeight);
-   thumb.style.height=height+'px';
-   thumb.style.transform='translateY('+((rail.clientHeight-height)*Math.max(0,Math.min(1,viewport.scrollTop/range)))+'px)';
-  }
-  let grip=null;
-  function dragRail(e){
-   if(grip===null||e.pointerId!==grip.id)return;
-   const travel=rail.clientHeight-thumb.offsetHeight;
-   if(travel>0)viewport.scrollTop=(e.clientY-rail.getBoundingClientRect().top-grip.offset)*(viewport.scrollHeight-viewport.clientHeight)/travel;
-  }
-  rail.onpointerdown=e=>{
-   if(!e.isPrimary||e.button!==0)return;
-   rail.setPointerCapture(e.pointerId);
-   grip={id:e.pointerId,offset:e.target===thumb?e.clientY-thumb.getBoundingClientRect().top:thumb.offsetHeight/2};
-   dragRail(e);
-  };
-  rail.onpointermove=dragRail;
-  rail.onlostpointercapture=()=>{grip=null;};
-  viewport.addEventListener('scroll',syncRail,{passive:true});
-  const resizeRail=new ResizeObserver(syncRail);
-  resizeRail.observe(viewport);resizeRail.observe(p.content.parentElement);
-  const previousCleanup=viewport._careerCleanup;
-  viewport._careerCleanup=()=>{resizeRail.disconnect();previousCleanup?.call(viewport);};
-  syncRail();
+  attachCareerBookRail(p);
 
  }
  function schoolSkillDetail(id,back,notice=''){
