@@ -3371,3 +3371,100 @@ body .cook-book .book-track h2:before{background-image:url('assets/promotion-cra
 #game > .event[data-chef-month-bill]:has(details[open]) #actions > button {
  font-family:system-ui,"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif!important;
 }
+
+.folio-layer.career-overlay{padding:0;display:flex;flex-direction:column}
+.folio{width:min(100%,475px);margin:auto;flex:none;container-type:inline-size;--base:url(assets/career/hospital/nurse/profile.png);background:#fff1d7 url(assets/finance/paper.webp) center;overflow:hidden;border-radius:20px;color:#291e10;font:700 14px/1.15 system-ui}
+.folio *{box-sizing:border-box}
+.folio button{font:inherit;color:inherit;padding:0;border:none;cursor:pointer;min-height:0;margin:0}
+.folio .hero{height:36cqw;position:relative;overflow:hidden;background:#ffeece}
+.folio .hero .art{position:absolute;max-width:none;height:100%;width:auto;left:-28%}
+.folio .h0 .art{left:-31%}
+.folio .h1 .art{width:121%;height:auto;left:-31%;top:-17.4cqw}
+.folio .h2 .art{left:-9%}
+.folio .h3 .art{left:-37%}
+.folio .hero:after{position:absolute;content:'';inset:0;background:var(--base) left top/100cqw auto;clip-path:polygon(0 0,100% 0,100% 5%,91% 5%,88% 3%,59% 3%,52% 6%,25% 5%,24% 3%,5% 3%,4% 19%,0 24%);pointer-events:none}
+.folio .bk{position:absolute;top:2cqw;left:1.7cqw;border:1px solid #b97830;border-radius:5cqw;background:#fff6e0;font-size:3.8cqw;width:18cqw;height:7.6cqw;z-index:1}
+.folio .info{position:absolute;right:1.1%;top:1.4cqw;width:47%;height:34cqw;border:1.5px solid #c78236;background:#fff1d8 url(assets/finance/paper.webp) center;border-radius:14% 16% 9% 10%;padding:1.2cqw 1.8cqw;text-align:center}
+.folio .mark{display:block;width:11cqw;height:6cqw;object-fit:contain;margin:auto;mix-blend-mode:multiply}
+.folio .title{font:900 6.4cqw/1.15 system-ui;display:block;color:#17130d;margin:.5cqw 0 1cqw}
+.folio .idrow{display:grid;grid-template-columns:40% 60%;font:700 3.05cqw/5.35cqw system-ui;align-items:center}
+.folio .idrow span{background:#f6e9b8;border-radius:2cqw;line-height:4.6cqw}
+.folio .idrow b{white-space:nowrap}
+.folio .h1 .idrow:nth-child(4) b{font-size:2.52cqw}
+.folio .pay,.folio .skillbox,.folio .grade{border:1.5px solid #d8994f;border-radius:5.5cqw 4cqw 6cqw 4cqw;margin:.7cqw .65cqw 0;box-shadow:inset 0 0 0 2px #ffe0ae80;background:#fff3d988}
+.folio .pay{position:relative;padding:7.5cqw 6cqw 1.2cqw 7cqw;margin-top:0}
+.folio .sub{position:absolute;top:0;left:7%;width:86%;text-align:center;background:linear-gradient(90deg,#f9db7d,#fff4c4,#f9db7d);border:1px solid #d59036;border-radius:5cqw;font:750 3.72cqw/6.4cqw system-ui}
+.folio .sub:before,.folio .sub:after{content:'';position:absolute;top:1cqw;left:-10%;width:10%;height:9cqw;background:url(assets/career-crayon/profile-reviewed/sprig.webp) center/contain no-repeat;transform:rotate(65deg);mix-blend-mode:multiply}
+.folio .sub:after{left:100%;transform:scaleX(-1) rotate(65deg)}
+.folio .payline{display:grid;grid-template-columns:12cqw 1fr auto;align-items:center;font:700 3.87cqw/5.92cqw system-ui;border-bottom:1px dotted #dbaa66}
+.folio .payline:last-child{border:0}
+.folio .sign{width:9cqw;height:5.65cqw;background:var(--base) -9cqw -42.6cqw/100cqw auto;mix-blend-mode:multiply}
+.folio .sign1{background-position-y:-48.4cqw}.folio .sign2{background-position-y:-54.25cqw}.folio .sign3{background-position-y:-60cqw}
+.folio .strip{height:8.5cqw;width:54cqw;margin:.35cqw auto;background:var(--base) -23cqw -68cqw/100cqw auto;mix-blend-mode:multiply}
+.folio .strip2{background-position-y:-94.9cqw}
+.folio .tilelist{display:flex;gap:1cqw;padding:.3cqw 1.4cqw 2cqw}
+.folio .tile{flex:1;display:grid;grid-template-columns:45% 55%;align-items:center;justify-items:center;background:#fff2db;border:1.3px solid #ae672e;border-radius:2.6cqw;height:14.7cqw;font:750 3.32cqw system-ui;padding:.6cqw}
+.folio .tile img{grid-row:span 2;max-width:100%;max-height:12cqw;mix-blend-mode:multiply;border-radius:1cqw;object-fit:contain}
+.folio .tile span{background:#fbf2c7;color:#254e18;font-size:3.45cqw;padding:0 1.4cqw;border-radius:1cqw}
+.folio .count4 .tile{display:flex;flex-direction:column;height:20cqw;justify-content:space-evenly}
+.folio .count4 img{height:9cqw}
+.folio .steps{display:flex;justify-content:space-around;padding:0 1cqw}
+.folio .step{flex:1;position:relative;text-align:center}
+.folio .man{height:14.5cqw;width:14.5cqw;margin:auto;background:url(assets/career/folio-people.png) no-repeat;background-size:500% 400%;mix-blend-mode:multiply}
+.folio .step b{font:750 3.45cqw/5cqw system-ui;display:block;border-radius:2cqw;white-space:nowrap}
+.folio .steps5 b{font-size:3.05cqw}
+.folio .here b{background:#ffde67}
+.folio .arr{position:absolute;top:5cqw;right:-2.4cqw;font:700 4.4cqw system-ui;color:#743e0f}
+.folio .equity{font-size:2.8cqw;right:-3cqw;top:6cqw}
+.folio .summary,.folio .hint{text-align:center;font:700 3.64cqw/8cqw system-ui}
+.folio .hint{font-size:3.37cqw;line-height:10cqw}
+.folio .meter{border:1.5px solid #906125;border-radius:2cqw;height:4.5cqw;background:#f6dfaa;margin:0 7cqw;overflow:hidden}
+.folio .fill{background:#819843;height:100%}
+.folio .go{display:block;width:86%;margin:0 auto 2.2cqw;border:1.5px solid #bc7521;border-radius:7cqw;background:linear-gradient(#fff0ac,#ffcf4d);box-shadow:inset 0 0 0 2px #fff6bb;color:#3f310d;height:11.5cqw;font:750 4.1cqw system-ui}
+.folio .go:disabled{background:#e2dacb;color:#615749;border-color:#918770;box-shadow:none;opacity:1}
+.folio .foot{height:28.6cqw;background:var(--base) bottom/100cqw auto;position:relative}
+.folio .foot button{position:absolute;left:7%;width:43%;height:9cqw;background:transparent;color:transparent}
+.folio .foot button+button{left:51%}.folio .foot button:last-child{left:7%;width:86%;top:11cqw;height:12cqw}
+.folio .hero{height:37.5cqw}
+.folio .hero .art{left:-27%;top:1.5cqw;height:36cqw}
+.folio .h1 .art{height:auto;width:115%;left:-24%;top:-14.9cqw}
+.folio .h2 .art{left:0%;height:35cqw;top:2.5cqw}
+.folio .h3 .art{left:-34%;height:35cqw;top:2.5cqw}
+.folio .hero:after{clip-path:polygon(0 0,100% 0,100% 7%,92% 6%,89% 3%,55% 4%,21% 7%,16% 6%,4% 5%,3% 25%,0 25%)}
+.folio .bk{left:1.6cqw;top:1.9cqw;font-size:3.4cqw;width:16.5cqw;height:7cqw}
+.folio .info{height:35.6cqw;top:1.3cqw;padding-top:2cqw}
+.folio .mark,.folio .tile img{filter:brightness(1.09) contrast(1.09);mask-image:radial-gradient(ellipse 62% 62%,black 64%,transparent 100%)}
+.folio .strip{height:7.3cqw;margin:.95cqw auto;background-position:-23cqw -68.6cqw;mask-image:linear-gradient(to right,transparent,#000 6%,#000 94%,transparent);filter:brightness(1.08)}
+.folio .strip2{background-position:-23cqw -94.4cqw;height:7.3cqw}
+.folio .tile b{white-space:nowrap}
+.folio .tilelist:not(.count4) .tile:first-child b{font-size:3.08cqw}
+.folio .tilelist:not(.count4) .tile:first-child{grid-template-columns:41% 59%}
+.folio .h2+.pay .sub{font-size:3.38cqw}
+.folio .sign{background-size:100cqw auto;mask-image:radial-gradient(ellipse 53% 67%,black 66%,transparent)}
+.folio .summary{margin-top:.8cqw}
+.folio .grade{padding-bottom:.6cqw}
+.folio .man{background-size:500% 400%;clip-path:inset(0 0 0 0)}
+.folio .foot{height:28cqw}
+.folio .h1 .art{width:136%;left:-36%;top:-17.9cqw}
+.folio .foot{margin-top:.8cqw}
+.folio .tilelist:not(.count4) .tile:first-child img{filter:none}
+.folio .h1~.skillbox .tile:first-child img{height:9.5cqw;width:10cqw;object-fit:cover}
+.folio-layer .folio button.strip{display:block;background-image:var(--base);background-size:100cqw auto;background-repeat:no-repeat}
+.folio-layer .folio button.strip1{background-position:-23cqw -68.6cqw}
+.folio-layer .folio button.strip2{background-position:-23cqw -94.4cqw}
+.folio .status,.folio .extra,.folio .foot button.scheduled{font:700 3.45cqw/1.5 system-ui;color:#604319;background:#ffefbc;border:1px solid #c79741;border-radius:4cqw;text-align:center;padding:1cqw}
+.folio .extra{display:block;width:86%;margin:1cqw auto}
+.folio .career-message:empty{display:none}
+.folio .foot button:focus-visible{outline:2px solid #435c1f}
+.folio .info .idrow b{font-size:clamp(8px,3.05cqw,16px)}
+.folio .h1 .idrow:nth-child(4) b{font-size:2.52cqw}
+.folio .sub{font-size:3.38cqw}
+.folio .hero .art{pointer-events:none}
+.folio .hint{line-height:1.45;padding:2cqw 3cqw;min-height:9.5cqw;display:grid;place-items:center}
+.folio-layer{overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#788647 #fff1cd}
+.folio-layer .folio button{min-height:0!important}
+.folio .foot button:first-child,.folio .foot button:nth-child(2){height:10.2cqw}
+.folio .foot button:focus-visible,.folio .strip:focus-visible{outline:2px solid #435c1f}
+.folio .bk{min-width:17cqw}
+.folio .pay button.sub{height:6.8cqw;white-space:nowrap;line-height:6.4cqw}
+.folio .pay button.sub.long{font-size:3.05cqw}

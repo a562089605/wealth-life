@@ -1026,7 +1026,167 @@ function careerLeaveNotice(parent,regularPay=state.salary){
   header.querySelector('button').focus({preventScroll:true});
   attachCareerBookRail(p);
  }
+ // Shared career sheet. Keep the complete career records and secondary actions accessible.
  function career(){
+  const s=state;
+  if(s.retired||s.unemployedMonths||!s.job)return careerDetails();
+  const coffee=R.role(s.job),doctor=HospitalCareers.roleFor(s.job)==='doctor';
+  const teaching=SchoolCareer.role(s.job),chef=chefStage();
+  if(!coffee&&!doctor&&!teaching&&chef<0)return careerDetails();
+  if(teaching&&showReadySchoolPromotion(career))return;
+  if(coffee)coffeeCareerData();
+  const p=panel('我的职业','career',room,s.month,true);
+  const box=node('div',null,'folio'),t=currentCareerTime(),leave=isMonthOnLeave(s);
+  const n=coffee?0:doctor?1:teaching?2:3;
+  p.section.className='career-overlay folio-layer';
+  p.section.replaceChildren(box);
+  const el=(tag,cls,text,parent=box)=>{const item=node(tag,text,cls);parent.append(item);return item};
+  const pic=(file,cls,parent)=>{const i=el('img',cls,null,parent);i.src=file;i.alt='';return i};
+  const button=(name,fn,parent,cls)=>{const b=p.button(name,fn,{parent});b.className=cls;return b};
+  const school=SchoolCareer,doc=HospitalCareers;
+  const levelLabel=level=>typeof level==='number'?'Lv.'+level:level;
+  const job=coffee?R.roles[coffee].name.split(' ')[0]:s.job.split(' / ')[0];
+  const extras=[];
+  let rank,roles,skillsData,heading,hint,cta,fn,now,total,sub,action,unit='个月',salary=s.salary;
+  if(coffee){
+   const income=coffeeMonthlyIncome(),next=R.next(s);
+   rank=['barista','shiftLead','manager','partner'].indexOf(coffee);
+   roles=['咖啡师','值班主管','店长','合伙人'];
+   const service=R.skillLevel(s,'service'),xp=Math.floor(s.coffee.skills.service.xp);
+   const specialty=id=>()=>{close();HobbyPages.detail(id,'',career)};
+   skillsData=[
+    ['拉花',R.specialty(s,'latte'),'latte',specialty('latte')],
+    ['手冲咖啡',R.specialty(s,'pourOver'),'pourOver',specialty('pourOver')],
+    ['顾客服务',service,'customer-service',()=>serviceSkill(service,service===5?xp+' XP · 已满级':xp+' / '+(service*100)+' XP')],
+    ['管理技能',R.skillLevel(s,'management'),'management',()=>management('',career)]
+   ].map(([name,lv,art,open])=>[name,lv,'assets/career-crayon/profile-reviewed/'+art+'.webp',open]);
+   salary=income?.baseWages??salary;
+   sub='本月小费　'+money(leave?0:income?.baseTips||0);
+   if(coffee==='manager')sub+=' · 固定奖金 '+money(leave?0:income?.fixedBonus||0);
+   const shop=CafeEquity.current(s),holdings=CafeEquity.position(s);
+   if(next){
+    const tenure=R.requirements(s).find(q=>q.id==='tenure');
+    heading=tenure.label;now=tenure.value;total=tenure.target;
+    hint=coffee==='barista'?'拉花或手冲 Lv.3 · 顾客服务 Lv.3 · 上司认可度 4':'晋升需同时满足技能和上司认可度要求';
+    cta='查看'+R.roles[next].name.split(' ')[0]+'晋升条件';fn=()=>promotion();
+   }else{
+    heading=coffee==='manager'?'店长 · 门店经营':'合伙人 · 在店管理';
+    hint='入股后可选择在店管理或由店长管理';
+    if(CafeEquity.eligible(s)&&!shop?.shares&&!shop?.trade){
+     cta='门店股权购买';fn=()=>CafeEquityPages.invitation();
+    }else if(holdings.length){cta='我的股份';fn=()=>CafeEquityPages.holdings();}
+    else {cta='查看岗位详情';fn=careerDetails;}
+   }
+   if(holdings.length&&cta!=='我的股份')extras.push(['我的股份',()=>CafeEquityPages.holdings()]);
+  }else if(doctor){
+   const stage=doc.stageFor(s);
+   roles=stage.stages.map(j=>j.job.split(' / ')[0]);rank=stage.stages.indexOf(stage.current);
+   skillsData=Object.entries(doc.doctorSkills).map(([key,v])=>[v.name,doc.doctorSkillLevel(doc.doctorSkillXP(s,key)),doc.path('doctor',v.thumbnail),()=>doctorSkillCard(key,()=>skills('career'))]);
+   sub=rank===0?'住院培训 · 3 个游戏年':'岗位职责与执业资格';
+   if(stage.next){
+    heading=rank===0?'住院医师培训':job+'任职';
+    now=s.hospitalService?.job===s.job?s.hospitalService.months||0:0;
+    total=stage.current.months;
+    const terms=stage.next.terms;
+    hint=(stage.leadership?'竞聘':'转岗')+'年薪 '+money(terms.annualSalary).replace(/\.00$/,'')+' · 每周 '+terms.weeklyHours+' 小时';
+    if(rank===0){
+     // Reuse the original transaction, eligibility checks and save failure feedback.
+     hospitalProgress(p);
+     action=p.content.lastElementChild.querySelector('button');
+     if(now<total)action.textContent='独立执业医生 · 还需 '+(total-now)+' 个月';
+    }else{
+     cta=stage.leadership?'查看科室负责人竞聘':'查看晋升与提前评审';
+     fn=careerDetails;
+    }
+   }else{
+    heading=job;hint='已达到医生路线最高职级';cta='查看岗位职责';fn=careerDetails;
+   }
+  }else if(teaching){
+   roles=['小学教师','资深小学教师','年级组长','副校长','校长'];
+   rank=school.stages.indexOf(teaching);
+   salary=roundCash(s.salary+school.skillAllowance(s)+school.doctorateAllowance(s)+school.transferRaise(s));
+   skillsData=[['教学设计','instruction'],['沟通协调','communication'],['学校管理','administration']].map(([name,key])=>{
+    const locked=key==='administration'&&rank===0;
+    return [name,locked?'待解锁':school.level(s,key),'assets/school-career/work-'+key+'.webp',locked?()=>skills('career'):()=>schoolSkillDetail(key,()=>skills('career'))];
+   });
+   const review=school.reviewTasks(s).length>0,management=school.reviewType(s)==='management';
+   sub=review?'年度'+(management?'管理':'教学')+'考核 · 本学年 '+school.reviewMonths(s)+' / '+school.reviewRequiredMonths+' 个月':'岗位详情与职业历程';
+   if(teaching.months){
+    heading=job+'任职';now=school.entry(s).months||0;total=teaching.months;
+    hint=review?'年度考核 · 每年 5 月结算':'教育领导资格评估 · 副校长岗位面试';
+    cta='查看'+roles[rank+1]+'晋升条件';fn=()=>schoolPromotion();
+    if(rank===3)extras.push(['全校改进项目',schoolProject]);
+   }else{
+    heading=job;hint='已达到小学教师路线最高职级';cta='职业历程';fn=schoolHistory;
+    if(s.schoolCareer?.campusProject||s.schoolCareer?.latestCampusProject)extras.push(['校庆募捐工程',careerDetails]);
+   }
+  }else{
+   rank=chef;roles=CHEF_STAGES.map(j=>j.job);
+   skillsData=chefSkills.map(v=>[v.name,chefLevel(v.id),'assets/career/restaurant/book-'+v.id+'.svg',()=>chefSkillDetail(v,()=>chefSkillList())]);
+   const req=Object.entries(chefRequirements[rank]||{}),pending=pendingChefPromotion();
+   const allowance=chefEducationAllowance(s);
+   sub='岗位年薪　'+money(s.annualSalary??s.salary*12).replace(/\.00$/,'');
+   if(allowance)sub+=' · 学历津贴 +'+money(allowance);
+   heading=rank===3?'满级职业技能':'晋升技能已达标';unit='项';
+   now=rank===3?skillsData.filter(v=>v[1]===5).length:req.filter(([id,min])=>chefLevel(id)>=min).length;
+   total=rank===3?3:req.length;
+   hint=rank===3?'已达到主厨路线最高职级':rank===2?'另需烹饪 Lv.5 并收集全部菜谱':req.map(([key,min])=>chefSkills.find(v=>v.id===key).name+' Lv.'+min).join(' · ');
+   if(pending)hint='下个游戏月起担任'+pending.offer.name;
+   cta=rank===3?'查看职业技能':'查看'+roles[rank+1]+'晋升条件';fn=rank===3?()=>chefSkillList():()=>chefPromotion();
+  }
+  const hero=el('div','hero h'+n);
+  pic(['assets/career-crayon/profile-reviewed/barista.webp','assets/career/hospital/doctor/profile-reviewed.webp','assets/school-career/work-classroom.webp','assets/career/restaurant/kitchen-break.png'][n],'art',hero);
+  const back=button('← 返回',room,hero,'bk');
+  const info=el('div','info',null,hero);
+  pic(['assets/career-crayon/profile-reviewed/latte.webp','assets/education/progress-frame/check.webp','assets/education/progress-frame/books.webp','assets/career/restaurant/book-cooking.svg'][n],'mark',info);
+  el('strong','title','我的职业',info);
+  const degree={highschool:'高中',associate:'副学士',bachelor:'本科',master:'硕士',doctorate:'博士',professional:doctor?'医学博士（MD/DO）':'专业学位'}[s.education]||EDU[s.education]?.name||'—';
+  for(const [a,b] of [['当前岗位',job],['学历',degree],['日期',date(s.month)]]){
+   const l=el('div','idrow',null,info);el('span','',a,l);el('b','',b,l);
+  }
+  const pay=el('div','pay');
+  const details=button(sub+'  ›',careerDetails,pay,'sub');
+  if(sub.length>23)details.classList.add('long');
+  details.setAttribute('aria-label',sub+'，查看岗位详情');
+  if(leave)el('div','status','整月请假中 · 岗位月薪 '+money(salary),pay);
+  const weekly=leave?scheduledCareerWeeklyHours(s):t.weeklyHours;
+  for(const [i,[name,value]] of [[leave?'本月工资':'税前月薪',money(leave?calcMetrics().grossSalary:salary)],['基础工时',weekly+' 小时/周'],['本月工作',t.monthlyWork+' 小时'],['本月自由时间',t.free+' 小时']].entries()){
+   const l=el('div','payline',null,pay);el('i','sign sign'+i,null,l);el('span','',name,l);el('b','',value,l);
+  }
+  if(s.pendingJobChange)el('div','status','下个月入职 · '+s.pendingJobChange.offer.name,pay);
+  const sk=el('div','skillbox');
+  const skillTitle=button('',()=>skills('career'),sk,'strip strip1');
+  skillTitle.setAttribute('aria-label','查看职业技能');
+  const list=el('div','tilelist count'+skillsData.length,null,sk);
+  for(const [name,lv,src,open] of skillsData){
+   const tile=button('',open,list,'tile');
+   pic(src,'',tile);el('b','',name,tile);el('span','',levelLabel(lv),tile);
+  }
+  const grade=el('div','grade');
+  const route=button('',careerDetails,grade,'strip strip2');
+  route.setAttribute('aria-label','职业发展与岗位详情');
+  const steps=el('div','steps steps'+roles.length,null,grade);
+  for(const [i,name] of roles.entries()){
+   const step=el('div','step'+(i===rank?' here':''),null,steps);
+   if(i===rank)step.setAttribute('aria-current','step');
+   const avatar=el('div','man',null,step);avatar.style.backgroundPosition=(i*25)+'% '+(n*100/3)+'%';
+   el('b','',name,step);
+   if(i<roles.length-1)el('i','arr'+(coffee&&i===2?' equity':''),coffee&&i===2?'入股':'→',step);
+  }
+  el('div','summary',heading+(total?'　'+Math.min(now,total)+' / '+total+' '+unit:''),grade);
+  if(total)el('div','fill',null,el('div','meter',null,grade)).style.width=Math.min(100,now*100/total)+'%';
+  el('div','hint',hint,grade);
+  if(action){action.className='go';grade.append(action,p.message);}
+  else button(cta,fn,grade,'go');
+  for(const [name,open] of extras)button(name,open,grade,'extra');
+  const foot=el('div','foot');
+  button('查看其他工作机会',doctor?opportunities:()=>{close();openCareerMarket();},foot,'');
+  button(s.pendingResignation?'已安排下个月离职':'申请辞职',resignation,foot,s.pendingResignation?'scheduled':'');
+  button('返回房屋',room,foot,'');
+  window.showRoomBehindPanel?.();
+  back.focus({preventScroll:true});
+ }
+ function careerDetails(){
   if(state.job==='房产经纪人助理'&&!state.retired&&!state.unemployedMonths&&window.createAgentOffice){
    close();clearModals();
    const owner=state,chosen=slot,cycle=state.month;
