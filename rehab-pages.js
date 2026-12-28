@@ -179,13 +179,13 @@ window.RehabPages=(()=>{
     }
     room();
    }
-   const {hit,note}=sheet('graduate',609,'医疗管理硕士毕业',acknowledge);
+   const {hit,note}=sheet('graduate-crayon',609,'医疗管理硕士毕业',acknowledge);
    hit('返回房屋',32,533,303,66,acknowledge);
    return true;
   }
   if(!st){
-   const {hit,note}=sheet('enroll',553,'医疗管理硕士报名',room);
-   hit('确认报名',11,431,343,75,()=>{
+   const {hit,note}=sheet('enroll-crayon',547.5,'医疗管理硕士报名',room);
+   hit('确认报名',12,423,340,66,()=>{
     if(!R.canEnroll(state))return note('需持有 DPT 学位与 PT 执照，且无在读课程');
     if(timeReturnPending()||isRecoveryMonth(state)||state.health<30)return note('请先完成回家结算或康复事项');
     const result=E.enroll(state,'mha','mha',{
@@ -198,10 +198,10 @@ window.RehabPages=(()=>{
     if(!result.ok)return note(({funds:'首期学费需 $1,500，现金不足',time:'本月需预留 24 小时学习',save:'保存失败，已撤回报名'})[result.reason]||'请重新打开学历学习');
     render();education();
    });
-   hit('返回，不报名',54,505,257,35,room);
+   hit('返回，不报名',60,493,242,26,room);
    return true;
   }
-  const {field,bar,hit,note}=sheet('progress',608,'医疗管理硕士学习进度',room);
+  const {field,bar,hit,note}=sheet('progress-crayon',608,'医疗管理硕士学习进度',room);
   const due=E.due(st),remaining=E.balance(st),id=st.id,revision=st.revision;
   const fraction=st.progress/st.total;
   field('已完成 '+st.progress+' / '+st.total+' 个月',85,157,127,29,14);
@@ -209,9 +209,9 @@ window.RehabPages=(()=>{
   bar(fraction,35,190,293,13);
   field('预计还需 '+E.projection(st,st.pace)+' 个月',76,205,214,19,14);
   field('剩余自由时间 '+currentCareerTime().free+' 小时',211,258,139,23,12);
-  field(price(st.paidCents/100),221,339,107,18,14);
-  field(price(remaining),221,357,107,19,14);
-  field(price(due),220,378,108,20,15);
+  field(price(st.paidCents/100),221,339,115,18,14);
+  field(price(remaining),221,357,115,19,14);
+  field(price(due),220,378,116,22,15);
   if(!due)field('本期学费已缴清',34,495,296,50,17,'pt-green pt-pill');
   hit(due?'缴清本期学费':'本期学费已缴清',32,493,302,55,()=>{
    if(!state.study||state.study.id!==id||state.study.revision!==revision)return note('学习进度已变化，请重新打开');

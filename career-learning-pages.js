@@ -38,6 +38,9 @@
   const doctor = window.HospitalCareers?.roleFor(state.job) === 'doctor';
   if(doctor)p.section.classList.add('doctor-study-menu');
   if(window.HospitalCareers?.roleFor(state.job)==='nurse')NurseUI.study(p);
+  if(window.HospitalCareers?.roleFor(state.job)==='rehab-therapist'){
+   p.section.querySelector('.career-paper').style.backgroundImage='url("assets/career/hospital/rehab-therapist/study.png")';
+  }
   if(window.SchoolCareer?.role(state.job))p.section.classList.add('school-study-menu');
   if(roomArt)p.section.style.setProperty('--learning-room-art','url("'+roomArt+'")');
   const scene=p.section.querySelector('.career-scene');
