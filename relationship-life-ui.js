@@ -424,7 +424,16 @@
    canvas.classList.add('relationship-redraw','relationship-teacher-card');
    if(!f)canvas.classList.add('relationship-teacher-map');
    const scene=el('div',null,'relationship-teacher-scene');
-   img.src=mentorScene?'assets/school-career/mentor/'+redrawKey+'.webp':'assets/relationships/teacher-scenes/'+(f?'':'warm/')+r.kind+'.webp';img.alt='';scene.append(img);
+   const chefLesson=!f&&!mentorScene&&RelationshipHomeRules.workKey(state.job)==='chef-restaurant'&&({
+    'teacher-01-after-class-question':1,'teacher-02-assignment-encouragement':2,
+    'teacher-03-revise-assignment':3,'teacher-04-campus-lecture':4
+   })[r.kind];
+   if(chefLesson){
+    canvas.style.paddingBottom='32px';
+    canvas.style.backgroundSize='clamp(34px,12%,57px) auto,38px auto,cover,auto';
+    scene.style.aspectRatio='2';
+   }
+   img.src=chefLesson?'chef-class-'+chefLesson+'.webp':mentorScene?'assets/school-career/mentor/'+redrawKey+'.webp':'assets/relationships/teacher-scenes/'+(f?'':'warm/')+r.kind+'.webp';img.alt='';scene.append(img);
    if(def.managerOffer)scene.classList.add('relationship-teacher-offer-scene');
    const heading=el('header',null,'relationship-teacher-heading'),stationery=el('img');
    stationery.src='assets/relationships/teacher-icons/header.svg';stationery.alt='';
