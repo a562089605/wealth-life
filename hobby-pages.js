@@ -394,7 +394,7 @@
   const chefArt={
    egg:['confirm','receipt','first-confirm','repeat-confirm','repeat-receipt'],
    loofah:['confirm','receipt','first-confirm','repeat-confirm','repeat-receipt'],
-   beef:['confirm','receipt']
+   beef:['confirm','receipt','first-confirm']
   };
   const chefCard=chefArt[recipe.id]?.includes(kind)&&CHEF_STAGES.some(stage=>stage.job===state.job);
   const key=recipe.id+'-'+kind;
