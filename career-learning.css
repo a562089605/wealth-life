@@ -2814,55 +2814,6 @@ body:has(#roomView:not([hidden])) .cafe-equity-purchase.career-overlay.career-fi
 .career-study-story.doctor-study-menu:focus {outline: none}
 .chef-detail-practice-entry {padding:10px 14px;text-align:center;}
 .chef-detail-practice-entry button {width:100%;}
-.chef-approved-detail:has(img:is([src$="/chef-detail-prep.webp"],[src$="/chef-detail-cooking.webp"],[src$="/chef-detail-management.webp"])) .career-paper {
- container-type:inline-size;
- background:#ffebcd;
-}
-.chef-approved-detail:has(img:is([src$="/chef-detail-prep.webp"],[src$="/chef-detail-cooking.webp"],[src$="/chef-detail-management.webp"])) .career-content {
- clip-path:inset(0 0 40.4cqw);
- margin-bottom:-40.4cqw;
-}
-.chef-approved-detail:has(img:is([src$="/chef-detail-prep.webp"],[src$="/chef-detail-cooking.webp"],[src$="/chef-detail-management.webp"])) .chef-detail-practice-entry {
- position:relative;
- padding:50% 0 0;
- background:var(--chef-practice-footer) center top / 100% auto no-repeat;
-}
-.chef-approved-detail:has(img:is([src$="/chef-detail-prep.webp"],[src$="/chef-detail-cooking.webp"],[src$="/chef-detail-management.webp"])) .chef-detail-practice-entry button {
- position:absolute;
- top:32.2cqw;
- left:30.5%;
- width:38%;
- height:10cqw;
- min-height:0;
- margin:0;
- padding:0;
- border:0;
- border-radius:999px;
- background:transparent;
- color:transparent;
-}
-
-.chef-approved-detail:has(img:is([src$="/chef-detail-prep.webp"],[src$="/chef-detail-cooking.webp"],[src$="/chef-detail-management.webp"])) .chef-detail-practice-entry .career-message {
- position:absolute;
- inset:44.9cqw 26% auto;
- margin:0;
- min-height:0;
- color:#593622;
- font:650 2.65cqw/1.15 system-ui,sans-serif;
- text-align:center;
-}
-
-.chef-approved-detail:has(img[src$="/chef-detail-prep.webp"]) {
- --chef-practice-footer:url("./assets/career/restaurant/chef-prep-practice-footer.webp");
-}
-.chef-approved-detail:has(img[src$="/chef-detail-cooking.webp"]) {
- --chef-practice-footer:url("./assets/career/restaurant/chef-cooking-practice-footer.webp");
-}
-
-.chef-approved-detail:has(img[src$="/chef-detail-management.webp"]) {
- --chef-practice-footer:url("./assets/career/restaurant/chef-management-practice-footer.webp");
-}
-
 .chef-approved-practice .career-content > button {
  top:var(--practice-buttons-top);
  width:46%;
@@ -2940,162 +2891,209 @@ body:has(#roomView:not([hidden])) .career-overlay.career-hobbies-over-home {
 .chef-competition-card .career-message:empty {display:none;}
 .chef-competition-card .career-message {margin:0;padding:8px 14px;text-align:center;}
 
+dialog.chef-work-xp,
+#game > .event.event-active[data-chef-month-bill] {
+ --chef-receipt-line:#81853b;
+ --chef-receipt-paper:#fff1d4;
+ --chef-receipt-art:url("assets/career/restaurant/chef-receipt-art.webp");
+ border:2px solid var(--chef-receipt-line)!important;
+ border-radius:24px 24px 19px 19px!important;
+ background:var(--chef-receipt-paper) url("assets/finance/paper.webp") center!important;
+ color:#572f1c;
+}
 dialog.chef-work-xp {
- box-sizing:border-box;
- width:min(390px,calc(100vw - 32px),calc((100dvh - 32px) * .75));
- aspect-ratio:3 / 4;
- margin:auto;
- padding:0;
- border:0;
- border-radius:24px;
- background:transparent;
- color:#4b3020;
- box-shadow:0 14px 40px #241c1266;
- container-type:inline-size;
+ box-sizing:border-box;width:min(390px,calc(100vw - 32px));
+ max-height:calc(100dvh - 32px);overflow:auto;margin:auto;
+ padding:0 12px 18px;container-type:inline-size;
 }
 .chef-work-xp::backdrop {background:#27221899;}
-.chef-work-xp-art {display:block;width:100%;height:100%;object-fit:fill;}
-.chef-work-xp header {position:absolute;inset:34% 0 auto;text-align:center;}
+.chef-work-xp-art {
+ aspect-ratio:620 / 321;margin:0 0 10px;border-radius:9px;
+ background:var(--chef-receipt-art) 10.4% 34% / 247.74% auto no-repeat;
+}
+.chef-notebook-binding,
+[data-chef-month-bill] #eventTitle::before {
+ aspect-ratio:650 / 90;
+ background:var(--chef-receipt-art) 9.3% 0 / 236.31% auto no-repeat;
+}
+.chef-work-xp header {margin:0 0 8px;text-align:center;}
 .chef-work-xp header h2 {
- margin:0;
- font-family:"Ma Shan Zheng","Noto Serif CJK SC",serif;
- font-size:8cqw;
- line-height:1.15;
+ margin:0;color:#572f1c;font:700 8.5cqw/1.15 WealthHand,"Ma Shan Zheng",serif;
 }
 .chef-work-xp header p {
- position:absolute;
- top:10cqw;
- inset-inline:0;
- margin:0;
- font-size:4.7cqw;
- font-weight:700;
- line-height:1.1;
+ display:table;margin:4px auto 0;padding:1px 15px;border-radius:999px;
+ color:#6b3825;background:#f8ceb0;font:700 6cqw/1.2 WealthHand,"Ma Shan Zheng",serif;
 }
 .chef-work-xp ul {
- position:absolute;
- inset:49% 4.5% 19%;
- display:grid;
- grid-auto-rows:minmax(0,1fr);
- gap:1.4cqw;
- margin:0;
- padding:0;
- list-style:none;
+ display:grid;margin:0;padding:0;list-style:none;
+ gap:5px;
 }
 .chef-work-xp li {
- display:grid;
- grid-template-columns:15cqw minmax(0,1fr) max-content;
- align-items:center;
- gap:1.8cqw;
- padding:0 2cqw 0 1cqw;
- border:1px solid #cfaa76;
- border-radius:5cqw 4cqw 4.7cqw 4cqw;
- background:#fff6df69;
+ border:1px solid var(--chef-receipt-line);border-radius:14px;
+ display:grid;grid-template-columns:16cqw minmax(0,1fr) max-content;
+ align-items:center;gap:2cqw;padding:5px 8px 5px 5px;
 }
 .chef-work-xp li > span:nth-child(2) {
- font-family:"Ma Shan Zheng","Noto Serif CJK SC",serif;
- font-size:6cqw;
+ border-left:1px solid #81853b;padding-left:2cqw;
+ font:700 6.3cqw/1.2 WealthHand,"Ma Shan Zheng",serif;
 }
-.chef-work-xp .chef-skill-icon {width:14cqw;max-width:100%;max-height:100%;}
+.chef-work-xp .chef-skill-icon {width:16cqw;max-width:100%;max-height:100%;}
 .chef-work-xp b {
- padding:1cqw 2.3cqw;
- border-radius:999px;
- background:#f6c5ab;
- color:#793e20;
- font-size:4.2cqw;
- white-space:nowrap;
+ padding:1cqw 2.3cqw;border-radius:999px;background:#f6c5ab;
+ color:#703a24;font-size:4.6cqw;white-space:nowrap;
 }
-.chef-work-xp form {position:absolute;inset:85% 15% 5%;display:grid;place-items:center;margin:0;}
+.chef-work-xp form {margin:13px auto 0;width:84%;}
 .chef-work-xp form button {
- width:90%;
- height:100%;
- border:2px solid #d9a144;
- border-radius:999px;
- background:#ffdb7f url("assets/finance/paper.webp") center;
- background-blend-mode:multiply;
- color:#4b3020;
- font-size:5.6cqw;
- font-weight:700;
+ width:100%;min-height:46px;border:2px solid #81853b;border-radius:999px;
+ background:#f7cb62 url("assets/finance/paper.webp") center;
+ background-blend-mode:multiply;color:#572f1c;
+ font:700 6.4cqw/1.2 WealthHand,"Ma Shan Zheng",serif;
 }
-
 #game > .event.event-active[data-chef-month-bill] {
- border:1px solid #bd925a!important;
- border-radius:22px!important;
- padding:14px 16px 16px!important;
- background:#fff1d4 url("assets/finance/paper.webp") center;
- color:#57371f;
+ padding:0 13px 17px!important;
 }
-[data-chef-month-bill] #eventType {
- background:#f3d99e;
- color:#5a3b20;
- font-weight:700;
-}
+[data-chef-month-bill] #eventType,
 [data-chef-month-bill] #eventMonth {display:none;}
+[data-chef-month-bill] #eventClose,
+[data-chef-month-bill] #eventDesc {
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);
+ margin:0;padding:0;
+}
+[data-chef-month-bill] #eventClose:focus-visible {
+ width:44px;height:44px;clip-path:none;
+}
 [data-chef-month-bill] #eventTitle {
- margin:8px 0 0;
- color:#57371f;
- text-align:center;
- font-family:"Ma Shan Zheng",serif;
- font-size:clamp(23px,6.5vw,34px);
+ margin:0 0 11px;color:#572f1c;text-align:center;
+ font:700 clamp(25px,7.3vw,36px)/1.18 WealthHand,"Ma Shan Zheng",serif;
 }
 [data-chef-month-bill] #eventTitle::before {
- content:"";
- display:block;
- aspect-ratio:2.55;
- margin-bottom:8px;
- border-radius:14px;
- background:url("assets/career/restaurant/chef-month-bill.webp") center/cover no-repeat;
+ content:"";display:block;width:100%;margin-bottom:2px;
+ background-position:90% 0;
 }
-[data-chef-month-bill] #eventDesc {margin:8px 0 10px;color:#694830;font-size:13px;}
+[data-chef-month-bill] #eventTitle::after {
+ content:"月结账单";display:table;margin:4px auto 0;padding:1px 14px;
+ border-radius:999px;background:#f8ceb0;color:#6b3825;
+ font:700 18px/1.2 WealthHand,"Ma Shan Zheng",serif;
+}
+.chef-bill-notebook-art {
+ aspect-ratio:620 / 134;margin:0 0 6px;border-radius:6px;
+ background:var(--chef-receipt-art) 88.3% 24.2% / 247.74% auto no-repeat;
+}
 [data-chef-month-bill] #eventData .chef-bill-summary {
- padding:0;
- border:0;
- background:transparent;
+ margin:0;padding:0;border:0;background:transparent;
 }
 .chef-bill-cash {
- margin:0;
- padding:4px 9px;
- border:1px solid #cda876;
- border-radius:14px;
- background:#f5dfb755;
+ margin:0;padding:2px 9px;border:1px solid #81853b;
+ border-radius:14px;background:transparent;
 }
 .chef-bill-cash div {
- display:flex;
- justify-content:space-between;
- align-items:center;
- gap:8px;
- padding:5px 0;
+ display:flex;justify-content:space-between;align-items:center;gap:6px;padding:6px 0;
 }
-.chef-bill-cash div + div {border-top:1px solid #d8b98d;}
-.chef-bill-cash dt {font-weight:700;}
+.chef-bill-cash div + div {border-top:1px solid #a0a066;}
+.chef-bill-cash dt {font-weight:750;}
 .chef-bill-cash dd {
- margin:0;
- padding:2px 7px;
- border-radius:999px;
- background:#f7dfaa;
- font-weight:700;
- white-space:nowrap;
+ margin:0;padding:2px 7px;border-radius:999px;background:#f7dfaa;
+ font-weight:750;white-space:nowrap;
 }
+[data-chef-month-bill] #eventData details {margin:4px 2px;padding-bottom:4px;border-bottom:1px solid #a0a066;}
 [data-chef-month-bill] #eventData summary {color:#663f20;font-weight:700;}
 [data-chef-month-bill] #eventData h3 {
- display:table;
- margin:9px 0 3px;
- padding:2px 8px;
- border-radius:999px;
- background:#f4dfaa;
- color:#57371f;
- font-size:16px;
+ display:table;margin:9px 0 3px;padding:2px 8px;border-radius:999px;
+ background:#f4dfaa;color:#57371f;font-size:16px;
 }
-[data-chef-month-bill] #eventData > p {margin:2px 0 6px;}
-[data-chef-month-bill] #actions {background:transparent;}
-[data-chef-month-bill] #actions > button {
- border:1px solid #b08b55;
- border-radius:999px;
- background:#fff0cd url("assets/finance/paper.webp") center;
- background-blend-mode:multiply;
- color:#57371f;
- font-weight:700;
+[data-chef-month-bill] #eventData .chef-receipt-status {
+ display:flex;align-items:baseline;flex-wrap:wrap;column-gap:10px;margin:6px 0;padding-bottom:5px;border-bottom:1px solid #a0a066;
 }
-[data-chef-month-bill] #actions > button.primary {background-color:#f5d371;}
+[data-chef-month-bill] #eventData .chef-receipt-status h3,
+[data-chef-month-bill] #eventData .chef-receipt-status p {margin:0;}
+[data-chef-month-bill] #eventData .chef-receipt-status p {font-size:14px;}
+#game > .event[data-chef-month-bill] #actions {margin-top:12px;background:transparent;}
+#game > .event[data-chef-month-bill] #actions > button {
+ min-height:45px;border:1px solid #81853b!important;border-radius:999px;
+ background:#fff1d4 url("assets/finance/paper.webp") center!important;
+ background-blend-mode:multiply;color:#57371f;
+ font:700 19px/1.2 WealthHand,"Ma Shan Zheng",serif;
+}
+#game > .event[data-chef-month-bill] #actions > button.primary {
+ background-color:#f7cb62!important;border-width:2px!important;
+}
+
+/* The approved card is the visual surface. Real text and controls remain in the DOM. */
+dialog.chef-work-xp-painted,
+#game > .event.event-active[data-chef-month-bill^="painted"]:not(:has(details[open])) {
+ aspect-ratio:684 / 1004;padding:0!important;border:0!important;
+ background:var(--chef-receipt-art) 7.51% top / 224.56% auto no-repeat!important;
+ box-shadow:none;
+}
+#game > .event.event-active[data-chef-month-bill^="painted"]:not(:has(details[open])) {
+ --chef-bill-heading-paper:#fff0d2 url("assets/finance/paper.webp") center;
+ position:fixed;
+ background-position:91.08% top!important;
+}
+.chef-work-xp-painted :is(.chef-notebook-binding,.chef-work-xp-art),
+[data-chef-month-bill^="painted"]:not(:has(details[open])) #eventTitle::before {
+ display:none;
+}
+.chef-work-xp-painted header,
+[data-chef-month-bill^="painted"]:not(:has(details[open])) .chef-bill-notebook-art,
+[data-chef-month-bill^="painted"]:not(:has(details[open])) .chef-receipt-status,
+[data-chef-month-bill^="painted"]:not(:has(details[open])) .chef-bill-cash dt {
+ position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);padding:0;margin:0;
+}
+.chef-work-xp-painted ul {
+ position:absolute;inset:57% 4.9% 17%;gap:0;border:0;padding:0;
+ grid-template-rows:repeat(2,minmax(0,1fr));
+}
+.chef-work-xp-painted li {padding:0 2%;border:0;background:none;}
+.chef-work-xp-painted li > span:nth-child(2),
+.chef-work-xp-painted li .chef-skill-icon {opacity:0;}
+.chef-work-xp-painted b {
+ font-size:5cqw;padding:1% 4%;background:#f4c4a7;
+}
+.chef-work-xp-painted b.chef-printed-value,
+[data-chef-month-bill^="painted"]:not(:has(details[open])) .chef-bill-cash dd.chef-printed-value {opacity:0;}
+.chef-work-xp-painted form {position:absolute;inset:85.5% 18% 5.5%;width:auto;margin:0;}
+.chef-work-xp-painted form button,
+.chef-work-xp-painted form button:hover {
+ height:100%;min-height:0;color:transparent;background:transparent;border:0;
+}
+[data-chef-month-bill^="painted"]:not(:has(details[open])) #eventTitle {
+ position:absolute;inset:10% 15% auto;margin:0;font-size:clamp(22px,6.6vw,34px);
+ background:var(--chef-bill-heading-paper);
+}
+[data-chef-month-bill^="painted"]:not(:has(details[open])) #eventTitle::before,
+[data-chef-month-bill^="painted"]:not(:has(details[open])) #eventTitle::after {display:none;}
+[data-chef-month-bill="painted-first"]:not(:has(details[open])) #eventTitle {opacity:0;}
+[data-chef-month-bill^="painted"]:not(:has(details[open])) :is(#eventData,.chef-bill-summary,#actions) {
+ position:static;margin:0;padding:0;background:transparent;border:0;
+}
+[data-chef-month-bill^="painted"]:not(:has(details[open])) .chef-bill-cash {
+ position:absolute;inset:36.1% 6.5% 46.4% 63%;
+ display:grid;grid-template-rows:repeat(3,minmax(0,1fr));padding:0;border:0;
+}
+[data-chef-month-bill^="painted"]:not(:has(details[open])) .chef-bill-cash div {
+ justify-content:center;padding:0;border:0;
+}
+[data-chef-month-bill^="painted"]:not(:has(details[open])) .chef-bill-cash dd {
+ width:100%;padding:1px 2px;text-align:center;background:#f6d996;
+ font-size:clamp(11px,3.7vw,16px);
+}
+[data-chef-month-bill^="painted"]:not(:has(details[open])) #eventData details {
+ position:absolute;left:5%;right:6%;top:52.4%;height:4.6%;margin:0;padding:0;border:0;
+}
+[data-chef-month-bill^="painted"]:not(:has(details[open])) #eventData > details {top:57.3%;}
+[data-chef-month-bill^="painted"]:not(:has(details[open])) #eventData summary {
+ height:100%;color:transparent;list-style:none;
+}
+#game > .event[data-chef-month-bill^="painted"]:not(:has(details[open])) #actions > button {
+ position:absolute;inset:76% 9% auto;width:82%;height:7.4%;min-height:0;margin:0;padding:0;
+ color:transparent!important;background:transparent!important;border:0!important;box-shadow:none;
+}
+#game > .event[data-chef-month-bill^="painted"]:not(:has(details[open])) #actions > button.primary {
+ top:85%;height:9.1%;
+}
+.chef-work-xp-painted button:focus-visible,
+[data-chef-month-bill^="painted"] :is(button,summary):focus-visible {outline-offset:-3px;}
 
 .chef-competition-recipes {
  padding:10px 16px 13px;background:#fff1ce;color:#3f5338;

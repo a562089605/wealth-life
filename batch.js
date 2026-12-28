@@ -804,14 +804,16 @@ function auditRows(s){const list=s.ledger||[],sum=k=>roundCash(list.filter(x=>x.
 function showChefWorkXP(receipt){
  const dialog=document.createElement('dialog');
  dialog.className='chef-work-xp';
+ const illustrated=receipt.job==='备料厨工'&&receipt.gains.prep>0&&receipt.gains.cooking>0&&!receipt.gains.management;
+ if(illustrated)dialog.classList.add('chef-work-xp-painted');
  dialog.setAttribute('aria-labelledby','chef-work-xp-title');
- const art='assets/career/restaurant/chef-work-xp-card.webp';
- dialog.innerHTML='<img class="chef-work-xp-art" src="'+art+'" alt="">'+
-  '<header><h2 id="chef-work-xp-title">本月工作经验</h2><p>'+batchEscape(receipt.job)+'</p></header><ul>'+
+ dialog.innerHTML='<div class="chef-notebook-binding" aria-hidden="true"></div>'+
+  '<header><h2 id="chef-work-xp-title">本月工作经验</h2><p>'+batchEscape(receipt.job)+'</p></header>'+
+  '<div class="chef-work-xp-art" aria-hidden="true"></div><ul>'+
   [['prep','备料与刀工'],['cooking','烹饪技法'],['management','厨房管理']]
    .filter(([skill])=>receipt.gains[skill]>0)
    .map(([skill,label])=>'<li><span class="chef-skill-icon" data-skill="'+skill+'" aria-hidden="true"></span><span>'+label+
-    '</span><b>+'+batchEscape(receipt.gains[skill])+' XP</b></li>').join('')+
+    '</span><b'+(receipt.gains[skill]===(skill==='prep'?15:10)?' class="chef-printed-value"':'')+'>+'+batchEscape(receipt.gains[skill])+' XP</b></li>').join('')+
   '</ul><form method="dialog"><button type="submit" autofocus>返回月结</button></form>';
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
  document.body.append(dialog);
@@ -821,9 +823,13 @@ function showMonthlyAudit(s){
  const advance=()=>{clearModals();monthlyEvent();};
  const actions=[['继续',advance,true]];
  if(canAllocateSlowLane())actions.unshift(['分配结算后的资金',()=>openSlowLaneAllocation(s,()=>showMonthlyAudit(s)),false]);
- showEvent(s.chefMonthBill?'财富人生 · 月结账单':'MONTH END','第 '+s.month+' 月结算完成','这是刚结束的第 '+s.month+' 月账单。住房、生活、兴趣与机会按实际付款汇总，已付款项不会重复扣除。',[],actions);
+ showEvent(s.chefMonthBill?'月结账单':'MONTH END','第 '+s.month+' 月结算完成','这是刚结束的第 '+s.month+' 月账单。住房、生活、兴趣与机会按实际付款汇总，已付款项不会重复扣除。',[],actions);
  if($('eventTitle').textContent!=='第 '+s.month+' 月结算完成')return;
- if(s.chefMonthBill)$('eventTitle').closest('.card').dataset.chefMonthBill='true';
+ if(s.chefMonthBill){
+  const card=$('eventTitle').closest('.card');
+  const simple=actions.length===2&&!s.loanPayments?.length&&!s.autoPurchases?.length&&!s.chefEducationAllowance;
+  card.dataset.chefMonthBill=simple?(s.month===1?'painted-first':'painted'):'true';
+ }
  window.modalReturn=advance;
  window.modalReturnDirect=true;
  const cafeResults=Object.values(state.cafeEquity?.stores||{})
@@ -850,9 +856,17 @@ function showMonthlyAudit(s){
   ['持续月度收支结余',s.totalMonthlyCF]
  ];
  const cashMarkup=s.chefMonthBill?'<dl class="chef-bill-cash">'+cashSummary.map(([label,value])=>
-  '<div><dt>'+label+'</dt><dd>'+priceText(value)+'</dd></div>').join('')+'</dl>':
+  '<div><dt>'+label+'</dt><dd'+(priceText(value)==='$1,866.67'?' class="chef-printed-value"':'')+'>'+priceText(value)+'</dd></div>').join('')+'</dl>':
   '<p>'+cashSummary.map(([label,value])=>label+' <b>'+priceText(value)+'</b>').join('<br>')+'</p>';
- $('eventData').innerHTML=cafeSummary+chefPaySummary+skillPaySummary+annualBonusSummary+teamworkSummary+'<div class="wl-panel chef-bill-summary">'+cashMarkup+'<details><summary>持续收支结余怎么计算？</summary><small>持续月度收支结余 = 税后工资 − 401(k)缴费 + 持续资产收入/本期分红票息 − 必要月支出及应付月供。它不含学费、兴趣、机会投入、买卖资产、借款本金或到期返本；自动再投资另外减少现金。</small></details></div><details><summary>展开完整现金明细</summary><table class="wl-review">'+auditRows(s).map(([k,v])=>'<tr><th>'+batchEscape(k)+'</th><td>'+priceText(v)+'</td></tr>').join('')+'</table></details><h3>贷款本月明细</h3>'+((s.loanPayments||[]).map(x=>'<p>'+batchEscape(x.name)+'：'+(x.status==='paid'?'已付 '+priceText(x.due)+'（本金 '+priceText(x.principal)+' / 利息 '+priceText(x.interest)+'）':'未付；当月利息 '+priceText(x.interest)+' + 逾期费用 '+priceText(x.penalty||0)+' 已入本金')+'</p>').join('')||'<p>无个人月供。</p>')+'<h3>自动购买执行情况</h3>'+((s.autoPurchases||[]).map(x=>'<p>'+batchEscape(V26_INSTRUMENTS.find(i=>i.id===x.instrument)?.name||x.instrument)+'：'+(x.status==='purchased'?'已购买 '+priceText(x.amount):'现金不足，已跳过 '+priceText(x.amount))+'</p>').join('')||'<p>未设置自动购买。</p>');$('eventData').style.display='block';
+ const loans=((s.loanPayments||[]).map(x=>'<p>'+batchEscape(x.name)+'：'+(x.status==='paid'?'已付 '+priceText(x.due)+'（本金 '+priceText(x.principal)+' / 利息 '+priceText(x.interest)+'）':'未付；当月利息 '+priceText(x.interest)+' + 逾期费用 '+priceText(x.penalty||0)+' 已入本金')+'</p>').join('')||'<p>无个人月供。</p>');
+ const autoPurchases=((s.autoPurchases||[]).map(x=>'<p>'+batchEscape(V26_INSTRUMENTS.find(i=>i.id===x.instrument)?.name||x.instrument)+'：'+(x.status==='purchased'?'已购买 '+priceText(x.amount):'现金不足，已跳过 '+priceText(x.amount))+'</p>').join('')||'<p>未设置自动购买。</p>');
+ const billSection=(title,rows)=>'<h3>'+title+'</h3>'+rows;
+ const billStatus=(title,rows)=>'<section class="chef-receipt-status">'+billSection(title,rows)+'</section>';
+ const sections=s.chefMonthBill?billStatus('贷款本月明细',loans)+billStatus('自动购买执行情况',autoPurchases):
+  billSection('贷款本月明细',loans)+billSection('自动购买执行情况',autoPurchases);
+ const billArt=s.chefMonthBill?'<div class="chef-bill-notebook-art" aria-hidden="true"></div>':'';
+ $('eventData').innerHTML=billArt+cafeSummary+chefPaySummary+skillPaySummary+annualBonusSummary+teamworkSummary+'<div class="wl-panel chef-bill-summary">'+cashMarkup+'<details><summary>持续收支结余怎么计算？</summary><small>持续月度收支结余 = 税后工资 − 401(k)缴费 + 持续资产收入/本期分红票息 − 必要月支出及应付月供。它不含学费、兴趣、机会投入、买卖资产、借款本金或到期返本；自动再投资另外减少现金。</small></details></div><details><summary>展开完整现金明细</summary><table class="wl-review">'+auditRows(s).map(([k,v])=>'<tr><th>'+batchEscape(k)+'</th><td>'+priceText(v)+'</td></tr>').join('')+'</table></details>'+sections;
+ $('eventData').style.display='block';
 }
 function openMedicalEvent(){const insured=!!state.insurance.health?.active,gross=600+Math.floor(Math.random()*5)*200,due=insured?0:gross;
  showEvent('医疗事件','突发疾病需要就医','需要门诊检查和治疗。'+(insured?'本游戏健康保险全额承担本次涵盖的医疗费用，保费仍按月支付。':'未购买健康保险，本次医疗费用由自己承担。'),[['医疗费用',priceText(gross)],['保险承担',priceText(gross-due)],['实际自付',priceText(due)]],[['确认就医 · '+priceText(due),()=>{if(!spendConfirmed('lifeIncident',due,{incident:'疾病就医',insurancePaid:gross-due}))return;state.health=Math.min(100,state.health+3);state.medicalEvents??=[];state.medicalEvents.push({month:state.month,gross,insured,due});save();finish()},true,state.cash<due],['暂缓就医',()=>{state.health=Math.max(0,state.health-4);state.stress=Math.min(100,state.stress+4);save();finish()},false]])}
