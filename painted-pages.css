@@ -511,3 +511,19 @@ body.painted-screen #game > #paintedView.painted-room-backdrop:not([hidden]) {
 .painted-canvas.life.agent-life .life-current{left:29%!important;top:65.25%!important;width:54%!important}
 .painted-canvas.life.agent-life .life-bill::before{background:#fbf3dd;mask-image:none;inset:-3% -1.3% -2%;border-radius:3%}
 .painted-canvas.life.agent-life .life-bill{font-size:3.55cqw}
+
+/* Keep the shared rest controls and status card below the window scene. */
+.server-nap{position:absolute;inset:0 0 auto;height:46.8%;color:#194533;text-align:center}
+.server-nap img{width:100%;height:100%;object-fit:cover;display:block}
+.server-nap header,.painted-canvas.server-rest button[data-painted="room"]:first-of-type{
+ position:absolute;background:#fff8e8 url("assets/finance/paper.webp") center;
+ border:1px solid #dfb87a;color:#173f31;box-shadow:0 2px 4px #633d1d24;
+}
+.server-nap header{top:15.5%;left:20%;width:60%;border-radius:4cqw;padding:1.1cqw 0}
+.server-nap h1{font-size:6.8cqw;line-height:1.3;letter-spacing:.07em;margin:0;color:inherit}
+.server-nap span{display:block;font-size:3.2cqw;line-height:1.5;color:#526d45}
+.server-nap span::before,.server-nap span::after{content:"";display:inline-block;vertical-align:middle;width:4cqw;height:1px;background:#879869;margin:0 1.6cqw}
+.painted-canvas.server-rest button[data-painted="room"]:first-of-type{
+ font-size:3.3cqw;font-weight:700;min-height:0!important;border-radius:8cqw;top:1.7%!important
+}
+.server-rest button[data-painted="room"]:first-of-type::before{content:"← ";font-size:4cqw}

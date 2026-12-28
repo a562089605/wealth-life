@@ -3468,3 +3468,62 @@ body .cook-book .book-track h2:before{background-image:url('assets/promotion-cra
 .folio .bk{min-width:17cqw}
 .folio .pay button.sub{height:6.8cqw;white-space:nowrap;line-height:6.4cqw}
 .folio .pay button.sub.long{font-size:3.05cqw}
+
+body .server-book header h1,body .server-book .career-panel h2,.server-book .book-scene strong{font-family:system-ui,sans-serif}
+.server-book .book-scene strong{font-size:7.1cqw}
+.server-book .book-scene div{top:18%;gap:1.6cqw}
+body .server-book .server-extra h2:before{display:none}
+.server-amounts,.server-total{display:flex;align-items:center}
+.server-amounts{gap:4cqw;margin:-1cqw 0 2cqw 2cqw}
+.server-amounts img{width:20cqw}
+.server-amounts strong{display:block;font:750 6.1cqw/1.45 system-ui;color:#93451d}
+.server-amounts small{font:550 3.7cqw system-ui;color:#72522e}
+.server-total{justify-content:space-between;padding:2cqw 2.5cqw;background:#e6edc9;border-radius:9px;font:600 4cqw system-ui}
+.server-total b{font-size:4.85cqw}
+.server-book .book-step b{font-size:3.85cqw}
+
+/* The notebook binding and edges stretch independently of the payroll rows. */
+#game > .event.event-active:has(.server-receipt){
+ --book:url(assets/career/restaurant/chef-bill-frame.webp);
+ --paper:#fff1d7 url(assets/finance/paper.webp) center;
+ background:var(--paper)!important;
+ border:solid transparent!important;border-width:min(12.7vw,61px) min(3.3vw,16px) min(7.4vw,36px)!important;
+ border-image:var(--book) 95 24 55 stretch!important;
+ padding:0 5px!important;color:#593119;container-type:inline-size;box-shadow:none;
+}
+.event:has(.server-receipt) > .row,.event:has(.server-receipt) #eventDesc{display:none}
+.event:has(.server-receipt) #eventClose:not(:focus-visible){clip-path:inset(50%)}
+.event:has(.server-receipt) #eventTitle{
+ padding:0!important;font:750 7.3cqw/1.4 system-ui;text-align:center;margin:0 0 2cqw;color:#593119;
+ position:relative;
+}
+.event:has(.server-receipt) #eventTitle:is(h2)::before{
+ content:"";position:absolute;inset:0;background:var(--book) center 10.5%/110% auto no-repeat;
+ mask-image:linear-gradient(90deg,#000 14%,transparent 15% 85%,#000 86%);
+}
+.event:has(.server-receipt) #eventTitle span{display:block;margin:auto;width:70%;font-size:clamp(16px,6.7cqw,32px)}
+.event:has(.server-receipt) #eventTitle:after{content:"月结账单";display:table;margin:auto;font:700 4.7cqw/1.4 system-ui;background:#f9cfae;border-radius:2em;padding:0 5cqw}
+.event:has(.server-receipt) #eventData{margin:0}
+.server-receipt{font:600 4.55cqw/1.55 system-ui;font-variant-numeric:tabular-nums}
+.pay-scene{aspect-ratio:2.6;display:flex;flex-direction:column;justify-content:center;padding:0 4%;background:url(assets/career/restaurant/server-pay.webp) center/cover;color:#924419;font-size:4.2cqw;font-weight:700;mask-image:linear-gradient(transparent,#000 5% 95%,transparent),linear-gradient(90deg,transparent,#000 4% 96%,transparent);mask-composite:intersect}
+.pay-scene strong{font-size:5.35cqw;color:#593119}
+.pay-scene b{font:800 7cqw/1.2 system-ui}
+.server-receipt section{border:1.5px solid #95923e;border-radius:17px 13px 16px 12px;padding:1.6cqw 3.4cqw;margin-top:2cqw}
+.server-receipt h3{display:flex;align-items:center;gap:2cqw;font:750 5.25cqw/1.4 system-ui;margin:0 0 1cqw;color:#593119}
+.server-receipt h3 img{width:7.5cqw;height:7.5cqw;object-fit:contain}
+.pay-line{display:flex;justify-content:space-between;align-items:center;border-top:1px solid #b7af71;padding:0.55cqw 0}
+.pay-line b{font-size:4.8cqw}
+.pay-extra{color:#9a4519}
+.server-receipt small{display:block;font-size:3.9cqw;color:#78512b;margin-bottom:1cqw}
+.pay-sum b,.pay-net b{background:#f8d98f;border-radius:2em;padding:0 2cqw}
+.pay-net b{font-size:5.3cqw;background:#e0e4a7}
+#eventData:has(.server-receipt)>details{margin:0;padding:1.6cqw 2cqw;color:#60351c;font:650 4.5cqw/1.55 system-ui;border-bottom:1px solid #aaa363}
+#game .event:has(.server-receipt) #actions{margin:1.7cqw 0 0;gap:1.6cqw;background:transparent;padding:0;box-shadow:none}
+#game > .event.event-active:has(.server-receipt) #actions > button{min-height:40px;padding:1cqw!important;font:700 5cqw/1.4 system-ui;border:1.5px solid #928935;background:transparent;color:#583816;border-radius:50px;width:90%;margin:auto}
+#game > .event.event-active:has(.server-receipt) #actions > button:last-child{min-height:44px;background:repeating-linear-gradient(128deg,#ffe082,#ffda75 2px,#ffe89f 3px)!important;width:78%;font-size:6.3cqw}
+
+.event:has(.server-receipt) #actions::after{
+ content:"";position:absolute;bottom:0;left:0;width:100%;height:15cqw;pointer-events:none;
+ background:var(--book) center 93.5%/109% auto no-repeat;
+ mask-image:linear-gradient(90deg,#000 9%,transparent 10% 90%,#000 91%);
+}

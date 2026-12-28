@@ -32,7 +32,7 @@
    .replace('咖啡师小人物：丸子头、绿色围裙，双手捧着一杯拿铁',role.job+'职业小像')
    .replace('咖啡师 <small>Barista</small>',role.label+' <small>'+role.english+'</small>')
    .replace('20岁 · 高中学历','20岁 · 高中学历<br>开局岗位 '+role.job)
-   .replace('基础年薪 $32,000.00 ＋ 浮动小费','基础年薪 '+money(role.salary));
+   .replace('基础年薪 $32,000.00 ＋ 浮动小费',id==='restaurant-server'?'基础时薪 '+money(SERVER_STAGES[0].rate)+' ＋ 浮动小费':'基础年薪 '+money(role.salary));
  };
  function restaurantOverview(id){
   const role=STARTER_ROLES[id];

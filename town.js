@@ -232,7 +232,7 @@ function previewTownPayday(){
  };
  const actions=[['确认结算本月',settle,true],['查看/支付贷款月供',openLoanPayments,false]];
  if(canAllocateSlowLane())actions.splice(1,0,['结算并分配资金',()=>settle(true),false]);
- showEvent(move.returnReason==='home'?'回家结算':'发薪日','核对本月收支','地图浮动收益按平均值估算，以月底实际到账为准。',[['本月税前工资',priceText(m.grossSalary)],...(m.schoolSkillAllowance?[['其中：技能津贴',priceText(m.schoolSkillAllowance)]]:[]),...(m.schoolAnnualBonus?[['其中：年度绩效奖',priceText(m.schoolAnnualBonus)]]:[]),['基础持续收支结余',priceText(m.monthlyCF)],['地图资产预计本月净收付',priceText(mapForecast)],['尚待月末收付',priceText(remaining)],['预计结算后现金',priceText(state.cash+remaining)]],actions);
+ showEvent(move.returnReason==='home'?'回家结算':'发薪日','核对本月收支','地图浮动收益按平均值估算，以月底实际到账为准。',[['本月税前工资',priceText(m.grossSalary)],...(m.serverPay?[['其中：'+serverPayLabel(m.serverPay),priceText(m.serverPay.amount)]]:[]),...(m.schoolSkillAllowance?[['其中：技能津贴',priceText(m.schoolSkillAllowance)]]:[]),...(m.schoolAnnualBonus?[['其中：年度绩效奖',priceText(m.schoolAnnualBonus)]]:[]),['基础持续收支结余',priceText(m.monthlyCF)],['地图资产预计本月净收付',priceText(mapForecast)],['尚待月末收付',priceText(remaining)],['预计结算后现金',priceText(state.cash+remaining)]],actions);
  $('eventClose').hidden=true;
  if(move.returnReason!=='home'&&$('eventTitle').textContent==='核对本月收支'){
   $('eventTitle').closest('.event').dataset.townPayday='';

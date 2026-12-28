@@ -62,6 +62,15 @@
  }
  if(typeof calcMetrics==='function'){
   const metricsBefore=calcMetrics;calcMetrics=function(){const m=metricsBefore();if(!state||m.careerIncome||isRecoveryMonth(state))return m;const l=housingLeave();if(!l.hours||!state.job||state.retired||state.unemployedMonths)return m;const bonus=m.schoolAnnualBonus||0,regular=m.grossSalary-bonus,rate=state.retirement?.k401Rate||0;
+   if(SERVER_STAGES.some(stage=>stage.job===state.job)){
+    const base=roundCash(regular-(m.serverPay?.amount||0));
+    const wages=roundCash(Math.max(0,base-l.wages));
+    const pay=m.serverPay?{...m.serverPay,leaveTips:l.tips,amount:roundCash(Math.max(0,m.serverPay.amount-l.tips))}:null;
+    const gross=roundCash(wages+bonus+(pay?.amount||0)),contrib=roundCash(gross*rate);
+    return {...m,serverPay:pay,grossSalary:gross,kContrib:contrib,
+     remainingCF:roundCash(m.remainingCF-m.grossSalary+m.kContrib+gross-contrib),
+     monthlyCF:roundCash(m.monthlyCF-base+roundCash(base*rate)+wages-roundCash(wages*rate))};
+   }
    const afterLeave=Math.max(0,regular-l.wages-l.tips),gross=roundCash(afterLeave+bonus);
    const contrib=roundCash(gross*rate),lost=roundCash(m.grossSalary-gross-(m.kContrib-contrib));
    const recurringLost=roundCash(regular-afterLeave-roundCash(regular*rate)+roundCash(afterLeave*rate));
@@ -102,6 +111,11 @@
  }
  function payRates(){
   const t=currentCareerTime(),working=!!state.job&&!state.retired&&!state.unemployedMonths&&!isRecoveryMonth(state);
+  const server=working&&!isMonthOnLeave(state)&&serverMonthPay(state,true);
+  if(server&&t.weeklyHours>0){
+   const hours=t.weeklyHours*4;
+   return {working,availableWorkHours:t.monthlyWork,wageRate:state.salary/hours,tipRate:server.amount/hours};
+  }
   const coffee=typeof coffeeWorking==='function'&&coffeeWorking(),shift=typeof shiftWorking==='function'&&shiftWorking(),manager=window.CareerLearningRules?.role(state.job)==='manager';
   const q=typeof coffeeQuoteContext==='function'?coffeeQuoteContext():{annualSalary:state.annualSalary||state.salary*12,weeklyHours:t.weeklyHours};
   const role=window.CareerLearningRules?.role(state.job);

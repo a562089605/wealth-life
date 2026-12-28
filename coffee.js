@@ -42,7 +42,7 @@ function scheduledCareerWeeklyHours(s,cycle=s.month){
  const fixedSchedule=hospitalId==='doctor'||hospitalId==='nurse';
  const c=CAREERS.find(c=>c.name===(fixedSchedule?JOBS[hospitalId][0]:s.job));
  if(isCoffeeRole(s.job))return COFFEE_CONFIG.weeklyHours;
- return fixedSchedule?(window.HospitalCareers?.nursePlan?.(s)?.hours??window.HospitalCareers?.doctorWeeklyHours?.(s)??c.weeklyHours):(s.workHoursPerWeek??c?.weeklyHours??40);
+ return fixedSchedule?(window.HospitalCareers?.nursePlan?.(s)?.hours??window.HospitalCareers?.doctorWeeklyHours?.(s)??c.weeklyHours):(s.workHoursPerWeek??(typeof SERVER_STAGES!=="undefined"?SERVER_STAGES.find(stage=>stage.job===s.job)?.weeklyHours:undefined)??c?.weeklyHours??40);
 }
 function activeLeaveHours(s,scheduledHours){
  // Doctor promotions can change the schedule after leave has started.

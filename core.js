@@ -69,8 +69,30 @@ function applySchoolEnergyDebt(s){
  }
  return applied;
 }
+// Keep both draws in the save. Forecasts, payday previews and retries share one month.
+function prepareServerMonth(s){
+ if(!SERVER_STAGES.some(stage=>stage.job===s.job)||s.serverRoll?.month===s.month)return;
+ s.serverRoll={month:s.month,traffic:Math.random(),service:Math.random()};
+}
+function serverMonthPay(s,quote=false){
+ const stage=SERVER_STAGES.find(stage=>stage.job===s.job);
+ if(!stage||s.retired||s.unemployedMonths)return null;
+ const move=s.town?.movement;
+ const payday=move?.payExpected===s.month+1&&!move.resolved;
+ if(!quote&&!payday&&!(s.turn?.index===9&&s.turn.month===s.month))return null;
+ prepareServerMonth(s);
+ const {traffic,service}=s.serverRoll;
+ const [scene,multiplier]=traffic<.15?['淡季冷清',.5]:traffic<.70?['正常营业',1]:traffic<.95?['客流旺盛',1.5]:['节日爆满',2];
+ const [min,max]=stage.extra;
+ const base=Math.floor(min+service*(max-min+1));
+ const adjustment=(s.energy>=80?5:s.energy<30?-10:0)-(s.stress>=80?10:0);
+ const amount=roundCash(base*multiplier*(100+adjustment)/100);
+ return {job:stage.job,bonus:!!stage.bonus,scene,multiplier,base,adjustment,amount};
+}
+function serverPayLabel(pay){return pay.bonus?'绩效奖金':'服务小费'}
+
 function syncFinance(){
- if(!state)return;const s=state;migrateChefEducationPay(s);s.assets??=[];s.debt??={};s.loans??=[];s.insurance??={};s.pets??=[];s.retirement??={k401Balance:0,iraBalance:0,brokerageBalance:0,k401Rate:0};
+ if(!state)return;const s=state;prepareServerMonth(s);migrateChefEducationPay(s);s.assets??=[];s.debt??={};s.loans??=[];s.insurance??={};s.pets??=[];s.retirement??={k401Balance:0,iraBalance:0,brokerageBalance:0,k401Rate:0};
  if(s.schemaVersion!==247){
   // Reconcile V24's alternate writes exactly once, keeping original values.
   for(const [name,cost] of Object.entries(s.simpleInvestments||{}))s.assets.push({id:assetId(),name,kind:'market',cost,value:cost,cf:0});delete s.simpleInvestments;
@@ -160,9 +182,11 @@ calcMetrics=function(){
  const audiobookIncome=globalThis.SharedInterestCards?.installmentDue(s)||0;
  const schoolAnnualBonus=regularSalary>0?(globalThis.SchoolCareer?.awardDue(s)||0):0;
  const agentExtra=regularSalary>0&&s.job==='房产经纪人助理'&&s.agentCareer?.month===s.month&&s.agentCareer?.hours===4?roundCash(s.annualSalary/52/40*1.5*4):0;
- const salary=roundCash(regularSalary+schoolAnnualBonus+agentExtra),contrib=roundCash(salary*(rr.k401Rate||0)),tax=0;
+ // Variable earnings count toward actual wages and contributions, not recurring cash flow.
+ const serverPay=regularSalary>0&&!careerIncome?serverMonthPay(s):null;
+ const salary=roundCash(regularSalary+schoolAnnualBonus+agentExtra+(serverPay?.amount||0)),contrib=roundCash(salary*(rr.k401Rate||0)),tax=0;
  const recurring=careerIncome?careerIncome.recurring:regularSalary,recurringContrib=roundCash(recurring*(rr.k401Rate||0)),recurringTax=0;
- return{careerIncome,audiobookIncome,chefEducationAllowance:chefAllowance,schoolSkillAllowance,schoolDoctorateAllowance,schoolTransferRaise,schoolAnnualBonus,debtTotal,assetValue,nw:assetValue-debtTotal,investable:assetValue-(s.carValue||0)-(s.homeEquity||0)-(s.homeMortgage||0)-debtTotal,monthlyExpenses:roundCash(remainingExpenses()+paidThisMonth()),grossSalary:salary,tax,kContrib:contrib,monthlyCF:roundCash(recurring-recurringTax-recurringContrib+audiobookIncome+(s.passive||0)-remainingExpenses()-paidThisMonth()),remainingExpenses:remainingExpenses(),prepaidExpenses:paidThisMonth(),remainingCF:roundCash(salary-tax-contrib+audiobookIncome+(s.passive||0)-remainingExpenses())};
+ return{careerIncome,serverPay,audiobookIncome,chefEducationAllowance:chefAllowance,schoolSkillAllowance,schoolDoctorateAllowance,schoolTransferRaise,schoolAnnualBonus,debtTotal,assetValue,nw:assetValue-debtTotal,investable:assetValue-(s.carValue||0)-(s.homeEquity||0)-(s.homeMortgage||0)-debtTotal,monthlyExpenses:roundCash(remainingExpenses()+paidThisMonth()),grossSalary:salary,tax,kContrib:contrib,monthlyCF:roundCash(recurring-recurringTax-recurringContrib+audiobookIncome+(s.passive||0)-remainingExpenses()-paidThisMonth()),remainingExpenses:remainingExpenses(),prepaidExpenses:paidThisMonth(),remainingCF:roundCash(salary-tax-contrib+audiobookIncome+(s.passive||0)-remainingExpenses())};
 };
 const savedRender=render;
 render=function(){if(!state)return;syncFinance();savedRender();const m=calcMetrics();$('net').textContent=money(m.monthlyCF);$('net').className='value '+(m.monthlyCF>=0?'good':'bad');$('salary').textContent=money(m.grossSalary)+'/月（税前）';$('annualSalary').textContent='年薪 '+money(state.annualSalary||0)+' · 游戏税款 '+money(m.tax)+'/月';if(window.refreshV24Turn)window.refreshV24Turn();};
@@ -274,6 +298,7 @@ function settleMonthUnsafe(){
  pending=true;const s=state,recovery=typeof isRecoveryMonth==='function'&&isRecoveryMonth(s),recoveryTreatment=recovery?Object.values(s.treatments).find(t=>t.paid&&t.status!=='completed'&&t.startMonth===s.month):null;syncFinance();const start=s.cash,month=s.month+1,metrics=calcMetrics(),cf=metrics.remainingCF;
  // All recurring flows are paid here; purchases remain immediate actions.
  s.cash+=cf;const settlement={month,startCash:start,recovery:!!recovery,careerIncome:metrics.careerIncome?structuredClone(metrics.careerIncome):null,investmentIncomeBudget:typeof expectedInvestmentIncome==='function'?expectedInvestmentIncome():0,grossSalary:metrics.grossSalary,chefEducationAllowance:metrics.chefEducationAllowance,schoolDoctorateAllowance:metrics.schoolDoctorateAllowance,schoolTransferRaise:metrics.schoolTransferRaise,schoolSkillAllowance:metrics.schoolSkillAllowance,schoolAnnualBonus:metrics.schoolAnnualBonus,audiobookIncome:metrics.audiobookIncome,tax:metrics.tax,kContrib:metrics.kContrib,passive:s.passive,expenses:s.expenses,netCF:cf,prepaidExpenses:metrics.prepaidExpenses,totalMonthlyCF:metrics.monthlyCF};
+ if(metrics.serverPay)settlement.serverPay=metrics.serverPay;
  if(chefPayrollStage(s)>=0)settlement.chefMonthBill=true;
  if(metrics.schoolAnnualBonus)globalThis.SchoolCareer.settleAnnualAwards(s);
  settlement.cashExpenseLines=FinanceLedger.forecastExpenses(false);

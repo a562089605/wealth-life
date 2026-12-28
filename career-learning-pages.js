@@ -18,7 +18,7 @@ function careerLeaveNotice(parent,regularPay=state.salary){
  function panel(title,art,back,month=state.month,keepRoom=false){close();clearModals();window.HobbyPages?.close();window.EducationPages?.close();window.RelationshipPages?.close();window.PetPages?.close();if(!keepRoom)window.hideRoom?.();
   const owner=state,chosen=slot,cycle=state.month,section=node('section',null,'career-overlay');active=section;section.setAttribute('role','dialog');section.setAttribute('aria-modal','true');section.setAttribute('aria-label',title);document.body.append(section);document.body.classList.add('career-pages-open');
   const valid=()=>state===owner&&slot===chosen&&state.month===cycle&&active===section&&section.isConnected;
-  const paper=node('div',null,'career-paper'),scene=node('div',null,'career-scene'),img=node('img');scene.dataset.art=art;img.src='assets/career-learning-20261115/'+art+'.webp';if(art==='management'||art==='customer-service')img.src='assets/practice-crayon/'+art+'.webp';if(art==='career'){section.classList.add('career-cafe-home');img.src='assets/career-crayon/cafe.webp';}if(art==='chef-profile')img.src='assets/career/restaurant/'+RESTAURANT_CAREERS['restaurant-chef'].art+'-portrait.webp';if(art==='school'){section.classList.add('career-school');img.src='assets/school-career/classroom.webp';}img.alt='';scene.append(img);paper.append(scene);section.append(paper);
+  const paper=node('div',null,'career-paper'),scene=node('div',null,'career-scene'),img=node('img');scene.dataset.art=art;img.src=art==='server-profile'?'assets/career/restaurant/server-hall.webp':'assets/career-learning-20261115/'+art+'.webp';if(art==='management'||art==='customer-service')img.src='assets/practice-crayon/'+art+'.webp';if(art==='career'){section.classList.add('career-cafe-home');img.src='assets/career-crayon/cafe.webp';}if(art==='chef-profile')img.src='assets/career/restaurant/'+RESTAURANT_CAREERS['restaurant-chef'].art+'-portrait.webp';if(art==='school'){section.classList.add('career-school');img.src='assets/school-career/classroom.webp';}img.alt='';scene.append(img);paper.append(scene);section.append(paper);
   const content=node('div',null,'career-content'),header=node('header');paper.append(content);const returnButton=node('button','← 返回');returnButton.type='button';returnButton.onclick=()=>{if(valid())back();};header.append(returnButton,node('span',date(month)));content.append(header,node('h1',title));
   const message=node('p','','career-message');message.setAttribute('role','status');
   function button(label,fn,{primary=false,disabled=false,parent=content}={}){const b=node('button',label,primary?'career-primary':'');b.type='button';b.disabled=disabled;b.onclick=()=>{if(valid())fn(b);};parent.append(b);return b;}
@@ -969,6 +969,62 @@ function careerLeaveNotice(parent,regularPay=state.salary){
   viewport._careerCleanup=()=>{resizeRail.disconnect();previousCleanup?.call(viewport);};
   syncRail();
  }
+ function serverCareer(stage){
+  const p=panel('我的职业','server-profile',room,state.month,true);
+  p.section.classList.add('faculty-book','cook-book','server-book');
+  const header=p.content.querySelector('header');
+  header.insertBefore(p.content.querySelector('h1'),header.lastChild);
+  const scene=p.section.querySelector('.career-scene'),art=scene.querySelector('img');
+  scene.className='book-scene';
+  art.alt='服务员在前厅端着咖啡和草莓蛋糕';
+  const title=node('div');
+  title.append(node('span',RESTAURANT_CAREERS['restaurant-server'].label),node('strong',state.job),
+   node('small',state.age+' 岁 · '+(state.education==='highschool'?'高中学历':EDU[state.education]?.name?.split(' / ')[0]||state.education)));
+  scene.append(title);p.content.append(scene);
+  const t=currentCareerTime(),leave=isMonthOnLeave(state),weekly=scheduledCareerWeeklyHours(state);
+  const dollars=v=>money(v).replace(/\.00$/,'');
+  const range=(pair,base=0)=>pair.map(n=>dollars(base+n)).join(' – ');
+  // Existing saves and later job offers may have different contracted pay.
+  const base=state.salary,rate=base/(weekly*4);
+  const work=p.box('薪资与工时');work.classList.add('book-pay');
+  work.querySelector('h2').append(node('small','税前'));
+  if(leave)work.append(node('div','整月请假中','leave-flag'));
+  const grid=node('div',null,'book-grid');
+  for(const [icon,label,value] of [['coins','基础时薪',money(rate)],['calendar','本月工作',t.monthlyWork+' 小时'],['clock','自由时间',t.free+' 小时']]){
+   const cell=node('div'),img=node('img');img.src='assets/education/progress-frame/'+icon+'.webp';img.alt='';
+   cell.append(img,node('span',label),node('b',value));grid.append(cell);
+  }
+  work.append(grid,node('small','每周 '+weekly+' 小时　·　基础月薪 '+dollars(base),'book-normal'));
+  const tips=p.box(stage.bonus?'绩效奖金':'我的小费');tips.classList.add('server-extra');
+  tips.querySelector('h2').append(node('small',leave?'整月请假':'正常营业 · 每月'));
+  const amounts=node('div',null,'server-amounts'),jar=node('img'),detail=node('div');
+  jar.src='assets/career/restaurant/server-tips.webp';jar.alt='';
+  detail.append(node('strong',leave?'$0':range(stage.extra)),node('small',leave?'请假期间无浮动收入':stage.bonus?'根据餐厅经营表现浮动':'随客流和服务表现浮动'));
+  amounts.append(jar,detail);tips.append(amounts);
+  const total=node('div',null,'server-total');
+  total.append(node('span',leave?'本月税前收入':'预计税前月收入'),node('b',leave?money(calcMetrics().grossSalary):range(stage.extra,base)));
+  tips.append(total);
+  const last=state.history?.at(-1);
+  if(last?.serverPay){
+   const actual=node('div',null,'server-total');
+   actual.append(node('span','上月'+serverPayLabel(last.serverPay)+' · '+last.serverPay.scene),node('b',dollars(last.serverPay.amount)));
+   tips.append(actual);
+  }
+  const track=p.box('前厅晋升路线');track.classList.add('book-track');
+  track.querySelector('h2').append(node('small','基础时薪 · 每周工时'));
+  for(const [i,item] of SERVER_STAGES.entries()){
+   const row=node('div',null,'book-step'),label=node('strong',item.job);
+   if(item===stage){row.classList.add('book-current');label.setAttribute('aria-current','step');label.append(node('small','当前'));}
+   row.append(node('i',i+1),label,node('b',dollars(item.rate)+'/时 · '+item.weeklyHours+' 小时'));
+   track.append(row);
+  }
+  const other=p.box('其他选择');
+  p.button('查看其他工作机会',opportunities,{parent:other});
+  p.button(state.pendingResignation?'已安排下个月离职':'申请辞职',resignation,{parent:other});
+  p.button('返回房屋',room,{primary:true}).classList.add('book-home');
+  header.querySelector('button').focus({preventScroll:true});
+  attachCareerBookRail(p);
+ }
  function chefCareer(){
   const role=RESTAURANT_CAREERS['restaurant-chef'];
   const p=panel('我的职业','chef-profile',room,state.month,true);
@@ -1030,6 +1086,8 @@ function careerLeaveNotice(parent,regularPay=state.salary){
  function career(){
   const s=state;
   if(s.retired||s.unemployedMonths||!s.job)return careerDetails();
+  const server=SERVER_STAGES.find(stage=>stage.job===s.job);
+  if(server)return serverCareer(server);
   const coffee=R.role(s.job),doctor=HospitalCareers.roleFor(s.job)==='doctor';
   const teaching=SchoolCareer.role(s.job),chef=chefStage();
   if(!coffee&&!doctor&&!teaching&&chef<0)return careerDetails();

@@ -72,7 +72,10 @@ const FinanceLedger = (() => {
    .reduce((sum,row)=>sum+row.due,0);
   const remaining=roundCash(settlement.expenses-settlement.prepaidExpenses-overdue);
   const recurring=[
-   ['工资（税前）',settlement.grossSalary],['工资税',-settlement.tax],
+   ...(settlement.serverPay?[
+    ['基础工资（税前）',roundCash(settlement.grossSalary-settlement.serverPay.amount)],
+    [serverPayLabel(settlement.serverPay),settlement.serverPay.amount]
+   ]:[['工资（税前）',settlement.grossSalary]]),['工资税',-settlement.tax],
    ['401(k) 个人缴费',-settlement.kContrib],
    ...(settlement.cashAssetLines||[['持续资产净现金流',settlement.passive]]),
    ...(settlement.cashExpenseLines||[['月末补付经常支出',remaining]]).map(([label,amount])=>[label,-amount])

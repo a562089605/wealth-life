@@ -795,7 +795,8 @@ function auditRows(s){const list=s.ledger||[],sum=k=>roundCash(list.filter(x=>x.
  // Purchases retained from older modules may have no ledger; show an explicit reconciliation item.
  const settlementBase=roundCash(s.grossSalary-s.tax-s.kContrib+s.passive+(s.audiobookIncome||0)-(s.expenses-s.prepaidExpenses)+(s.loanPayments||[]).filter(x=>x.status==='overdue').reduce((n,x)=>n+x.due,0)+(s.cdPayout||0));
  const tracked=roundCash(inc-out+settlementBase),unclassified=roundCash(s.monthCashChange-tracked);
- return [['月初现金',s.monthOpeningCash],['现金转入住房押金 −',sum('housingDeposit')],['自住房首付 −',sum('ownerHomeDownpayment')],['自住房出售净额 +',sum('ownerHomeSale')],['退回住房押金 +',sum('housingDepositRefund')],['税前工资 +',s.grossSalary-(s.schoolAnnualBonus||0)-(s.chefEducationAllowance||0)],...(s.chefEducationAllowance?[['主厨路线学历津贴 +',s.chefEducationAllowance]]:[]),
+ return [['月初现金',s.monthOpeningCash],['现金转入住房押金 −',sum('housingDeposit')],['自住房首付 −',sum('ownerHomeDownpayment')],['自住房出售净额 +',sum('ownerHomeSale')],['退回住房押金 +',sum('housingDepositRefund')],[s.serverPay?'基础工资 +':'税前工资 +',roundCash(s.grossSalary-(s.schoolAnnualBonus||0)-(s.chefEducationAllowance||0)-(s.serverPay?.amount||0))],
+ ...(s.serverPay?[[serverPayLabel(s.serverPay)+' +',s.serverPay.amount]]:[]),...(s.chefEducationAllowance?[['主厨路线学历津贴 +',s.chefEducationAllowance]]:[]),
  ...list.filter(x=>x.kind==='careerExtraIncome').map(x=>['职业额外收入 · '+x.title+' +',x.amount]),
  ...list.filter(x=>x.kind==='relationshipReward'||x.kind==='relationshipExpense').map(x=>{
   const income=x.kind==='relationshipReward';
@@ -820,6 +821,30 @@ function showChefWorkXP(receipt){
  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
  document.body.append(dialog);
  dialog.showModal();
+}
+function serverReceipt(s){
+ const pay=s.serverPay,net=roundCash(s.grossSalary-s.tax-s.kContrib);
+ const heading=(icon,title)=>`<h3><img alt="" src="assets/education/progress-frame/${icon}.webp">${title}</h3>`;
+ const line=(label,value,style='')=>`<div class="pay-line ${style}"><span>${label}</span><b>${priceText(value)}</b></div>`;
+ return `<div class="server-receipt">
+  <div class="pay-scene"><span>${batchEscape(pay.job)}</span><strong>本月实发</strong><b>${priceText(net)}</b></div>
+  <section>${heading('coins','工资明细')}
+   ${line('基础工资',roundCash(s.grossSalary-pay.amount))}
+   ${line(serverPayLabel(pay),pay.amount,'pay-extra')}
+   <small>${batchEscape(pay.scene)} ×${batchEscape(pay.multiplier)}　·　基数 ${priceText(pay.base)}
+   ${pay.adjustment?'<br>精力与压力调整 '+(pay.adjustment>0?'+':'')+batchEscape(pay.adjustment)+'%':''}
+   ${pay.leaveTips?'<br>请假扣减 −'+priceText(pay.leaveTips):''}</small>
+   ${line('税前合计',s.grossSalary,'pay-sum')}
+   ${s.tax?line('工资税',-s.tax):''}
+   ${s.kContrib?line('401(k) 个人缴费',-s.kContrib):''}
+   ${line('实发工资',net,'pay-net')}
+  </section>
+  <section>${heading('wallet','现金收支')}
+   ${line('月初现金',s.monthOpeningCash)}
+   ${line('整月现金变化',s.monthCashChange,s.monthCashChange<0?'pay-extra':'')}
+   ${line('月末现金',s.endCash,'pay-sum')}
+  </section>
+ </div>`;
 }
 function showMonthlyAudit(s){
  const advance=()=>{clearModals();monthlyEvent();};
@@ -871,7 +896,16 @@ function showMonthlyAudit(s){
  const promotionNote=jobChange?.chefPromotion
   ? '<p>本月按'+batchEscape(jobChange.from)+'结算，下月起按'+batchEscape(jobChange.to)+'岗位计薪。</p>'
   : '';
- $('eventData').innerHTML=billArt+cafeSummary+chefPaySummary+skillPaySummary+annualBonusSummary+teamworkSummary+'<div class="wl-panel chef-bill-summary">'+cashMarkup+'<details><summary>持续收支结余怎么计算？</summary><small>持续月度收支结余 = 税后工资 − 401(k)缴费 + 持续资产收入/本期分红票息 − 必要月支出及应付月供。它不含学费、兴趣、机会投入、买卖资产、借款本金或到期返本；自动再投资另外减少现金。</small></details></div><details><summary>展开完整现金明细</summary>'+promotionNote+'<table class="wl-review">'+auditRows(s).map(([k,v])=>'<tr><th>'+batchEscape(k)+'</th><td>'+priceText(v)+'</td></tr>').join('')+'</table></details>'+sections;
+ $('eventData').innerHTML=billArt+(s.serverPay?serverReceipt(s):'')+cafeSummary+chefPaySummary+skillPaySummary+annualBonusSummary+teamworkSummary+'<div class="wl-panel chef-bill-summary">'+cashMarkup+'<details><summary>持续收支结余怎么计算？</summary><small>持续月度收支结余 = 税后工资 − 401(k)缴费 + 持续资产收入/本期分红票息 − 必要月支出及应付月供。它不含学费、兴趣、机会投入、买卖资产、借款本金或到期返本；自动再投资另外减少现金。</small></details></div><details><summary>展开完整现金明细</summary>'+promotionNote+'<table class="wl-review">'+auditRows(s).map(([k,v])=>'<tr><th>'+batchEscape(k)+'</th><td>'+priceText(v)+'</td></tr>').join('')+'</table></details>'+sections;
+ if(s.serverPay){
+  const data=$('eventData'),details=data.querySelector(':scope > details');
+  details.querySelector('summary').textContent='查看完整收支明细';
+  details.querySelector('summary').after(data.querySelector('.chef-bill-summary'));
+  details.append(...data.querySelectorAll(':scope > h3,:scope > p'));
+  const title=document.createElement('span');
+  title.textContent='第 '+s.month+' 月结算完成';
+  $('eventTitle').replaceChildren(title);
+ }
  $('eventData').style.display='block';
 }
 function openMedicalEvent(){const insured=!!state.insurance.health?.active,gross=600+Math.floor(Math.random()*5)*200,due=insured?0:gross;

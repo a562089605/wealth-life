@@ -223,7 +223,12 @@
   }
   const teacherRest=page==='rest'&&!!window.SchoolCareer?.role(state.job);
   const chefRest=page==='rest'&&['备料厨工','厨师','副主厨','主厨'].includes(state.job);
-  let html=chefRest
+  const serverRest=page==='rest'&&['餐厅服务员','资深服务员','领班','前厅主管'].includes(state.job);
+  let html=serverRest
+   ? '<img class="painted-image" src="assets/career/restaurant/chef-rest.webp" width="853" height="1844" alt="额外休息4小时，免费。能量+4，压力−2，健康+1，幸福度+1。">'+
+     '<div class="server-nap"><img src="assets/career/restaurant/server-rest.webp" alt="服务员在窗边午睡，三花猫蜷在花毯上。">'+
+     '<header><h1>休息安排</h1><span>留一点时间，照顾自己</span></header></div>'
+   : chefRest
    ? '<img class="painted-image" src="assets/career/restaurant/chef-rest.webp" width="853" height="1844" alt="休息安排：主厨在沙发上盖着毯子休息，蓝猫睡在旁边">'
    : teacherRest
    ? '<img class="painted-image" src="assets/school-career/teacher-rest.webp" width="868" height="1742" alt="休息安排：小学教师在橄榄绿沙发上休息，柯基睡在旁边">'
@@ -272,7 +277,7 @@
    html+=button('health','健康：治疗与康复','left:4%;top:23.5%;width:45%;height:11.5%')+button('rest','能量：安排休息','left:51%;top:23.5%;width:45%;height:11.5%')+button('activities','幸福度：生活活动','left:4%;top:35.5%;width:45%;height:12%')+button('rest','压力：放松减压','left:51%;top:35.5%;width:45%;height:12%');
    html+=button('current-home',q.selected?'查看当前住房详情':'选择住房','left:4%;top:64.3%;width:92%;height:7.6%');
   }
-  box.innerHTML='<div class="painted-canvas '+page+(page==='life'&&state.job==='房产经纪人助理'?' agent-life':'')+(teacherRest?' teacher-rest':'')+'">'+html+'</div>';
+  box.innerHTML='<div class="painted-canvas '+page+(page==='life'&&state.job==='房产经纪人助理'?' agent-life':'')+(serverRest?' server-rest':'')+(teacherRest?' teacher-rest':'')+'">'+html+'</div>';
   if(page==='life'&&billFunding)expandFundedLife(box,billFunding);
  }
  function open(name){if(!state)return;window.hideRoom?.();clearModals();page=name;townVisible=false;el('game').classList.remove('v24-running');document.body.classList.remove('town-map');draw();}
