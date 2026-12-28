@@ -1042,3 +1042,17 @@ body .hobby-overlay.chef-kitchen{position:fixed;inset:0;display:flex;overflow:au
 .chef-egg-receipt.cooking-practice-card.cooking-practice-egg .hobby-paper{width:min(94vw,74dvh,480px);border-radius:7%/5.6%;box-shadow:0 6px 18px #4b361849}
 .chef-egg-receipt.cooking-practice-card.cooking-practice-egg .hobby-scene{border-radius:7%/5.6%}
 .chef-egg-receipt.cooking-practice-card.cooking-practice-egg.cooking-practice-receipt .hobby-content > button:last-child{inset:79% 19% auto;height:13%}
+
+.chef-egg-first-confirm.cooking-practice-card.cooking-practice-egg.cooking-practice-first-confirm .hobby-paper{width:min(94vw,62dvh,480px);border-radius:7%/4.7%;box-shadow:0 6px 18px #4b361849}
+.chef-egg-first-confirm.cooking-practice-card.cooking-practice-egg.cooking-practice-first-confirm .hobby-scene{aspect-ratio:2/3;border-radius:7%/4.7%}
+.chef-egg-first-confirm.cooking-practice-card.cooking-practice-egg.cooking-practice-first-confirm .hobby-content > button.hobby-primary{inset:78.5% 21% auto;height:9%}
+.chef-egg-first-confirm.cooking-practice-card.cooking-practice-egg.cooking-practice-first-confirm .hobby-content > button:last-child{inset:89% 28% auto;height:7%}
+.chef-egg-first-confirm .hobby-content{container-type:inline-size}
+.chef-egg-first-confirm .cooking-first-live-rewards{
+ inset:72.25% 16% auto;
+ height:4.25%;
+ background:#e1d877;
+ color:#452512;
+ font:700 4.8cqw/1.05 WealthHand,serif;
+ white-space:nowrap;
+}
