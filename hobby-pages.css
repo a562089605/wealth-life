@@ -1056,3 +1056,12 @@ body .hobby-overlay.chef-kitchen{position:fixed;inset:0;display:flex;overflow:au
  font:700 4.8cqw/1.05 WealthHand,serif;
  white-space:nowrap;
 }
+
+.chef-first-done.cooking-result .hobby-paper{width:min(94vw,74dvh,480px);border-radius:7%/5.6%;box-shadow:0 6px 18px #4b361849}
+.chef-first-done.cooking-result .hobby-scene{border-radius:7%/5.6%;overflow:hidden}
+.chef-first-done.cooking-result .hobby-content .cooking-result-next{left:24%;top:82%;width:52%;height:12%}
+.chef-first-done .cooking-result-xp,.chef-first-done .cooking-result-skill-xp{
+ top:71.55%;height:8.1%;font-size:5.8cqw;color:#51240c;white-space:nowrap;
+}
+.chef-first-done .cooking-result-xp{left:5.7%;width:41.4%;background:#e3df77}
+.chef-first-done .cooking-result-skill-xp{left:49%;width:46%;background:#ffd391}

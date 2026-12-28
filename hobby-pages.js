@@ -533,7 +533,9 @@
    ctx.button('继续',back,true).focus({preventScroll:true});
    return;
   }
-  const ctx=panel(title,cookingArt+receipt.recipe+'.webp',back);
+  const chefEgg=receipt.recipe==='egg'&&CHEF_STAGES.some(stage=>stage.job===state.job);
+  const ctx=panel(title,cookingArt+(chefEgg?'chef-egg-done':receipt.recipe)+'.webp',back);
+  if(chefEgg)overlay.classList.add('chef-kitchen','chef-first-done');
   const section=ctx.content.closest('.hobby-overlay');
   section.classList.add('cooking-result');
   window.showRoomBehindPanel?.();
