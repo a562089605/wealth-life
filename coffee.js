@@ -55,6 +55,13 @@ function currentCareerTime(){
  const working=state?.job&&!state.retired&&!state.unemployedMonths;
  const weekly=working?scheduledCareerWeeklyHours(state):0,leave=working&&isMonthOnLeave(state);
  const time=careerTimeBudget(weekly,!working||leave?0:coffeeRecord()?.workHoursDelta||0);
+ if(state?.agentCareer){
+  const a=state.agentCareer;
+  if(working&&!leave&&state.job==='房产经纪人助理'&&a.month===state.month&&a.hours===4){
+   time.workHoursDelta+=4;time.monthlyWork+=4;time.free=Math.max(0,time.free-4);
+  }
+  if(a.studyMonth===state.month)time.free=Math.max(0,time.free-90);
+ }
  if(leave){
   time.leaveHours=activeLeaveHours(state,time.baseMonthlyWork);
   time.baseFree+=time.leaveHours;

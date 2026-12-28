@@ -243,9 +243,9 @@
   const approvedScene=page==='life'?'life-overview':null;
   if(approvedScene){
    const doctor=window.HospitalCareers?.roleFor(state.job)==='doctor';
-   const artFolder=doctor?'assets/career/hospital/doctor/life/':
+   const artFolder=state.job==='房产经纪人助理'?'assets/career/real-estate/':doctor?'assets/career/hospital/doctor/life/':
     window.SchoolCareer?.role(state.job)?'assets/school-career/review-20261211/':'assets/confirmed-20261128/';
-   html+='<img class="painted-approved-scene painted-scene-'+approvedScene+(doctor?' doctor-life-scene':'')+'" src="'+artFolder+approvedScene+'.webp" alt="">';
+   html+='<img class="painted-approved-scene painted-scene-'+approvedScene+(doctor?' doctor-life-scene':'')+'" src="'+artFolder+(state.job==='房产经纪人助理'?'life':approvedScene)+'.webp" alt="">';
   }
   if(page==='rest'){
    const missing=restMissing(),blockedLabel=missing.join('；').replace('不足4h','不足 4 小时');restQuote={cycle:state.month,count:monthlyRest().entries.length};
@@ -272,7 +272,7 @@
    html+=button('health','健康：治疗与康复','left:4%;top:23.5%;width:45%;height:11.5%')+button('rest','能量：安排休息','left:51%;top:23.5%;width:45%;height:11.5%')+button('activities','幸福度：生活活动','left:4%;top:35.5%;width:45%;height:12%')+button('rest','压力：放松减压','left:51%;top:35.5%;width:45%;height:12%');
    html+=button('current-home',q.selected?'查看当前住房详情':'选择住房','left:4%;top:64.3%;width:92%;height:7.6%');
   }
-  box.innerHTML='<div class="painted-canvas '+page+(teacherRest?' teacher-rest':'')+'">'+html+'</div>';
+  box.innerHTML='<div class="painted-canvas '+page+(page==='life'&&state.job==='房产经纪人助理'?' agent-life':'')+(teacherRest?' teacher-rest':'')+'">'+html+'</div>';
   if(page==='life'&&billFunding)expandFundedLife(box,billFunding);
  }
  function open(name){if(!state)return;window.hideRoom?.();clearModals();page=name;townVisible=false;el('game').classList.remove('v24-running');document.body.classList.remove('town-map');draw();}

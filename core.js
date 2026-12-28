@@ -159,7 +159,8 @@ calcMetrics=function(){
  const regularSalary=offWork?0:careerIncome?careerIncome.total:(s.job&&!s.retired&&!s.unemployedMonths?roundCash(s.salary+chefAllowance+schoolSkillAllowance+schoolDoctorateAllowance+schoolTransferRaise):0);
  const audiobookIncome=globalThis.SharedInterestCards?.installmentDue(s)||0;
  const schoolAnnualBonus=regularSalary>0?(globalThis.SchoolCareer?.awardDue(s)||0):0;
- const salary=roundCash(regularSalary+schoolAnnualBonus),contrib=roundCash(salary*(rr.k401Rate||0)),tax=0;
+ const agentExtra=regularSalary>0&&s.job==='房产经纪人助理'&&s.agentCareer?.month===s.month&&s.agentCareer?.hours===4?roundCash(s.annualSalary/52/40*1.5*4):0;
+ const salary=roundCash(regularSalary+schoolAnnualBonus+agentExtra),contrib=roundCash(salary*(rr.k401Rate||0)),tax=0;
  const recurring=careerIncome?careerIncome.recurring:regularSalary,recurringContrib=roundCash(recurring*(rr.k401Rate||0)),recurringTax=0;
  return{careerIncome,audiobookIncome,chefEducationAllowance:chefAllowance,schoolSkillAllowance,schoolDoctorateAllowance,schoolTransferRaise,schoolAnnualBonus,debtTotal,assetValue,nw:assetValue-debtTotal,investable:assetValue-(s.carValue||0)-(s.homeEquity||0)-(s.homeMortgage||0)-debtTotal,monthlyExpenses:roundCash(remainingExpenses()+paidThisMonth()),grossSalary:salary,tax,kContrib:contrib,monthlyCF:roundCash(recurring-recurringTax-recurringContrib+audiobookIncome+(s.passive||0)-remainingExpenses()-paidThisMonth()),remainingExpenses:remainingExpenses(),prepaidExpenses:paidThisMonth(),remainingCF:roundCash(salary-tax-contrib+audiobookIncome+(s.passive||0)-remainingExpenses())};
 };

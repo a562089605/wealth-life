@@ -1027,6 +1027,16 @@ function careerLeaveNotice(parent,regularPay=state.salary){
   attachCareerBookRail(p);
  }
  function career(){
+  if(state.job==='房产经纪人助理'&&!state.retired&&!state.unemployedMonths&&window.createAgentOffice){
+   close();clearModals();
+   const owner=state,chosen=slot,cycle=state.month;
+   const office=window.createAgentOffice({
+    src:'assets/career/real-estate/office.webp',profile:()=>({date:date(cycle)}),
+    valid:()=>active===office&&state===owner&&slot===chosen&&state.month===cycle&&state.job==='房产经纪人助理',
+    exit:room,market:opportunities,resign:resignation
+   });
+   active=office;return;
+  }
   if(chefStage()!==-1)return chefCareer();
   const hospital=window.HospitalCareers.roleFor(state.job);if(hospital)return hospitalCareer(hospital);if(SchoolCareer.role(state.job)){if(showReadySchoolPromotion(schoolWork))return;return schoolWork();}coffeeCareerData();const k=R.role(state.job),p=panel('我的职业','career',room,state.month,true),work=p.box('工作'),x=coffeeMonthlyIncome();work.classList.add('career-job-summary');if(k)careerLeaveNotice(work);  const delegated=window.CafeEquity?.position(state).find(a=>a.shares===CafeEquity.controlShare&&!a.managing&&!CafeEquity.isStoreManager(state,a.id));
   const ownerOnly=delegated&&!state.job;
