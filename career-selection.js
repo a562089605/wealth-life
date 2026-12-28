@@ -25,9 +25,9 @@
    .replace('基础年薪 $32,000.00 ＋ 浮动小费','基础年薪 '+money(job[1]));
  };
  window.restaurantSelectionMarkup=function(id){
-  const role=RESTAURANT_CAREERS[id];
+  const role=STARTER_ROLES[id];
   return window.coffeeSelectionMarkup()
-   .replace('assets/career/barista-character-20261101.webp','assets/career/restaurant/'+role.art+'-portrait.webp')
+   .replace('assets/career/barista-character-20261101.webp',role.portrait||'assets/career/restaurant/'+role.art+'-portrait.webp')
    .replace('width="1254" height="1254"','width="640" height="640"')
    .replace('咖啡师小人物：丸子头、绿色围裙，双手捧着一杯拿铁',role.job+'职业小像')
    .replace('咖啡师 <small>Barista</small>',role.label+' <small>'+role.english+'</small>')
@@ -35,7 +35,13 @@
    .replace('基础年薪 $32,000.00 ＋ 浮动小费','基础年薪 '+money(role.salary));
  };
  function restaurantOverview(id){
-  const role=RESTAURANT_CAREERS[id];
+  const role=STARTER_ROLES[id];
+  if(id==='real-estate')return `<section id="careerSelection" class="teacher-overview hospital-overview" aria-label="房产经纪人职业总览">
+   <img src="assets/career/real-estate/overview.webp" width="1220" height="1289" alt="房产经纪人，20 岁，高中学历，开局任房产经纪人助理。税前年薪 $36,000，月薪 $3,000，每周工作 40 小时，月自由时间 100 小时。初始现金 $10,000，无债务。">
+   <button type="button" class="teacher-overview-back" data-career-selection="back" aria-label="返回职业选择"></button>
+   <button type="button" class="teacher-overview-choose" data-career-selection="choose" aria-label="选择这个人生：房产经纪人"></button>
+   <button type="button" class="teacher-overview-other" data-career-selection="next" aria-label="看看其他职业"></button>
+  </section>`;
   if(id==='restaurant-chef')return `<section id="careerSelection" class="teacher-overview hospital-overview" aria-label="主厨路线职业总览">
    <img src="assets/career/restaurant/chef-overview-79.webp" width="1220" height="1289" alt="主厨路线。20 岁，高中学历，开局任备料厨工。税前年薪 $32,000，税前月薪 $2,666.67，每周工作 40 小时，每月工作 160 小时，自由时间 100 小时。初始现金 $10,000，无债务。开局能量 79，压力 28，幸福度 68。晋升路线：备料厨工、厨师、副主厨、主厨。">
    <button type="button" class="teacher-overview-back" data-career-selection="back" aria-label="返回职业选择"></button>
@@ -79,7 +85,7 @@
   switch(b.dataset.careerSelection){
    case 'browse':{
     const id=el('job').value;
-    if(RESTAURANT_CAREERS[id]){
+    if(STARTER_ROLES[id]){
      el('wlJob').innerHTML=restaurantOverview(id);
      el('careerSelection').scrollIntoView({block:'start'});
      el('wlJob').querySelector('button').focus({preventScroll:true});

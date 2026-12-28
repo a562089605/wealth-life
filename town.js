@@ -88,11 +88,12 @@ function renderTown(){
  const die=last?.die||1;
  const hospitalRole=window.HospitalCareers.roleFor(state.job);
  const restaurantRole=Object.values(RESTAURANT_CAREERS).find(role=>role.job===state.job);
- const pawnArt=restaurantRole?'restaurant-'+restaurantRole.art+'.webp'
+ const agent=state.job==='房产经纪人助理';
+ const pawnArt=agent?'real-estate.webp':restaurantRole?'restaurant-'+restaurantRole.art+'.webp'
   : hospitalRole?'hospital-'+hospitalRole+'.webp'
   : globalThis.SchoolCareer?.role(state.job) ? 'teacher.webp'
   : 'barista.webp';
- const customFastPawn=hospitalRole||restaurantRole;
+ const customFastPawn=agent||hospitalRole||restaurantRole;
  const fastPawn=customFastPawn?'<img src="'+TOWN_ART+pawnArt+'" alt="">':'●';
  if(onFastBoard()){
   box.innerHTML=`<div class="town-map-scene town-stepping-board fast-track-board">

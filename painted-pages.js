@@ -229,6 +229,9 @@
    ? '<img class="painted-image" src="assets/school-career/teacher-rest.webp" width="868" height="1742" alt="休息安排：小学教师在橄榄绿沙发上休息，柯基睡在旁边">'
    : image(page==='life'?'life-monthly-bill':page);
   const restRole=page==='rest'&&window.HospitalCareers?.roleFor(state.job);
+  if(page==='rest'&&state.job==='房产经纪人助理'){
+   html+='<img src="assets/career/real-estate/rest.webp" alt="房产经纪人助理与蓝猫在沙发上小憩" style="position:absolute;left:0;top:0;width:100%;height:46.8%;pointer-events:none">';
+  }
   if(restRole==='rehab-therapist'){
    html+='<img class="pt-rest-scene" src="assets/career/hospital/rehab-therapist/rest.png" alt="康复治疗师在沙发上休息" style="position:absolute;left:0;top:0;width:100%;height:auto;pointer-events:none">';
   }
