@@ -3527,3 +3527,34 @@ body .server-book .server-extra h2:before{display:none}
  background:var(--book) center 93.5%/109% auto no-repeat;
  mask-image:linear-gradient(90deg,#000 9%,transparent 10% 90%,#000 91%);
 }
+
+/* Restaurant front-of-house schedule */
+body .shift-book header h1{font-size:6.2cqw}
+body .shift-book .career-panel{padding:8px}
+body .shift-book .career-panel h2{font-size:5.2cqw;margin:2px 4px 7px}
+body .shift-book .career-panel h2:before{display:none}
+body .shift-book .career-panel h2 small{font-size:3.6cqw}
+.shift-hero,.shift-top i{background-image:url(assets/career/restaurant/server-schedule.webp)}
+.shift-hero{background-position:center 5.65%;background-size:107% auto;aspect-ratio:3.45;border-radius:12px;display:flex;align-items:center;overflow:hidden;border:1px solid #b77a32}
+.shift-hero div{background:linear-gradient(90deg,#fff0d4 76%,transparent);width:43%;padding:4cqw 0 4cqw 3cqw;font:700 4cqw system-ui;color:#903c17}
+.shift-hero strong{display:block;color:#224429;font-size:6.6cqw;margin:3px 0}
+body .shift-book .career-panel>button.shift-choice{display:block;width:100%;margin:0;text-align:left;padding:2cqw;border:0;border-radius:0;border-top:1px dashed #cc943f;background:none;box-shadow:none;font:600 3.6cqw system-ui;color:#243f24}
+body .shift-book .career-panel>button.shift-choice[aria-pressed=true]{background:#eef2cf;border-radius:10px;outline:1px solid #8fa24f;border-color:transparent}
+.shift-top{display:flex;align-items:center;justify-content:space-between}
+.shift-top i{width:14cqw;height:12cqw;mask-image:radial-gradient(ellipse closest-side,black 78%,transparent 102%);background-position-x:7.7%;background-size:535% auto;mix-blend-mode:multiply}
+.shift-top strong{font-size:4.8cqw}
+.shift-top em{font:700 3.7cqw system-ui;color:#894617;margin-left:auto;margin-right:2cqw}
+.shift-check{border:1.5px solid #b69763;border-radius:50%;width:5.3cqw;height:5.3cqw;text-align:center;line-height:5cqw;color:transparent}
+.shift-choice[aria-pressed=true] .shift-check{background:#538124;border-color:#467522;color:white}
+.shift-stats{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;font-size:3.7cqw;margin-top:1.2cqw;color:#795333}
+.shift-stats span+span{border-left:1px solid #dac39a}
+.shift-stats b{display:block;font-size:4.2cqw;color:#665643}
+.shift-stats .gain{color:#277035}.shift-stats .loss{color:#aa411c}
+.shift-hours{font-size:3.7cqw;display:flex;justify-content:space-around;color:#68401f;margin-top:1cqw}
+.shift-hours b{color:#204928}
+body .shift-income .career-row{display:flex;justify-content:space-between;font:650 4cqw system-ui;margin:4px 3px;padding:1.2cqw 1.4cqw;border-bottom:1px dashed #dcad69}
+body .shift-income .career-row:last-child{border:none;background:#e4edc0;border-radius:8px;font:700 4.6cqw system-ui;padding:7px}
+.shift-note{display:block;font:550 3.7cqw/1.6 system-ui;color:#765332;margin:6px 6px 2px}
+body .server-book .career-content button:is(.shift-confirm,.shift-open){width:100%;background:linear-gradient(#ffdf75,#ffc336);border-radius:14px;border:2px solid #bf781a;box-shadow:inset 0 0 0 2px #ffe598,0 2px #a16619;padding:9px;margin:9px 0 2px;font:700 5cqw system-ui}
+body .server-book .career-content button.shift-open:disabled{background:#e9eecf;opacity:1;border:1px solid #94a85d;box-shadow:none;font-size:4.3cqw}
+body .shift-book .career-message{min-height:0;margin:10px 0 0;font:600 3.7cqw/1.5 system-ui;text-align:center;color:#754822}

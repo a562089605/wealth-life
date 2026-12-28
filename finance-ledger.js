@@ -73,7 +73,9 @@ const FinanceLedger = (() => {
   const remaining=roundCash(settlement.expenses-settlement.prepaidExpenses-overdue);
   const recurring=[
    ...(settlement.serverPay?[
-    ['基础工资（税前）',roundCash(settlement.grossSalary-settlement.serverPay.amount)],
+    ['基础工资（税前）',roundCash(settlement.grossSalary-settlement.serverPay.amount-(settlement.serverPay.overtime||0)-(settlement.serverPay.supplement||0))],
+    ...(settlement.serverPay.supplement?[['最低工资补差',settlement.serverPay.supplement]]:[]),
+    ...(settlement.serverPay.overtime?[['加班费',settlement.serverPay.overtime]]:[]),
     [serverPayLabel(settlement.serverPay),settlement.serverPay.amount]
    ]:[['工资（税前）',settlement.grossSalary]]),['工资税',-settlement.tax],
    ['401(k) 个人缴费',-settlement.kContrib],

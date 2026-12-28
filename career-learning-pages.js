@@ -969,6 +969,69 @@ function careerLeaveNotice(parent,regularPay=state.salary){
   viewport._careerCleanup=()=>{resizeRail.disconnect();previousCleanup?.call(viewport);};
   syncRail();
  }
+ function serverSchedulePage(stage){
+  const p=panel('每月工作安排','server-profile',career,state.month,true);
+  p.section.classList.add('faculty-book','cook-book','server-book','shift-book');
+  p.section.querySelector('.career-scene').remove();
+  const header=p.content.querySelector('header');
+  header.insertBefore(p.content.querySelector('h1'),header.lastChild);
+  const hero=node('div',null,'shift-hero'),label=node('div'),name=node('strong');
+  label.append(node('span',stage.job),name,node('span','基础时薪 '+money(state.salary/160).replace(/\.00$/,'')));
+  hero.append(label);p.content.append(hero);
+  const options=p.box('选择本月排班');
+  options.querySelector('h2').append(node('small','每月可确认一次'));
+  const t=currentCareerTime(),buttons=new Map();
+  let selected;
+  const positions=[660,810,961,1102,1250];
+  SERVER_SHIFTS.forEach((shift,i)=>{
+   const q=serverShiftQuote(stage,shift);
+   const b=p.button('',()=>select(shift),{parent:options,disabled:!!q.reason});
+   b.className='shift-choice';b.dataset.shift=shift.id;buttons.set(shift,b);
+   const top=node('span',null,'shift-top'),icon=node('i'),check=node('span','✓','shift-check');
+   icon.style.backgroundPositionY=((positions[i]-68)/1724*100)+'%';
+   check.setAttribute('aria-hidden','true');
+   top.append(icon,node('strong',shift.name),node('em','每周 '+shift.weekly+' 小时 · 小费 ×'+shift.tips.toFixed(2)),check);
+   b.append(top);
+   if(q.reason){b.append(node('small',q.reason));return;}
+   const hours=node('span',null,'shift-hours');
+   for(const [title,from,to] of [['月工时',t.monthlyWork,q.work],['自由时间',t.free,q.free]]){
+    const item=node('span',title+' ');item.append(node('b',from+' → '+to+' 小时'));hours.append(item);
+   }
+   const grid=node('span',null,'shift-stats');
+   for(const [key,title] of [['energy','能量'],['happiness','幸福度'],['stress','压力']]){
+    const item=node('span',title),v=q.after[key],change=(v-state[key])*(key==='stress'?-1:1);
+    item.append(node('b',state[key]+' → '+v,change>0?'gain':change<0?'loss':''));grid.append(item);
+   }
+   b.append(hours,grid);
+  });
+  const pay=p.box('本月预计收入');pay.classList.add('book-pay');
+  pay.querySelector('h2').append(node('small','正常客流 · 税前'));
+  const rows=node('div',null,'shift-income'),note=node('small',null,'shift-note');
+  pay.append(rows,note);p.content.append(p.message);
+  const confirm=p.button('确认本月安排',()=>{
+   const result=confirmServerShift(stage,selected);
+   if(!result.ok){p.message.textContent=result.reason;return;}
+   render();career();
+  },{primary:true});
+  confirm.classList.add('shift-confirm');
+  function select(shift){
+   selected=shift;
+   const q=serverShiftQuote(stage,shift);
+   name.textContent=shift.name;
+   buttons.forEach((b,item)=>b.setAttribute('aria-pressed',String(item===shift)));
+   const dollars=n=>money(n).replace(/\.00$/,'');
+   const range=base=>q.extra.map(x=>dollars(roundCash(x+base))).join(' – ');
+   rows.replaceChildren();
+   p.row(rows,'基础工资',dollars(q.wages.base));
+   if(q.wages.overtime)p.row(rows,'加班费（32 小时 × '+dollars(q.wages.rate*1.5)+'）',dollars(q.wages.overtime));
+   if(q.leave?.wages)p.row(rows,'已请假扣薪','−'+dollars(q.leave.wages));
+   p.row(rows,'预计小费',range(0));p.row(rows,'预计合计',range(q.total));
+   note.textContent=(q.adjustment?'已计入状态调整 '+(q.adjustment>0?'+':'')+q.adjustment+'%。':'')+(q.leave?.tips?'已扣除请假小费 '+dollars(q.leave.tips)+'。':'')+'月底小费随客流、能量和压力浮动。';
+   p.message.textContent=q.reason||'确认后立即调整工时和状态，下月恢复正常排班。';confirm.disabled=!!q.reason;
+  }
+  select(SERVER_SHIFTS.find(x=>x.id==='normal'));
+  attachCareerBookRail(p);
+ }
  function serverCareer(stage){
   const p=panel('我的职业','server-profile',room,state.month,true);
   p.section.classList.add('faculty-book','cook-book','server-book');
@@ -981,28 +1044,36 @@ function careerLeaveNotice(parent,regularPay=state.salary){
   title.append(node('span',RESTAURANT_CAREERS['restaurant-server'].label),node('strong',state.job),
    node('small',state.age+' 岁 · '+(state.education==='highschool'?'高中学历':EDU[state.education]?.name?.split(' / ')[0]||state.education)));
   scene.append(title);p.content.append(scene);
-  const t=currentCareerTime(),leave=isMonthOnLeave(state),weekly=scheduledCareerWeeklyHours(state);
+  const t=currentCareerTime(),recovery=isRecoveryMonth(state),leave=isMonthOnLeave(state)||recovery,weekly=scheduledCareerWeeklyHours(state);
+  const plan=serverShift(state);
+  const q=stage.bonus||leave?null:serverShiftQuote(stage,plan||SERVER_SHIFTS.find(x=>x.id==='normal'));
+  const extra=q?.extra??stage.extra;
   const dollars=v=>money(v).replace(/\.00$/,'');
   const range=(pair,base=0)=>pair.map(n=>dollars(base+n)).join(' – ');
   // Existing saves and later job offers may have different contracted pay.
-  const base=state.salary,rate=base/(weekly*4);
+  const base=q?.total??state.salary,rate=state.salary/(stage.weeklyHours*4);
   const work=p.box('薪资与工时');work.classList.add('book-pay');
   work.querySelector('h2').append(node('small','税前'));
-  if(leave)work.append(node('div','整月请假中','leave-flag'));
+  if(leave)work.append(node('div',recovery?'康复中':'整月请假中','leave-flag'));
   const grid=node('div',null,'book-grid');
   for(const [icon,label,value] of [['coins','基础时薪',money(rate)],['calendar','本月工作',t.monthlyWork+' 小时'],['clock','自由时间',t.free+' 小时']]){
    const cell=node('div'),img=node('img');img.src='assets/education/progress-frame/'+icon+'.webp';img.alt='';
    cell.append(img,node('span',label),node('b',value));grid.append(cell);
   }
-  work.append(grid,node('small','每周 '+weekly+' 小时　·　基础月薪 '+dollars(base),'book-normal'));
+  work.append(grid,node('small','每周 '+weekly+' 小时　·　'+(leave?'岗位月薪 ':q?.wages.overtime?'含加班费月薪 ':'基础月薪 ')+dollars(base),'book-normal'));
+  if(!stage.bonus&&!leave){
+   const locked=state.serverSchedule?.month===state.month;
+   const text=locked?(plan?plan.name+' · 小费 ×'+plan.tips.toFixed(2)+' · 已确认':'本月已确认排班'):'每月工作安排  ›';
+   p.button(text,()=>serverSchedulePage(stage),{parent:work,disabled:locked||t.recoveryPending}).classList.add('shift-open');
+  }
   const tips=p.box(stage.bonus?'绩效奖金':'我的小费');tips.classList.add('server-extra');
-  tips.querySelector('h2').append(node('small',leave?'整月请假':'正常营业 · 每月'));
+  tips.querySelector('h2').append(node('small',leave?(recovery?'康复中':'整月请假'):'正常营业 · 每月'));
   const amounts=node('div',null,'server-amounts'),jar=node('img'),detail=node('div');
   jar.src='assets/career/restaurant/server-tips.webp';jar.alt='';
-  detail.append(node('strong',leave?'$0':range(stage.extra)),node('small',leave?'请假期间无浮动收入':stage.bonus?'根据餐厅经营表现浮动':'随客流和服务表现浮动'));
+  detail.append(node('strong',leave?'$0':range(extra)),node('small',leave?'请假期间无浮动收入':stage.bonus?'根据餐厅经营表现浮动':'随客流和服务表现浮动'));
   amounts.append(jar,detail);tips.append(amounts);
   const total=node('div',null,'server-total');
-  total.append(node('span',leave?'本月税前收入':'预计税前月收入'),node('b',leave?money(calcMetrics().grossSalary):range(stage.extra,base)));
+  total.append(node('span',leave?'本月税前收入':'预计税前月收入'),node('b',leave?money(calcMetrics().grossSalary):range(extra,base)));
   tips.append(total);
   const last=state.history?.at(-1);
   if(last?.serverPay){
@@ -1968,7 +2039,7 @@ p.row(work,'岗位',state.job||'未就业');p.row(work,'工资',money(k&&isMonth
   return result;
  };
  const generalCareerMarket=openCareerMarket;
- function opportunities(){close();const offers=window.CafeEquity?.hasDelegatedControl(state)?CAREERS:CAREERS.filter(c=>degreeOpening(c)||c.acceptsGeneralDegree||window.HospitalCareers.roleFor(state.job)&&window.HospitalCareers.roleFor(c.name));return generalCareerMarket(offers,career);}
+ function opportunities(){close();const offers=window.CafeEquity?.hasDelegatedControl(state)?CAREERS:CAREERS.filter(c=>c.name===SERVER_STAGES[0].job||degreeOpening(c)||c.acceptsGeneralDegree||window.HospitalCareers.roleFor(state.job)&&window.HospitalCareers.roleFor(c.name));return generalCareerMarket(offers,career);}
  function adjustment(){return resignation();}
  function resignation(){const job=state.job,scheduled=state.pendingResignation,p=panel('辞职确认','resignation',career);p.content.append(node('p',job||'未就业'),node('h2','确定离开当前工作吗？'),node('p','本月仍正常结算应得工资，辞职从下个月开始生效。'),p.message);
   const keepsShares=window.CafeEquity?.position(state).some(a=>a.managing&&a.shares>0&&a.trade?.target!==0||a.trade?.buy&&a.trade.from===0);

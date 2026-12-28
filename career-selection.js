@@ -34,6 +34,31 @@
    .replace('20岁 · 高中学历','20岁 · 高中学历<br>开局岗位 '+role.job)
    .replace('基础年薪 $32,000.00 ＋ 浮动小费',id==='restaurant-server'?'基础时薪 '+money(SERVER_STAGES[0].rate)+' ＋ 浮动小费':'基础年薪 '+money(role.salary));
  };
+ function serverOverview(){
+  const role=STARTER_ROLES['restaurant-server'],stage=SERVER_STAGES[0];
+  const time=careerTimeBudget(stage.weeklyHours),base=role.salary/12;
+  const dollars=v=>money(v).replace(/\.00$/,'');
+  const range=offset=>stage.extra.map(v=>dollars(offset+v)).join('–');
+  const rows=[
+   ['开局岗位',stage.job,355],
+   ['基础时薪',dollars(stage.rate),401],
+   ['基础月薪',dollars(base),444],
+   ['正常月小费',range(0),486],
+   ['预计税前月收入',range(base),401],
+   ['默认工时',stage.weeklyHours+' 小时/周',529],
+   ['每月工时',time.monthlyWork+' 小时/月',571],
+   ['自由时间',time.free+' 小时/月',612]
+  ];
+  return `<section id="careerSelection" class="teacher-overview hospital-overview server-overview" aria-label="服务员路线职业总览">
+   <img src="assets/career/restaurant/server-overview.webp" width="1220" height="1289" alt="服务员路线，20 岁，高中学历，已入职。初始现金 $10,000，无债务。能量 79，压力 28，幸福度 68。前厅服务、浮动小费、灵活排班。职业发展：${role.steps}。">
+   <dl class="server-start-data" aria-label="正常排班与正常客流下的职业数据">
+    ${rows.map(([label,value,y])=>`<div><dt><i aria-hidden="true" style="background-position-y:${(y-24)/1241*100}%"></i>${label}</dt><dd>${value}</dd></div>`).join('')}
+   </dl>
+   <button type="button" class="teacher-overview-back" data-career-selection="back" aria-label="返回职业选择"></button>
+   <button type="button" class="teacher-overview-choose" data-career-selection="choose" aria-label="选择这个人生：服务员路线"></button>
+   <button type="button" class="teacher-overview-other" data-career-selection="next" aria-label="看看其他职业"></button>
+  </section>`;
+ }
  function restaurantOverview(id){
   const role=STARTER_ROLES[id];
   if(id==='real-estate')return `<section id="careerSelection" class="teacher-overview hospital-overview" aria-label="房产经纪人职业总览">
@@ -42,6 +67,7 @@
    <button type="button" class="teacher-overview-choose" data-career-selection="choose" aria-label="选择这个人生：房产经纪人"></button>
    <button type="button" class="teacher-overview-other" data-career-selection="next" aria-label="看看其他职业"></button>
   </section>`;
+  if(id==='restaurant-server')return serverOverview();
   if(id==='restaurant-chef')return `<section id="careerSelection" class="teacher-overview hospital-overview" aria-label="主厨路线职业总览">
    <img src="assets/career/restaurant/chef-overview-79.webp" width="1220" height="1289" alt="主厨路线。20 岁，高中学历，开局任备料厨工。税前年薪 $32,000，税前月薪 $2,666.67，每周工作 40 小时，每月工作 160 小时，自由时间 100 小时。初始现金 $10,000，无债务。开局能量 79，压力 28，幸福度 68。晋升路线：备料厨工、厨师、副主厨、主厨。">
    <button type="button" class="teacher-overview-back" data-career-selection="back" aria-label="返回职业选择"></button>

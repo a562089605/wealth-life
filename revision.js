@@ -4,14 +4,16 @@ function roleTrait(){return ROLE_TRAITS[state.characterDomain||state.major]||ROL
 function ensureCharacter(){state.characterDomain??=state.major||'general';state.characterTrait??=roleTrait().name;state.progressionVersion??=277;}
 function attributeModifier(){return Math.max(-.35,Math.min(.12,((state.energy??50)-50)*.002+((state.happiness??50)-50)*.001+((state.health??50)-50)*.001-Math.max(0,(state.stress??0)-50)*.002))}
 function careerSkill(c){return c.skill||({education:'语言学习',film:'电影创作',design:'摄影',hospitality:'烹饪',automotive:'园艺',computing:'电影创作'})[c.domain||inferDomain(c.name)]}
-function careerSalary(c){const d=c.domain||inferDomain(c.name),exp=d==='general'?state.experienceYears||0:(state.domainExperience[d]||0)/12;return Math.round(c.salary*(1+Math.min(.2,Math.max(0,exp-c.minExp)*.02)+Math.max(0,(EDU_RANK[state.education]||0)-(EDU_RANK[c.edu]||0))*.025+Math.min(.08,hobbyLevel(careerSkill(c))*.01)))}
+function careerSalary(c){
+ if(c.name===SERVER_STAGES[0].job)return STARTER_ROLES['restaurant-server'].salary;
+ const d=c.domain||inferDomain(c.name),exp=d==='general'?state.experienceYears||0:(state.domainExperience[d]||0)/12;return Math.round(c.salary*(1+Math.min(.2,Math.max(0,exp-c.minExp)*.02)+Math.max(0,(EDU_RANK[state.education]||0)-(EDU_RANK[c.edu]||0))*.025+Math.min(.08,hobbyLevel(careerSkill(c))*.01)))}
 function careerSuccessChance(c){return Math.max(.1,Math.min(.95,.55+Math.min(.25,(state.experienceYears||0)*.03)+attributeModifier()+(roleTrait().jobBonus||0)))}
 CAREERS.push(
  {name:'仓库理货员',edu:'highschool',minExp:0,salary:32000,domain:'general'},
  {name:'零售店员',edu:'highschool',minExp:0,salary:31000,domain:'general'},
  {name:'酒店前台',edu:'highschool',minExp:0,salary:35000,domain:'hospitality'},
  {name:'客户服务专员',edu:'highschool',minExp:0,salary:37000,domain:'general'},
- {name:'餐厅服务员',edu:'highschool',minExp:0,salary:33000,domain:'hospitality'},
+ {name:SERVER_STAGES[0].job,edu:'highschool',minExp:0,salary:STARTER_ROLES['restaurant-server'].salary,weeklyHours:SERVER_STAGES[0].weeklyHours,domain:'hospitality'},
  {name:'厨房助理',edu:'highschool',minExp:0,salary:30000,domain:'hospitality'},
  {name:'主厨',edu:'highschool',minExp:3,salary:56000,domain:'hospitality',skill:'烹饪'},
  {name:'助理剪辑师',edu:'associate',minExp:0,salary:40000,domain:'film',skill:'电影创作'},

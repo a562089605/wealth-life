@@ -69,6 +69,66 @@ function applySchoolEnergyDebt(s){
  }
  return applied;
 }
+// Only the current month's confirmed plan changes work hours. Contract pay stays intact.
+const SERVER_SHIFTS=[
+ {id:'light',name:'轻松排班',weekly:32,tips:.75,energy:4,happiness:2,stress:-4},
+ {id:'normal',name:'正常排班',weekly:40,tips:1,energy:0,happiness:0,stress:0},
+ {id:'evening',name:'晚班为主',weekly:40,tips:1.2,energy:-5,happiness:-2,stress:3},
+ {id:'weekend',name:'周末为主',weekly:40,tips:1.25,energy:-4,happiness:0,stress:4},
+ {id:'overtime',name:'主动加班',weekly:48,tips:1.35,energy:-10,happiness:-3,stress:8}
+];
+function serverShift(s){
+ const plan=s.serverSchedule;
+ if(!plan||plan.month!==s.month||plan.job!==s.job||s.retired||s.unemployedMonths)return null;
+ return SERVER_SHIFTS.find(x=>x.id===plan.id);
+}
+function serverWages(s,shift){
+ const rate=s.salary/160;
+ const base=roundCash(rate*Math.min(40,shift.weekly)*4);
+ const overtime=roundCash(rate*Math.max(0,shift.weekly-40)*4*1.5);
+ return {rate,base,overtime,total:roundCash(base+overtime)};
+}
+function serverAdjustment({energy,stress}){
+ return (energy>=80?5:energy<30?-10:0)-(stress>=80?10:0);
+}
+function serverTip(base,traffic,shift,adjustment){
+ return roundCash(base*traffic*(shift?.tips??1)*(100+adjustment)/100);
+}
+function serverShiftQuote(stage,shift){
+ const s=state,t=currentCareerTime(),locked=serverShift(s);
+ const delta=locked?0:4*(shift.weekly-t.weeklyHours);
+ // Extra hours released by a short week first repay outstanding housing time.
+ const owed=Object.values(s.housingTimeDebt?.entries||{}).filter(e=>e.month<s.month)
+  .reduce((sum,e)=>sum+(e.remaining||0),0);
+ const free=t.free-delta-Math.min(owed,Math.max(0,-delta)),work=t.monthlyWork+delta;
+ const after={};
+ for(const key of ['energy','happiness','stress']){
+  after[key]=Math.max(0,Math.min(100,s[key]+(locked?0:shift[key])));
+ }
+ const adjustment=serverAdjustment(after);
+ const wages=serverWages(s,shift);
+ const leave=t.housingLeave;
+ const extra=stage.extra.map(v=>Math.max(0,roundCash(serverTip(v,1,shift,adjustment)-(leave?.tips||0))));
+ const total=Math.max(0,roundCash(wages.total-(leave?.wages||0)));
+ let reason='';
+ if(s.job!==stage.job||stage.bonus||s.retired||s.unemployedMonths)reason='当前岗位不可排班';
+ else if(s.serverSchedule?.month===s.month)reason='本月已确认排班';
+ else if(isMonthOnLeave(s))reason='整月请假中';
+ else if(isRecoveryMonth(s)||t.recoveryPending)reason='请先完成治疗与康复';
+ else if(work<0||free<0)reason='本月可用时间不足';
+ else if(free<necessaryPetCareHours())reason='需预留宠物照护时间';
+ return {shift,after,adjustment,free,work,extra,wages,total,leave,reason};
+}
+function confirmServerShift(stage,shift){
+ const q=serverShiftQuote(stage,shift);
+ if(q.reason)return {ok:false,reason:q.reason};
+ return CareerLearningRules.atomic(state,()=>{
+  state.serverSchedule={month:state.month,job:state.job,id:shift.id};
+  Object.assign(state,q.after);
+  currentCareerTime(); // Record any housing time paid off before saving.
+  return {};
+ },save);
+}
 // Keep both draws in the save. Forecasts, payday previews and retries share one month.
 function prepareServerMonth(s){
  if(!SERVER_STAGES.some(stage=>stage.job===s.job)||s.serverRoll?.month===s.month)return;
@@ -85,9 +145,16 @@ function serverMonthPay(s,quote=false){
  const [scene,multiplier]=traffic<.15?['淡季冷清',.5]:traffic<.70?['正常营业',1]:traffic<.95?['客流旺盛',1.5]:['节日爆满',2];
  const [min,max]=stage.extra;
  const base=Math.floor(min+service*(max-min+1));
- const adjustment=(s.energy>=80?5:s.energy<30?-10:0)-(s.stress>=80?10:0);
- const amount=roundCash(base*multiplier*(100+adjustment)/100);
- return {job:stage.job,bonus:!!stage.bonus,scene,multiplier,base,adjustment,amount};
+ const shift=serverShift(s),adjustment=serverAdjustment(s);
+ const amount=serverTip(base,multiplier,shift,adjustment);
+ const plan=shift?{shift:shift.name,weekly:shift.weekly,tipFactor:shift.tips,overtime:serverWages(s,shift).overtime}:{};
+ return {job:stage.job,bonus:!!stage.bonus,scene,multiplier,base,adjustment,amount,...plan};
+}
+// Monthly game approximation: supplement tipped pay only for hours actually worked.
+const SERVER_HOURLY_FLOOR=15;
+function serverSupplement(pay,wages,hours){
+ if(!pay||pay.bonus)return 0;
+ return Math.max(0,roundCash(SERVER_HOURLY_FLOOR*Math.max(0,hours)-wages-pay.amount));
 }
 function serverPayLabel(pay){return pay.bonus?'绩效奖金':'服务小费'}
 
@@ -178,14 +245,17 @@ calcMetrics=function(){
  const schoolDoctorateAllowance=offWork?0:(globalThis.SchoolCareer?.doctorateAllowance?.(s)||0);
  const schoolTransferRaise=offWork?0:(globalThis.SchoolCareer?.transferRaise?.(s)||0);
  const chefAllowance=chefEducationAllowance(s);
- const regularSalary=offWork?0:careerIncome?careerIncome.total:(s.job&&!s.retired&&!s.unemployedMonths?roundCash(s.salary+chefAllowance+schoolSkillAllowance+schoolDoctorateAllowance+schoolTransferRaise):0);
+ const shift=serverShift(s);
+ const shiftWages=shift&&!offWork&&!careerIncome?serverWages(s,shift):null;
+ const regularSalary=offWork?0:careerIncome?careerIncome.total:(s.job&&!s.retired&&!s.unemployedMonths?roundCash((shiftWages?.total??s.salary)+chefAllowance+schoolSkillAllowance+schoolDoctorateAllowance+schoolTransferRaise):0);
  const audiobookIncome=globalThis.SharedInterestCards?.installmentDue(s)||0;
  const schoolAnnualBonus=regularSalary>0?(globalThis.SchoolCareer?.awardDue(s)||0):0;
  const agentExtra=regularSalary>0&&s.job==='房产经纪人助理'&&s.agentCareer?.month===s.month&&s.agentCareer?.hours===4?roundCash(s.annualSalary/52/40*1.5*4):0;
  // Variable earnings count toward actual wages and contributions, not recurring cash flow.
  const serverPay=regularSalary>0&&!careerIncome?serverMonthPay(s):null;
- const salary=roundCash(regularSalary+schoolAnnualBonus+agentExtra+(serverPay?.amount||0)),contrib=roundCash(salary*(rr.k401Rate||0)),tax=0;
- const recurring=careerIncome?careerIncome.recurring:regularSalary,recurringContrib=roundCash(recurring*(rr.k401Rate||0)),recurringTax=0;
+ if(serverPay)serverPay.supplement=serverSupplement(serverPay,regularSalary,scheduledCareerWeeklyHours(s)*4);
+ const salary=roundCash(regularSalary+schoolAnnualBonus+agentExtra+(serverPay?.amount||0)+(serverPay?.supplement||0)),contrib=roundCash(salary*(rr.k401Rate||0)),tax=0;
+ const recurring=careerIncome?careerIncome.recurring:regularSalary-(shiftWages?.overtime||0),recurringContrib=roundCash(recurring*(rr.k401Rate||0)),recurringTax=0;
  return{careerIncome,serverPay,audiobookIncome,chefEducationAllowance:chefAllowance,schoolSkillAllowance,schoolDoctorateAllowance,schoolTransferRaise,schoolAnnualBonus,debtTotal,assetValue,nw:assetValue-debtTotal,investable:assetValue-(s.carValue||0)-(s.homeEquity||0)-(s.homeMortgage||0)-debtTotal,monthlyExpenses:roundCash(remainingExpenses()+paidThisMonth()),grossSalary:salary,tax,kContrib:contrib,monthlyCF:roundCash(recurring-recurringTax-recurringContrib+audiobookIncome+(s.passive||0)-remainingExpenses()-paidThisMonth()),remainingExpenses:remainingExpenses(),prepaidExpenses:paidThisMonth(),remainingCF:roundCash(salary-tax-contrib+audiobookIncome+(s.passive||0)-remainingExpenses())};
 };
 const savedRender=render;

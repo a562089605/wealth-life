@@ -54,7 +54,7 @@
  }
  openRoom=window.openRoom=function(){if(internalRoom)return roomBefore();if(activeKey)return;if(due())return arrive();if(townEnabled()&&(townVisible||state?.roomLocation==='town'))return returnFromMap();return baseRoom();};
  townHome=openRoom;
- const timeBefore=currentCareerTime;currentCareerTime=function(){const t=timeBefore(),family=state?F.used(state):0,shared=state&&S?S.used(state):0,studio=state&&U?U.used(state):0,apartment=state&&P?P.used(state):0,leave=state?housingLeave().hours:0,credit=state&&D?D.credited(state):0,available=Math.max(0,t.free+leave+credit-family-shared-studio-apartment),reserve=state?.housingTimeDebt&&typeof necessaryPetCareHours==='function'?necessaryPetCareHours():0,debt=state&&D?D.allocate(state,{month:state.month,available:Number.isFinite(reserve)?Math.max(0,available-reserve):0,recovery:typeof isRecoveryMonth==='function'&&isRecoveryMonth(state)}):0;return {...t,free:Math.max(0,available-debt),familyHours:family,sharedHours:shared,studioHours:studio,apartmentHours:apartment,familyLeaveHours:leave,housingTimeDeferred:credit,housingTimeDebtApplied:debt,workHoursDelta:(t.workHoursDelta||0)-leave,monthlyWork:t.monthlyWork==null?t.monthlyWork:Math.max(0,t.monthlyWork-leave)};};
+ const timeBefore=currentCareerTime;currentCareerTime=function(){const t=timeBefore(),family=state?F.used(state):0,shared=state&&S?S.used(state):0,studio=state&&U?U.used(state):0,apartment=state&&P?P.used(state):0,leaveInfo=state?housingLeave():null,leave=leaveInfo?.hours||0,credit=state&&D?D.credited(state):0,available=Math.max(0,t.free+leave+credit-family-shared-studio-apartment),reserve=state?.housingTimeDebt&&typeof necessaryPetCareHours==='function'?necessaryPetCareHours():0,debt=state&&D?D.allocate(state,{month:state.month,available:Number.isFinite(reserve)?Math.max(0,available-reserve):0,recovery:typeof isRecoveryMonth==='function'&&isRecoveryMonth(state)}):0;return {...t,free:Math.max(0,available-debt),familyHours:family,sharedHours:shared,studioHours:studio,apartmentHours:apartment,familyLeaveHours:leave,housingLeave:leaveInfo,housingTimeDeferred:credit,housingTimeDebtApplied:debt,workHoursDelta:(t.workHoursDelta||0)-leave,monthlyWork:t.monthlyWork==null?t.monthlyWork:Math.max(0,t.monthlyWork-leave)};};
  // Leave reduces this month's unpaid earnings; never charge cash for wages already paid last month.
  if(typeof coffeeMonthlyIncome==='function'){
   const incomeBefore=coffeeMonthlyIncome;coffeeMonthlyIncome=function(){const x=incomeBefore();if(!x||!state)return x;const l=housingLeave();if(!l.hours)return x;return {...x,extraWages:roundCash(x.extraWages-l.wages),extraTips:roundCash(x.extraTips-l.tips),eventWages:x.eventWages==null?x.eventWages:roundCash(x.eventWages-l.wages),total:roundCash(Math.max(0,x.total-l.wages-l.tips)),familyLeave:l,sharedLeave:!!S?.leave(state).hours,studioLeave:!!U?.leave(state).hours,apartmentLeave:!!P?.leave(state).hours};};
@@ -63,13 +63,16 @@
  if(typeof calcMetrics==='function'){
   const metricsBefore=calcMetrics;calcMetrics=function(){const m=metricsBefore();if(!state||m.careerIncome||isRecoveryMonth(state))return m;const l=housingLeave();if(!l.hours||!state.job||state.retired||state.unemployedMonths)return m;const bonus=m.schoolAnnualBonus||0,regular=m.grossSalary-bonus,rate=state.retirement?.k401Rate||0;
    if(SERVER_STAGES.some(stage=>stage.job===state.job)){
-    const base=roundCash(regular-(m.serverPay?.amount||0));
+    const base=roundCash(regular-(m.serverPay?.amount||0)-(m.serverPay?.supplement||0));
     const wages=roundCash(Math.max(0,base-l.wages));
+    const shift=serverShift(state),overtime=shift?serverWages(state,shift).overtime:0;
+    const recurring=roundCash(base-overtime),remaining=Math.max(0,roundCash(wages-overtime));
     const pay=m.serverPay?{...m.serverPay,leaveTips:l.tips,amount:roundCash(Math.max(0,m.serverPay.amount-l.tips))}:null;
-    const gross=roundCash(wages+bonus+(pay?.amount||0)),contrib=roundCash(gross*rate);
+    if(pay)pay.supplement=serverSupplement(pay,wages,scheduledCareerWeeklyHours(state)*4-l.hours);
+    const gross=roundCash(wages+bonus+(pay?.amount||0)+(pay?.supplement||0)),contrib=roundCash(gross*rate);
     return {...m,serverPay:pay,grossSalary:gross,kContrib:contrib,
      remainingCF:roundCash(m.remainingCF-m.grossSalary+m.kContrib+gross-contrib),
-     monthlyCF:roundCash(m.monthlyCF-base+roundCash(base*rate)+wages-roundCash(wages*rate))};
+     monthlyCF:roundCash(m.monthlyCF-recurring+roundCash(recurring*rate)+remaining-roundCash(remaining*rate))};
    }
    const afterLeave=Math.max(0,regular-l.wages-l.tips),gross=roundCash(afterLeave+bonus);
    const contrib=roundCash(gross*rate),lost=roundCash(m.grossSalary-gross-(m.kContrib-contrib));
@@ -113,8 +116,8 @@
   const t=currentCareerTime(),working=!!state.job&&!state.retired&&!state.unemployedMonths&&!isRecoveryMonth(state);
   const server=working&&!isMonthOnLeave(state)&&serverMonthPay(state,true);
   if(server&&t.weeklyHours>0){
-   const hours=t.weeklyHours*4;
-   return {working,availableWorkHours:t.monthlyWork,wageRate:state.salary/hours,tipRate:server.amount/hours};
+   const hours=t.weeklyHours*4,shift=serverShift(state);
+   return {working,availableWorkHours:t.monthlyWork,wageRate:(shift?serverWages(state,shift).total:state.salary)/hours,tipRate:server.amount/hours};
   }
   const coffee=typeof coffeeWorking==='function'&&coffeeWorking(),shift=typeof shiftWorking==='function'&&shiftWorking(),manager=window.CareerLearningRules?.role(state.job)==='manager';
   const q=typeof coffeeQuoteContext==='function'?coffeeQuoteContext():{annualSalary:state.annualSalary||state.salary*12,weeklyHours:t.weeklyHours};

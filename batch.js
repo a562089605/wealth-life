@@ -231,9 +231,17 @@ function appliedForJobThisMonth(s,name){
 function pendingCareerOffer(s,name){
  return s.jobApplications?.month===s.month?s.jobApplications.offers?.[name]:null;
 }
+function sameServerTrack(s,name){
+ return name===SERVER_STAGES[0].job&&!s.unemployedMonths&&SERVER_STAGES.some(stage=>stage.job===s.job);
+}
+function offerPayRows(offer){
+ if(offer.name!==SERVER_STAGES[0].job)return [['年薪',priceText(offer.annualSalary)]];
+ const weekly=offer.weeklyHours??SERVER_STAGES[0].weeklyHours;
+ return [['基础时薪',priceText(offer.annualSalary/(12*4*weekly))],['默认工时',weekly+' 小时/周'],['基础月薪',priceText(offer.annualSalary/12)],['小费','按月浮动']];
+}
 function reviewCafeCareerOffer(offer){
  showEvent('CAREER','收到录取','接受后，本月仍在店任职。下个月入职新岗位、由店长接手门店，持股和分红资格照旧。',
-  [['职位',offer.name],['年薪',priceText(offer.annualSalary)]],[['接受录取',()=>{
+  [['职位',offer.name],...offerPayRows(offer)],[['接受录取',()=>{
    if(jobChangeBlock(state)||pendingCareerOffer(state,offer.name)!==offer)return;
    const result=CareerLearningRules.atomic(state,()=>{
     state.pendingJobChange={from:state.job,offer,effectiveMonth:state.month+1};
@@ -249,10 +257,10 @@ function openCareerMarket(offers=CAREERS,back=finish){syncFinance();
  const blocked=jobChangeBlock(state);
  if(blocked)return showEvent('职业市场','工作机会',blocked,[],[['返回',back,true]]);
  showEvent('职业市场','工作机会','',[],[['返回',back,true]]);
- $('eventData').innerHTML='<img class="jobs-art" src="assets/career-crayon/job-opportunities.webp" alt=""><div class="wl-careers">'+CAREERS.map((c,i)=>({c,i})).filter(({c})=>offers.includes(c)).sort((a,b)=>careerMissing(a.c).length-careerMissing(b.c).length||a.i-b.i).map(({c,i})=>{const missing=careerMissing(c),applied=appliedForJobThisMonth(state,c.name),offered=pendingCareerOffer(state,c.name);const currentTrack=window.HospitalCareers?.sameTrack?.(state,c.name)||(c.name==='小学教师'&&window.SchoolCareer?.role(state.job)&&!state.unemployedMonths);return '<div class="wl-panel" '+(missing.length&&degreeOpening(c)?'style="filter:grayscale(1);opacity:.72"':'')+'><h3>'+batchEscape(c.name)+'</h3><b>'+priceText(careerSalary(c))+'/年</b><p>'+batchEscape(c.requiresMedicalDegree?'博士':c.edu==='associate'?'学历门槛：AA 或以上':EDU[c.edu].name)+' · 相关经验 '+c.minExp+' 年<strong class="'+(missing.length?'':'eligible')+'">'+batchEscape(currentTrack?'已在该职业线任职，请在「我的职业」推进晋升':missing.length?'尚缺：'+missing.join('；'):'资格符合，可申请')+'</strong></p><button data-batch="applyCareer" data-i="'+i+'" '+(currentTrack||missing.length||applied&&!offered?'disabled':'')+'>'+ (currentTrack?'已在职':offered?'查看录取':applied?'本月已申请，下月可再试':'确认申请 '+batchEscape(c.name))+'</button></div>'}).join('')+'</div>';$('eventData').style.display='block';
+ $('eventData').innerHTML='<img class="jobs-art" src="assets/career-crayon/job-opportunities.webp" alt=""><div class="wl-careers">'+CAREERS.map((c,i)=>({c,i})).filter(({c})=>offers.includes(c)).sort((a,b)=>careerMissing(a.c).length-careerMissing(b.c).length||a.i-b.i).map(({c,i})=>{const missing=careerMissing(c),applied=appliedForJobThisMonth(state,c.name),offered=pendingCareerOffer(state,c.name);const currentTrack=sameServerTrack(state,c.name)||window.HospitalCareers?.sameTrack?.(state,c.name)||(c.name==='小学教师'&&window.SchoolCareer?.role(state.job)&&!state.unemployedMonths);return '<div class="wl-panel" '+(missing.length&&degreeOpening(c)?'style="filter:grayscale(1);opacity:.72"':'')+'><h3>'+batchEscape(c.name)+'</h3><b>'+(c.name===SERVER_STAGES[0].job?'基础时薪 '+priceText(SERVER_STAGES[0].rate)+' ＋ 浮动小费':priceText(careerSalary(c))+'/年')+'</b><p>'+batchEscape(c.requiresMedicalDegree?'博士':c.edu==='associate'?'学历门槛：AA 或以上':EDU[c.edu].name)+' · 相关经验 '+c.minExp+' 年<strong class="'+(missing.length?'':'eligible')+'">'+batchEscape(currentTrack?'已在该职业线任职，请在「我的职业」推进晋升':missing.length?'尚缺：'+missing.join('；'):'资格符合，可申请')+'</strong></p><button data-batch="applyCareer" data-i="'+i+'" '+(currentTrack||missing.length||applied&&!offered?'disabled':'')+'>'+ (currentTrack?'已在职':offered?'查看录取':applied?'本月已申请，下月可再试':'确认申请 '+batchEscape(c.name))+'</button></div>'}).join('')+'</div>';$('eventData').style.display='block';
 }
 function applyCareer(i){
- const c=CAREERS[i];if(!c||(c.name==='小学教师'&&window.SchoolCareer?.role(state.job)&&!state.unemployedMonths)||state.retired||jobChangeBlock(state)||window.HospitalCareers?.sameTrack?.(state,c.name)||careerMissing(c).length)return;
+ const c=CAREERS[i];if(!c||sameServerTrack(state,c.name)||(c.name==='小学教师'&&window.SchoolCareer?.role(state.job)&&!state.unemployedMonths)||state.retired||jobChangeBlock(state)||window.HospitalCareers?.sameTrack?.(state,c.name)||careerMissing(c).length)return;
  const savedOffer=pendingCareerOffer(state,c.name);
  if(savedOffer)return reviewCafeCareerOffer(savedOffer);
  if(appliedForJobThisMonth(state,c.name))return;
@@ -274,7 +282,7 @@ function applyCareer(i){
  if(!hired)return showEvent('CAREER','这次没有录取','本月仍可申请其他符合条件的岗位，这个岗位下月可再试。',[],[['返回职业市场',openCareerMarket,true],['继续本月',finish,false]]);
  if(needsDecision)return reviewCafeCareerOffer(offer);
  showEvent('CAREER','求职成功',employed?'已接受录取。本月按原岗位结算，下个月入职。':'已确认入职，工资从本月月末计入。',
-  [['职位',offer.name],['年薪',priceText(offer.annualSalary)]],[['继续',()=>completeMonthlyStep(2),true]]);
+  [['职位',offer.name],...offerPayRows(offer)],[['继续',()=>completeMonthlyStep(2),true]]);
 }
 $('jobMarketBtn').onclick=openCareerMarket;
 function openWorkAdjustment(){showEvent('职业预览','调整工作','',[['当前工作',state.job||'未就业'],['税前年薪',priceText(state.annualSalary||0)]],[['查看其他工作机会',openCareerMarket,true],['确认辞职',()=>{state.job=null;state.salary=0;state.annualSalary=0;state.unemployedMonths=0;save();finish()},false,!state.job],['返回，不修改',finish,false]])}
@@ -795,7 +803,9 @@ function auditRows(s){const list=s.ledger||[],sum=k=>roundCash(list.filter(x=>x.
  // Purchases retained from older modules may have no ledger; show an explicit reconciliation item.
  const settlementBase=roundCash(s.grossSalary-s.tax-s.kContrib+s.passive+(s.audiobookIncome||0)-(s.expenses-s.prepaidExpenses)+(s.loanPayments||[]).filter(x=>x.status==='overdue').reduce((n,x)=>n+x.due,0)+(s.cdPayout||0));
  const tracked=roundCash(inc-out+settlementBase),unclassified=roundCash(s.monthCashChange-tracked);
- return [['月初现金',s.monthOpeningCash],['现金转入住房押金 −',sum('housingDeposit')],['自住房首付 −',sum('ownerHomeDownpayment')],['自住房出售净额 +',sum('ownerHomeSale')],['退回住房押金 +',sum('housingDepositRefund')],[s.serverPay?'基础工资 +':'税前工资 +',roundCash(s.grossSalary-(s.schoolAnnualBonus||0)-(s.chefEducationAllowance||0)-(s.serverPay?.amount||0))],
+ return [['月初现金',s.monthOpeningCash],['现金转入住房押金 −',sum('housingDeposit')],['自住房首付 −',sum('ownerHomeDownpayment')],['自住房出售净额 +',sum('ownerHomeSale')],['退回住房押金 +',sum('housingDepositRefund')],[s.serverPay?'基础工资 +':'税前工资 +',roundCash(s.grossSalary-(s.schoolAnnualBonus||0)-(s.chefEducationAllowance||0)-(s.serverPay?.amount||0)-(s.serverPay?.overtime||0)-(s.serverPay?.supplement||0))],
+ ...(s.serverPay?.supplement?[['最低工资补差 +',s.serverPay.supplement]]:[]),
+ ...(s.serverPay?.overtime?[['加班费 +',s.serverPay.overtime]]:[]),
  ...(s.serverPay?[[serverPayLabel(s.serverPay)+' +',s.serverPay.amount]]:[]),...(s.chefEducationAllowance?[['主厨路线学历津贴 +',s.chefEducationAllowance]]:[]),
  ...list.filter(x=>x.kind==='careerExtraIncome').map(x=>['职业额外收入 · '+x.title+' +',x.amount]),
  ...list.filter(x=>x.kind==='relationshipReward'||x.kind==='relationshipExpense').map(x=>{
@@ -829,11 +839,14 @@ function serverReceipt(s){
  return `<div class="server-receipt">
   <div class="pay-scene"><span>${batchEscape(pay.job)}</span><strong>本月实发</strong><b>${priceText(net)}</b></div>
   <section>${heading('coins','工资明细')}
-   ${line('基础工资',roundCash(s.grossSalary-pay.amount))}
+   ${pay.shift?'<small>'+batchEscape(pay.shift)+' · 每周 '+batchEscape(pay.weekly)+' 小时 · 小费 ×'+pay.tipFactor.toFixed(2)+'</small>':''}
+   ${line('基础工资',roundCash(s.grossSalary-pay.amount-(pay.overtime||0)-(pay.supplement||0)))}
+   ${pay.overtime?line('加班费',pay.overtime):''}
    ${line(serverPayLabel(pay),pay.amount,'pay-extra')}
    <small>${batchEscape(pay.scene)} ×${batchEscape(pay.multiplier)}　·　基数 ${priceText(pay.base)}
    ${pay.adjustment?'<br>精力与压力调整 '+(pay.adjustment>0?'+':'')+batchEscape(pay.adjustment)+'%':''}
    ${pay.leaveTips?'<br>请假扣减 −'+priceText(pay.leaveTips):''}</small>
+   ${pay.supplement?line('最低工资补差',pay.supplement):''}
    ${line('税前合计',s.grossSalary,'pay-sum')}
    ${s.tax?line('工资税',-s.tax):''}
    ${s.kContrib?line('401(k) 个人缴费',-s.kContrib):''}

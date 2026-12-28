@@ -42,6 +42,8 @@ function scheduledCareerWeeklyHours(s,cycle=s.month){
  const fixedSchedule=hospitalId==='doctor'||hospitalId==='nurse';
  const c=CAREERS.find(c=>c.name===(fixedSchedule?JOBS[hospitalId][0]:s.job));
  if(isCoffeeRole(s.job))return COFFEE_CONFIG.weeklyHours;
+ const shift=cycle===s.month&&serverShift(s);
+ if(shift)return shift.weekly;
  return fixedSchedule?(window.HospitalCareers?.nursePlan?.(s)?.hours??window.HospitalCareers?.doctorWeeklyHours?.(s)??c.weeklyHours):(s.workHoursPerWeek??(typeof SERVER_STAGES!=="undefined"?SERVER_STAGES.find(stage=>stage.job===s.job)?.weeklyHours:undefined)??c?.weeklyHours??40);
 }
 function activeLeaveHours(s,scheduledHours){
