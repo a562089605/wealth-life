@@ -795,3 +795,20 @@
   padding-inline:2%;
  }
 }
+
+/* Server homes share the illustrated room controls. */
+#roomView.room-restaurant-server:is(.room-shared,.room-studio) .room-canvas{aspect-ratio:390/610}
+#roomView.room-restaurant-server:not(.room-family) .room-month-actions{min-height:15cqw}
+#roomView.room-restaurant-server.room-apartment .room-canvas{
+ aspect-ratio:390/680;
+ background:#fff0cc url("assets/finance/paper.webp") center;
+}
+#roomView.room-restaurant-server.room-apartment .room-canvas>img{
+ position:absolute;top:9%;
+ mask-image:linear-gradient(transparent,black 10%);
+}
+/* Keep taps on adjacent shelf labels independent on narrow phones. */
+#roomView.room-restaurant-server:is(.room-apartment,.room-studio,.room-shared) .room-canvas .room-hotspot:is(.room-work,.room-study,.room-finance,.room-relations){
+ width:clamp(48px,15cqw,66px);
+ min-height:30px;height:clamp(30px,8cqw,38px);
+}

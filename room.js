@@ -22,6 +22,13 @@
   rent1:{work:[83,37],study:[36,69],rest:[60,49],life:[88,49],relations:[30,81.5],finance:[88,71.5],pets:[57,71]},
   own:{work:[34,49],study:[36,63],rest:[69,42],life:[88,54],relations:[14,78],finance:[74,64],pets:[52,81]}
  };
+ const serverJobs=new Set(['餐厅服务员','资深服务员','领班','前厅主管']);
+ const serverAnchors={
+  family:{work:[87,43],study:[40,42],finance:[52,52],rest:[10,46],relations:[21,65],life:[49,77],pets:[86,82]},
+  shared:{work:[75,35],study:[90,40],finance:[91,51],rest:[13,61],relations:[80,68],life:[49,76],pets:[14,69]},
+  studio:{work:[71,33],study:[74,25],finance:[92,28],rest:[12,48],relations:[89,38],life:[46,69],pets:[82,79]},
+  rent1:{work:[13,38],study:[17,51],finance:[31,56],rest:[13,61],relations:[33,47],life:[18,83],pets:[67,70]}
+ };
  const agentAnchors={
   family:{work:[15,45],study:[24,30],rest:[15,57],life:[85,39],relations:[73,72],finance:[50,37],pets:[34,81]},
   shared:{work:[43,73],study:[12,34],rest:[34,35],life:[85,33],relations:[88,52],finance:[18,73],pets:[65,81]},
@@ -68,15 +75,17 @@
   }
   const apartment=state.housing==='rent1',studio=state.housing==='studio',shared=state.housing==='shared',family=state.housing==='family';
   const agentRoom=state.job==="房产经纪人助理"&&Object.hasOwn(agentAnchors,state.housing);
-  const chefAnchors=agentRoom?agentAnchors[state.housing]:chefJobs.has(state.job)&&Object.hasOwn(chefRoomAnchors,state.housing)?chefRoomAnchors[state.housing]:null;
-  const chefRoom=!!chefAnchors;
-  box.classList.toggle('room-restaurant-chef',chefRoom);
+  const serverRoom=serverJobs.has(state.job)&&Object.hasOwn(serverAnchors,state.housing);
+  const chefRoom=chefJobs.has(state.job)&&Object.hasOwn(chefRoomAnchors,state.housing);
+  const anchors=serverRoom?serverAnchors[state.housing]:agentRoom?agentAnchors[state.housing]:chefRoom?chefRoomAnchors[state.housing]:null;
+  box.classList.toggle('room-restaurant-chef',!!anchors);
+  box.classList.toggle('room-restaurant-server',serverRoom);
   const hospitalRoom=window.HospitalCareers.roomFor(state.job,state.housing);
   const hadHospitalRoom=box.classList.contains('room-hospital');
   box.classList.toggle('room-hospital',!!hospitalRoom);
   if(hospitalRoom||hadHospitalRoom)window.HospitalCareers.positionRoom(box,hospitalRoom);
-  if(chefAnchors){
-   for(const [action,[x,y]] of Object.entries(chefAnchors)){
+  if(anchors){
+   for(const [action,[x,y]] of Object.entries(anchors)){
     const button=box.querySelector('[data-room="'+action+'"]');
     button.style.setProperty('--room-anchor-x',x+'%');
     button.style.setProperty('--room-anchor-y',y+'%');
@@ -97,10 +106,11 @@
   box.classList.toggle('room-family',family);
   const img=box.querySelector('.room-canvas>img');
   // Use the approved corgi scene as the default art without selecting housing.
-  const src=agentRoom?'assets/career/real-estate/'+state.housing+'.webp':chefRoom?'assets/career/restaurant/chef-room-'+state.housing+'.webp?v='+(state.housing==='shared'?'shared1':state.housing==='studio'?'studio2':state.housing==='rent1'?'rentcat1':'bluecat1'):hospitalRoom?.art??teacherRoom?.art??(schoolApartment?'assets/school-career/teacher-apartment.webp':window.roomArtworkForHousing(state.housing));
+  const src=serverRoom?'assets/career/restaurant/server-room-'+state.housing+'.webp':
+   agentRoom?'assets/career/real-estate/'+state.housing+'.webp':chefRoom?'assets/career/restaurant/chef-room-'+state.housing+'.webp?v='+(state.housing==='shared'?'shared1':state.housing==='studio'?'studio2':state.housing==='rent1'?'rentcat1':'bluecat1'):hospitalRoom?.art??teacherRoom?.art??(schoolApartment?'assets/school-career/teacher-apartment.webp':window.roomArtworkForHousing(state.housing));
   if(img.getAttribute('src')!==src)img.setAttribute('src',src);
-  img.width=chefRoom?1024:hospitalRoom?.width??teacherRoom?.width??(family?935:853);img.height=chefRoom?1536:hospitalRoom?.height??teacherRoom?.height??(family?1683:1844);
-  img.alt=agentRoom?'房产经纪人助理和蓝猫在家。':chefRoom?'暖色蜡笔插画：主厨路线角色在家，蓝猫在身边。':hospitalRoom?'医院职业住房插画。':teacherRoom?'暖色蜡笔插画：小学教师在房间阅读，柯基在地毯上休息。':'温暖的手绘房间：人物在沙发阅读，柯基在地毯上休息。';
+  img.width=anchors?1024:hospitalRoom?.width??teacherRoom?.width??(family?935:853);img.height=anchors?1536:hospitalRoom?.height??teacherRoom?.height??(family?1683:1844);
+  img.alt=serverRoom?'服务员和三花猫在家。':agentRoom?'房产经纪人助理和蓝猫在家。':chefRoom?'暖色蜡笔插画：主厨路线角色在家，蓝猫在身边。':hospitalRoom?'医院职业住房插画。':teacherRoom?'暖色蜡笔插画：小学教师在房间阅读，柯基在地毯上休息。':'温暖的手绘房间：人物在沙发阅读，柯基在地毯上休息。';
   box.classList.toggle('room-default',!(apartment||studio||shared||family));
   el('roomHousingTitle').textContent=(family?'与家人同住':shared?'合租':studio?'Studio':apartment?'小公寓':state.housing==='own'?'自住房':'房屋')+' · 本月安排';
   const time=currentCareerTime(),hoursBonus=time.coordinationBonus??0;
