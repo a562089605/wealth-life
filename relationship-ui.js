@@ -115,6 +115,7 @@
   const back=button('返回房屋',home,'album-back');
   paper.append(meta,art,grid,back);
  }
+ const serverLayout=()=>['餐厅服务员','资深服务员','领班','前厅主管'].includes(state.job);
  const chefLayout=()=>['备料厨工','厨师','副主厨','主厨'].includes(state.job);
  function agentBook(ctx,p=null){
   const {paper,button}=ctx;
@@ -173,7 +174,8 @@
  }
  function contacts(){if(!state)return;if(window.RelationshipAvatars?.needsSync(state)||state.people?.some(needsProfile))save();const ctx=panel('我的关系网',home);
   if(state.job==='房产经纪人助理')return agentBook(ctx);
-  if(chefLayout())ctx.stage.classList.add('chef-book');
+  if(chefLayout()||serverLayout())ctx.stage.classList.add('chef-book');
+  if(serverLayout())ctx.stage.classList.add('server-book');
   const career=window.HospitalCareers?.roleFor(state.job),journal=career==='nurse';
   if(career==='rehab-therapist')return rehabAlbum(ctx);
   const garden=career==='doctor';
@@ -239,7 +241,7 @@
  }
  function profile(p,paper,compact=false){
   const grid=node('dl',null,'relationship-profile'),{gender,rel,role,credentials}=profileData(p);
-  for(const [k,v]of [['性别',gender],['与你的关系',rel],['职业',attending(p)?'带教医师':nurseSupervisorTitle(p)||(role==='经理'&&R.schoolSupervisorTitle(p.sourceJob||p.job))||p.job||'未记录'],...credentials,['兴趣爱好','待补充']]){if(compact&&k!=='职业'&&k!=='兴趣爱好')continue;const row=node('div');if(k==='兴趣爱好')row.className='relationship-interest';const value=node('dd',v);if(k==='兴趣爱好'&&window.HobbyLearning){const rows=HobbyLearning.interestRows(p);if(rows.length){value.textContent='';for(const item of rows)value.append(node('span',item.name+(item.level==null?'':' · Lv.'+item.level)+(item.xp==null?' · 经验未记录':' · '+item.xp+' XP'),'contact-interest'));}}row.append(node('dt',k),value);grid.append(row);}paper.append(grid);
+  for(const [k,v]of [['性别',gender],['与你的关系',rel],['职业',attending(p)?'带教医师':nurseSupervisorTitle(p)||(role==='经理'&&R.schoolSupervisorTitle(p.sourceJob||p.job))||(serverLayout()&&role==='经理'&&p.supervisorTitle)||p.job||'未记录'],...credentials,['兴趣爱好','待补充']]){if(compact&&k!=='职业'&&k!=='兴趣爱好')continue;const row=node('div');if(k==='兴趣爱好')row.className='relationship-interest';const value=node('dd',v);if(k==='兴趣爱好'&&window.HobbyLearning){const rows=HobbyLearning.interestRows(p);if(rows.length){value.textContent='';for(const item of rows)value.append(node('span',item.name+(item.level==null?'':' · Lv.'+item.level)+(item.xp==null?' · 经验未记录':' · '+item.xp+' XP'),'contact-interest'));}}row.append(node('dt',k),value);grid.append(row);}paper.append(grid);
  }
  function outcome(p){state.socialSequence=(state.socialSequence||0)+1;const i=state.people.indexOf(p),scene=SOCIAL_SCENES[(state.month+i*2+state.socialSequence)%SOCIAL_SCENES.length],success=Math.random()<Math.max(.2,Math.min(.98,.8+attributeModifier()+(roleTrait().socialBonus||0)*.025));return {scene:scene.title,success,gain:success?scene.gain+(roleTrait().socialBonus||0):-(1+Math.floor(Math.random()*3)),happiness:success?scene.happiness:-2};}
  const actionArt={meal:'moving-meal-20261113',chat:'coworker-chat-20261113',walk:'landlord-plants-20261113',teacherChat:'teacher-01-after-class-question-20261113',visit:'moving-meal-20261113'};
@@ -511,7 +513,8 @@
   const everyday=['meal','chat','walk','teacherChat'].includes(kind);
   const schoolBoard=forest&&schoolLayout();
   const chefActivity=everyday&&chefLayout()&&!schoolBoard;
-  const art=chefActivity?illustration(kind==='teacherChat'?chefTeacherArt(name):'/chef-'+kind+'.webp'):everyday?everydayArt(kind,[p]):illustration(actionArt[kind]);
+  const serverActivity=['chat','walk','meal'].includes(kind)&&serverLayout();
+  const art=serverActivity?illustration('/server-'+kind+'.webp'):chefActivity?illustration(kind==='teacherChat'?chefTeacherArt(name):'/chef-'+kind+'.webp'):everyday?everydayArt(kind,[p]):illustration(actionArt[kind]);
   const subtitle=node('p',p.name+' · '+label(p),'relationship-subtitle');
   ctx.paper.classList.add('relationship-activity-paper');
   if(everyday){
@@ -530,7 +533,7 @@
   const confirm=()=>execute(ctx,kind,ids,token);
   ctx.paper.append(forest?forestAction(ctx,'确认'+name,kind,confirm,!q.ok):ctx.button('确认'+name,confirm,'relationship-primary',!q.ok));
   if(!schoolBoard)ctx.paper.append(ctx.button('返回联系人',back,'relationship-secondary'));
-  if(chefActivity){
+  if(chefActivity||serverActivity){
    ctx.stage.classList.add('chef-file');
    bindChefNotebook(ctx,9);
   }
@@ -694,6 +697,20 @@
   const key=result.success?chefScenes.get(result.scene):'quiet';
   return key?'/chef-'+kind+'-'+key+'.webp':null;
  }
+ // Each row of each activity sheet is a separate panoramic illustration.
+ function serverReceiptArt({kind,outcomes}){
+  const result=outcomes[0];
+  const key=outcomes.length>1?'group':result.success?chefScenes.get(result.scene):'quiet';
+  const rows=['recent','common','encourage','weekend'];
+  const other=['photos','different','quiet'];
+  if(kind==='visit')other.push('group');
+  const sheet=rows.includes(key)?rows:other;
+  const row=sheet.indexOf(key);
+  const suffix=row<0?'':sheet===rows?'-days':'-evenings';
+  const art=illustration('/server-'+kind+suffix+'.webp');
+  if(row>=0)art.querySelector('img').style.objectPosition='center '+(100*row/(sheet.length-1))+'%';
+  return art;
+ }
  function receiptView(r){
   const pane=panel(r.outcomes.length===1?r.outcomes[0].scene:'做客记录',contacts);
   if(state.job==='房产经纪人助理'&&r.kind==='visit')return agentPostcard(pane,person(r.people[0]),null,null,null,r);
@@ -725,11 +742,13 @@
   const everyday=forest||teacherChat;
   const schoolResult=schoolLayout()&&forest;
   const singleSchoolResult=schoolResult&&r.outcomes.length===1;
+  const serverResult=serverLayout()&&['chat','walk','meal','visit'].includes(r.kind);
   const chefArt=chefLayout()&&!schoolResult&&chefReceiptArt(r);
   if(everyday){
    pane.paper.classList.add('relationship-everyday-confirm');
    const groupVisit=r.kind==='visit'&&r.outcomes.length>1;
    if(groupVisit)pane.paper.classList.add('relationship-group-receipt');
+   if(groupVisit&&serverResult)pane.paper.classList.add('server-party');
    const people=r.outcomes.map(o=>person(o.person));
    const first=r.outcomes[0];
    const directorResult=singleSchoolResult&&people[0]&&R.isSchoolDirector(people[0]);
@@ -737,7 +756,7 @@
    const dogPhoto=r.kind==='visit'&&scene==='photos'&&state.pets?.some(p=>petCareSpecies(p)==='dog');
    const file=schoolResult&&groupVisit?'visit-group-result':dogPhoto?'visit-dog-result':
     scene?r.kind+'-'+scene+'-result':null;
-   const art=chefArt?illustration(chefArt):
+   const art=serverResult?serverReceiptArt(r):chefArt?illustration(chefArt):
     file?illustration('/assets/relationships/school-director/'+file+'.webp'):everydayArt(r.kind,people,true);
    if(schoolLayout()){
     if(schoolResult){
@@ -760,7 +779,7 @@
    const who=node('div',null,'relationship-outcome-person');
    if(p)who.append(avatar(p));
    const identity=node('div');
-   identity.append(node(r.outcomes.length===1?'p':'h2',r.outcomes.length===1?(schoolLayout()&&p?o.name+' · '+displayTitle(p):o.name):o.name+' · '+o.scene),
+   identity.append(node(r.outcomes.length===1?'p':'h2',r.outcomes.length===1?((schoolLayout()||serverResult)&&p?o.name+' · '+displayTitle(p):o.name):o.name+' · '+o.scene),
     node('small',!o.success?'互动不太顺利':o.happiness<0?'有不同看法':'互动已完成'));
    who.append(identity);
    if(!singleSchoolResult)content.append(who);
@@ -777,7 +796,7 @@
   if(!forest)pane.paper.append(resources(r,true));
   const done=pane.button('返回关系网',contacts,'relationship-secondary');
   pane.paper.append(done);
-  if(chefArt){
+  if(chefArt||serverResult){
    pane.stage.classList.add('chef-file');
    pane.paper.classList.add('relationship-confirm');
    bindChefNotebook(pane,9);
@@ -957,13 +976,14 @@
   for(const [kind,name] of activities){
    const quote=R.quote(state,kind,[id],{free:freeFor(kind),recovery:recovery()});
    const summary=school?quote.hours+' 小时':(quote.cost?priceText(quote.cost)+' · ':'')+quote.hours+'小时 · 能量−'+quote.energy;
-   const reason=quote.reason==='亲密度暂不足'&&school?'亲密度达到 '+R.plans[kind].min+' 解锁':quote.reason;
+   const reason=quote.reason==='亲密度暂不足'&&(school||serverLayout())?'亲密度达到 '+R.plans[kind].min+' 解锁':quote.reason;
    addOption(kind,name,()=>confirmInteraction(kind,id,name),!quote.ok,summary,quote.ok?null:reason);
   }
-  if(!teacher)addOption('visit','邀请做客',()=>visit([id]),p.relation<51,school?'整场 '+R.plans.visit.hours+' 小时':null,school&&p.relation<R.plans.visit.min?'亲密度达到 '+R.plans.visit.min+' 解锁':(journal||garden)&&p.relation<51?'亲密度暂不足':null);
+  if(!teacher)addOption('visit','邀请做客',()=>visit([id]),p.relation<51,school?'整场 '+R.plans.visit.hours+' 小时':serverLayout()?'每人 $'+R.plans.visit.cost+' · 共'+R.plans.visit.hours+'小时':null,(school||serverLayout())&&p.relation<R.plans.visit.min?'亲密度达到 '+R.plans.visit.min+' 解锁':(journal||garden)&&p.relation<51?'亲密度暂不足':null);
   ctx.paper.append(options);
   if(!school)ctx.paper.append(ctx.button('返回关系网',contacts,'relationship-secondary'));
-  if(chefLayout()&&!school){
+  if((chefLayout()||serverLayout())&&!school){
+   if(serverLayout())ctx.stage.classList.add('server-file');
    ctx.stage.classList.add('chef-file');
    hero.append(node('span',null,'chef-snapshot'));
    bindChefNotebook(ctx,10);
@@ -1029,12 +1049,13 @@
   refresh();
  }
  function visit(ids=[],origin=ids[0]){
+  const serverVisit=serverLayout();
   const previous=overlay?.querySelector(':is(.visit-card,.journal-visit,.garden-action,.chef-file .relationship-visit) .relationship-guests');
   const scrollTop=previous?.scrollTop||0;
   const selected=ids.filter(id=>person(id)?.relation>=51),ctx=panel('邀请来家做客',contacts);
   if(window.HospitalCareers?.roleFor(state.job)==='rehab-therapist')return rehabVisit(ctx,selected);
   const list=node('div',null,'relationship-guests');
-  for(const p of state.people.filter(p=>p.relation>=51)){
+  for(const p of state.people.filter(p=>p.relation>=51&&(!serverVisit||p.relationshipRole!=='teacher'))){
    const id=R.identity(p),labelRow=node('label'),input=node('input');
    input.type='checkbox';input.checked=selected.includes(id);input.disabled=!input.checked&&selected.length>=5;
    input.onchange=()=>{if(ctx.valid())visit(input.checked?[...selected,id]:selected.filter(x=>x!==id),origin);};
@@ -1063,7 +1084,7 @@
   const school=schoolLayout();
   const date=node('p',relationshipDate(),'relationship-activity-date');
   const chefVisit=chefLayout()&&!school;
-  const art=chefVisit?illustration('/chef-visit.webp'):everydayArt('visit',selected.map(person));
+  const art=serverVisit?illustration('/server-visit.webp'):chefVisit?illustration('/chef-visit.webp'):everydayArt('visit',selected.map(person));
   const guide=node('p','邀请 1–5 位亲密度达到 51 的联系人。','relationship-subtitle game-rule-tip');
   if(school){
    schoolPaper(ctx,contacts,'返回关系网');
@@ -1071,14 +1092,14 @@
    ctx.paper.append(art,guide);
   }else ctx.paper.append(date,art,ctx.paper.querySelector('h1'),guide);
   const summary=node('p',null,'relationship-ribbon relationship-visit-summary');
-  for(const [symbol,text] of [['♧','已选'+selected.length+'人'],['$',priceText(30*selected.length)],['◷','整场3小时'],['ϟ','能量−'+2*selected.length]]){
+  for(const [symbol,text] of [['♧','已选'+selected.length+'人'],['$',priceText(q.cost)],['◷','整场'+q.hours+'小时'],['ϟ','能量−'+q.energy]]){
    const item=node('span'),icon=node('i',symbol);icon.setAttribute('aria-hidden','true');item.append(icon,text);summary.append(item);
   }
   ctx.paper.append(list,summary);
   if(!q.ok)ctx.paper.append(node('p',q.reason,'relationship-reason'));
   ctx.paper.append(forestAction(ctx,'确认邀请','visit',()=>execute(ctx,'visit',selected,token),!q.ok));
   if(!school)ctx.paper.append(ctx.button('返回关系网',contacts,'relationship-secondary'));
-  if(chefVisit){
+  if(chefVisit||serverVisit){
    ctx.stage.classList.add('chef-file');
    ctx.paper.classList.add('relationship-confirm');
    bindChefNotebook(ctx,10);

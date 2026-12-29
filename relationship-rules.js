@@ -9,10 +9,12 @@
  const nurseUnit='nurse-unit';
  const chefRestaurant='chef-restaurant';
  const chefJobs=['备料厨工','厨师','副主厨','主厨'];
+ const serverJobs=['餐厅服务员','资深服务员','领班','前厅主管'];
  const unitJobs=['当班组长','资深护士','注册护士 RN','护士'];
  function workKey(job){
   if(unitJobs.includes(job))return nurseUnit;
   if(chefJobs.includes(job))return chefRestaurant;
+  if(serverJobs.includes(job))return 'restaurant-server';
   return /咖啡师|值班主管|Barista|Shift Lead|店长|Store Manager|合伙人|Partner/i.test(job||'')?'coffee':job;}
  // Keep the manager role for interactions. A former supervisor belongs to the job where they met.
  function nurseSupervisorTitle(s,p){
@@ -43,7 +45,7 @@
   return workKey(job);
  }
  // Both clinical PT grades report to the same lead. Keep the original save key.
- const managerKey=job=>job==='资深康复治疗师'?'康复治疗师':workKey(job);
+ const managerKey=job=>serverJobs.includes(job)?chefRestaurant:job==='资深康复治疗师'?'康复治疗师':workKey(job);
  function formerWorkRole(s,p){
   const kind=role(p);
   if(kind==='经理'){
@@ -80,9 +82,9 @@
   if(s.job&&s.job!=='房地产经纪公司负责人'&&!s.retired&&!s.unemployedMonths){const k=managerKey(s.job);let manager=k===nurseUnit?unitManager(s,d):s.people.find(p=>p.id===d.managers[k]);
    if(!manager&&k==='康复治疗师')manager=s.people.find(p=>p.id===d.managers['资深康复治疗师']&&role(p)==='经理');
    if(!manager&&k===chefRestaurant){
-    const legacyIds=chefJobs.map(job=>d.managers[job]);
+    const legacyIds=[...chefJobs,...serverJobs].map(job=>d.managers[job]);
     manager=s.people.find(p=>p.id===d.currentManagerId&&role(p)==='经理'&&
-     (legacyIds.includes(p.id)||workKey(p.sourceJob||p.job)===chefRestaurant));
+     (legacyIds.includes(p.id)||managerKey(p.sourceJob||p.job)===chefRestaurant));
     if(!manager)manager=s.people.find(p=>p.id===d.managers[s.job]&&role(p)==='经理');
    }
    // Match the player's position, never the former manager's own job title.

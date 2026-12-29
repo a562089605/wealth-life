@@ -58,3 +58,12 @@ body .chef-file .relationship-contact-grid .relationship-option small{word-break
 .chef-file .relationship-guests{max-height:32vh;overflow-y:auto}
 .chef-file .relationship-outcome-person{border:1px dashed #988340!important;background:#fff2d3!important}
 .chef-file .relationship-scene-note{text-align:center!important}
+.server-book .relationship-directory-paper>header:after{content:"";display:block!important;position:absolute;inset:28.3cqw 7.55cqw 3.15cqw 10.65cqw;transform:rotate(-1.35deg);border:1cqw solid #fff4d8;background:url(/server-front.webp) center/cover;box-shadow:0 .5cqw 1.1cqw #66361470}
+.server-book .relationship-directory-paper>header:before{content:"";display:block!important;position:absolute;z-index:2;left:8.7cqw;top:28.6cqw;width:9cqw;height:2.9cqw;transform:rotate(-32deg);background:#f5d693de;box-shadow:47cqw 69cqw #f5d693de}
+.server-file .chef-snapshot{background:url(server-front.webp) center/cover}
+.chef-file .server-party .relationship-outcome .relationship-stats dt{white-space:nowrap!important;padding:0!important}
+.chef-file .server-party .relationship-outcome .relationship-stats>div{padding:3px 0!important;gap:2px!important}
+.chef-file .server-party .relationship-outcome-person h2{font-size:clamp(14px,3.8vw,17px)!important;line-height:1.25!important}
+.chef-file .server-party .relationship-outcome-person{padding:2px!important;gap:5px!important}
+.chef-file .server-party .relationship-outcome-content{padding:4px 6px!important}
+.chef-file .server-party .relationship-outcome{margin-bottom:4px!important}
