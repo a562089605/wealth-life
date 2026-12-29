@@ -396,7 +396,7 @@
    loofah:['confirm','receipt','first-confirm','repeat-confirm','repeat-receipt'],
    beef:['confirm','receipt','first-confirm','repeat-confirm','repeat-receipt'],
    fish:['confirm','receipt','first-confirm','repeat-confirm','repeat-receipt'],
-   chicken:['confirm']
+   chicken:['confirm','receipt']
   };
   const chefCard=chefArt[recipe.id]?.includes(kind)&&CHEF_STAGES.some(stage=>stage.job===state.job);
   const key=recipe.id+'-'+kind;
