@@ -168,6 +168,12 @@
  const chefSkillXP=(s,skill)=>Math.max(0,Math.min(500,Math.floor(Number(s.chefCareer?.xp?.[skill])||0)));
  const chefEventGain=(s,option)=>Math.min(option.chefSkillXP,500-chefSkillXP(s,option.chefSkill));
  const estateJobs=new Set(['房产经纪人助理','持牌房产经纪人','资深房产经纪人','经纪团队负责人']);
+ const estatePeerJobs=new Set([...estateJobs,'房地产经纪公司负责人']);
+ function activeEstatePeer(s,p){
+  const source=p?.sourceJob||p?.job;
+  return !!p&&role(p)==='同事'&&estatePeerJobs.has(s.job)&&(!source||estatePeerJobs.has(source))&&
+   !s.retired&&!s.unemployedMonths;
+ }
  const replacedManagers=new Set(D.cards.filter(c=>c.replaces).map(c=>c.replaces));
  function estateGain(s,key,amount){
   const xp=s.agentCareer?.skills?.[key]||0;
@@ -175,6 +181,10 @@
  }
  function eligible(s,p,c,opts={}){
   if(!p||!c||role(p)!==c.role||!Number.isFinite(p.relation)||(c.exclusiveMin?p.relation<=c.minIntimacy:p.relation<c.minIntimacy)||(!c.chefPrivate&&!c.annualChefReward&&used(s,p.id,c.id)))return false;
+  if(c.estatePeer){
+   if(!activeEstatePeer(s,p)||c.legacyPeer&&used(s,p.id,c.legacyPeer))return false;
+   if(c.id==='estate-peer-help'&&(opts.estateOnLeave||s.monthLeave?.month===s.month))return false;
+  }else if(c.id.startsWith('coworker-')&&estatePeerJobs.has(s.job))return false;
   if(c.role==='经理'&&s.job==='房地产经纪公司负责人')return false;
   if(estateJobs.has(s.job)&&replacedManagers.has(c.id))return false;
   if(c.estateManager){
@@ -326,7 +336,12 @@
    }
    if(c.chefManager)r.role='店长';
    // Lock hospital variants at draw time so existing pending cards keep their original choices.
-   if(c.role==='同事'){
+   if(c.estatePeer){
+    r.estatePeer=true;
+    r.sourceJob=s.job;
+    r.half=c.half;
+    r.coworkerVariant='estate';
+   }else if(c.role==='同事'){
     const track=job=>chefJob(job)?'chef':root.HospitalCareers?.roleFor(job);
     const current=track(s.job);
     r.coworkerVariant=p.origin==='work'&&current&&current===track(p.sourceJob||p.job)
@@ -443,6 +458,13 @@
  function confirm(s,id,index,opts){const m=s.town?.movement,r=m?.relationshipLifeCard,p=s.people?.find(p=>p.id===r?.personId)||r?.newRegular;let q=r?.quotes?.[index];
   if(!r||!m||m.resolved||r.id!==id||!['pending','followup'].includes(r.status)||r.month!==s.month||r.moveId!==m.id||!Number.isInteger(index)||!q||!Number.isFinite(opts.free)||opts.free<0||typeof opts.save!=='function')return {ok:false,reason:'stale'};
   if(r.status==='followup')return {ok:false,reason:'followup'};
+  if(r.estatePeer&&!activeEstatePeer(s,p)){
+   return atomic(s,()=>{
+    r.expired=true;
+    finishMove(s,m,r);
+    return {ok:true,expired:true,receipt:{resultText:'同事关系已变更，本次事件结束，未扣除资源。'}};
+   },opts.save)||{ok:false,reason:'save'};
+  }
   if(r.estateManager&&(!p||role(p)!=='经理'||!estateJobs.has(s.job)||s.job!==r.sourceJob||
      s.retired||s.unemployedMonths||p.id!==s.relationshipHome?.currentManagerId||root.RelationshipHomeRules?.formerWorkRole?.(s,p))){
    return atomic(s,()=>{
@@ -543,7 +565,7 @@
     }
    }
    const skillReceipt={};
-   if(r.estateManager){
+   if(r.estateManager||r.estatePeer){
     for(const key of ['clientXP','dealXP']){
      if(!q[key])continue;
      const gain=estateGain(s,key,q[key]);
@@ -592,10 +614,11 @@
    if(def?.agentChoice)skillReceipt.appliedHappiness=s.happiness-priorHappy;
    r.choice=index;r.receipt={...copy(q),...skillReceipt,used:usedHours,time,appliedIntimacy:p.relation-prior};d.receipts.push({id:r.id,kind:r.kind,personId:p.id,month:s.month,choice:index,...r.receipt});
    if(q.hours>0&&q.hours>=opts.free)s.forcedTimeReturn={month:s.month,id:'relationship-'+r.id,debt:time?.debt||0};
-   if(q.followup){const k=q.followup==='aircon'?r.airconOutcome:q.followup==='moving-meal'?'moving-meal':'classmate';if(!D.followups[k]||k==='classmate'&&!r.newClassmate)throw Error('missing locked outcome');r.status='followup';r.followup={...copy(D.followups[k]),key:k};}else finishMove(s,m,r);return {ok:true,receipt:r.receipt,followup:r.status==='followup'};
+   if(q.followup){const k=q.followup==='aircon'?r.airconOutcome:['moving-meal','estate-peer-meal'].includes(q.followup)?q.followup:'classmate';if(!D.followups[k]||k==='classmate'&&!r.newClassmate)throw Error('missing locked outcome');r.status='followup';r.followup={...copy(D.followups[k]),key:k};}else finishMove(s,m,r);return {ok:true,receipt:r.receipt,followup:r.status==='followup'};
   },opts.save);return result||{ok:false,reason:'save'};
  }
  function confirmFollowup(s,id,opts,index=0){const m=s.town?.movement,r=m?.relationshipLifeCard,p=s.people?.find(p=>p.id===r?.personId);if(!r||m.resolved||r.id!==id||r.status!=='followup'||r.month!==s.month||r.moveId!==m.id||!p||!r.followup||typeof opts.save!=='function')return {ok:false,reason:'stale'};
+  if(r.estatePeer&&index!==0)return {ok:false,reason:'invalid'};
   if(r.followup.key==='school-hired'){
    if(index!==0)return {ok:false,reason:'stale'};
    return atomic(s,()=>{finishMove(s,m,r);return {ok:true};},opts.save)||{ok:false,reason:'save'};

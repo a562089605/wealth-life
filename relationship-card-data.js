@@ -1249,4 +1249,38 @@ estateCard('agent-training','争取来的培训名额',80,'training',
  estateOption('珍惜这次机会，参加培训。',{hours:4,energy:-3,intimacy:5,dealXP:8}),
  estateOption('把机会留给其他同事。')
 ],{oncePerSave:true});
+const peerDir='assets/career/real-estate/coworker/';
+function peerCard(key,title,minIntimacy,story,options,extra={}){
+ data.cards.push({id:'estate-peer-'+key,role:'同事',estatePeer:true,strictResources:true,
+  title,minIntimacy,story,options,art:peerDir+key+'.webp',...extra});
+}
+peerCard('snack','分享小点心',0,
+ '下午，同事带客户看完房，顺路买了一盒刚出炉的蛋挞。\n你刚挂断电话，同事就把盒子递了过来。',[
+ estateOption('谢谢，一起尝尝！',{energy:2,happiness:3,intimacy:2,stress:-1})
+],{legacyPeer:'coworker-snack'});
+peerCard('noodles','街角的新面馆',15,
+ '下班路上，你和同事经过街角新开的面馆。前几天还排着长队，今天窗边正好有空位。\n同事问你要不要一起尝尝招牌牛肉面。',[
+ estateOption('好啊，正好饿了。',{hours:1,cash:-25,energy:3,intimacy:3,stress:-3}),
+ estateOption('今天先回家，下次一起吧。')
+],{legacyPeer:'coworker-chat'});
+peerCard('help','临时帮忙',30,
+ '同事还在外面带客户看房，下一组客户却提前到了门店。\n同事发来消息，问你能不能先帮忙接待一下。',[
+ estateOption('请客户坐下，聊聊看房需求。',{hours:1,energy:-1,intimacy:4,clientXP:2}),
+ estateOption('手头有事，请其他同事帮忙。')
+]);
+peerCard('move','帮同事搬家',50,
+ '同事刚租了套离门店更近的公寓，打算趁休息日搬过去。\n他打包了好几箱书，问你那天能不能搭把手，一起搬上楼。',[
+ estateOption('没问题，我来帮忙。',{hours:4,energy:-8,intimacy:6,followup:'estate-peer-meal'}),
+ estateOption('那天不方便，抱歉啦。')
+],{legacyPeer:'coworker-bookshelf',half:'top'});
+data.followups['estate-peer-meal']={
+ title:'搬完家，一起吃顿饭',art:peerDir+'move.webp',half:'bottom',
+ story:'最后一箱书搬上楼，天都快黑了。\n为了谢谢你忙活了大半天，同事请你到楼下的小馆吃晚饭。',
+ options:[estateOption('那我就不客气啦！',{energy:4,intimacy:2,happiness:3,stress:-2})]
+};
+peerCard('job','同事介绍的兼职',80,
+ '同事认识的一位房产摄影师，周末要拍一套公寓，想找人帮忙布置现场。\n同事知道你擅长搭配软装，便向摄影师推荐了你，问你周末有没有空。',[
+ estateOption('有空，我去帮忙。',{hours:3,energy:-6,cash:200}),
+ estateOption('周末没空，谢谢你想着我。')
+]);
 root.RelationshipCardData=data;if(typeof module!=="undefined")module.exports=data;})(typeof window==="undefined"?globalThis:window);

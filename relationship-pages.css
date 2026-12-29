@@ -3480,3 +3480,6 @@ body:has(.nurse-journal[aria-label="我的关系网"],.nurse-journal :is(.nurse-
  .estate-option{font-size:13px;line-height:1.35;padding-block:6px}
  .estate-values{margin-top:3px}
 }
+
+.estate-card>p+.estate-values{margin:12px 0}
+.estate-card.estate-peer p{text-wrap:balance}

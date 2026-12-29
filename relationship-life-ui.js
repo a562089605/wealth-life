@@ -310,15 +310,21 @@
   node.classList.add('estate-overlay');
   wrap.className='estate-frame';
   canvas.className='estate-card';
+  if(r.estatePeer)canvas.classList.add('estate-peer');
   const tag=el('header'),art=el('div',null,'estate-art');
-  tag.append(el('b','关系卡 · 上司'));
+  const face=r.status==='followup'?r.followup:r;
+  tag.append(el('b',r.estatePeer?'关系卡 · 同事':'关系卡 · 上司'));
+  if(face.half){
+   art.style.backgroundSize='100% 202%';
+   art.style.backgroundPosition='center '+face.half;
+  }
   art.style.backgroundImage='url("'+C.cards[r.kind].art+'")';
   if(r.panel!=null){
    art.style.backgroundSize='100% 307%';
    art.style.backgroundPosition='center '+[0.2,r.kind==='agent-rain'?49.7:50.2,99.7][r.panel]+'%';
   }
-  canvas.append(tag,el('h2',r.title),art);
-  for(const paragraph of r.story.split('\n'))canvas.append(el('p',paragraph));
+  canvas.append(tag,el('h2',face.title),art);
+  for(const paragraph of face.story.split('\n'))canvas.append(el('p',paragraph));
   if(r.kind==='agent-training')canvas.append(el('small','每个存档仅一次，婉拒后不再出现。'));
   if(options.length>1)canvas.append(el('footer','你会怎么做？'));
  }
@@ -326,6 +332,7 @@
   const rewards=el('span',null,'estate-values');
   const fields=[['hours','时间','◷'],['energy','能量','ϟ'],['intimacy','亲密度','♥'],
    ['happiness','幸福度','☀'],['stress','压力','☁'],['clientXP','客户沟通经验','★'],['dealXP','交易实务经验','★']];
+  if(!single&&q.cash)fields.splice(q.cash<0?1:2,0,['cash',q.cash<0?'现金':'兼职收入','＄']);
   for(const [key,label,icon] of fields){
    if(!q[key])continue;
    const skill=key.endsWith('XP');
@@ -336,7 +343,8 @@
   }
   b.className='estate-option';
   if(single){
-   canvas.append(el('footer','奖金 +'+q.cash),rewards);
+   if(q.cash)canvas.append(el('footer','奖金 +'+q.cash));
+   canvas.append(rewards);
    b.classList.add('estate-accept');
    b.textContent=q.label;
    return;
@@ -453,7 +461,7 @@
     if(active===node&&node.isConnected)open();
    },{once:true});
   }
-  if(r.estateManager){
+  if(r.estateManager||r.estatePeer){
    estateFace(node,wrap,canvas,r,options);
   }else if(reviewed){
    schoolReviewedCard(wrap,r,def,title);
@@ -596,7 +604,7 @@
   const msg=el('p',null,'relationship-life-message');msg.setAttribute('role','status');
   const valid=()=>active===node&&node.isConnected&&state===owner&&slot===chosen&&current()?.id===id&&current()?.status===phase&&state.month===r.month;
   displayOptions.forEach((q,i)=>{const b=el('button',null,(redraw||teacherStory)?'relationship-redraw-option':'relationship-life-hit');b.type='button';
-   if(r.estateManager)estateButton(canvas,b,q,i,options.length===1);
+   if(r.estateManager||r.estatePeer)estateButton(canvas,b,q,i,options.length===1);
    else if(def.agentChoice)b.textContent=q.label;
    else if(nurseMentor)nurseMentorOption(b,q,i);
    else if(reviewed){schoolReviewedOption(b,q,schoolReviewChoices[r.kind][i],r.kind);}else if(redraw||teacherStory){if((def.schoolCoworker||def.schoolClassmate||def.schoolDirector||def.schoolSupervisorJob)&&options.length===2)b.dataset.choice=i===0?'A':'B';drawOption(b,mentorScene?{...q,label:q.label.replace('和老师聊聊','和导师聊聊')}:q,def,teacherStory);
