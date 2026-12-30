@@ -175,9 +175,18 @@
    !s.retired&&!s.unemployedMonths;
  }
  const replacedManagers=new Set(D.cards.filter(c=>c.replaces).map(c=>c.replaces));
+ const estateThresholds=[0,50,150,300,500];
+ const estateMaxXP=estateThresholds.at(-1);
+ function estateProgress(value){
+  const xp=Math.max(0,Math.min(estateMaxXP,Number(value)||0));
+  const next=estateThresholds.findIndex(min=>min>xp);
+  if(next<0)return {xp,tier:estateThresholds.length-1,percent:100,remaining:0};
+  const start=estateThresholds[next-1],end=estateThresholds[next];
+  return {xp,tier:next-1,percent:100*(xp-start)/(end-start),remaining:end-xp};
+ }
  function estateGain(s,key,amount){
   const xp=s.agentCareer?.skills?.[key]||0;
-  return Math.max(0,Math.min(amount,400-xp));
+  return Math.max(0,Math.min(amount,estateMaxXP-xp));
  }
  const estateActive=s=>estateCareerJobs.has(s.job)&&!s.retired&&!s.unemployedMonths;
  const estateLife=(s,c)=>estateActive(s)&&Object.hasOwn(D.estateStories,c.id);
@@ -659,5 +668,5 @@
   if(r.kind==='landlord-aircon'&&r.followup.key==='failure'&&index!==0)return {ok:false,reason:'invalid'};
   return atomic(s,()=>{if(r.followup.key==='classmate'){if(!r.newClassmate||s.people.some(p=>p.id===r.newClassmate.id))throw Error('contact');s.people.push(copy(r.newClassmate));}else apply(s,p,r.followup.options[0]);r.followupReceipt={key:r.followup.key,month:s.month,newPersonId:r.newClassmate?.id};finishMove(s,m,r);return {ok:true};},opts.save)||{ok:false,reason:'save'};
  }
- const api={cards,spec,estateGain,chefEventGain,trainingQuote,nurseGain,observationGain,data,directorLesson,completeDirectorLesson,commuteSaving,eligible,used,create,saveCard,mapCandidates,regularCandidates,drawRegular,showedExtraShifts,confirm,confirmFollowup,enroll,makeStudent,classmateTarget,syncClassmates,reserveLegacy,payQuote,coffeeRole,bossLabel};root.RelationshipLifeCards=api;if(typeof module!=='undefined')module.exports=api;
+ const api={cards,spec,estateProgress,estateMaxXP,estateGain,chefEventGain,trainingQuote,nurseGain,observationGain,data,directorLesson,completeDirectorLesson,commuteSaving,eligible,used,create,saveCard,mapCandidates,regularCandidates,drawRegular,showedExtraShifts,confirm,confirmFollowup,enroll,makeStudent,classmateTarget,syncClassmates,reserveLegacy,payQuote,coffeeRole,bossLabel};root.RelationshipLifeCards=api;if(typeof module!=='undefined')module.exports=api;
 })(typeof window==='undefined'?globalThis:window);

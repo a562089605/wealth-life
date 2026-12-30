@@ -414,7 +414,7 @@ function settleMonthUnsafe(){
   if(s.job==='房产经纪人助理'&&s.agentCareer?.workXPMonth!==month){
    const agent=s.agentCareer??={},skills=agent.skills??={};
    agent.workXPMonth=month;
-   for(const key of ['clientXP','dealXP'])skills[key]=Math.min(400,(skills[key]||0)+5);
+   for(const key of ['clientXP','dealXP'])skills[key]=Math.min(globalThis.RelationshipLifeCards.estateMaxXP,(skills[key]||0)+5);
   }
   const d=inferDomain(s.job);
   s.domainExperience[d]=(s.domainExperience[d]||0)+1;

@@ -81,6 +81,7 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
   if(!result.ok){alert(result.reason);exit();return false}
   render();return true;
  }
+ const {estateProgress,estateMaxXP}=window.RelationshipLifeCards;
  const ranks=['入门','熟悉','熟练','精通','专家'];
  const skills=[
   ['客户沟通','clientXP','了解客户的预算和看房需求，协调带看时间。','听上司分享带看心得、协助接待客户都能获得经验。'],
@@ -112,7 +113,7 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
   const freeHours=()=>Math.max(0,currentCareerTime().free-(typeof necessaryPetCareHours==='function'?necessaryPetCareHours():0));
   function quote(i){
    const [,hours,energy,cash,xp,limit]=activities[i];
-   const left=limit-(practiceLog()[counter]?.[i]||0),gain=Math.min(xp,400-skillXP());
+   const left=limit-(practiceLog()[counter]?.[i]||0),gain=Math.min(xp,estateMaxXP-skillXP());
    const reason=blocked()?'本月暂停练习':gain<=0?'技能已满级':left<=0?'本月次数已用完':
      freeHours()<hours?'自由时间不足':state.energy<energy?'能量不足':cash&&state.cash<cash?'现金不足':'';
    return {hours,energy,cash,gain,left,reason};
@@ -133,9 +134,9 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
   }
   function showPractice(){
    practicePage(name,'返回职业技能',openSkills);
-   const xp=skillXP(),tier=Math.floor(xp/100),meter=node('div','');
+   const {xp,tier,percent,remaining}=estateProgress(skillXP()),meter=node('div','');
    meter.className='meter';
-   meter.innerHTML='<strong>Lv.'+(tier+1)+' · '+ranks[tier]+'<span>累计经验 '+xp+'</span></strong><span class="bar"><i style="width:'+(tier===4?100:xp%100)+'%"></i></span><small>'+purpose+'<span>'+(tier===4?'已满级':'升级还需 '+(100-xp%100))+'</span></small>';
+   meter.innerHTML='<strong>Lv.'+(tier+1)+' · '+ranks[tier]+'<span>累计经验 '+xp+'</span></strong><span class="bar"><i style="width:'+percent+'%"></i></span><small>'+purpose+'<span>'+(remaining?'升级还需 '+remaining:'已满级')+'</span></small>';
    const grid=node('div','');grid.className='practice';
    body.append(meter,node('h3','提升方式'),grid);
    activities.forEach(([label],i)=>{
@@ -157,8 +158,8 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
    line.className='resources';
    const award=node('p',name+'经验 +'+gain);award.className='gain';body.append(line,award);
    if(receipt){
-    const level=Math.floor(skillXP()/100);
-    const up=level>Math.floor((skillXP()-gain)/100);
+    const level=estateProgress(skillXP()).tier;
+    const up=level>estateProgress(skillXP()-gain).tier;
     const note=node('p',(up?'升级！':'')+'Lv.'+(level+1)+' · '+ranks[level]+'　累计经验 '+skillXP());
     note.className='notice';body.append(note);return;
    }
@@ -195,12 +196,11 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
     'M8 4H4v18h16V4h-4 M8 2h8v5H8z M8 14l3 3 5-6';
    title.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg>';
    if(key){
-    const xp=Math.max(0,Math.min(400,Number(state.agentCareer?.skills?.[key])||0));
-    const tier=Math.floor(xp/100),max=tier===4;
+    const {xp,tier,percent,remaining}=estateProgress(state.agentCareer?.skills?.[key]);
     const info=node('span','');info.className='info';
     info.innerHTML='<strong>'+name+'<em>Lv.'+(tier+1)+' · '+ranks[tier]+'</em></strong>'+
-     '<span class="bar"><i style="width:'+(max?100:xp%100)+'%"></i></span>'+
-     '<small>累计经验 '+xp+'<span>'+(max?'已满级':'升级还需 '+(100-xp%100))+'</span></small>';
+     '<span class="bar"><i style="width:'+percent+'%"></i></span>'+
+     '<small>累计经验 '+xp+'<span>'+(remaining?'升级还需 '+remaining:'已满级')+'</span></small>';
     title.append(info);
    }else{
     row.className='locked';
@@ -306,7 +306,7 @@ function createAssistantSchedule(art,onChange){
   q('.tag').textContent=state.agentCareer?.stage===3?'已持牌':'尚未持牌';
   const skills=state.agentCareer?.skills;
   if(skills){
-   const xp=(label,value=0)=>label+' '+Math.min(5,1+Math.floor(value/100))+'级 · '+value+' 经验';
+   const xp=(label,value=0)=>label+' '+(1+estateProgress(value).tier)+'级 · '+value+' 经验';
    q('.duty').textContent=xp('客户沟通',skills.clientXP)+'　'+xp('专业素养',skills.dealXP);
   }
   const reason=blocked()?'本月暂停工作，不能排班':hours>available()?'自由时间不足 4 小时':'';
@@ -485,7 +485,7 @@ function createLicense(art){
    const firstPass=result&&paper.filter(correct).length>=8&&!data.examXPGranted;
    if(study||firstPass){
     const skills=data.skills??={};
-    skills.dealXP=Math.min(400,(skills.dealXP||0)+(study?30:20));
+    skills.dealXP=Math.min(estateMaxXP,(skills.dealXP||0)+(study?30:20));
     if(firstPass)data.examXPGranted=true;
    }
    if(stage===3&&!state.licenses.includes('房地产经纪人'))state.licenses.push('房地产经纪人');
