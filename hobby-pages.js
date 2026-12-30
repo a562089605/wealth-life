@@ -443,7 +443,9 @@
   const printed=cookingPracticeValues[recipe.id];
   const eggBlocked=['funds','energy','time','recovery'].includes(quote.reason)&&recipe.id==='egg'&&!repeat&&H.cookingXP(state)<80&&
    CHEF_STAGES.some(stage=>stage.job===state.job)&&recipe.cost===4&&recipe.hours===1&&recipe.energy===2&&recipe.stress===-3;
-  const illustrated=firstBlocked||eggBlocked||quote.ok&&quote.stress===-3&&
+  const repeatBlocked=quote.reason==='funds'&&repeat&&recipe.id==='egg'&&
+   CHEF_STAGES.some(stage=>stage.job===state.job)&&recipe.cost===4&&recipe.hours===1&&recipe.energy===2&&recipe.stress===-3;
+  const illustrated=repeatBlocked||firstBlocked||eggBlocked||quote.ok&&quote.stress===-3&&
    printed?.[0]===quote.cost&&printed[1]===quote.hours&&printed[2]===quote.energy;
   const teacher=window.SchoolCareer?.working(state);
   const ctx=teacher?teacherRecipeCard(title,recipe.id,back):
@@ -454,7 +456,7 @@
    overlay.classList.add('chef-egg-funds','chef-egg-recovery');
    status.replaceChildren(node('span',status.textContent));
    ctx.content.append(node('p','食材费 '+money(recipe.cost)+'，自由时间 −1 小时，能量 −2，压力 −3，'+(firstBlocked?'首次做成会收录菜谱。':'练习后厨艺 +10 XP。'),'cooking-sr'));
-  }else if(eggBlocked||firstBlocked){
+  }else if(eggBlocked||firstBlocked||repeatBlocked){
    const lowEnergy=quote.reason==='energy',lowTime=quote.reason==='time';
    overlay.classList.add('chef-egg-funds');
    status.replaceChildren(node('span',lowTime?'自由时间不足':status.textContent));
@@ -469,7 +471,7 @@
     fee.classList.add('chef-egg-energy');
     fee.append(node('span','能量 −'+recipe.energy),node('strong','还差 '+(recipe.energy-state.energy)+' 点'));
    }else fee.append(node('span','食材费 '+money(recipe.cost)),node('strong','还差 '+money(recipe.cost-state.cash)));
-   ctx.content.append(fee,node('p',(lowTime?'食材费 '+money(recipe.cost)+'，能量 −2':lowEnergy?'食材费 '+money(recipe.cost)+'，自由时间 −1 小时':'自由时间 −1 小时，能量 −2')+(firstBlocked?'，压力 −3，首次做成会收录菜谱。':'，压力 −3，练习后厨艺 +10 XP。'),'cooking-sr'));
+   ctx.content.append(fee,node('p',(lowTime?'食材费 '+money(recipe.cost)+'，能量 −2':lowEnergy?'食材费 '+money(recipe.cost)+'，自由时间 −1 小时':'自由时间 −1 小时，能量 −2')+(repeatBlocked?'，压力 −3，本次不增加厨艺经验。':firstBlocked?'，压力 −3，首次做成会收录菜谱。':'，压力 −3，练习后厨艺 +10 XP。'),'cooking-sr'));
   }else if(teacher){
    const costs=node('div',null,'teacher-recipe-costs');
    for(const line of ['食材费 '+money(recipe.cost),'自由时间 −'+recipe.hours+' 小时','能量 −'+recipe.energy,'压力 '+recipe.stress]){
