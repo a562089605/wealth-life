@@ -41,3 +41,14 @@
  height: 9%;
  border-radius: 999px;
 }
+#gameplayIntro [data-intro-skip] {
+ bottom: 0.5%;
+ right: 3%;
+ padding-inline: 6px;
+ border-radius: 999px;
+ color: #435130;
+ font: 600 13px/1.2 system-ui, sans-serif;
+ white-space: nowrap;
+ text-decoration: underline;
+ text-underline-offset: 3px;
+}

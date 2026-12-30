@@ -57,6 +57,14 @@
   else showPage(page - 1);
  }
 
+ function enterCareerSelection() {
+  dialog.close();
+  const career = document.getElementById('newGame');
+  career.classList.remove('hidden');
+  career.querySelector('#careerSelection button')?.focus({preventScroll: true});
+ }
+
+ dialog.querySelector('[data-intro-skip]').addEventListener('click', enterCareerSelection);
  back.addEventListener('click', goBack);
  dialog.addEventListener('cancel', event => {
   event.preventDefault();
@@ -67,10 +75,7 @@
    showPage(page + 1);
    return;
   }
-  dialog.close();
-  const career = document.getElementById('newGame');
-  career.classList.remove('hidden');
-  career.querySelector('#careerSelection button')?.focus({preventScroll: true});
+  enterCareerSelection();
  });
 
  window.openGameplayIntro = function () {

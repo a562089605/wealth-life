@@ -308,7 +308,7 @@ body {
 <link rel="stylesheet" href="housing-move-cards.css?v=20261214-housing-booking1">
 <script src="housing-move-cards.js?v=1" defer></script>
 <link rel="stylesheet" href="gold-approved.css?v=20261217-gold-receipt-quantity1"><script src="gold-approved.js?v=20261217-gold-receipt-quantity1" defer></script>
-<link rel="stylesheet" href="gameplay-intro.css">
+<link rel="stylesheet" href="gameplay-intro.css?v=skip-intro1">
 </head><body class="entry-cover"><main>
 <section id="welcomeScreen" aria-label="财富人生游戏封面">
  <div class="entry-art"><h1 class="entry-fallback-title">财富人生 <small>WEALTH LIFE</small></h1><img id="welcomeArt" src="assets/confirmed-20261128/entry-cover.webp" width="853" height="1280" fetchpriority="high" alt="财富人生 Wealth Life：石板路通往喷泉，沿街有咖啡馆和书店的河畔小镇。">
@@ -318,6 +318,7 @@ body {
 <dialog id="gameplayIntro">
  <img width="671" height="1172" alt="">
  <button type="button" data-intro-back aria-label="返回存档列表"></button>
+ <button type="button" data-intro-skip>跳过介绍</button>
  <button type="button" data-intro-next aria-label="下一页"></button>
 </dialog>
 <section id="home" class="card cloud-save-locked"><h2 style="margin-top:0">开始 / 读档</h2><p class="sub">选择一个存档位。新角色以未就业毕业生身份开局，需在工作阶段主动求职；职业工资按佛州 2025 OEWS 的低位/入门工资思路建模。工作经验、求职、转行、创业和学习都是可选路线。每个存档独立保留年龄、学历、工作年限、资产、债务和进度。游戏内的宏观事件、通胀和行业变化仅供体验。</p><div class="btns" id="slots"></div><div id="newGame" class="hidden" style="margin-top:16px"><label class="label">选择教育与专业背景</label><select id="job" style="width:100%;margin-top:6px"></select><label class="label" style="display:block;margin-top:14px">选择开局梦想</label><select id="lifeGoal" style="width:100%;margin-top:6px"></select><p id="goalPreview" class="sub" style="margin:8px 2px 0">存够梦想资金并达到财富自由即可通关。</p><div class="btns"><button class="primary" id="start">开始新人生</button><button id="cancel">取消</button></div></div></section>
@@ -1106,7 +1107,7 @@ window.showRedrawnEventArt=function(title,name){
 <script src="four-state.js?v=28.3-internal1"></script>
 <script src="financial-crisis.js?v=20261214-housing-cards1"></script>
 <script src="release-info.js?v=20261124-release-metadata1"></script>
-<script src="gameplay-intro.js?v=seven-cards1"></script>
+<script src="gameplay-intro.js?v=skip-intro1"></script>
 <script src="career-selection.js?v=server-overview3"></script>
 <script src="room.js?v=server-homes1"></script>
 <script src="emergency-payment.js?v=20261209-housing-funding1"></script><script src="housing-bills.js?v=20261209-housing-funding1"></script>
