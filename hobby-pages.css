@@ -1249,3 +1249,5 @@ body .hobby-overlay.chef-kitchen{position:fixed;inset:0;display:flex;overflow:au
 .chef-egg-recovery.cooking-practice-card .hobby-content [role=status] span{font-size:5.65cqw;padding:1.65cqw 1.1cqw;white-space:nowrap}
 .chef-egg-first-confirm.chef-egg-funds .chef-egg-fee{top:49.45%}
 .chef-egg-first-confirm.chef-egg-funds.cooking-practice-card .hobby-content [role=status]{top:78.35%;height:9.55%}
+
+.chef-egg-first-confirm.chef-egg-funds .chef-egg-fee.chef-egg-energy{top:56.95%;height:7.15%}
