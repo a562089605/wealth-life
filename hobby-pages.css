@@ -1242,3 +1242,6 @@ body .hobby-overlay.chef-kitchen{position:fixed;inset:0;display:flex;overflow:au
 .chef-egg-funds .hobby-content button.hobby-primary:disabled{background:transparent;opacity:0;cursor:not-allowed}
 
 .chef-egg-funds .chef-egg-fee.chef-egg-energy{inset:62.25% 52.5% auto 22.5%;height:7.15%;background:#ffe7bc;box-shadow:0 0 1.2cqw #ffe7bc;font-size:4.6cqw}
+
+.chef-egg-funds .chef-egg-fee.chef-egg-time{inset:54.1% 6.4% auto 61.6%;font-size:4.15cqw}
+.chef-egg-time-block.cooking-practice-card .hobby-content [role=status] span{font-size:6.6cqw;padding:1.4cqw 2cqw}
