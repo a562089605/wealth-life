@@ -434,7 +434,7 @@
   const quote=H.quote(state,'cooking',opts());
   const expected=H.token(state,'cooking',recipe.id);
   const repeat=H.recipes.indexOf(recipe)<H.cookingLevel(state);
-  const firstBlocked=['funds','energy','time'].includes(quote.reason)&&recipe.id==='egg'&&!repeat&&H.cookingXP(state)>=80&&
+  const firstBlocked=['funds','energy','time','recovery'].includes(quote.reason)&&recipe.id==='egg'&&!repeat&&H.cookingXP(state)>=80&&
    CHEF_STAGES.some(stage=>stage.job===state.job)&&recipe.cost===4&&recipe.hours===1&&recipe.energy===2&&recipe.stress===-3;
   const first=quote.first||firstBlocked;
   const title=(first?'完成':repeat?'再做':'练习')+recipe.name;
@@ -450,10 +450,10 @@
    illustrated?cookingPracticeCard(title,recipe,kind,back):panel(title,cookingArt+recipe.id+'.webp',back);
   const status=node('p',quote.ok?'':blockedText[quote.reason]||'当前无法练习。');
   status.setAttribute('role','status');
-  if(eggBlocked&&quote.reason==='recovery'){
+  if((eggBlocked||firstBlocked)&&quote.reason==='recovery'){
    overlay.classList.add('chef-egg-funds','chef-egg-recovery');
    status.replaceChildren(node('span',status.textContent));
-   ctx.content.append(node('p','食材费 '+money(recipe.cost)+'，自由时间 −1 小时，能量 −2，压力 −3，练习后厨艺 +10 XP。','cooking-sr'));
+   ctx.content.append(node('p','食材费 '+money(recipe.cost)+'，自由时间 −1 小时，能量 −2，压力 −3，'+(firstBlocked?'首次做成会收录菜谱。':'练习后厨艺 +10 XP。'),'cooking-sr'));
   }else if(eggBlocked||firstBlocked){
    const lowEnergy=quote.reason==='energy',lowTime=quote.reason==='time';
    overlay.classList.add('chef-egg-funds');
