@@ -434,7 +434,7 @@
   const quote=H.quote(state,'cooking',opts());
   const expected=H.token(state,'cooking',recipe.id);
   const repeat=H.recipes.indexOf(recipe)<H.cookingLevel(state);
-  const firstBlocked=['funds','energy'].includes(quote.reason)&&recipe.id==='egg'&&!repeat&&H.cookingXP(state)>=80&&
+  const firstBlocked=['funds','energy','time'].includes(quote.reason)&&recipe.id==='egg'&&!repeat&&H.cookingXP(state)>=80&&
    CHEF_STAGES.some(stage=>stage.job===state.job)&&recipe.cost===4&&recipe.hours===1&&recipe.energy===2&&recipe.stress===-3;
   const first=quote.first||firstBlocked;
   const title=(first?'完成':repeat?'再做':'练习')+recipe.name;
