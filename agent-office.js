@@ -88,7 +88,7 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
   ['专业素养','dealXP','核实房屋信息，识别合同风险，遵守执业规范。','在《争取来的培训名额》中参加公司培训，可获得 8 点经验。'],
   ['市场洞察','marketXP','根据周边成交价和租售需求，判断房源价值，争取业主委托。','持牌经纪人'],
   ['商务谈判','negotiationXP','协商租金、报价和交付条件。','持牌经纪人'],
-  ['团队管理',null,'分配客户，指导新人跟进业务。','团队负责人'],
+  ['团队管理','teamXP','协调带看、指导新人、主持复盘。资深经纪人可练到 2 级，晋升团队负责人后可练到 5 级。','资深经纪人'],
   ['门店经营',null,'安排推广预算，控制门店成本。','公司负责人']
  ];
  const clientActivities=[
@@ -115,23 +115,34 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
   ['协商交房日期',4,4,0,5,4,'模拟一次交房协商。卖家想把交房日从月中推到月底，买家的租约却快到期了。翻开日历，找一个双方都能接受的日期。','卖家最早能在 20 日搬完，买家 25 日前要入住。你提议 21 日验房交钥匙，给买家留出几天搬家。双方都同意了。'],
   ['参加谈判实战培训',8,8,200,12,1,'参加一天的谈判培训，和其他学员轮流扮演房东与租客，练习在租金谈不拢时提出其他方案。','两次练习后，你发现租客更在意租期内会不会涨价。你提出签两年固定租金的合同，房东也愿意考虑。']
  ];
+ const teamActivities=[
+  ['排班',2,2,0,2,4,'周六上午有三组客户约了看房。对照同事的日程和房源位置，试着排出一张留足路程时间的带看表。','你把同一小区的两场带看排给同一位同事，中间留出半小时。另一位同事也能准时赶到城西了。'],
+  ['指导新人',3,3,0,3,4,'新人第一次独立带看，担心漏掉客户关心的细节。和他一起过一遍户型图，再请他试讲一次。','客户想在家办公，新人却只讲了客厅朝向。你提醒他先问清书桌尺寸，再带客户看看次卧能不能放下。'],
+  ['主持团队复盘',4,4,0,5,4,'这周有几组客户看完房就没了下文。请同事带上跟进记录，一起找出哪些约定没有落实。','两位同事都以为对方会把户型图发给客户。大家商量好，以后每次交接都写清由谁跟进、何时回复。'],
+  ['参加管理培训',8,8,200,12,1,'参加一天的管理培训。讲师给出一个案例，两名经纪人都接待过同一位客户，该由谁继续跟进？','你先请两人核对接待记录，再向客户确认联系偏好。小组决定由一人负责联络，另一人协助准备房源资料。']
+ ];
  const practiceTypes={
+  teamXP:{licensed:true,activities:teamActivities,counter:'teamCounts',art:'team',purpose:'协调分工，指导团队成员',note:'练习使用模拟案例，不改变实际排班和团队分成。'},
   clientXP:{activities:clientActivities,counter:'counts',art:'client',purpose:'了解客户需求，协调看房预约',note:'正常出勤月末经验 +5，关系卡也可获得经验。'},
   dealXP:{activities:professionalActivities,counter:'dealCounts',art:'deal',purpose:'核实房源资料，识别交易风险',note:'每月正常出勤 +5 · 预备课程 +30 · 首次通过考试 +20'},
   marketXP:{licensed:true,activities:marketActivities,counter:'marketCounts',art:'market',purpose:'比较成交价格，判断房源价值',note:'练习参考近期成交价、房屋状况和周边配套。'},
   negotiationXP:{licensed:true,activities:negotiationActivities,counter:'negotiationCounts',art:'negotiation',purpose:'协调价格、租期和交房日期',note:'练习使用模拟案例，不影响实际订单和佣金。'}
  };
  const licensedRole=()=>['持牌房产经纪人','资深房产经纪人','经纪团队负责人','房地产经纪公司负责人'].includes(state.job)&&!state.retired&&!state.unemployedMonths;
+ const canPractice=key=>licensedRole()&&(key!=='teamXP'||state.job!=='持牌房产经纪人');
+ const seniorLimit=key=>key==='teamXP'&&state.job==='资深房产经纪人';
+ const limitReached=(key,xp)=>seniorLimit(key)&&xp>=estateProgress(0).remaining;
  function startPractice(key,name){
   const {activities,counter,art:scene,purpose,note:hint}=practiceTypes[key];
-  const preview=()=>practiceTypes[key].licensed&&!licensedRole();
+  const preview=()=>practiceTypes[key].licensed&&!canPractice(key);
+  const unlock=key==='teamXP'?'晋升为资深房产经纪人':'转岗为持牌房产经纪人';
   const practiceLog=()=>state.agentCareer?.practice?.month===cycle?state.agentCareer.practice:{month:cycle,hours:0,counts:[0,0,0,0]};
   const skillXP=()=>state.agentCareer?.skills?.[key]||0;
   const freeHours=()=>Math.max(0,currentCareerTime().free-(typeof necessaryPetCareHours==='function'?necessaryPetCareHours():0));
   function quote(i){
    const [,hours,energy,cash,xp,limit]=activities[i];
-   const left=limit-(practiceLog()[counter]?.[i]||0),gain=Math.min(xp,estateMaxXP-skillXP());
-   const reason=preview()?'转岗为持牌房产经纪人后解锁':blocked()?'本月暂停练习':gain<=0?'技能已满级':left<=0?'本月次数已用完':
+   const left=limit-(practiceLog()[counter]?.[i]||0),gain=Math.max(0,Math.min(xp,(seniorLimit(key)?estateProgress(0).remaining:estateMaxXP)-skillXP()));
+   const reason=preview()?unlock+'后解锁':limitReached(key,skillXP())?'晋升团队负责人后可继续练习':blocked()?'本月暂停练习':gain<=0?'技能已满级':left<=0?'本月次数已用完':
      freeHours()<hours?'自由时间不足':state.energy<energy?'能量不足':cash&&state.cash<cash?'现金不足':'';
    return {hours,energy,cash,gain,left,reason};
   }
@@ -153,18 +164,18 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
    practicePage(name,'返回职业技能',openSkills);
    const {xp,tier,percent,remaining}=estateProgress(skillXP()),meter=node('div','');
    meter.className='meter';
-   meter.innerHTML=preview()?'<strong>活动预览<span>尚未解锁</span></strong><small>转岗为持牌房产经纪人后可练习</small>':'<strong>Lv.'+(tier+1)+' · '+ranks[tier]+'<span>累计经验 '+xp+'</span></strong><span class="bar"><i style="width:'+percent+'%"></i></span><small>'+purpose+'<span>'+(remaining?'升级还需 '+remaining:'已满级')+'</span></small>';
+   meter.innerHTML=preview()?'<strong>活动预览<span>尚未解锁</span></strong><small>'+unlock+'后可练习</small>':'<strong>Lv.'+(tier+1)+' · '+ranks[tier]+'<span>累计经验 '+xp+'</span></strong><span class="bar"><i style="width:'+percent+'%"></i></span><small>'+purpose+'<span>'+(limitReached(key,xp)?'已达本职级上限':remaining?'升级还需 '+remaining:'已满级')+'</span></small>';
    const grid=node('div','');grid.className='practice';
    body.append(meter,node('h3','提升方式'),grid);
    activities.forEach(([label],i)=>{
     const {hours,energy,cash,gain,left}=quote(i);
     const card=node('button','');card.className='activity';
     const row=node('small','');
-    row.append(node('em',gain?'经验 +'+gain:'已满级'),node('span',preview()?'每月 '+activities[i][5]+' 次':'本月剩 '+left+' 次'));
+    row.append(node('em',gain?'经验 +'+gain:limitReached(key,skillXP())?'已达上限':'已满级'),node('span',preview()?'每月 '+activities[i][5]+' 次':'本月剩 '+left+' 次'));
     card.append(paint(i),node('b',label),node('small',hours+' 小时 · 能量 −'+energy+(cash?' · $'+cash:' · 免费')),row);
     card.onclick=()=>showActivity(i);grid.append(card);
    });
-   const note=node('p',preview()?'点击卡片查看练习内容，预览不消耗资源。':hint);note.className='notice';body.append(note);
+   const note=node('p',preview()?'点击卡片查看练习内容，预览不消耗资源。':seniorLimit(key)?'当前可练至 2 级，晋升团队负责人后可继续提升。':hint);note.className='notice';body.append(note);
   }
   function showActivity(i,receipt){
    const [label,,,,,,prompt,result]=activities[i];
@@ -173,7 +184,7 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
    body.append(paint(i),node('h3',receipt?label:'练习内容'),node('p',receipt?result:prompt));
    const line=node('div','时间 −'+hours+' 小时　能量 −'+energy+(cash?'　现金 −$'+cash:''));
    line.className='resources';
-   const award=node('p',name+'经验 +'+gain);award.className='gain';body.append(line,award);
+   const award=node('p',gain?name+'经验 +'+gain:reason);award.className='gain';body.append(line,award);
    if(receipt){
     const level=estateProgress(skillXP()).tier;
     const up=level>estateProgress(skillXP()-gain).tier;
@@ -208,7 +219,7 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
   let section='';
   for(const [name,baseKey,desc,tip] of skills){
    const licensed=practiceTypes[baseKey]?.licensed;
-   const key=licensed&&!licensedRole()?null:baseKey;
+   const key=licensed&&!canPractice(baseKey)?null:baseKey;
    const group=key?'当前技能':'晋升解锁';
    if(section!==group){body.append(node('h3',group));section=group}
    const row=node('details',''),title=node('summary','');
@@ -221,7 +232,7 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
     const info=node('span','');info.className='info';
     info.innerHTML='<strong>'+name+'<em>Lv.'+(tier+1)+' · '+ranks[tier]+'</em></strong>'+
      '<span class="bar"><i style="width:'+percent+'%"></i></span>'+
-     '<small>累计经验 '+xp+'<span>'+(remaining?'升级还需 '+remaining:'已满级')+'</span></small>';
+     '<small>累计经验 '+xp+'<span>'+(limitReached(key,xp)?'已达本职级上限':remaining?'升级还需 '+remaining:'已满级')+'</span></small>';
     title.append(info);
    }else{
     row.className='locked';
