@@ -103,29 +103,39 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
   ['练习核对合同资料',4,4,0,5,4,'对照房源登记表和租赁合同样本，逐项核对房号、租期和随房交付的物品。','登记表上有一台洗衣机，合同附件里却没写。你把这处差异标了出来，交给前辈核实。'],
   ['参加房产专业培训',8,8,200,12,1,'参加一天的房产专业培训，跟着讲师对照户型图和现场照片，练习核实房源信息。','户型图上的阳台被改成了书房。你学会了先查验改建资料，再确认房源介绍里能怎么写。']
  ];
+ const marketActivities=[
+  ['追踪挂牌房源',2,2,0,2,4,'跟踪同一小区近一个月的两居室挂牌记录，标出新上架、调价和撤下的房源。','有套房刚撤下就换了照片重新挂牌。你核对了楼层和户型，把两条记录合并，避免重复计算。'],
+  ['对比成交记录',3,3,0,3,4,'同一栋楼有两套面积相近的公寓，成交价却差了一截。翻看成交资料，找出可能的原因。','较贵的那套还带了一个车位。你把车位单独列出，再比较两套公寓的价格。'],
+  ['实地走访社区',4,4,0,5,4,'从小区两侧的楼栋分别走到公交站，记录实际步行时间，顺路听一听临街的噪声。','地图上离车站最近的楼栋，旁边的侧门却常年关闭。你绕到正门实测，发现要多走十分钟。'],
+  ['参加房价分析培训',8,8,200,12,1,'参加一天的房价分析培训，练习从附近的成交记录中，挑出适合给一套老公寓定价的参考房源。','你排除了两套刚翻新的公寓，选出三套楼龄和装修相近的房源，给出了更有依据的报价区间。']
+ ];
+ const practiceTypes={
+  clientXP:{activities:clientActivities,counter:'counts',art:'client',purpose:'了解客户需求，协调看房预约',note:'正常出勤月末经验 +5，关系卡也可获得经验。'},
+  dealXP:{activities:professionalActivities,counter:'dealCounts',art:'deal',purpose:'核实房源资料，识别交易风险',note:'每月正常出勤 +5 · 预备课程 +30 · 首次通过考试 +20'},
+  marketXP:{activities:marketActivities,counter:'marketCounts',art:'market',purpose:'比较成交价格，判断房源价值',note:'练习参考近期成交价、房屋状况和周边配套。'}
+ };
+ const marketUnlocked=()=>['持牌房产经纪人','资深房产经纪人','经纪团队负责人','房地产经纪公司负责人'].includes(state.job)&&!state.retired&&!state.unemployedMonths;
  function startPractice(key,name){
-  const professional=key==='dealXP';
-  const activities=professional?professionalActivities:clientActivities;
-  const counter=professional?'dealCounts':'counts';
-  const purpose=professional?'核实房源资料，识别交易风险':'了解客户需求，协调看房预约';
+  const {activities,counter,art:scene,purpose,note:hint}=practiceTypes[key];
+  const preview=()=>key==='marketXP'&&!marketUnlocked();
   const practiceLog=()=>state.agentCareer?.practice?.month===cycle?state.agentCareer.practice:{month:cycle,hours:0,counts:[0,0,0,0]};
   const skillXP=()=>state.agentCareer?.skills?.[key]||0;
   const freeHours=()=>Math.max(0,currentCareerTime().free-(typeof necessaryPetCareHours==='function'?necessaryPetCareHours():0));
   function quote(i){
    const [,hours,energy,cash,xp,limit]=activities[i];
    const left=limit-(practiceLog()[counter]?.[i]||0),gain=Math.min(xp,estateMaxXP-skillXP());
-   const reason=blocked()?'本月暂停练习':gain<=0?'技能已满级':left<=0?'本月次数已用完':
+   const reason=preview()?'转岗为持牌房产经纪人后解锁':blocked()?'本月暂停练习':gain<=0?'技能已满级':left<=0?'本月次数已用完':
      freeHours()<hours?'自由时间不足':state.energy<energy?'能量不足':cash&&state.cash<cash?'现金不足':'';
    return {hours,energy,cash,gain,left,reason};
   }
   function paint(i){
    const art=node('span','');art.className='picture';
-   if(professional)art.style.backgroundImage='url('+dir+'deal-practice.webp)';
+   art.style.backgroundImage='url('+dir+scene+'-practice.webp)';
    art.style.backgroundPosition=(i%2?100:0)+'% '+(i>1?100:0)+'%';return art;
   }
   function practicePage(title,back,action){
    find('#heading').classList.toggle('long-title',title.length>5);
-  find('#heading').textContent=title;
+   find('#heading').textContent=title;
    body.replaceChildren();sheet.scrollTop=0;
    find('#back').textContent=back;find('#back').onclick=action;
    const resources=node('div','');resources.className='resources';
@@ -136,18 +146,18 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
    practicePage(name,'返回职业技能',openSkills);
    const {xp,tier,percent,remaining}=estateProgress(skillXP()),meter=node('div','');
    meter.className='meter';
-   meter.innerHTML='<strong>Lv.'+(tier+1)+' · '+ranks[tier]+'<span>累计经验 '+xp+'</span></strong><span class="bar"><i style="width:'+percent+'%"></i></span><small>'+purpose+'<span>'+(remaining?'升级还需 '+remaining:'已满级')+'</span></small>';
+   meter.innerHTML=preview()?'<strong>活动预览<span>尚未解锁</span></strong><small>转岗为持牌房产经纪人后可练习</small>':'<strong>Lv.'+(tier+1)+' · '+ranks[tier]+'<span>累计经验 '+xp+'</span></strong><span class="bar"><i style="width:'+percent+'%"></i></span><small>'+purpose+'<span>'+(remaining?'升级还需 '+remaining:'已满级')+'</span></small>';
    const grid=node('div','');grid.className='practice';
    body.append(meter,node('h3','提升方式'),grid);
    activities.forEach(([label],i)=>{
     const {hours,energy,cash,gain,left}=quote(i);
     const card=node('button','');card.className='activity';
     const row=node('small','');
-    row.append(node('em',gain?'经验 +'+gain:'已满级'),node('span','本月剩 '+left+' 次'));
+    row.append(node('em',gain?'经验 +'+gain:'已满级'),node('span',preview()?'每月 '+activities[i][5]+' 次':'本月剩 '+left+' 次'));
     card.append(paint(i),node('b',label),node('small',hours+' 小时 · 能量 −'+energy+(cash?' · $'+cash:' · 免费')),row);
     card.onclick=()=>showActivity(i);grid.append(card);
    });
-   const note=node('p',professional?'每月正常出勤 +5 · 预备课程 +30 · 首次通过考试 +20':'正常出勤月末经验 +5，关系卡也可获得经验。');note.className='notice';body.append(note);
+   const note=node('p',preview()?'点击卡片查看练习内容，预览不消耗资源。':hint);note.className='notice';body.append(note);
   }
   function showActivity(i,receipt){
    const [label,,,,,,prompt,result]=activities[i];
@@ -186,10 +196,14 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
   find('#back').textContent='返回门店';
   find('#back').onclick=()=>sheet.close();
   find('#heading').classList.remove('long-title');
-  find('#heading').innerHTML='职业技能<small>房产经纪人助理</small>';
+  find('#heading').textContent='职业技能';find('#heading').append(node('small',state.job));
   body.replaceChildren();
-  for(const [name,key,desc,tip] of skills){
-   if(name==='客户沟通'||name==='市场洞察')body.append(node('h3',key?'当前技能':'晋升解锁'));
+  let section='';
+  for(const [name,baseKey,desc,tip] of skills){
+   const market=name==='市场洞察';
+   const key=market&&marketUnlocked()?'marketXP':baseKey;
+   const group=key?'当前技能':'晋升解锁';
+   if(section!==group){body.append(node('h3',group));section=group}
    const row=node('details',''),title=node('summary','');
    const path=!key?'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3':
     key==='clientXP'?'M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10l-6 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M7 9h10 M7 13h6':
@@ -206,10 +220,10 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
     row.className='locked';
     title.append(node('b',name),node('small',tip+'解锁'));
    }
-   row.append(title,node('p',desc+(key?tip:'')));body.append(row);
-   if(key){
-    const entry=node('button','提升'+name+' ›');entry.className='entry';
-    entry.onclick=()=>startPractice(key,name);row.append(entry);
+   row.append(title,node('p',desc+(baseKey?tip:'')));body.append(row);
+   if(key||market){
+    const entry=node('button',(key?'提升':'预览')+name+' ›');entry.className='entry';
+    entry.onclick=()=>startPractice(key||'marketXP',name);row.append(entry);
    }
   }
   if(!sheet.open)sheet.showModal();sheet.scrollTop=0;
