@@ -430,13 +430,16 @@
   const quote=H.quote(state,'cooking',opts());
   const expected=H.token(state,'cooking',recipe.id);
   const repeat=H.recipes.indexOf(recipe)<H.cookingLevel(state);
-  const title=(quote.first?'完成':repeat?'再做':'练习')+recipe.name;
+  const firstFunds=quote.reason==='funds'&&recipe.id==='egg'&&!repeat&&H.cookingXP(state)>=80&&
+   CHEF_STAGES.some(stage=>stage.job===state.job)&&recipe.cost===4&&recipe.hours===1&&recipe.energy===2&&recipe.stress===-3;
+  const first=quote.first||firstFunds;
+  const title=(first?'完成':repeat?'再做':'练习')+recipe.name;
   const backLabel=repeat?'返回菜谱':'返回厨艺';
-  const kind=quote.first?'first-confirm':repeat?'repeat-confirm':'confirm';
+  const kind=first?'first-confirm':repeat?'repeat-confirm':'confirm';
   const printed=cookingPracticeValues[recipe.id];
   const eggBlocked=['funds','energy','time','recovery'].includes(quote.reason)&&recipe.id==='egg'&&!repeat&&H.cookingXP(state)<80&&
    CHEF_STAGES.some(stage=>stage.job===state.job)&&recipe.cost===4&&recipe.hours===1&&recipe.energy===2&&recipe.stress===-3;
-  const illustrated=eggBlocked||quote.ok&&quote.stress===-3&&
+  const illustrated=firstFunds||eggBlocked||quote.ok&&quote.stress===-3&&
    printed?.[0]===quote.cost&&printed[1]===quote.hours&&printed[2]===quote.energy;
   const teacher=window.SchoolCareer?.working(state);
   const ctx=teacher?teacherRecipeCard(title,recipe.id,back):
@@ -447,7 +450,7 @@
    overlay.classList.add('chef-egg-funds','chef-egg-recovery');
    status.replaceChildren(node('span',status.textContent));
    ctx.content.append(node('p','食材费 '+money(recipe.cost)+'，自由时间 −1 小时，能量 −2，压力 −3，练习后厨艺 +10 XP。','cooking-sr'));
-  }else if(eggBlocked){
+  }else if(eggBlocked||firstFunds){
    const lowEnergy=quote.reason==='energy',lowTime=quote.reason==='time';
    overlay.classList.add('chef-egg-funds');
    status.replaceChildren(node('span',lowTime?'自由时间不足':status.textContent));
@@ -462,7 +465,7 @@
     fee.classList.add('chef-egg-energy');
     fee.append(node('span','能量 −'+recipe.energy),node('strong','还差 '+(recipe.energy-state.energy)+' 点'));
    }else fee.append(node('span','食材费 '+money(recipe.cost)),node('strong','还差 '+money(recipe.cost-state.cash)));
-   ctx.content.append(fee,node('p',(lowTime?'食材费 '+money(recipe.cost)+'，能量 −2':lowEnergy?'食材费 '+money(recipe.cost)+'，自由时间 −1 小时':'自由时间 −1 小时，能量 −2')+'，压力 −3，练习后厨艺 +10 XP。','cooking-sr'));
+   ctx.content.append(fee,node('p',(lowTime?'食材费 '+money(recipe.cost)+'，能量 −2':lowEnergy?'食材费 '+money(recipe.cost)+'，自由时间 −1 小时':'自由时间 −1 小时，能量 −2')+(firstFunds?'，压力 −3，首次做成会收录菜谱。':'，压力 −3，练习后厨艺 +10 XP。'),'cooking-sr'));
   }else if(teacher){
    const costs=node('div',null,'teacher-recipe-costs');
    for(const line of ['食材费 '+money(recipe.cost),'自由时间 −'+recipe.hours+' 小时','能量 −'+recipe.energy,'压力 '+recipe.stress]){
@@ -501,13 +504,16 @@
     ctx.content.append(fill);
    }
   }
-  if(illustrated&&!teacher&&quote.first){
-   const rewards='厨艺 +'+quote.gain+' XP · '+H.cookingSkillName(quote.skill)+' +'+quote.skillGain+' XP';
-   const usePrintedRewards=quote.gain===20&&quote.skillGain===10;
+  if(illustrated&&!teacher&&first){
+   const gain=firstFunds?100-H.cookingXP(state):quote.gain;
+   const skill=firstFunds?recipe.skill:quote.skill;
+   const skillGain=firstFunds?Math.min(10,500-Math.max(0,Math.floor(Number(state.chefCareer?.xp?.[skill])||0))):quote.skillGain;
+   const rewards='厨艺 +'+gain+' XP · '+H.cookingSkillName(skill)+' +'+skillGain+' XP';
+   const usePrintedRewards=gain===20&&skillGain===10;
    ctx.content.append(node('p',rewards,usePrintedRewards?'cooking-sr':'cooking-first-live-rewards'));
   }
   ctx.content.append(status);
-  const confirm=ctx.button((illustrated||teacher)?(quote.first?'确认烹饪':repeat?'确认再做':'确认练习'):'确认',button=>{
+  const confirm=ctx.button((illustrated||teacher)?(first?'确认烹饪':repeat?'确认再做':'确认练习'):'确认',button=>{
    button.disabled=true;
    const result=H.confirm(state,'cooking',expected,opts());
    if(!result.ok){
