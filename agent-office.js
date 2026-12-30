@@ -89,7 +89,7 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
   ['市场洞察','marketXP','根据周边成交价和租售需求，判断房源价值，争取业主委托。','持牌经纪人'],
   ['商务谈判','negotiationXP','协商租金、报价和交付条件。','持牌经纪人'],
   ['团队管理','teamXP','协调带看、指导新人、主持复盘。资深经纪人可练到 2 级，晋升团队负责人后可练到 5 级。','资深经纪人'],
-  ['门店经营',null,'安排推广预算，控制门店成本。','公司负责人']
+  ['门店经营','storeXP','核对开支，分析推广效果，制订门店经营计划。','公司负责人']
  ];
  const clientActivities=[
   ['模拟客户接待',2,2,0,2,4,'同事扮演一位租客。试着问清预算、通勤路线和入住时间，再复述一遍，看看有没有遗漏。','同事提到要坐早班车，你追问了出门时间，才发现她最在意的是首班车能不能赶上。'],
@@ -121,7 +121,14 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
   ['主持团队复盘',4,4,0,5,4,'这周有几组客户看完房就没了下文。请同事带上跟进记录，一起找出哪些约定没有落实。','两位同事都以为对方会把户型图发给客户。大家商量好，以后每次交接都写清由谁跟进、何时回复。'],
   ['参加管理培训',8,8,200,12,1,'参加一天的管理培训。讲师给出一个案例，两名经纪人都接待过同一位客户，该由谁继续跟进？','你先请两人核对接待记录，再向客户确认联系偏好。小组决定由一人负责联络，另一人协助准备房源资料。']
  ];
+ const storeActivities=[
+  ['核对门店开支',2,2,0,2,4,'门店本月的办公费比上月多了一笔。找出两个月的账单，逐项核对发票和付款记录。','你发现打印机的年度维护费在本月一次付清。把它单独列出后，日常办公费其实和上月差不多。'],
+  ['分析推广效果',3,3,0,3,4,'两个房源平台各花了 300 美元做推广。甲平台带来 30 次咨询、3 次带看，乙平台带来 20 次咨询、6 次带看。算算哪边每次带看花得更少。','甲平台每次带看花了 100 美元，乙平台只花了 50 美元。你记下这笔账，准备再看看两边最终能成交几单。'],
+  ['制订经营计划',4,4,0,5,4,'门店附近新开了一座办公园区，最近来问租房的人多了。和同事对照周边房源和客户预算，安排下月的工作重点。','你发现大多数客户想步行上班，预算却只够租一居室。你把园区附近的一居室列为下月优先走访的房源，约好两周后核对带看情况。'],
+  ['参加经营培训',8,8,200,12,1,'参加一天的经营培训。讲师拿出一家门店的两份月报，让你找出成交量增加、利润却下降的原因。','你对照月报发现，新增的佣金收入还不够支付多花的广告费。你在下月预算表里加上了每笔成交的推广成本。']
+ ];
  const practiceTypes={
+  storeXP:{licensed:true,activities:storeActivities,counter:'storeCounts',art:'store',purpose:'控制成本，规划门店业务',note:'练习使用模拟案例，不改变门店账目和管理奖金。'},
   teamXP:{licensed:true,activities:teamActivities,counter:'teamCounts',art:'team',purpose:'协调分工，指导团队成员',note:'练习使用模拟案例，不改变实际排班和团队分成。'},
   clientXP:{activities:clientActivities,counter:'counts',art:'client',purpose:'了解客户需求，协调看房预约',note:'正常出勤月末经验 +5，关系卡也可获得经验。'},
   dealXP:{activities:professionalActivities,counter:'dealCounts',art:'deal',purpose:'核实房源资料，识别交易风险',note:'每月正常出勤 +5 · 预备课程 +30 · 首次通过考试 +20'},
@@ -129,13 +136,15 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
   negotiationXP:{licensed:true,activities:negotiationActivities,counter:'negotiationCounts',art:'negotiation',purpose:'协调价格、租期和交房日期',note:'练习使用模拟案例，不影响实际订单和佣金。'}
  };
  const licensedRole=()=>['持牌房产经纪人','资深房产经纪人','经纪团队负责人','房地产经纪公司负责人'].includes(state.job)&&!state.retired&&!state.unemployedMonths;
- const canPractice=key=>licensedRole()&&(key!=='teamXP'||state.job!=='持牌房产经纪人');
+ const canPractice=key=>licensedRole()&&
+  (key!=='storeXP'||state.job==='房地产经纪公司负责人')&&
+  (key!=='teamXP'||state.job!=='持牌房产经纪人');
  const seniorLimit=key=>key==='teamXP'&&state.job==='资深房产经纪人';
  const limitReached=(key,xp)=>seniorLimit(key)&&xp>=estateProgress(0).remaining;
  function startPractice(key,name){
   const {activities,counter,art:scene,purpose,note:hint}=practiceTypes[key];
   const preview=()=>practiceTypes[key].licensed&&!canPractice(key);
-  const unlock=key==='teamXP'?'晋升为资深房产经纪人':'转岗为持牌房产经纪人';
+  const unlock=key==='storeXP'?'晋升为公司负责人':key==='teamXP'?'晋升为资深房产经纪人':'转岗为持牌房产经纪人';
   const practiceLog=()=>state.agentCareer?.practice?.month===cycle?state.agentCareer.practice:{month:cycle,hours:0,counts:[0,0,0,0]};
   const skillXP=()=>state.agentCareer?.skills?.[key]||0;
   const freeHours=()=>Math.max(0,currentCareerTime().free-(typeof necessaryPetCareHours==='function'?necessaryPetCareHours():0));
@@ -224,6 +233,7 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
    if(section!==group){body.append(node('h3',group));section=group}
    const row=node('details',''),title=node('summary','');
    const path=!key?'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3':
+    key==='storeXP'?'M3 10v11h18V10 M2 10l2-7h16l2 7 M2 10q2 5 5 0q2 5 5 0q2 5 5 0q3 5 5 0 M10 21v-6h4v6':
     key==='clientXP'?'M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10l-6 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M7 9h10 M7 13h6':
     'M8 4H4v18h16V4h-4 M8 2h8v5H8z M8 14l3 3 5-6';
    title.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg>';
