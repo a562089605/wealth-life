@@ -1392,3 +1392,4 @@ body .hobby-overlay.chef-kitchen{position:fixed;inset:0;display:flex;overflow:au
 :is(.pt-loofah-first-receipt,.pt-beef-first-receipt,.pt-fish-first-receipt,.pt-chicken-first-receipt) .cooking-result-skill-xp {left:45%;width:51.5%}
 .chef-egg-repeat-confirm.chef-egg-funds .chef-egg-fee{top:49.45%}
 .chef-egg-repeat-confirm.chef-egg-funds.cooking-practice-card .hobby-content [role=status]{top:78.35%;height:9.55%}
+.chef-egg-repeat-confirm.chef-egg-funds .chef-egg-fee.chef-egg-energy{top:56.95%;height:7.15%}

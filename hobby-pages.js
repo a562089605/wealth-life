@@ -443,7 +443,7 @@
   const printed=cookingPracticeValues[recipe.id];
   const eggBlocked=['funds','energy','time','recovery'].includes(quote.reason)&&recipe.id==='egg'&&!repeat&&H.cookingXP(state)<80&&
    CHEF_STAGES.some(stage=>stage.job===state.job)&&recipe.cost===4&&recipe.hours===1&&recipe.energy===2&&recipe.stress===-3;
-  const repeatBlocked=quote.reason==='funds'&&repeat&&recipe.id==='egg'&&
+  const repeatBlocked=['funds','energy'].includes(quote.reason)&&repeat&&recipe.id==='egg'&&
    CHEF_STAGES.some(stage=>stage.job===state.job)&&recipe.cost===4&&recipe.hours===1&&recipe.energy===2&&recipe.stress===-3;
   const illustrated=repeatBlocked||firstBlocked||eggBlocked||quote.ok&&quote.stress===-3&&
    printed?.[0]===quote.cost&&printed[1]===quote.hours&&printed[2]===quote.energy;
