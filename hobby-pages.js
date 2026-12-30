@@ -434,21 +434,25 @@
   const backLabel=repeat?'返回菜谱':'返回厨艺';
   const kind=quote.first?'first-confirm':repeat?'repeat-confirm':'confirm';
   const printed=cookingPracticeValues[recipe.id];
-  const eggFunds=quote.reason==='funds'&&recipe.id==='egg'&&!repeat&&H.cookingXP(state)<80&&
+  const eggBlocked=['funds','energy'].includes(quote.reason)&&recipe.id==='egg'&&!repeat&&H.cookingXP(state)<80&&
    CHEF_STAGES.some(stage=>stage.job===state.job)&&recipe.cost===4&&recipe.hours===1&&recipe.energy===2&&recipe.stress===-3;
-  const illustrated=eggFunds||quote.ok&&quote.stress===-3&&
+  const illustrated=eggBlocked||quote.ok&&quote.stress===-3&&
    printed?.[0]===quote.cost&&printed[1]===quote.hours&&printed[2]===quote.energy;
   const teacher=window.SchoolCareer?.working(state);
   const ctx=teacher?teacherRecipeCard(title,recipe.id,back):
    illustrated?cookingPracticeCard(title,recipe,kind,back):panel(title,cookingArt+recipe.id+'.webp',back);
   const status=node('p',quote.ok?'':blockedText[quote.reason]||'当前无法练习。');
   status.setAttribute('role','status');
-  if(eggFunds){
+  if(eggBlocked){
+   const lowEnergy=quote.reason==='energy';
    overlay.classList.add('chef-egg-funds');
    status.replaceChildren(node("span",status.textContent));
    const fee=node('div',null,'chef-egg-fee');
-   fee.append(node('span','食材费 '+money(recipe.cost)),node('strong','还差 '+money(recipe.cost-state.cash)));
-   ctx.content.append(fee,node('p','自由时间 −1 小时，能量 −2，压力 −3，练习后厨艺 +10 XP。','cooking-sr'));
+   if(lowEnergy){
+    fee.classList.add('chef-egg-energy');
+    fee.append(node('span','能量 −'+recipe.energy),node('strong','还差 '+(recipe.energy-state.energy)+' 点'));
+   }else fee.append(node('span','食材费 '+money(recipe.cost)),node('strong','还差 '+money(recipe.cost-state.cash)));
+   ctx.content.append(fee,node('p',(lowEnergy?'食材费 '+money(recipe.cost)+'，自由时间 −1 小时':'自由时间 −1 小时，能量 −2')+'，压力 −3，练习后厨艺 +10 XP。','cooking-sr'));
   }else if(teacher){
    const costs=node('div',null,'teacher-recipe-costs');
    for(const line of ['食材费 '+money(recipe.cost),'自由时间 −'+recipe.hours+' 小时','能量 −'+recipe.energy,'压力 '+recipe.stress]){

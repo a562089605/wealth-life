@@ -1240,3 +1240,5 @@ body .hobby-overlay.chef-kitchen{position:fixed;inset:0;display:flex;overflow:au
 }
 .chef-egg-funds [role=status] span{background:#f6e3be;box-shadow:0 0 1.3cqw 1cqw #f6e3be;padding:.8cqw 4cqw;border-radius:5cqw}
 .chef-egg-funds .hobby-content button.hobby-primary:disabled{background:transparent;opacity:0;cursor:not-allowed}
+
+.chef-egg-funds .chef-egg-fee.chef-egg-energy{inset:62.25% 52.5% auto 22.5%;height:7.15%;background:#ffe7bc;box-shadow:0 0 1.2cqw #ffe7bc;font-size:4.6cqw}
