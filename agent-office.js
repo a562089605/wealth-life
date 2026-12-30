@@ -86,8 +86,8 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
  const skills=[
   ['客户沟通','clientXP','了解客户的预算和看房需求，协调带看时间。','听上司分享带看心得、协助接待客户都能获得经验。'],
   ['专业素养','dealXP','核实房屋信息，识别合同风险，遵守执业规范。','在《争取来的培训名额》中参加公司培训，可获得 8 点经验。'],
-  ['市场洞察',null,'根据周边成交价和租售需求，判断房源价值，争取业主委托。','持牌经纪人'],
-  ['商务谈判',null,'协商租金、报价和交付条件。','持牌经纪人'],
+  ['市场洞察','marketXP','根据周边成交价和租售需求，判断房源价值，争取业主委托。','持牌经纪人'],
+  ['商务谈判','negotiationXP','协商租金、报价和交付条件。','持牌经纪人'],
   ['团队管理',null,'分配客户，指导新人跟进业务。','团队负责人'],
   ['门店经营',null,'安排推广预算，控制门店成本。','公司负责人']
  ];
@@ -109,15 +109,22 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
   ['实地走访社区',4,4,0,5,4,'从小区两侧的楼栋分别走到公交站，记录实际步行时间，顺路听一听临街的噪声。','地图上离车站最近的楼栋，旁边的侧门却常年关闭。你绕到正门实测，发现要多走十分钟。'],
   ['参加房价分析培训',8,8,200,12,1,'参加一天的房价分析培训，练习从附近的成交记录中，挑出适合给一套老公寓定价的参考房源。','你排除了两套刚翻新的公寓，选出三套楼龄和装修相近的房源，给出了更有依据的报价区间。']
  ];
+ const negotiationActivities=[
+  ['梳理双方诉求',2,2,0,2,4,'翻看一份租房案例，把房东和租客各自最在意的条件写在便签上，找找哪些地方还有商量的余地。','房东担心房子空太久，租客希望少付些租金。你把提前起租和适当减租放在一起，列成了一个备选方案。'],
+  ['模拟报价与还价',3,3,0,3,4,'同事扮演买家，提出房价再降一万美元。试着问清还价的理由，再练习怎么向卖家转达。','买家担心屋顶漏水，想留出维修费。你建议先拿到维修报价，再讨论由谁修、费用怎么分。'],
+  ['协商交房日期',4,4,0,5,4,'模拟一次交房协商。卖家想把交房日从月中推到月底，买家的租约却快到期了。翻开日历，找一个双方都能接受的日期。','卖家最早能在 20 日搬完，买家 25 日前要入住。你提议 21 日验房交钥匙，给买家留出几天搬家。双方都同意了。'],
+  ['参加谈判实战培训',8,8,200,12,1,'参加一天的谈判培训，和其他学员轮流扮演房东与租客，练习在租金谈不拢时提出其他方案。','两次练习后，你发现租客更在意租期内会不会涨价。你提出签两年固定租金的合同，房东也愿意考虑。']
+ ];
  const practiceTypes={
   clientXP:{activities:clientActivities,counter:'counts',art:'client',purpose:'了解客户需求，协调看房预约',note:'正常出勤月末经验 +5，关系卡也可获得经验。'},
   dealXP:{activities:professionalActivities,counter:'dealCounts',art:'deal',purpose:'核实房源资料，识别交易风险',note:'每月正常出勤 +5 · 预备课程 +30 · 首次通过考试 +20'},
-  marketXP:{activities:marketActivities,counter:'marketCounts',art:'market',purpose:'比较成交价格，判断房源价值',note:'练习参考近期成交价、房屋状况和周边配套。'}
+  marketXP:{licensed:true,activities:marketActivities,counter:'marketCounts',art:'market',purpose:'比较成交价格，判断房源价值',note:'练习参考近期成交价、房屋状况和周边配套。'},
+  negotiationXP:{licensed:true,activities:negotiationActivities,counter:'negotiationCounts',art:'negotiation',purpose:'协调价格、租期和交房日期',note:'练习使用模拟案例，不影响实际订单和佣金。'}
  };
- const marketUnlocked=()=>['持牌房产经纪人','资深房产经纪人','经纪团队负责人','房地产经纪公司负责人'].includes(state.job)&&!state.retired&&!state.unemployedMonths;
+ const licensedRole=()=>['持牌房产经纪人','资深房产经纪人','经纪团队负责人','房地产经纪公司负责人'].includes(state.job)&&!state.retired&&!state.unemployedMonths;
  function startPractice(key,name){
   const {activities,counter,art:scene,purpose,note:hint}=practiceTypes[key];
-  const preview=()=>key==='marketXP'&&!marketUnlocked();
+  const preview=()=>practiceTypes[key].licensed&&!licensedRole();
   const practiceLog=()=>state.agentCareer?.practice?.month===cycle?state.agentCareer.practice:{month:cycle,hours:0,counts:[0,0,0,0]};
   const skillXP=()=>state.agentCareer?.skills?.[key]||0;
   const freeHours=()=>Math.max(0,currentCareerTime().free-(typeof necessaryPetCareHours==='function'?necessaryPetCareHours():0));
@@ -200,8 +207,8 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
   body.replaceChildren();
   let section='';
   for(const [name,baseKey,desc,tip] of skills){
-   const market=name==='市场洞察';
-   const key=market&&marketUnlocked()?'marketXP':baseKey;
+   const licensed=practiceTypes[baseKey]?.licensed;
+   const key=licensed&&!licensedRole()?null:baseKey;
    const group=key?'当前技能':'晋升解锁';
    if(section!==group){body.append(node('h3',group));section=group}
    const row=node('details',''),title=node('summary','');
@@ -220,10 +227,10 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
     row.className='locked';
     title.append(node('b',name),node('small',tip+'解锁'));
    }
-   row.append(title,node('p',desc+(baseKey?tip:'')));body.append(row);
-   if(key||market){
+   row.append(title,node('p',desc+(baseKey&&!licensed?tip:'')));body.append(row);
+   if(baseKey){
     const entry=node('button',(key?'提升':'预览')+name+' ›');entry.className='entry';
-    entry.onclick=()=>startPractice(key||'marketXP',name);row.append(entry);
+    entry.onclick=()=>startPractice(baseKey,name);row.append(entry);
    }
   }
   if(!sheet.open)sheet.showModal();sheet.scrollTop=0;
