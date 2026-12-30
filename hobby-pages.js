@@ -78,8 +78,8 @@
   const rehab=window.HospitalCareers?.roleFor(state.job)==='rehab-therapist';
   const chef=CHEF_STAGES.some(stage=>stage.job===state.job);
   const separateFeedback=teacher||doctor||nurse||rehab||chef;
-  const art=chef?'yoga-chef.webp':rehab?'yoga-rehab.webp':nurse?'yoga-nurse.webp':doctor?'yoga-doctor.webp':teacher?'yoga-teacher.webp':'training.png';
-  const ctx=panel('瑜伽','assets/hobbies/yoga/'+art,back);
+  const art=chef?'yoga-chef.webp':nurse?'yoga-nurse.webp':doctor?'yoga-doctor.webp':teacher?'yoga-teacher.webp':'training.png';
+  const ctx=panel('瑜伽',rehab?'assets/career/hospital/rehab-therapist/yoga.png':'assets/hobbies/yoga/'+art,back);
   overlay.classList.add('yoga-training');
   if(doctor)overlay.classList.add('doctor-yoga');
   if(nurse)overlay.classList.add('nurse-yoga');
@@ -169,7 +169,7 @@
  const cookingArt='assets/hobbies/cooking/';
  function isBarista(){return window.CareerLearningRules?.role(state.job)==='barista';}
  function baristaCookingCard(title,asset,description,back){
-  const ctx=panel(title,cookingArt+asset+'.webp',back);
+  const ctx=panel(title,asset.endsWith('.png')?asset:cookingArt+asset+'.webp',back);
   const section=ctx.content.closest('.hobby-overlay');
   section.classList.add('barista-cooking-card');
   section.querySelector('img').alt=description;
@@ -265,28 +265,30 @@
   const rehab=window.HospitalCareers?.roleFor(state.job)==='rehab-therapist';
   const chef=CHEF_STAGES.some(stage=>stage.job===state.job);
   if((barista||teacher||doctor||nurse||rehab||chef)&&H.cookingLevel(state)===5&&H.cookingCollection(state).length===H.recipes.length){
-   const ctx=baristaCookingCard('厨艺',chef?'chef-mastered':rehab?'rehab-mastered':nurse?'nurse-mastered':doctor?'doctor-mastered':teacher?'teacher-mastered':'barista-mastered',
+   const ctx=baristaCookingCard('厨艺',chef?'chef-mastered':rehab?'assets/career/hospital/rehab-therapist/cooking-mastered.png':nurse?'nurse-mastered':doctor?'doctor-mastered':teacher?'teacher-mastered':'barista-mastered',
     '当前进度 Lv.5，500 / 500 XP。五道菜均已收录：'+H.recipes.map(recipe=>recipe.name).join('、'),back);
-   ctx.button('返回兴趣爱好',back).className='barista-cooking-back';
+   if(rehab)ctx.content.closest('.hobby-overlay').classList.add('pt-cooking-mastered');
+   ctx.button(rehab?'返回个人爱好':'返回兴趣爱好',back).className='barista-cooking-back';
    ctx.button('我的菜谱 5 / 5',()=>cookbook(()=>cooking(back)),true).focus({preventScroll:true});
    return;
   }
   if(chef&&H.cookingLevel(state)<5)return chefNotebook(back);
-  const detailArt=cookingArt+(barista?'barista-detail.webp':teacher?'cooking-teacher.webp':'detail.webp');
+  const detailArt=rehab?'assets/career/hospital/rehab-therapist/cooking.png':cookingArt+(barista?'barista-detail.webp':teacher?'cooking-teacher.webp':'detail.webp');
   const ctx=panel('厨艺',detailArt,back);
   const {content}=ctx,section=content.closest('.hobby-overlay');
   const xp=H.cookingXP(state),lv=H.cookingLevel(state),recipe=H.recipes[lv],collected=H.cookingCollection(state).length;
   section.classList.add('cooking-art-page','cooking-detail');
   if(teacher)section.classList.add('cooking-teacher-overview');
-  if(barista||teacher){
+  if(rehab)section.classList.add('pt-cooking-overview');
+  if(barista||teacher||rehab){
    if(barista)section.classList.add('cooking-barista-overview');
    window.showRoomBehindPanel?.();
   }
   section.querySelector('.hobby-scene').remove();
   const art=node('img');
   art.src=detailArt;
-  art.width=barista?853:941;
-  art.height=barista?1506:1672;
+  art.width=rehab?1024:barista?853:941;
+  art.height=rehab?1536:barista?1506:1672;
   art.alt='';
   content.replaceChildren(art);
   const open=()=>cooking(back);
@@ -296,7 +298,7 @@
    b.setAttribute('aria-label',label);
    return b;
   }
-  const backButton=hotspot('返回兴趣爱好',back,'cooking-back');
+  const backButton=hotspot(rehab?'返回个人爱好':'返回兴趣爱好',back,'cooking-back');
   if(xp){
    const level=node('span','Lv.'+lv,'cooking-live-level');
    const value=node('span',lv===5?'500 XP · 已满级':xp%100+' / 100 XP','cooking-live-xp');
@@ -400,9 +402,11 @@
   };
   const chefCard=chefArt[recipe.id]?.includes(kind)&&CHEF_STAGES.some(stage=>stage.job===state.job);
   const key=recipe.id+'-'+kind;
-  const ctx=panel(title,cookingArt+(chefCard?'chef-':'practice/')+key+'.webp',back);
+  const ptArt=['egg','loofah','beef','fish','chicken'].includes(recipe.id)&&['confirm','receipt','first-confirm','repeat-confirm','repeat-receipt'].includes(kind)&&window.HospitalCareers?.roleFor(state.job)==='rehab-therapist';
+  const ctx=panel(title,ptArt?'assets/career/hospital/rehab-therapist/'+key+'.png':cookingArt+(chefCard?'chef-':'practice/')+key+'.webp',back);
   if(chefCard)overlay.classList.add('chef-kitchen','chef-'+key);
   const section=ctx.content.closest('.hobby-overlay');
+  if(ptArt)section.classList.add('pt-'+key);
   section.classList.add('cooking-practice-card','cooking-practice-'+kind);
   if(recipe.id==='egg')section.classList.add('cooking-practice-egg');
   if(recipe.id==='chicken')section.classList.add('cooking-practice-chicken');
@@ -508,7 +512,7 @@
    const gain=firstBlocked?100-H.cookingXP(state):quote.gain;
    const skill=firstBlocked?recipe.skill:quote.skill;
    const skillGain=firstBlocked?Math.min(10,500-Math.max(0,Math.floor(Number(state.chefCareer?.xp?.[skill])||0))):quote.skillGain;
-   const rewards='厨艺 +'+gain+' XP · '+H.cookingSkillName(skill)+' +'+skillGain+' XP';
+   const rewards=!skillGain&&ctx.content.closest('.pt-egg-first-confirm,.pt-loofah-first-confirm,.pt-beef-first-confirm,.pt-fish-first-confirm,.pt-chicken-first-confirm')?'厨艺 +'+gain+' XP':'厨艺 +'+gain+' XP · '+H.cookingSkillName(skill)+' +'+skillGain+' XP';
    const usePrintedRewards=gain===20&&skillGain===10;
    ctx.content.append(node('p',rewards,usePrintedRewards?'cooking-sr':'cooking-first-live-rewards'));
   }
@@ -568,10 +572,12 @@
    ctx.button('继续',back,true).focus({preventScroll:true});
    return;
   }
+  const ptArt=['egg','loofah','beef','fish','chicken'].includes(receipt.recipe)&&window.HospitalCareers?.roleFor(state.job)==='rehab-therapist';
   const chefDone=['egg','loofah','beef','fish','chicken'].includes(receipt.recipe)&&CHEF_STAGES.some(stage=>stage.job===state.job);
   const file=chefDone?'chef-'+receipt.recipe+'-done':receipt.recipe;
-  const ctx=panel(title,cookingArt+file+'.webp',back);
+  const ctx=panel(title,ptArt?'assets/career/hospital/rehab-therapist/'+receipt.recipe+'-first-receipt.png':cookingArt+file+'.webp',back);
   if(chefDone)overlay.classList.add('chef-kitchen',receipt.recipe==='egg'?'chef-first-done':file);
+  if(ptArt)ctx.content.closest('.hobby-overlay').classList.add('pt-first-receipt','pt-'+receipt.recipe+'-first-receipt');
   const section=ctx.content.closest('.hobby-overlay');
   section.classList.add('cooking-result');
   window.showRoomBehindPanel?.();
@@ -582,9 +588,14 @@
   art.height=1402;
   art.alt='';
   const skill=H.cookingSkillName(receipt.skill);
-  ctx.content.replaceChildren(node('p','恭喜解锁新菜谱！厨艺 +'+receipt.xp+' XP，'+skill+' +'+receipt.skillGain+' XP。','cooking-sr'));
-  if(receipt.xp!==20)ctx.content.append(node('span','厨艺 +'+receipt.xp+' XP','cooking-result-xp'));
-  if(receipt.skillGain!==10)ctx.content.append(node('span',skill+' +'+receipt.skillGain+' XP','cooking-result-skill-xp'));
+  const skillText=ptArt&&!receipt.skillGain?'':'，'+skill+' +'+receipt.skillGain+' XP';
+  ctx.content.replaceChildren(node('p','恭喜解锁新菜谱！厨艺 +'+receipt.xp+' XP'+skillText+'。','cooking-sr'));
+  if(ptArt&&!receipt.skillGain){
+   ctx.content.append(node('span','厨艺 +'+receipt.xp+' XP','pt-cooking-only-xp'));
+  }else{
+   if(receipt.xp!==20)ctx.content.append(node('span','厨艺 +'+receipt.xp+' XP','cooking-result-xp'));
+   if(receipt.skillGain!==10)ctx.content.append(node('span',skill+' +'+receipt.skillGain+' XP','cooking-result-skill-xp'));
+  }
   const next=ctx.button('',back);
   next.setAttribute('aria-label','继续');
   next.className='cooking-result-next';
@@ -596,9 +607,10 @@
   const chef=CHEF_STAGES.some(stage=>stage.job===state.job);
   if(chef)return chefNotebook(back,true);
   if(isBarista()||window.SchoolCareer?.working(state)||rehab){
-   const ctx=baristaCookingCard('我的菜谱','barista-cookbook-a','我的菜谱',back);
+   const ctx=baristaCookingCard('我的菜谱',rehab?'assets/career/hospital/rehab-therapist/cookbook.png':'barista-cookbook-a','我的菜谱',back);
    const section=ctx.content.closest('.hobby-overlay');
    section.classList.add('barista-cookbook-a');
+   if(rehab)section.classList.add('pt-cookbook');
    const progress='已收录 '+completed.length+' / '+H.recipes.length;
    ctx.content.append(node('p',progress,completed.length===H.recipes.length?'cooking-sr':'barista-cookbook-count'));
    const list=node('div',null,'barista-cookbook-list');
@@ -606,11 +618,17 @@
    for(const recipe of H.recipes){
     if(completed.includes(recipe)){
      ctx.button(recipe.name,()=>cookingConfirm(recipe,()=>cookbook(back)),false,false,list);
+    }else if(rehab){
+     const locked=node('div',null,'pt-recipe-locked');
+     locked.append(node('span',recipe.name+'，未收录','cooking-sr'));
+     list.append(locked);
     }else{
      list.append(node('div',null,'barista-cookbook-empty-row'));
     }
    }
-   if(!completed.length)ctx.content.append(node('p','首次做成后，菜谱会收录到这里。','barista-cookbook-empty'));
+   if(!completed.length)ctx.content.append(rehab
+    ?node('p','首次做成后即可收录','pt-cookbook-hint')
+    :node('p','首次做成后，菜谱会收录到这里。','barista-cookbook-empty'));
    const returnButton=ctx.button('返回厨艺',back,true);
    (list.querySelector('button')||returnButton).focus({preventScroll:true});
    return;

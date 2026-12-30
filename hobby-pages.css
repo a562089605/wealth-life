@@ -557,7 +557,7 @@ body:has(#roomView:not([hidden])) .hobby-overlay.approved-skill-card {
  padding: 0;
  background: transparent;
 }
-.cooking-practice-card.cooking-practice-egg .hobby-paper {
+.cooking-practice-card:is(.cooking-practice-egg,.pt-loofah-confirm,.pt-beef-confirm,.pt-fish-confirm,.pt-chicken-confirm,.pt-loofah-receipt,.pt-beef-receipt,.pt-fish-receipt,.pt-chicken-receipt) .hobby-paper {
  width: min(100%, 425px, calc((100dvh - 24px) * .8));
 }
 .cooking-practice-card .hobby-scene {
@@ -565,7 +565,7 @@ body:has(#roomView:not([hidden])) .hobby-overlay.approved-skill-card {
  border-radius: 11% / 8%;
  background: transparent;
 }
-.cooking-practice-card.cooking-practice-egg .hobby-scene {aspect-ratio: 1122 / 1402}
+.cooking-practice-card:is(.cooking-practice-egg,.pt-loofah-confirm,.pt-beef-confirm,.pt-fish-confirm,.pt-chicken-confirm,.pt-loofah-receipt,.pt-beef-receipt,.pt-fish-receipt,.pt-chicken-receipt) .hobby-scene {aspect-ratio: 1122 / 1402}
 .cooking-practice-card .hobby-content {position: absolute; inset: 0; padding: 0}
 .cooking-practice-card .hobby-content > button {
  position: absolute;
@@ -1251,3 +1251,142 @@ body .hobby-overlay.chef-kitchen{position:fixed;inset:0;display:flex;overflow:au
 .chef-egg-first-confirm.chef-egg-funds.cooking-practice-card .hobby-content [role=status]{top:78.35%;height:9.55%}
 
 .chef-egg-first-confirm.chef-egg-funds .chef-egg-fee.chef-egg-energy{top:56.95%;height:7.15%}
+
+/* Approved PT yoga card, 948 × 1659. */
+.rehab-yoga .hobby-content {aspect-ratio:948/1659}
+.rehab-yoga .hobby-content img {width:100%;height:auto;left:0;top:0}
+.rehab-yoga .hobby-content button {left:2.7%;top:1.5%;width:38.5%;height:5.1%}
+.rehab-yoga .hobby-content button.hobby-primary {left:17%;top:88.5%;width:65%;height:9%;border-radius:9cqw}
+.rehab-yoga span:not(.yoga-feedback) {
+ color:#123b19;background:#fff1d8;font:750 5cqw/1 system-ui,sans-serif;white-space:nowrap;
+}
+.rehab-yoga span.yoga-level {
+ left:8.4%;top:36.75%;width:19.1%;height:6%;background:#ffe69e;
+ border-radius:6cqw;font:italic 750 8cqw/1 system-ui,sans-serif;
+}
+.rehab-yoga .yoga-xp {left:37%;top:36.6%;width:53%;height:3.2%}
+.rehab-yoga .yoga-track {left:35.23%;top:40.63%;width:57.38%;height:1.87%}
+.rehab-yoga .yoga-gain {left:73.8%;top:69.45%;width:20.1%;height:3.3%}
+.rehab-yoga :is(.yoga-happy,.yoga-stress) {left:73.7%;width:10%;height:3.3%}
+.rehab-yoga .yoga-happy {top:73.2%}
+.rehab-yoga .yoga-stress {top:76.9%}
+.rehab-yoga span.yoga-tip {
+ left:17.5%;top:82.2%;width:65%;height:3.7%;background:#ffec9e;font-size:3.8cqw;
+}
+.rehab-yoga .yoga-feedback {top:97.65%;height:2.3%}
+
+/* 康复治疗师厨艺总览，按 1024 × 1536 原稿定位。 */
+.hobby-overlay.pt-cooking-overview {
+ display:flex;align-items:center;justify-content:center;padding:12px;background:transparent;
+}
+.pt-cooking-overview .hobby-paper {
+ width:min(100%,425px,calc((100dvh - 24px) * 2 / 3));min-height:0;padding:0;background:transparent;
+}
+.pt-cooking-overview .cooking-back {left:3%;top:1.5%;width:34.5%;height:5.2%}
+.pt-cooking-overview .cooking-practice {left:39%;top:53%;width:50%;height:5%}
+.pt-cooking-overview .cooking-book {left:17%;top:91%;width:65%;height:8%}
+.pt-cooking-overview .cooking-book span {background:#ffda78;font:800 6cqw system-ui}
+.pt-cooking-overview :is(.cooking-live-level,.cooking-live-xp) {
+ top:18.5%;height:4%;font:800 4.5cqw system-ui;
+}
+.pt-cooking-overview .cooking-live-level {left:53%;width:14%;background:#ffe490}
+.pt-cooking-overview .cooking-live-xp {left:69%;width:26%;background:#ffebc9}
+.pt-cooking-overview .cooking-live-progress {
+ left:53%;top:23.5%;width:41.2%;height:1.55%;padding:0;border:0;border-radius:5cqw;overflow:hidden;appearance:none;
+}
+.pt-cooking-overview progress::-webkit-progress-bar {background:#ffeac4}
+.pt-cooking-overview progress::-webkit-progress-value {background:#758334}
+.pt-cooking-overview .cooking-live-action {
+ inset:37.2% 3% auto;height:21.2%;padding:1cqw;gap:1cqw;background:#ffeac4;
+}
+.pt-cooking-overview .cooking-live-action button {background:#ffd56f;color:#422618;border-radius:6cqw}
+.pt-cooking-overview .cooking-live-recipes {
+ left:67%;top:64.75%;width:25%;height:24.6%;grid-template-rows:repeat(4,1fr);
+ border:0;background:transparent;padding:0;
+}
+.pt-cooking-overview .cooking-live-recipes div {border:0;justify-content:center}
+.pt-cooking-overview .cooking-live-recipes strong {position:absolute;clip-path:inset(50%)}
+.pt-cooking-overview .cooking-live-recipes span {
+ width:100%;background:#ffe088;border-radius:5cqw;text-align:center;font:750 4cqw/1.5 system-ui;
+}
+
+.pt-cooking-mastered .barista-cooking-back {inset:2.6% 58% auto 4.5%;height:6.7%}
+.pt-cooking-mastered .hobby-primary {inset:87.2% 17% 2% 16%}
+
+/* 康复治疗师「我的菜谱」原稿 1049 × 1499 */
+.barista-cooking-card.pt-cookbook {
+ --egg-ratio:calc(1049 / 1499);
+ --egg-cta:86.8% 19.5% 2.1% 18.5%;
+}
+.pt-cookbook .barista-cookbook-list {inset:36.35% 2.3% 14.65%}
+.pt-cookbook .barista-cookbook-list button {align-self:center;height:95%}
+.pt-cookbook .barista-cookbook-count {
+ inset:12.55% 24% 80.95% 23%;
+ background:#586508;color:#fff9e8;font:800 5.7cqw/1.1 system-ui,sans-serif;
+}
+.pt-recipe-locked {
+ position:relative;border-radius:8cqw;backdrop-filter:grayscale(1);
+ background:rgba(230,225,213,.44);
+}
+.pt-recipe-locked::after {
+ content:"";position:absolute;right:3%;top:20%;height:60%;aspect-ratio:1;border-radius:50%;
+ background:#e9e5dc url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 11V8a5 5 0 0 1 10 0v3' fill='none' stroke='%23625f56' stroke-width='2.5'/%3E%3Crect x='4' y='10' width='16' height='12' rx='3' fill='%23625f56'/%3E%3Cpath d='M12 15v3' stroke='white' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E") center/78% no-repeat;
+}
+.pt-cookbook:has(.pt-cookbook-hint) .barista-cookbook-count {
+ inset-inline:9%;justify-content:start;padding-left:6%;font-size:5cqw;
+}
+.pt-cookbook-hint {
+ position:absolute;inset:12.55% 9% 80.95% 48%;margin:0;display:grid;place-items:center;
+ color:#fff9e8;font:700 4cqw/1.2 system-ui,sans-serif;
+}
+
+.cooking-practice-card:is(.pt-beef-first-confirm,.pt-fish-first-confirm,.pt-chicken-first-confirm,.pt-loofah-first-confirm,.pt-loofah-receipt,.pt-beef-receipt,.pt-fish-receipt,.pt-chicken-receipt,.pt-loofah-confirm,.pt-beef-confirm,.pt-fish-confirm,.pt-chicken-confirm,.pt-egg-confirm,.pt-egg-receipt,.pt-egg-first-confirm,.pt-egg-repeat-confirm,.pt-loofah-repeat-confirm,.pt-beef-repeat-confirm,.pt-fish-repeat-confirm,.pt-chicken-repeat-confirm,.pt-egg-repeat-receipt,.pt-loofah-repeat-receipt,.pt-beef-repeat-receipt,.pt-fish-repeat-receipt,.pt-chicken-repeat-receipt) .hobby-scene {border-radius:7% / 6%}
+.cooking-practice-card:is(.cooking-practice-egg.pt-egg-confirm,.pt-loofah-confirm,.pt-beef-confirm,.pt-fish-confirm,.pt-chicken-confirm) .hobby-content > button.hobby-primary {
+ inset:77.2% 19% auto;height:11.7%;
+}
+.cooking-practice-card:is(.cooking-practice-egg.pt-egg-confirm,.pt-loofah-confirm,.pt-beef-confirm,.pt-fish-confirm,.pt-chicken-confirm) .hobby-content > button:last-child {
+ inset:89.8% 28% auto;height:7.9%;
+}
+.cooking-practice-card.cooking-practice-egg.pt-egg-receipt .hobby-content > button.hobby-primary {
+ inset:82.8% 16% auto;height:13.3%;
+}
+.cooking-practice-card:is(.pt-egg-first-confirm,.pt-egg-repeat-confirm,.pt-loofah-repeat-confirm,.pt-beef-repeat-confirm,.pt-fish-repeat-confirm,.pt-chicken-repeat-confirm) .hobby-content > button.hobby-primary {
+ inset:78.2% 19% auto;height:11%;
+}
+.cooking-practice-card:is(.pt-egg-first-confirm,.pt-egg-repeat-confirm,.pt-loofah-repeat-confirm,.pt-beef-repeat-confirm,.pt-fish-repeat-confirm,.pt-chicken-repeat-confirm) .hobby-content > button:last-child {
+ inset:89.8% 28% auto;height:7.9%;
+}
+.pt-egg-first-confirm .cooking-first-live-rewards {
+ inset:72.25% 12% auto;height:5%;background:#e6e696;color:#462b13;
+}
+.pt-first-receipt .hobby-scene {border-radius:7% / 6%;overflow:hidden}
+.cooking-result.pt-first-receipt .hobby-content .cooking-result-next {
+ left:21.5%;top:83.5%;width:56%;height:12.6%;
+}
+.pt-first-receipt :is(.cooking-result-xp,.cooking-result-skill-xp,.pt-cooking-only-xp) {
+ position:absolute;top:72.6%;height:8.3%;display:grid;place-items:center;
+ background:#e9e68d;border-radius:999px;color:#432718;font:700 5cqw sans-serif;
+}
+.pt-first-receipt .cooking-result-xp {left:3.6%;width:42.5%}
+.pt-first-receipt .cooking-result-skill-xp {left:47.4%;width:49%}
+.pt-first-receipt .pt-cooking-only-xp {left:3%;width:94%}
+.cooking-practice-card:is(.pt-egg-repeat-receipt,.pt-loofah-repeat-receipt,.pt-beef-repeat-receipt,.pt-fish-repeat-receipt,.pt-chicken-repeat-receipt) .hobby-content > button:last-child {
+ inset:82% 16.5% auto 15.5%;height:13.2%;
+}
+.cooking-practice-card:is(.pt-loofah-receipt,.pt-beef-receipt,.pt-fish-receipt,.pt-chicken-receipt) .hobby-content > button.hobby-primary {
+ inset:81.6% 16% auto;height:13.8%;
+}
+.cooking-practice-card:is(.pt-loofah-first-confirm,.pt-beef-first-confirm,.pt-fish-first-confirm,.pt-chicken-first-confirm) .hobby-content > button.hobby-primary {
+ inset:80.5% 19% auto;height:10.4%;
+}
+.cooking-practice-card:is(.pt-loofah-first-confirm,.pt-beef-first-confirm,.pt-fish-first-confirm,.pt-chicken-first-confirm) .hobby-content > button:last-child {
+ inset:91.3% 28% auto;height:6.8%;
+}
+:is(.pt-loofah-first-confirm,.pt-beef-first-confirm,.pt-fish-first-confirm,.pt-chicken-first-confirm) .cooking-first-live-rewards {
+ inset:74.55% 11% auto;height:5%;background:#e6e696;color:#462b13;
+}
+:is(.pt-loofah-first-receipt,.pt-beef-first-receipt,.pt-fish-first-receipt,.pt-chicken-first-receipt) :is(.cooking-result-xp,.cooking-result-skill-xp,.pt-cooking-only-xp) {
+ top:74.2%;height:8.1%;font-size:4.7cqw;
+}
+:is(.pt-loofah-first-receipt,.pt-beef-first-receipt,.pt-fish-first-receipt,.pt-chicken-first-receipt) .cooking-result-xp {left:3.5%;width:41%}
+:is(.pt-loofah-first-receipt,.pt-beef-first-receipt,.pt-fish-first-receipt,.pt-chicken-first-receipt) .cooking-result-skill-xp {left:45%;width:51.5%}

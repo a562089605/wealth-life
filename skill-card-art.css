@@ -349,3 +349,21 @@ body:has(#roomView:not([hidden])) .hobby-overlay.barista-hobby-over-home {
 }
 
 .chef-hobby-detail.hobby-confirmed-detail .skill-art-stage:has(> img[src$="-chef.webp"]) button.skill-art-control.hobby-primary:disabled {backdrop-filter:grayscale(1)}
+
+.pt-fitness-card span.skill-art-position {
+ color:#123b19;background:#fff1d8;border-radius:2cqw;font-weight:750;
+}
+.pt-fitness-card span.skill-art-level {background:#ffe69e;border-radius:6cqw}
+.pt-fitness-card span.hobby-art-milestone {background:#ffec9e;border-radius:4cqw;font-size:3.8cqw}
+.pt-fitness-card progress.skill-art-track {margin:0;padding:0}
+.pt-fitness-card button.skill-art-control.hobby-primary:disabled {border-radius:9cqw;font-size:6cqw}
+
+.pt-hobby-card {overflow:hidden;border-radius:12px}
+.pt-hobby-card > img {position:absolute;inset:0 auto auto 0}
+.pt-hobby-card span.skill-art-position {background:#fff2de;color:#123b19;border-radius:2cqw;font-weight:750}
+.pt-hobby-card span.skill-art-level {background:#ffe79f;border-radius:6cqw}
+.pt-hobby-card progress.skill-art-track {margin:0;padding:0}
+.pt-hobby-card button.skill-art-control.hobby-primary:disabled {opacity:1;border-radius:9cqw;font-size:6cqw}
+.pt-hobby-card .skill-art-feedback {
+ top:26.5%;left:59%;right:3%;padding:0 .25em;font-size:3.1cqw;
+}

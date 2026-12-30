@@ -141,9 +141,13 @@ window.RehabPages=(()=>{
   const skill=R.skills[i],xp=R.xp(state,i),lv=R.level(state,i),gain=Math.min(10,100-xp);
   const {field,hit,bar,note}=sheet(skill.id,i?576:608,skill.name,back);
   const y=i?227:244,action=i?434:457,reason=R.blocked(state,i);
-  field('Lv.'+lv,20,y,70,24,18,'pt-green');
-  field(xp+' / 100 XP',223,y,122,24,16);
-  bar(xp/100,21,y+30,322,14);
+  // The shorter artwork places its printed level and XP lower than assessment.
+  const labelY=i?230:y;
+  field('Lv.'+lv,i?22:20,labelY,i?59:70,24,18,'pt-green');
+  field(xp+' / 100 XP',223,labelY,122,24,16);
+  // The two shorter cards share a lower, narrower painted track.
+  if(i)bar(xp/100,21,260.5,323,12);
+  else bar(xp/100,21,y+30,322,14);
   const times=Math.ceil((20-xp%20)/10);
   field(gain?'再练 '+times+' 次，共 '+2*times+' 小时，升至 Lv.'+(lv+1):'已满级 Lv.5',40,y+49,285,20,14);
   if(reason)field(reason,23,action,317,i?73:78,18,'pt-soft');
