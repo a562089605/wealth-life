@@ -445,7 +445,9 @@
    CHEF_STAGES.some(stage=>stage.job===state.job)&&recipe.cost===4&&recipe.hours===1&&recipe.energy===2&&recipe.stress===-3;
   const repeatBlocked=['funds','energy','time','recovery'].includes(quote.reason)&&repeat&&recipe.id==='egg'&&
    CHEF_STAGES.some(stage=>stage.job===state.job)&&recipe.cost===4&&recipe.hours===1&&recipe.energy===2&&recipe.stress===-3;
-  const illustrated=repeatBlocked||firstBlocked||eggBlocked||quote.ok&&quote.stress===-3&&
+  const loofahBlocked=quote.reason==='funds'&&recipe.id==='loofah'&&!repeat&&H.cookingLevel(state)===1&&H.cookingXP(state)%100<80&&
+   CHEF_STAGES.some(stage=>stage.job===state.job)&&recipe.cost===5&&recipe.hours===1&&recipe.energy===2&&recipe.stress===-3;
+  const illustrated=loofahBlocked||repeatBlocked||firstBlocked||eggBlocked||quote.ok&&quote.stress===-3&&
    printed?.[0]===quote.cost&&printed[1]===quote.hours&&printed[2]===quote.energy;
   const teacher=window.SchoolCareer?.working(state);
   const ctx=teacher?teacherRecipeCard(title,recipe.id,back):
@@ -456,7 +458,7 @@
    overlay.classList.add('chef-egg-funds','chef-egg-recovery');
    status.replaceChildren(node('span',status.textContent));
    ctx.content.append(node('p','食材费 '+money(recipe.cost)+'，自由时间 −1 小时，能量 −2，压力 −3，'+(repeatBlocked?'本次不增加厨艺经验。':firstBlocked?'首次做成会收录菜谱。':'练习后厨艺 +10 XP。'),'cooking-sr'));
-  }else if(eggBlocked||firstBlocked||repeatBlocked){
+  }else if(eggBlocked||firstBlocked||repeatBlocked||loofahBlocked){
    const lowEnergy=quote.reason==='energy',lowTime=quote.reason==='time';
    overlay.classList.add('chef-egg-funds');
    status.replaceChildren(node('span',lowTime?'自由时间不足':status.textContent));
