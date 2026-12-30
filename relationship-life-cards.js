@@ -168,10 +168,10 @@
  const chefSkillXP=(s,skill)=>Math.max(0,Math.min(500,Math.floor(Number(s.chefCareer?.xp?.[skill])||0)));
  const chefEventGain=(s,option)=>Math.min(option.chefSkillXP,500-chefSkillXP(s,option.chefSkill));
  const estateJobs=new Set(['房产经纪人助理','持牌房产经纪人','资深房产经纪人','经纪团队负责人']);
- const estatePeerJobs=new Set([...estateJobs,'房地产经纪公司负责人']);
+ const estateCareerJobs=new Set([...estateJobs,'房地产经纪公司负责人']);
  function activeEstatePeer(s,p){
   const source=p?.sourceJob||p?.job;
-  return !!p&&role(p)==='同事'&&estatePeerJobs.has(s.job)&&(!source||estatePeerJobs.has(source))&&
+  return !!p&&role(p)==='同事'&&estateCareerJobs.has(s.job)&&(!source||estateCareerJobs.has(source))&&
    !s.retired&&!s.unemployedMonths;
  }
  const replacedManagers=new Set(D.cards.filter(c=>c.replaces).map(c=>c.replaces));
@@ -179,12 +179,17 @@
   const xp=s.agentCareer?.skills?.[key]||0;
   return Math.max(0,Math.min(amount,400-xp));
  }
+ const estateActive=s=>estateCareerJobs.has(s.job)&&!s.retired&&!s.unemployedMonths;
+ const estateLife=(s,c)=>estateActive(s)&&Object.hasOwn(D.estateStories,c.id);
+ const currentRental=(s,p)=>p&&role(p)==='房东'&&['shared','studio','rent1'].includes(s.housing)&&p.id===s.relationshipHome?.landlordId;
  function eligible(s,p,c,opts={}){
   if(!p||!c||role(p)!==c.role||!Number.isFinite(p.relation)||(c.exclusiveMin?p.relation<=c.minIntimacy:p.relation<c.minIntimacy)||(!c.chefPrivate&&!c.annualChefReward&&used(s,p.id,c.id)))return false;
+  if(c.estateReferral&&!estateActive(s))return false;
+  if(estateLife(s,c)&&c.role==='房东'&&!currentRental(s,p))return false;
   if(c.estatePeer){
    if(!activeEstatePeer(s,p)||c.legacyPeer&&used(s,p.id,c.legacyPeer))return false;
    if(c.id==='estate-peer-help'&&(opts.estateOnLeave||s.monthLeave?.month===s.month))return false;
-  }else if(c.id.startsWith('coworker-')&&estatePeerJobs.has(s.job))return false;
+  }else if(c.id.startsWith('coworker-')&&estateCareerJobs.has(s.job))return false;
   if(c.role==='经理'&&s.job==='房地产经纪公司负责人')return false;
   if(estateJobs.has(s.job)&&replacedManagers.has(c.id))return false;
   if(c.estateManager){
@@ -318,6 +323,10 @@
   const afterPetDraw=c?.regular&&petEvent?.status==='legacy'&&!m?.mapLife;
   const meeting=c?.regularMeet&&pid===regularId(c.regular)&&!p&&coffeeRole(s)&&!s.retired&&!s.unemployedMonths&&!used(s,pid,kind);if(!m||m.id!==moveId||m.resolved||m.relationshipLifeCard||m.month!==s.month||((m.opened||petEvent)&&!afterPetDraw)||(!meeting&&!eligible(s,p,c,opts))||typeof opts?.save!=='function')return null;
   return atomic(s,()=>{const r={id:s.month+':'+moveId+':'+kind,version:2,kind,month:s.month,moveId,personId:pid,personName:meeting?'咖啡厅常客':p.name,status:'pending',quotes:copy(c.options),art:c.art,title:c.title,boxes:c.boxes&&copy(c.boxes),role:c.role,studyProjectId:['同学','教师'].includes(c.role)?project(s):null,leaseKey:c.currentLandlord?s.relationshipHome?.leaseKey:null};
+   if(estateLife(s,c)){
+    r.estateLife=true;
+    if(c.role==='房东')r.leaseKey=s.relationshipHome.leaseKey;
+   }
    if(c.story)r.story=c.story;
    if(c.estateManager){
     r.estateManager=true;
@@ -458,6 +467,14 @@
  function confirm(s,id,index,opts){const m=s.town?.movement,r=m?.relationshipLifeCard,p=s.people?.find(p=>p.id===r?.personId)||r?.newRegular;let q=r?.quotes?.[index];
   if(!r||!m||m.resolved||r.id!==id||!['pending','followup'].includes(r.status)||r.month!==s.month||r.moveId!==m.id||!Number.isInteger(index)||!q||!Number.isFinite(opts.free)||opts.free<0||typeof opts.save!=='function')return {ok:false,reason:'stale'};
   if(r.status==='followup')return {ok:false,reason:'followup'};
+  if(r.estateLife&&r.role==='房东'&&(!currentRental(s,p)||s.relationshipHome?.leaseKey!==r.leaseKey||
+     (cards[r.kind].estateReferral&&(!estateActive(s)||p.relation<80)))){
+   return atomic(s,()=>{
+    r.expired=true;
+    finishMove(s,m,r);
+    return {ok:true,expired:true,receipt:{resultText:'租住或工作情况已变更，本次事件结束。'}};
+   },opts.save)||{ok:false,reason:'save'};
+  }
   if(r.estatePeer&&!activeEstatePeer(s,p)){
    return atomic(s,()=>{
     r.expired=true;
@@ -565,6 +582,10 @@
     }
    }
    const skillReceipt={};
+   if(def?.estateReferral&&index===0){
+    const career=s.agentCareer??={};
+    career.potentialListings=(career.potentialListings||0)+1;
+   }
    if(r.estateManager||r.estatePeer){
     for(const key of ['clientXP','dealXP']){
      if(!q[key])continue;

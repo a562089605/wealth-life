@@ -1283,4 +1283,26 @@ peerCard('job','同事介绍的兼职',80,
  estateOption('有空，我去帮忙。',{hours:3,energy:-6,cash:200}),
  estateOption('周末没空，谢谢你想着我。')
 ]);
+// Use the existing event IDs, choices and history for shared rental and course cards.
+data.cards.push({
+ id:'estate-landlord-referral',role:'房东',minIntimacy:80,currentLandlord:true,estateReferral:true,
+ title:'房东的朋友有套房要出租',art:'assets/career/real-estate/landlord-referral.webp',
+ options:[estateOption('好呀，麻烦您帮我介绍一下。',{potentialListings:1,intimacy:2}),
+          estateOption('最近手头有点忙，怕耽误她出租。')]
+});
+data.estateStories={
+ 'estate-landlord-referral':'下班回家，你在楼道里碰见了房东。\n“我朋友有套房子想出租，托我问问你。你要是方便，我把你微信推给她？”',
+ 'landlord-chat':'你在楼下碰见房东。房东笑着问你：“最近住得还习惯吗？”',
+ 'landlord-beef':'房东端来一碗牛腩：“今天炖得多，给你盛了一碗，趁热吃！”',
+ 'landlord-plants':'房东要出几天远门，临走前问你：“能帮我给楼下那几盆花浇浇水吗？”',
+ 'landlord-aircon':'夜里，空调突然不制冷了。屋里越来越闷，你拿起手机，犹豫着要不要联系房东。',
+ success:'房东送来了一台备用风扇。凉风吹过来，今晚总算能睡个好觉了。',
+ failure:'电话一直没人接。你打开窗户，屋里还是闷得让人睡不着。',
+ 'classmate-library':'下课后，同学叫住了你：“我准备去图书馆复习一会儿，一起吗？”',
+ classmate:'在图书馆，同学把身边的朋友介绍给你。原来你们也在上同一门课。',
+ 'classmate-notes':'课上有几处没记全。下课后，你问旁边的同学能不能借笔记看看。对方爽快地递了过来。',
+ 'classmate-presentation':'下课后，同学指着笔记上的一道题问你：“这里我没太弄懂，你能给我讲讲吗？”',
+ 'classmate-snack':'走出教室，同学问你：“我有点饿了，要不要一起去吃点东西？”',
+ 'classmate-plan':'同学听你说最近复习有些吃力，提议一起梳理一下重点，重新排一排学习计划。'
+};
 root.RelationshipCardData=data;if(typeof module!=="undefined")module.exports=data;})(typeof window==="undefined"?globalThis:window);

@@ -313,7 +313,17 @@
   if(r.estatePeer)canvas.classList.add('estate-peer');
   const tag=el('header'),art=el('div',null,'estate-art');
   const face=r.status==='followup'?r.followup:r;
-  tag.append(el('b',r.estatePeer?'关系卡 · 同事':'关系卡 · 上司'));
+  tag.append(el('b','关系卡 · '+(r.estateLife?r.role:r.estatePeer?'同事':'上司')));
+  if(r.estateLife){
+   canvas.classList.add('estate-life');
+   const key=face.key||r.kind;
+   art.dataset.scene=key;
+   art.style.backgroundImage='url("'+face.art+'")';
+   canvas.append(tag,el('h2',face.title),art);
+   for(const line of window.RelationshipCardData.estateStories[key].split('\n'))canvas.append(el('p',line));
+   if(options.length>1)canvas.append(el('footer','你会怎么做？'));
+   return;
+  }
   if(face.half){
    art.style.backgroundSize='100% 202%';
    art.style.backgroundPosition='center '+face.half;
@@ -332,13 +342,15 @@
   const rewards=el('span',null,'estate-values');
   const fields=[['hours','时间','◷'],['energy','能量','ϟ'],['intimacy','亲密度','♥'],
    ['happiness','幸福度','☀'],['stress','压力','☁'],['clientXP','客户沟通经验','★'],['dealXP','交易实务经验','★']];
+  if(q.potentialListings)fields.unshift(['potentialListings','潜在房源','⌂']);
+  if(q.studyMonths)fields.unshift(['studyMonths','剩余学制','◷']);
   if(!single&&q.cash)fields.splice(q.cash<0?1:2,0,['cash',q.cash<0?'现金':'兼职收入','＄']);
   for(const [key,label,icon] of fields){
    if(!q[key])continue;
    const skill=key.endsWith('XP');
-   const n=skill?C.estateGain(state,key,q[key]):key==='hours'?-q[key]:q[key];
-   const line=el('span',null,'estate-'+key+(n<0&&key!=='stress'?' estate-cost':''));
-   line.append(el('i',icon),label,el('b',n===0?'已满级':(n>0?'+':'−')+Math.abs(n)+(key==='hours'?'小时':'')));
+   const n=skill?C.estateGain(state,key,q[key]):key==='hours'||key==='studyMonths'?-q[key]:q[key];
+   const line=el('span',null,'estate-'+key+(n<0&&key!=='stress'&&key!=='studyMonths'?' estate-cost':''));
+   line.append(el('i',icon),label,el('b',n===0?'已满级':(n>0?'+':'−')+Math.abs(n)+(key==='hours'?'小时':key==='studyMonths'?'个月':'')));
    rewards.append(line);
   }
   b.className='estate-option';
@@ -461,7 +473,7 @@
     if(active===node&&node.isConnected)open();
    },{once:true});
   }
-  if(r.estateManager||r.estatePeer){
+  if(r.estateManager||r.estatePeer||r.estateLife){
    estateFace(node,wrap,canvas,r,options);
   }else if(reviewed){
    schoolReviewedCard(wrap,r,def,title);
@@ -569,7 +581,7 @@
     canvas.style.backgroundImage='url("'+art+'")';
    }
   }
-  if(outcomeArt){
+  if(outcomeArt&&!r.estateLife){
    // Show the approved scene while keeping the original settlement figures visible.
    const scene=el('img');
    scene.src=cardArtFolder+outcomeArt.file;
@@ -585,8 +597,8 @@
    canvas.append(live);
   }
   if(!['房东','同事','经理','宠友','同学','熟客','教师'].includes(def.role))wrap.append(el('p',(r.role||def.role)+'：'+r.personName,'relationship-life-person'));
-  if(!reviewed&&!(schoolRelationshipG&&confirmedSchoolBoxes)&&def.role==='同学'&&!nurseTwoChoices&&!nurseNotes)wrap.classList.add('relationship-classmate-card');
-  if(f?.key==='classmate')wrap.classList.add('relationship-new-classmate-card');
+  if(!r.estateLife&&!reviewed&&!(schoolRelationshipG&&confirmedSchoolBoxes)&&def.role==='同学'&&!nurseTwoChoices&&!nurseNotes)wrap.classList.add('relationship-classmate-card');
+  if(!r.estateLife&&f?.key==='classmate')wrap.classList.add('relationship-new-classmate-card');
   if(!reviewed)wrap.append(canvas);
   if(!f&&def.chefManager&&options[0].chefSkillXP){
    const gain=C.chefEventGain(state,options[0]);
@@ -604,7 +616,7 @@
   const msg=el('p',null,'relationship-life-message');msg.setAttribute('role','status');
   const valid=()=>active===node&&node.isConnected&&state===owner&&slot===chosen&&current()?.id===id&&current()?.status===phase&&state.month===r.month;
   displayOptions.forEach((q,i)=>{const b=el('button',null,(redraw||teacherStory)?'relationship-redraw-option':'relationship-life-hit');b.type='button';
-   if(r.estateManager||r.estatePeer)estateButton(canvas,b,q,i,options.length===1);
+   if(r.estateManager||r.estatePeer||r.estateLife)estateButton(canvas,b,q,i,options.length===1);
    else if(def.agentChoice)b.textContent=q.label;
    else if(nurseMentor)nurseMentorOption(b,q,i);
    else if(reviewed){schoolReviewedOption(b,q,schoolReviewChoices[r.kind][i],r.kind);}else if(redraw||teacherStory){if((def.schoolCoworker||def.schoolClassmate||def.schoolDirector||def.schoolSupervisorJob)&&options.length===2)b.dataset.choice=i===0?'A':'B';drawOption(b,mentorScene?{...q,label:q.label.replace('和老师聊聊','和导师聊聊')}:q,def,teacherStory);

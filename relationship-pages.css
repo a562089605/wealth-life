@@ -3483,3 +3483,13 @@ body:has(.nurse-journal[aria-label="我的关系网"],.nurse-journal :is(.nurse-
 
 .estate-card>p+.estate-values{margin:12px 0}
 .estate-card.estate-peer p{text-wrap:balance}
+
+/* Frame just the painted scene on the shared cards. All text and choices stay live. */
+.estate-life h2{font-size:clamp(20px,7.7cqw,30px)}
+.estate-life .estate-art{background-size:103% auto;background-position:center top}
+.estate-life [data-scene="estate-landlord-referral"]{background-size:125% auto;background-position:center 30.1%}
+.estate-life [data-scene="success"]{background-size:113% auto;background-position:center 31%}
+.estate-life [data-scene="failure"]{background-size:111% auto;background-position:center 36%}
+.estate-life [data-scene="classmate-plan"]{aspect-ratio:3.3;background-size:109% auto;background-position:center 2.5%}
+.estate-life .estate-potentialListings i{color:#50834e}
+.estate-life p{text-wrap:balance}
