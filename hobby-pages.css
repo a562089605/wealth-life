@@ -1226,3 +1226,17 @@ body .hobby-overlay.chef-kitchen{position:fixed;inset:0;display:flex;overflow:au
 .chef-chicken-repeat-receipt.cooking-practice-card.cooking-practice-repeat-receipt .hobby-paper{width:min(94vw,74dvh,480px);border-radius:7%/5.6%;box-shadow:0 6px 18px #4b361849}
 .chef-chicken-repeat-receipt.cooking-practice-card.cooking-practice-repeat-receipt .hobby-scene{aspect-ratio:1122/1402;border-radius:7%/5.6%}
 .chef-chicken-repeat-receipt.cooking-practice-card.cooking-practice-repeat-receipt .hobby-content > button:last-child{inset:79% 19% auto;height:13%}
+.chef-egg-funds .hobby-content{container-type:inline-size}
+.chef-egg-funds .chef-egg-fee{
+ position:absolute;inset:54.1% 52% auto 20.6%;height:7%;display:grid;align-content:center;
+ background:#ffe8c3;color:#40230f;text-align:center;font:700 4.35cqw/1.14 WealthHand,serif;
+ border-radius:18%;box-shadow:0 0 1.2cqw #ffe8c3;white-space:nowrap;
+}
+.chef-egg-fee strong{color:#ad3819;font-size:4.65cqw}
+.chef-egg-funds.cooking-practice-card .hobby-content [role=status]{
+ inset:79.05% 21% auto;height:9.25%;padding:0;display:grid;place-items:center;
+ border-radius:12cqw;background:#f5dfba55;backdrop-filter:grayscale(.92) sepia(.45);
+ color:#8f3819;font:700 7.9cqw/1 WealthHand,serif;
+}
+.chef-egg-funds [role=status] span{background:#f6e3be;box-shadow:0 0 1.3cqw 1cqw #f6e3be;padding:.8cqw 4cqw;border-radius:5cqw}
+.chef-egg-funds .hobby-content button.hobby-primary:disabled{background:transparent;opacity:0;cursor:not-allowed}
