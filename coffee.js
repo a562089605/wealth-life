@@ -71,7 +71,9 @@ function currentCareerTime(){
   time.weeklyHours=time.baseMonthlyWork=time.monthlyWork=0;
  }
  time.baseFree+=bonus;
- time.free=Math.max(0,time.free+bonus-(pt?.used||0));
+ const practice=state?.agentCareer?.practice;
+ const agentHours=practice&&practice.month===state.month?practice.hours:0;
+ time.free=Math.max(0,time.free+bonus-(pt?.used||0)-agentHours);
  if(!working)return time;
  if(['小学教师','资深小学教师','年级组长'].includes(state.job))return time;
  const hospital=window.HospitalCareers;

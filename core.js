@@ -411,6 +411,11 @@ function settleMonthUnsafe(){
  const schoolWorked=!offWork&&globalThis.SchoolCareer?.working(s);
  const teamworkLevel=offWork?0:window.HospitalCareers?.doctorSkillBenefitLevel(s,'teamwork')??0;
  if(!offWork&&s.job&&!s.retired&&!s.unemployedMonths){
+  if(s.job==='房产经纪人助理'&&s.agentCareer?.workXPMonth!==month){
+   const agent=s.agentCareer??={},skills=agent.skills??={};
+   agent.workXPMonth=month;
+   for(const key of ['clientXP','dealXP'])skills[key]=Math.min(400,(skills[key]||0)+5);
+  }
   const d=inferDomain(s.job);
   s.domainExperience[d]=(s.domainExperience[d]||0)+1;
   s.workMonths=(s.workMonths??(s.experienceYears||0)*12)+1;

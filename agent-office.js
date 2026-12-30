@@ -15,13 +15,51 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
  article button:before{content:"";position:absolute;left:-3%;right:-3%;top:-8%;bottom:var(--depth)}
  [data-action=work],#back{background:#ffd26a}
  aside{position:absolute;bottom:2%;left:7%;width:86%;background:#fff4dbee;border:1px solid #a77135;border-radius:4cqw;color:#244c31;text-align:center;font:650 3.5cqw system-ui;padding:2.5cqw 0}
- #sheet{width:min(90vw,395px);padding:20px;border-radius:20px;border:2px solid #c29855}
- h2{font-size:22px;margin:0 0 10px}
- p{margin:12px 0;color:#725031;font-size:15px}
- dl{margin:0}dl div{display:flex;justify-content:space-between;border-bottom:1px dashed #d6bf92;padding:8px 0;gap:8px}dd{font-weight:bold;margin:0;text-align:right}
- #sheet button{padding:9px;width:100%;margin-top:10px}
+ #sheet{width:min(100vw,428px);max-height:98dvh;padding:0;border:2px solid #b28349;border-radius:22px;background:#fff4da;scrollbar-width:none}
+ #sheet::backdrop{background:#18291fcc}
+ #heading{box-sizing:border-box;margin:0;padding:9% 5% 7%;background:url(assets/career/real-estate/header.webp) center/cover;line-height:1.3;font:800 28px/1.4 system-ui;color:#204b35}
+ #heading.long-title{font-size:clamp(18px,5.5vw,23px);background-image:linear-gradient(90deg,#fff3d5 43%,transparent 65%),url(assets/career/real-estate/header.webp)}
+ #heading small{display:block;font:600 13px/2 system-ui;color:#97622e}
+ #sheet section{padding:0 4%}
+ #sheet h3{display:flex;align-items:center;gap:10px;margin:10px 0 8px;font-size:16px}
+ #sheet h3:after{content:'';height:1px;background:#dfc394;flex:1}
+ #sheet details{border:1px solid #dfbf87;border-radius:15px;background:#fffdf3;margin:8px 0;box-shadow:0 2px #e9d2a6;overflow:hidden}
+ #sheet summary{cursor:pointer;display:flex;gap:11px;padding:12px;align-items:center;list-style:none}
+ #sheet summary::-webkit-details-marker{display:none}
+ #sheet summary:after{content:'›';font:22px Georgia;color:#986431}
+ #sheet details[open] summary:after{transform:rotate(90deg)}
+ #sheet svg{flex:none;width:26px;height:26px;padding:8px;border:1px solid #dfbb73;border-radius:13px;background:#ffedb8;color:#865223}
+ #sheet details:first-of-type svg{background:#dcebd8;color:#27563d;border-color:#a7c19c}
+ #sheet .info{flex:1}
+ #sheet strong,#sheet small{display:flex;justify-content:space-between;align-items:center}
+ #sheet em{font:600 12px system-ui;color:#9c5b22}
+ #sheet small{font-size:12px;color:#856035}
+ #sheet .bar{display:block;height:7px;border-radius:5px;background:#f0e4ca;margin:6px 0 3px;overflow:hidden}
+ #sheet .bar i{display:block;height:100%;background:#59925b;border-radius:inherit}
+ #sheet details p{margin:0 12px;padding:8px 0;border-top:1px dashed #dbbd86;font-size:13px;color:#6a4e31}
+ #sheet .locked{background:#f8ecd4;box-shadow:none;color:#65563f;margin:6px 0}
+ #sheet .locked summary{padding:8px 12px;gap:8px;font-size:14px}
+ #sheet .locked svg{width:16px;height:16px;padding:0;border:0;background:none;color:#947545}
+ #sheet .locked small{margin-left:auto}
+ #sheet footer{padding:12px 5%;position:sticky;bottom:0;background:#fff4da}
+ #sheet button{width:100%;padding:9px;background:#255940;color:#fff7dc;border:2px solid #d2a156}
+ #sheet .practice{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+ #sheet .activity{background:#fffdf4;border:1px solid #d5ad6d;box-shadow:0 2px #dabc84;padding:0;border-radius:15px;color:#244737;text-align:left;overflow:hidden;font-size:14px}
+ #sheet .picture{display:block;aspect-ratio:1.5;background:url(assets/career/real-estate/client-practice.webp) 0 0/202% 202%;border-radius:12px}
+ #sheet .activity .picture{border-radius:0}
+ #sheet .activity b{display:block;margin:7px 8px 2px}
+ #sheet .activity small{margin:3px 8px 7px;font-weight:500}
+ #sheet .activity em{color:#236243;font-weight:bold}
+ #sheet .meter{background:#fffdf4;padding:10px 12px;border-radius:14px;border:1px solid #d6b985;margin:9px 0}
+ #sheet .meter span{font-size:13px;color:#306543}
+ #sheet .resources{display:flex;justify-content:space-around;color:#70512d;font-size:13px;font-weight:600;margin:8px 0}
+ #sheet .notice{font-size:13px;margin:10px 0;text-align:center}
+ #sheet .gain{font-size:16px;color:#246443;text-align:center;font-weight:bold}
+ #sheet button:disabled{opacity:.65;cursor:default}
+ #sheet #confirm{background:#ffcf68;color:#5f3917}
+ #sheet .entry{border:0;border-radius:0;font-size:14px}
  </style><dialog id="scene" aria-label="房产中介门店"><article><img alt="房产经纪人助理在门店录入房源"><aside></aside></article></dialog>
- <dialog id="sheet" aria-labelledby="heading"><h2 id="heading"></h2><section></section><button id="back">返回门店</button></dialog>`;
+ <dialog id="sheet" aria-labelledby="heading"><h2 id="heading"></h2><section></section><footer><button id="back">返回门店</button></footer></dialog>`;
  const find=s=>root.querySelector(s),scene=find('#scene'),sheet=find('#sheet'),body=find('section');
  const node=(tag,text)=>{const el=document.createElement(tag);el.textContent=text;return el};
 
@@ -43,9 +81,143 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
   if(!result.ok){alert(result.reason);exit();return false}
   render();return true;
  }
+ const ranks=['入门','熟悉','熟练','精通','专家'];
+ const skills=[
+  ['客户沟通','clientXP','了解客户的预算和看房需求，协调带看时间。','听上司分享带看心得、协助接待客户都能获得经验。'],
+  ['专业素养','dealXP','核实房屋信息，识别合同风险，遵守执业规范。','在《争取来的培训名额》中参加公司培训，可获得 8 点经验。'],
+  ['市场洞察',null,'根据周边成交价和租售需求，判断房源价值，争取业主委托。','持牌经纪人'],
+  ['商务谈判',null,'协商租金、报价和交付条件。','持牌经纪人'],
+  ['团队管理',null,'分配客户，指导新人跟进业务。','团队负责人'],
+  ['门店经营',null,'安排推广预算，控制门店成本。','公司负责人']
+ ];
+ const clientActivities=[
+  ['模拟客户接待',2,2,0,2,4,'同事扮演一位租客。试着问清预算、通勤路线和入住时间，再复述一遍，看看有没有遗漏。','同事提到要坐早班车，你追问了出门时间，才发现她最在意的是首班车能不能赶上。'],
+  ['练习电话沟通',3,3,0,3,4,'和同事演练预约看房的电话，试着用简短的几句话确认时间和碰面地点。','你在挂电话前复述了预约信息，发现对方说的是小区南门，及时改正了记录。'],
+  ['跟随前辈学习',4,4,0,5,4,'跟随持牌经纪人带客户看房，留意前辈如何回答问题，结束后一起复盘。','客户担心临街太吵。前辈请他分别在开窗和关窗时听一听，再问他平常的作息。'],
+  ['沟通技巧培训',8,8,150,12,1,'参加一天的沟通培训，和学员分组练习如何倾听、追问和回应客户的顾虑。','你学会了先问清客户觉得哪里不合适，再根据对方的顾虑提出建议。']
+ ];
+ const professionalActivities=[
+  ['学习房产基础知识',2,2,0,2,4,'翻开房产入门教材，对照几张户型图，练习辨认朝向、承重墙和门窗位置。','你发现两套户型看起来一样，指北针却朝着不同方向。以后介绍采光前，你会先确认朝向。'],
+  ['研读交易案例',3,3,0,3,4,'读一份延期交房的案例，按时间顺序整理双方的约定和往来记录。','你发现双方口头改了交房日期，补充协议里却没写。你把这处疏漏记在了复盘笔记里。'],
+  ['练习核对合同资料',4,4,0,5,4,'对照房源登记表和租赁合同样本，逐项核对房号、租期和随房交付的物品。','登记表上有一台洗衣机，合同附件里却没写。你把这处差异标了出来，交给前辈核实。'],
+  ['参加房产专业培训',8,8,200,12,1,'参加一天的房产专业培训，跟着讲师对照户型图和现场照片，练习核实房源信息。','户型图上的阳台被改成了书房。你学会了先查验改建资料，再确认房源介绍里能怎么写。']
+ ];
+ function startPractice(key,name){
+  const professional=key==='dealXP';
+  const activities=professional?professionalActivities:clientActivities;
+  const counter=professional?'dealCounts':'counts';
+  const purpose=professional?'核实房源资料，识别交易风险':'了解客户需求，协调看房预约';
+  const practiceLog=()=>state.agentCareer?.practice?.month===cycle?state.agentCareer.practice:{month:cycle,hours:0,counts:[0,0,0,0]};
+  const skillXP=()=>state.agentCareer?.skills?.[key]||0;
+  const freeHours=()=>Math.max(0,currentCareerTime().free-(typeof necessaryPetCareHours==='function'?necessaryPetCareHours():0));
+  function quote(i){
+   const [,hours,energy,cash,xp,limit]=activities[i];
+   const left=limit-(practiceLog()[counter]?.[i]||0),gain=Math.min(xp,400-skillXP());
+   const reason=blocked()?'本月暂停练习':gain<=0?'技能已满级':left<=0?'本月次数已用完':
+     freeHours()<hours?'自由时间不足':state.energy<energy?'能量不足':cash&&state.cash<cash?'现金不足':'';
+   return {hours,energy,cash,gain,left,reason};
+  }
+  function paint(i){
+   const art=node('span','');art.className='picture';
+   if(professional)art.style.backgroundImage='url('+dir+'deal-practice.webp)';
+   art.style.backgroundPosition=(i%2?100:0)+'% '+(i>1?100:0)+'%';return art;
+  }
+  function practicePage(title,back,action){
+   find('#heading').classList.toggle('long-title',title.length>5);
+  find('#heading').textContent=title;
+   body.replaceChildren();sheet.scrollTop=0;
+   find('#back').textContent=back;find('#back').onclick=action;
+   const resources=node('div','');resources.className='resources';
+   for(const text of ['自由时间 '+freeHours()+' 小时','能量 '+state.energy,'现金 '+dollars(state.cash)])resources.append(node('span',text));
+   body.append(resources);
+  }
+  function showPractice(){
+   practicePage(name,'返回职业技能',openSkills);
+   const xp=skillXP(),tier=Math.floor(xp/100),meter=node('div','');
+   meter.className='meter';
+   meter.innerHTML='<strong>Lv.'+(tier+1)+' · '+ranks[tier]+'<span>累计经验 '+xp+'</span></strong><span class="bar"><i style="width:'+(tier===4?100:xp%100)+'%"></i></span><small>'+purpose+'<span>'+(tier===4?'已满级':'升级还需 '+(100-xp%100))+'</span></small>';
+   const grid=node('div','');grid.className='practice';
+   body.append(meter,node('h3','提升方式'),grid);
+   activities.forEach(([label],i)=>{
+    const {hours,energy,cash,gain,left}=quote(i);
+    const card=node('button','');card.className='activity';
+    const row=node('small','');
+    row.append(node('em',gain?'经验 +'+gain:'已满级'),node('span','本月剩 '+left+' 次'));
+    card.append(paint(i),node('b',label),node('small',hours+' 小时 · 能量 −'+energy+(cash?' · $'+cash:' · 免费')),row);
+    card.onclick=()=>showActivity(i);grid.append(card);
+   });
+   const note=node('p',professional?'每月正常出勤 +5 · 预备课程 +30 · 首次通过考试 +20':'正常出勤月末经验 +5，关系卡也可获得经验。');note.className='notice';body.append(note);
+  }
+  function showActivity(i,receipt){
+   const [label,,,,,,prompt,result]=activities[i];
+   const {hours,energy,cash,gain,reason}=receipt||quote(i);
+   practicePage(receipt?'练习完成':label,'返回'+name,showPractice);
+   body.append(paint(i),node('h3',receipt?label:'练习内容'),node('p',receipt?result:prompt));
+   const line=node('div','时间 −'+hours+' 小时　能量 −'+energy+(cash?'　现金 −$'+cash:''));
+   line.className='resources';
+   const award=node('p',name+'经验 +'+gain);award.className='gain';body.append(line,award);
+   if(receipt){
+    const level=Math.floor(skillXP()/100);
+    const up=level>Math.floor((skillXP()-gain)/100);
+    const note=node('p',(up?'升级！':'')+'Lv.'+(level+1)+' · '+ranks[level]+'　累计经验 '+skillXP());
+    note.className='notice';body.append(note);return;
+   }
+   const accept=node('button',reason||(cash?'确认支付 '+dollars(cash)+' 并参加':'确认练习'));
+   accept.disabled=!!reason;accept.id='confirm';body.append(accept);
+   accept.onclick=()=>{
+    if(!valid()||!accept.isConnected||accept.disabled)return;
+    const fresh=quote(i);
+    if(fresh.reason||fresh.gain!==gain)return showActivity(i);
+    accept.disabled=true;
+    const saved=CareerLearningRules.atomic(state,()=>{
+     const career=state.agentCareer??={},log=practiceLog();
+     log.hours+=hours;(log[counter]??=[0,0,0,0])[i]++;career.practice=log;
+     (career.skills??={})[key]=skillXP()+gain;
+     state.energy-=energy;state.cash=roundCash(state.cash-cash);
+    },save);
+    if(!saved.ok){accept.disabled=false;accept.textContent=saved.reason;return}
+    showActivity(i,fresh);
+   };
+  }
+  showPractice();
+ }
+ function openSkills(){
+  find('#back').textContent='返回门店';
+  find('#back').onclick=()=>sheet.close();
+  find('#heading').classList.remove('long-title');
+  find('#heading').innerHTML='职业技能<small>房产经纪人助理</small>';
+  body.replaceChildren();
+  for(const [name,key,desc,tip] of skills){
+   if(name==='客户沟通'||name==='市场洞察')body.append(node('h3',key?'当前技能':'晋升解锁'));
+   const row=node('details',''),title=node('summary','');
+   const path=!key?'M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3 M12 14v3':
+    key==='clientXP'?'M4 4h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10l-6 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z M7 9h10 M7 13h6':
+    'M8 4H4v18h16V4h-4 M8 2h8v5H8z M8 14l3 3 5-6';
+   title.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="'+path+'"/></svg>';
+   if(key){
+    const xp=Math.max(0,Math.min(400,Number(state.agentCareer?.skills?.[key])||0));
+    const tier=Math.floor(xp/100),max=tier===4;
+    const info=node('span','');info.className='info';
+    info.innerHTML='<strong>'+name+'<em>Lv.'+(tier+1)+' · '+ranks[tier]+'</em></strong>'+
+     '<span class="bar"><i style="width:'+(max?100:xp%100)+'%"></i></span>'+
+     '<small>累计经验 '+xp+'<span>'+(max?'已满级':'升级还需 '+(100-xp%100))+'</span></small>';
+    title.append(info);
+   }else{
+    row.className='locked';
+    title.append(node('b',name),node('small',tip+'解锁'));
+   }
+   row.append(title,node('p',desc+(key?tip:'')));body.append(row);
+   if(key){
+    const entry=node('button','提升'+name+' ›');entry.className='entry';
+    entry.onclick=()=>startPractice(key,name);row.append(entry);
+   }
+  }
+  if(!sheet.open)sheet.showModal();sheet.scrollTop=0;
+ }
  function show(key){
   if(!valid())return;
   if(key==='door')return exit();
+  if(key==='skills')return openSkills();
   if(key==='work')return openSchedule();
   if(key==='pay')return openPay();
   if(key==='exam')return openLicense();
@@ -53,7 +225,7 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
  }
  for(const [key,label,x,y,depth] of [
   ['door','‹ 返回房屋',16,26,17],['path','晋升路线',78,10,23],
-  ['work','工作安排',32,39,18],['exam','考取执照',19,69,27],['pay','薪资明细',77,72,22]
+  ['skills','职业技能',74,32,12],['work','工作安排',32,39,18],['exam','考取执照',19,69,27],['pay','薪资明细',77,72,22]
  ]){
   const b=node('button',label);b.dataset.action=key;
   b.style.cssText='left:'+x+'%;top:'+y+'%;--depth:-'+depth+'cqw';
@@ -135,7 +307,7 @@ function createAssistantSchedule(art,onChange){
   const skills=state.agentCareer?.skills;
   if(skills){
    const xp=(label,value=0)=>label+' '+Math.min(5,1+Math.floor(value/100))+'级 · '+value+' 经验';
-   q('.duty').textContent=xp('客户沟通',skills.clientXP)+'　'+xp('交易实务',skills.dealXP);
+   q('.duty').textContent=xp('客户沟通',skills.clientXP)+'　'+xp('专业素养',skills.dealXP);
   }
   const reason=blocked()?'本月暂停工作，不能排班':hours>available()?'自由时间不足 4 小时':'';
   save.disabled=same||!!reason;
@@ -309,6 +481,13 @@ function createLicense(art){
   return commit(data=>{
    state.cash=roundCash(state.cash-cost);spent+=cost;
    if(study)data.studyMonth=cycle;
+   // Award each milestone in the same save as the course or passing grade.
+   const firstPass=result&&paper.filter(correct).length>=8&&!data.examXPGranted;
+   if(study||firstPass){
+    const skills=data.skills??={};
+    skills.dealXP=Math.min(400,(skills.dealXP||0)+(study?30:20));
+    if(firstPass)data.examXPGranted=true;
+   }
    if(stage===3&&!state.licenses.includes('房地产经纪人'))state.licenses.push('房地产经纪人');
    Object.assign(data,structuredClone({stage,attempts,testing,decision,spent,paper,pos,result,review}));
   });
@@ -464,7 +643,7 @@ function createPath(art,status,license){
  const q=s=>root.querySelector(s),dlg=q('#route'),calc=q('#calc');
  const jobs=[
  ['持牌房产经纪人','无底薪 · 个人分成 50%','完成预备课程、通过考试并取得执照后，可主动转岗。负责带看、协商报价和跟进交割。没有成交时没有佣金。'],
- ['资深房产经纪人','无底薪 · 个人分成 70%','独立处理复杂交易，维护客户关系。累计执业满 12 个月、个人成交 8 单，客户沟通与交易实务均达 3 级。'],
+ ['资深房产经纪人','无底薪 · 个人分成 70%','独立处理复杂交易，维护客户关系。累计执业满 12 个月、个人成交 8 单，客户沟通与专业素养均达 3 级。'],
  ['经纪团队负责人','无底薪 · 个人分成 80% ＋ 团队 5%','带领团队、分配客户并指导新人。团队分成为直属成员当月佣金的 5%，由公司支付，不计本人订单。'],
  ['房地产经纪公司负责人','月薪 $5,000 ＋ 管理奖金','负责门店运营、人员管理和业务规划。固定月薪 $5,000，另加正营业利润的 10%，不再领取个人及团队分成。']];
  q('.track').innerHTML=jobs.map(([title,pay,desc],i)=>'<details><summary data-num="'+(i+1)+'"><i class="face"></i><div><b>'+title+'</b><small>'+pay+'</small></div></summary><p>'+desc+'</p></details>').join('');
@@ -478,9 +657,9 @@ function createPath(art,status,license){
  }
  q('#getLicense').onclick=()=>license(sync);
  const targets=[
- [['累计执业（月）',12],['个人累计成交（单）',8],['客户沟通',3],['交易实务',3]],
- [['累计执业（月）',24],['资深岗任职（月）',6],['个人累计成交（单）',24],['客户沟通',4],['交易实务',4],['团队管理',2]],
- [['累计执业（月）',48],['带队任职（月）',12],['近 12 个月成员成交（单）',36],['交易实务',5],['团队管理',4]]
+ [['累计执业（月）',12],['个人累计成交（单）',8],['客户沟通',3],['专业素养',3]],
+ [['累计执业（月）',24],['资深岗任职（月）',6],['个人累计成交（单）',24],['客户沟通',4],['专业素养',4],['团队管理',2]],
+ [['累计执业（月）',48],['带队任职（月）',12],['近 12 个月成员成交（单）',36],['专业素养',5],['团队管理',4]]
  ];
  const examples=[[12,7,3,3],[24,8,23,4,4,2],[48,12,34,5,4]];
  const townImage='assets/career/real-estate/header.webp';
@@ -541,7 +720,7 @@ function createPath(art,status,license){
  const cash=[6000,24000,30000],money=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'}),positions=[2.6,26.7,50,74.7,99];
  const face=i=>'<i class="avatar" style="background-position-x:'+positions[i]+'%"></i>';
  const labels=['资深经纪人','团队负责人','公司负责人'];
- const metrics=[['累计执业','个人成交','客户沟通','交易实务'],['累计执业','资深岗任职','个人成交','客户沟通','交易实务','团队管理'],['累计执业','带队任职','成员成交¹','交易实务','团队管理']];
+ const metrics=[['累计执业','个人成交','客户沟通','专业素养'],['累计执业','资深岗任职','个人成交','客户沟通','专业素养','团队管理'],['累计执业','带队任职','成员成交¹','专业素养','团队管理']];
  let last=1;
  function view(title,subtitle,content){
   calc.setAttribute('aria-label',title);

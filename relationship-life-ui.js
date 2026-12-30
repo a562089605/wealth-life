@@ -341,7 +341,7 @@
  function estateButton(canvas,b,q,i,single){
   const rewards=el('span',null,'estate-values');
   const fields=[['hours','时间','◷'],['energy','能量','ϟ'],['intimacy','亲密度','♥'],
-   ['happiness','幸福度','☀'],['stress','压力','☁'],['clientXP','客户沟通经验','★'],['dealXP','交易实务经验','★']];
+   ['happiness','幸福度','☀'],['stress','压力','☁'],['clientXP','客户沟通经验','★'],['dealXP','专业素养经验','★']];
   if(q.potentialListings)fields.unshift(['potentialListings','潜在房源','⌂']);
   if(q.studyMonths)fields.unshift(['studyMonths','剩余学制','◷']);
   if(!single&&q.cash)fields.splice(q.cash<0?1:2,0,['cash',q.cash<0?'现金':'兼职收入','＄']);
