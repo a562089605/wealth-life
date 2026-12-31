@@ -110,16 +110,15 @@
     (window.OwnerHousing?moveButton('owner-home',ownerLabel):'')+
     moveButton('life','返回生活')+'</div></article>';
   }
-  return '<article class="housing-move-card"><h1>更换住房</h1>'+
+  return '<article class="housing-change-card"><h1 class="housing-change-heading"><span>更换住房</span></h1>'+
    (move?'<section class="housing-move-booked">'+moveImage('booked')+
     '<h2>已预约下月入住</h2><p>'+esc(move.key==='rent1'?'小公寓':move.name)+' · 预约未扣款</p>'+
     moveButton('booking-receipt','查看预约回执')+moveButton('cancel-move','取消预约')+'</section>':'')+
-   '<div class="housing-move-options">'+options.map(([key,name])=>
-    '<button type="button" data-painted="housing-'+key+'" aria-label="查看'+esc(name)+'详情">'+
-    moveImage(key)+'<strong>'+esc(key==='shared'?'2B2B 合租':name)+'</strong><span aria-hidden="true">›</span></button>').join('')+'</div>'+
-   '<div class="housing-move-buttons">'+
-   (window.OwnerHousing&&kind!=='own'?moveButton('owner-home',ownerLabel):'')+
-   moveButton(selected?'current-home':'life',selected?'返回当前住房':'返回生活')+'</div></article>';
+   options.map(([key,name])=>'<button type="button" class="housing-change-row housing-change-'+key+'" data-painted="housing-'+key+'" aria-label="查看'+esc(name)+'详情">'+
+    (key==='family'?'<span class="housing-change-family-art" aria-hidden="true"></span><strong aria-hidden="true">'+esc(name)+'</strong>':'')+'</button>').join('')+
+   (window.OwnerHousing&&kind!=='own'?'<button type="button" class="housing-change-owner" data-painted="owner-home" aria-label="'+ownerLabel+'">'+
+    (state.pendingHomePurchase?'<span>'+ownerLabel+'</span>':'')+'</button>':'')+
+   '<button type="button" class="housing-change-back" data-painted="current-home" aria-label="返回当前住房"></button></article>';
  }
  function housingPanel(){
   const kind=state.housing, q=rentQuote=livingBillQuote();

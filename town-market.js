@@ -666,7 +666,62 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
   },{once:true});
  }
 }
+function previewEquipmentTransfer(contract,back){
+ const name=SMALL_OPPORTUNITY_CARDS[contract.id].main.title;
+ const owner=state,month=state.month,chosenSlot=slot;
+ const t=equipmentTerms(contract,month);
+ if(contract.cancelled||!t.transfer)return back();
+ showEvent('地图专用','转让'+name,'确认后立即停止收款，不能再次认购。',[
+  ['累计到账',priceText(t.paid*t.monthly)],['未收回成本',priceText(t.balance)],
+  ['转让到账（八折）',priceText(t.transfer)],['放弃收款',t.remaining+' 期'],
+  ['每月被动收入减少',priceText(t.passive)]
+ ],[['确认转让',()=>{
+  if(state!==owner||slot!==chosenSlot||state.month!==month||contract.cancelled||
+    !state.smallOpportunityContracts?.includes(contract)||equipmentTerms(contract,month).transfer!==t.transfer)return;
+  const result=CareerLearningRules.atomic(state,()=>{
+   contract.cancelled=true;
+   townProjectCredit(state,contract.id,t.transfer,month,name+' · 转让回款');
+   return {};
+  },save);
+  if(result.ok)render();
+  showEvent('地图专用',result.ok?name+'已转让':'转让未保存',
+   result.ok?'到账 '+priceText(t.transfer)+'，合同已结束。':result.reason,[],[['返回地图资产',back,true]]);
+ },true],['取消',back,false]]);
+ window.modalReturn=back;
+ window.modalReturnDirect=true;
+}
+function manageApartmentCoffee(contract,back){
+ const owner=state,month=state.month,chosenSlot=slot;
+ const paused=!!contract.paused;
+ const valid=()=>state===owner&&month===state.month&&chosenSlot===slot&&
+  state.smallOpportunityContracts?.includes(contract)&&contract.pausable&&!contract.cancelled&&!!contract.paused===paused;
+ const earned=contract.fulfilled===month;
+ const summary=earned?'本月已投入 3 小时，月底照常收款。':'本月未营业，无收入。';
+ function change(end){
+  if(!valid())return;
+  const result=CareerLearningRules.atomic(state,()=>{
+   if(end)contract.cancelled=true;
+   else contract.paused=!paused;
+   contract.misses=0;
+   return {};
+  },save);
+  if(!result.ok)return showEvent('地图专用','操作未保存',result.reason,[],[['返回地图资产',back,true]]);
+  render();
+  back();
+ }
+ function confirmEnd(){
+  if(!valid())return;
+  showEvent('地图专用','结束咖啡机经营',summary+'结束后不返本，也不能重新购买。',[],
+   [['确认结束',()=>change(true),true],['取消',()=>manageApartmentCoffee(contract,back),false]]);
+  window.modalReturn=back;window.modalReturnDirect=true;
+ }
+ showEvent('地图专用','公寓自助咖啡机',summary+'暂停或恢复从下月排班起生效。连续 3 个月时间不足会暂停。',
+  [['下月安排',paused?'暂停':'经营 3 小时'],['营业月到账',priceText(contract.monthly)],['计入被动收入',priceText(0)]],
+  [[paused?'恢复经营':'暂停经营',()=>change(false),true],['结束经营',confirmEnd,false],['返回',back,false]]);
+ window.modalReturn=back;window.modalReturnDirect=true;
+}
 function openTownMarketHoldings(back){
+ const actions=[];
  const rows=townMarketHoldings().map(holding=>{
   const deal=TOWN_MARKET_DEALS[holding.deal];
   const detail=deal.term?holding.quantity+' '+deal.unit+' · 每月利息 '+priceText(roundCash(holding.quantity*deal.coupon))+
@@ -680,17 +735,51 @@ function openTownMarketHoldings(back){
  for(const contract of state.smallOpportunityContracts||[]){
   if(contract.cancelled)continue;
   const rules=SMALL_OPPORTUNITY_RULES[contract.id],card=SMALL_OPPORTUNITY_CARDS[contract.id];
-  if(card&&rules)rows.push([card.main.title,rules.salesFee?'成交额的 5% 减每场 '+priceText(rules.venueRent)+' 场租':(rules.workHours?'履约后月收入 ':'每月净收入 ')+priceText(rules.monthly)]);
+  if(contract.pausable){
+   const status=contract.paused?'已暂停':contract.misses?'连续缺工 '+contract.misses+' 个月':'每月 3 小时';
+   rows.push([card.main.title,status+' · 本月到账 '+priceText(contract.fulfilled===state.month?contract.monthly:0)+' · 被动 $0']);
+   actions.push(['管理咖啡机',()=>manageApartmentCoffee(contract,()=>openTownMarketHoldings(back)),false]);
+   continue;
+  }
+  if(rules?.periods){
+   const t=equipmentTerms(contract,state.month);
+   if(!t.remaining)continue;
+   rows.push([card.main.title,(state.month<contract.start?'次月起':'')+'每月到账 '+priceText(t.monthly)+' · 被动 '+priceText(t.passive)]);
+   if(contract.periods){
+    rows.push(['剩余 '+t.remaining+' 期','累计到账 '+priceText(t.paid*t.monthly)+' · 未收回 '+priceText(t.balance)]);
+    if(t.transfer)actions.push(['转让'+card.main.title+' · '+priceText(t.transfer),()=>previewEquipmentTransfer(contract,()=>openTownMarketHoldings(back)),false]);
+   }
+   continue;
+  }
+  if(card&&rules)rows.push([card.main.title,rules.salesFee?'成交额的 5% 减每场 '+priceText(rules.venueRent)+' 场租':(rules.workHours?'履约后月收入 ':'每月净收入 ')+priceText(contractMonthly(contract))]);
  }
- const actions=[];
  for(const item of townProjects().filter(project=>project.status!=='closed')){
   const project=TOWN_PROJECTS[item.id];
+  if(item.id==='charging'){
+   const receipts=item.recentReceipts||[];
+   rows.push([project.name+' · 预计被动',priceText(chargingExpected(item))+' / 月'],
+    ['按用量结算','高 +'+priceText(item.monthly??310)+' · 低 −'+priceText(-project.fallback)]);
+   if(receipts.length)rows.push(['近 '+receipts.length+' 个月实际月均',priceText(roundCash(receipts.reduce((a,b)=>a+b,0)/receipts.length))]);
+   continue;
+  }
+  if(item.id==='vending'&&item.status==='active'){
+   const stocked=item.restockMonth===state.month;
+   rows.push([project.name+' · '+(stocked?'已补货':'委托中'),'本月到账 '+priceText(stocked?project.selfMonthly:project.monthly)],
+    ['每月被动 '+priceText(project.monthly),'补货另赚 '+priceText(project.selfMonthly-project.monthly)+' · 3 小时 / 4 能量'],
+    ['下月默认委托','长期经营，暂无回购']);
+   actions.push([project.name,()=>openTownProjectDecision(item),false]);
+   continue;
+  }
   const detail=item.status==='waiting'?'剩余 '+Math.max(0,item.due-state.month)+' 个月':
    item.status==='ready'?'等待选择':
-   item.id==='charging'?'月底按用量结算':
-   item.id==='vending'?'本月预计 '+priceText(item.restockMonth===state.month?project.selfMonthly:project.monthly):
+   item.id==='truck'?'出租中 · 每月被动 '+priceText(project.monthly)+' · 不能出售':
    '每月 '+priceText(townProjectContractMonthly(item,project))+(item.due?' · 剩余 '+(item.due-state.month)+' 个月':'');
   rows.push([project.name,detail]);
+  if(item.recovery){
+   const paid=state.month-item.started;
+   rows.push(['每月被动 '+priceText(item.monthly-item.recovery),'累计到账 '+priceText(paid*item.monthly)+' · 未收回 '+priceText((item.due-state.month)*item.recovery)]);
+  }
+  if(item.id==='chamber')rows.push(['到期返本 '+priceText(project.cost),'累计利息 '+priceText((state.month-item.started)*townProjectContractMonthly(item,project))+' · 不可提前赎回']);
   if(item.status==='ready'||item.id==='vending')actions.push([project.name,()=>openTownProjectDecision(item),false]);
  }
  actions.push(['返回',back,true]);

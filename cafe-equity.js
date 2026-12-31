@@ -101,7 +101,8 @@
    const sales=E.sales(s,month,id),revenue=money(sales.revenue*inflation*demand),materials=money(revenue*.30);
    const income=id===storeId?settlement.careerIncome:null;
    const recoveryManagementCost=settlement.recovery&&id===storeId?delegatedManagementCost:0;
-   const management=income?money(income.baseWages+(income.fixedBonus||0)+(income.eventWages||0)+(income.eventBonus||0)):id===storeId?recoveryManagementCost:delegatedManagementCost;
+   const leaveManagementCost=!income && !settlement.recovery && id===storeId && s.monthLeave?.month===month && R.role(s.job)==='partner'?delegatedManagementCost:0;
+   const management=income?money(income.baseWages+(income.fixedBonus||0)+(income.eventWages||0)+(income.eventBonus||0)):id===storeId?recoveryManagementCost+leaveManagementCost:delegatedManagementCost;
    const fixed=money((28000-delegatedManagementCost)*inflation+management),profit=money(revenue-materials-fixed-sales.expenses+adjustment-delayReward);
    const priorLoss=a.loss;
    a.loss=money(Math.max(0,priorLoss-profit));
@@ -123,7 +124,7 @@
    const deferredDividend=deferDividend?money(myShare-money(myShare*2/3)):0;
    a.cash=money(a.cash-pool+deferredDividend);
    const dividend=money(myShare-deferredDividend+deferredPaid);
-   a.months[month]={month,baseRevenue:sales.baseRevenue,revenue,materials,fixed,recoveryManagementCost,expenses:sales.expenses,adjustment,retained,profit,pool,shares:a.shares,dividend,deferredDividend,deferredPaid,delayReward,payoutShortfall,fundingRepaid,dividendFundingDue:a.dividendFundingDue,reserve:a.reserve,cash:a.cash,
+   a.months[month]={month,baseRevenue:sales.baseRevenue,revenue,materials,fixed,recoveryManagementCost,...(leaveManagementCost?{leaveManagementCost}:{}),expenses:sales.expenses,adjustment,retained,profit,pool,shares:a.shares,dividend,deferredDividend,deferredPaid,delayReward,payoutShortfall,fundingRepaid,dividendFundingDue:a.dividendFundingDue,reserve:a.reserve,cash:a.cash,
     reason:pool?'':belowFloor||contribution||retained?'门店补充营运储备':'本月无可分配利润'};
    if(dividend){s.cash=money(s.cash+dividend);ledger(s,'cafeDividend',month,dividend,id);settlement.cafeDividend=money((settlement.cafeDividend||0)+dividend);}
   }

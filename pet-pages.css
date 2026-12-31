@@ -845,3 +845,59 @@
 .pet-detail-overlay .pet-health-card:not(.pet-health-critical) small {color:#364b2c;font-size:2.8cqw}
 .pet-detail-overlay .pet-health-meter {height:.65cqw;background:#43573532;border:0;box-shadow:none;transform:none}
 .pet-detail-overlay .pet-health-card:not(.pet-health-critical) .pet-health-fill {background:#627a42;box-shadow:none}
+
+.pet-paper.pet-care-confirm.pet-corgi-coupon-painted {
+ padding:0;
+ border:0;
+ border-radius:16px;
+ overflow:hidden;
+ background:#fff1d3;
+}
+.pet-corgi-coupon-face {position:relative;container-type:inline-size;color:#304219}
+.pet-corgi-coupon-face > img {width:100%;height:auto;display:block}
+.pet-corgi-coupon-face > h2,
+.pet-corgi-coupon-face .pet-care-confirm-service > :last-child,
+.pet-corgi-coupon-face dd,
+.pet-corgi-coupon-face > p {
+ position:absolute;
+ margin:0;
+ padding:0 1%;
+ display:flex;
+ justify-content:center;
+ align-items:center;
+ text-align:center;
+ font:700 5.4cqw/1.1 Georgia, "Songti SC", serif;
+}
+.pet-corgi-coupon-face > h2 {left:17%;top:4.4%;width:66%;height:5.3%;font-size:5.6cqw}
+.pet-corgi-coupon-face > h2::after {content:none}
+.pet-corgi-coupon-face .pet-care-confirm-service > :last-child {left:58%;top:40.7%;width:35%;height:4.7%}
+.pet-corgi-coupon-face .pet-care-confirm-service,
+.pet-corgi-coupon-face .pet-care-confirm-metrics,
+.pet-corgi-coupon-face .pet-care-confirm-metrics div {display:contents}
+.pet-corgi-coupon-face .pet-care-confirm-service > strong,
+.pet-corgi-coupon-face dt {position:absolute;opacity:0;pointer-events:none}
+.pet-corgi-coupon-face dd {top:57%;width:40%;height:5.3%;font-size:5.9cqw;white-space:nowrap}
+.pet-corgi-coupon-face .pet-care-confirm-metrics > :first-child dd {left:7%}
+.pet-corgi-coupon-face .pet-care-confirm-metrics > :last-child dd {left:53%}
+.pet-corgi-coupon-face > p {left:15%;top:69.2%;width:70%;height:4.7%;font-size:4.6cqw}
+.pet-corgi-coupon-face .pet-coupon-printed {opacity:0}
+.pet-corgi-coupon-face .pet-coupon-live {background:#fff1d3 url('assets/finance/paper.webp') center/cover}
+.pet-corgi-coupon-face .pet-care-confirm-service .pet-coupon-live {background:#e1e7b6}
+.pet-corgi-coupon-face .pet-solid-button {
+ position:absolute;
+ left:5.5%;
+ top:76.5%;
+ width:89%;
+ height:8.9%;
+ min-height:40px;
+ margin:0;
+ padding:0;
+ border:0;
+ box-shadow:none;
+ background:transparent;
+ color:transparent;
+}
+.pet-corgi-coupon-face .pet-care-confirm-back {top:86.8%}
+.pet-corgi-coupon-face .pet-solid-button:disabled {background:#fff4d488;color:transparent}
+.pet-corgi-coupon-face .pet-solid-button:focus-visible {outline:3px solid #416037;outline-offset:-3px}
+.pet-corgi-coupon-painted > .pet-message {padding:0 12px}

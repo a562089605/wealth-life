@@ -56,22 +56,26 @@ window.RehabCareer=(()=>{
   const eligible=!!stage.next&&active(s)&&licensed&&worked>=required&&!pending&&!s.pendingResignation&&!s.pendingJobChange;
   return {index,stage,full,degree,required,worked,pending,licensed,eligible};
  }
+ const allowances=Object.freeze([0,0,10,15]);
+ // Older saves only recorded whether the flat 5% was included.
+ const paidPercent=s=>s.ptAllowanceApplied?(s.ptAllowancePercent??5):0;
+ const allowanceFor=(s,index,month)=>s.ptMHA?.effectiveMonth<=month?allowances[index]:0;
  // Strip the already-paid supplement before applying another grade's raise.
  function pay(s,promote=false,month=s.month){
   const {index}=plan(s);
   const annual=cent(s.salary*12)===s.annualSalary||cent(s.annualSalary/12)===s.salary?s.annualSalary:cent(s.salary*12);
-  const base=cent(annual/(s.ptAllowanceApplied?1.05:1));
+  const base=cent(annual*100/(100+paidPercent(s)));
   const next=promote?cent(base*(100+raises[index])/100):base;
-  const allowance=index+Number(promote)>=2&&s.ptMHA?.effectiveMonth<=month;
-  const total=cent(next+(allowance?cent(next*.05):0));
-  return {annual,total,allowance,monthly:cent(total/12)};
+  const percent=allowanceFor(s,index+Number(promote),month);
+  const total=cent(next+cent(next*percent/100));
+  return {annual,total,allowance:percent>0,percent,monthly:cent(total/12)};
  }
  function applyPay(s,q){
-  s.annualSalary=q.total;s.salary=q.monthly;s.ptAllowanceApplied=q.allowance;
+  s.annualSalary=q.total;s.salary=q.monthly;s.ptAllowanceApplied=q.allowance;s.ptAllowancePercent=q.percent;
  }
  function sync(s){
   if(HospitalCareers.roleFor(s.job)!=='rehab-therapist'){
-   delete s.ptAllowanceApplied;delete s.pendingPTPromotion;return;
+   delete s.ptAllowanceApplied;delete s.ptAllowancePercent;delete s.pendingPTPromotion;return;
   }
   if(!active(s))return;
   const {index}=plan(s);
@@ -81,7 +85,7 @@ window.RehabCareer=(()=>{
   }
   s.ptTerms=true;
   s.workHoursPerWeek=index===3?44:40;
-  if(s.ptMHA&&!s.ptAllowanceApplied&&index>=2&&s.ptMHA.effectiveMonth<=s.month)applyPay(s,pay(s));
+  if(paidPercent(s)!==allowanceFor(s,index,s.month))applyPay(s,pay(s));
  }
  function queue(s,expected){
   const q=plan(s);
@@ -115,5 +119,5 @@ window.RehabCareer=(()=>{
   s.study=null;
   (s.timeline??=[]).push('取得医疗管理硕士（MHA），保留 DPT 学位及 PT 执照。');
  }
- return {skills,active,plan,time,xp,level,blocked,practice,eventEffects,queue,sync,pay,startMonth,canEnroll,graduate};
+ return {allowances,skills,active,plan,time,xp,level,blocked,practice,eventEffects,queue,sync,pay,startMonth,canEnroll,graduate};
 })();

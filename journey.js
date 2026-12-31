@@ -131,13 +131,32 @@ function journeyState(){
   state.gameProgress??={version:1,phase:'rat',entryMonth:null,entryPassive:0,entryExpenses:0,win:null};
   return state.gameProgress;
 }
-function journeyMapPassiveIncome(){
-  const market=typeof townMarketMonthlyIncome==='function'?townMarketMonthlyIncome(state,{forecast:true,passiveOnly:true}):0;
-  const projects=typeof townProjectPassiveIncome==='function'?townProjectPassiveIncome(state):0;
+function journeyMapPassiveIncome(owner=state){
+  const market=typeof townMarketMonthlyIncome==='function'?townMarketMonthlyIncome(owner,{forecast:true,passiveOnly:true}):0;
+  const projects=typeof townProjectPassiveIncome==='function'?townProjectPassiveIncome(owner):0;
   return roundCash(market+projects);
 }
 function journeyPassiveIncome(){
   return roundCash(state.passive+journeyMapPassiveIncome());
+}
+const nextIncomeNote='按现有持仓及已知启用和到期时间估算。价格、分红和实际入账可能变化。';
+function nextMonthPassiveIncome(){
+  const month=state.month+1;
+  const assetChange=state.assets.reduce((sum,asset)=>{
+    if(asset.fastIncomeFrom!=null)return sum+fastProjectMonthlyIncome(asset,month)-(asset.cf||0);
+    if(asset.kind==='bond'&&asset.maturesAt<=month)return sum-bondCouponCash(asset);
+    return sum;
+  },0);
+  return roundCash(state.passive+assetChange+journeyMapPassiveIncome({...state,month}));
+}
+function confirmFastTrack(back){
+  const eligible=freedomEligible();
+  showEvent('人生阶段','进入快车道',nextIncomeNote,[
+    ['本月预计被动收入',money(journeyPassiveIncome())],
+    ['下月预计被动收入',money(nextMonthPassiveIncome())],
+    ['每月必要支出',money(state.expenses)]
+  ],[['确认进入快车道',enterFastTrack,true,!eligible],['返回',back,false]]);
+  window.modalReturn=back;
 }
 function freedomEligible(){
   syncFinance();
@@ -198,7 +217,7 @@ function openJourney(){
   syncFinance();
   if(j.phase==='rat'){
     const eligible=freedomEligible();
-    showEvent('人生阶段','第一阶段：积累资产','通过资产建立被动收入。被动收入必须严格大于必要月支出，且已确定住房，才能确认进入第二阶段。地图资产按预计月净收入计入，浮动收入按平均值估算。工资、需要本人持续投入时间的经营收入、借款到账、投资浮盈和一次性回款不计入。',[['被动收入',priceText(journeyPassiveIncome())+'/月'],['其中地图资产净收入',priceText(journeyMapPassiveIncome())+'/月'],['必要生活/保费/月供',priceText(state.expenses)+'/月'],['离严格超过还差',priceText(Math.max(0,roundCash(state.expenses-journeyPassiveIncome()+.01)))+'/月'],['下一阶段','财务自由 · 快车道']],[['确认进入财务自由',enterFastTrack,true,!eligible],['返回继续积累',finish,false]]);
+    showEvent('人生阶段','第一阶段：积累资产','通过资产建立被动收入。被动收入必须严格大于必要月支出，且已确定住房，才能确认进入第二阶段。地图资产按预计月净收入计入，浮动收入按平均值估算。工资、需要本人持续投入时间的经营收入、借款到账、投资浮盈和一次性回款不计入。',[['被动收入',priceText(journeyPassiveIncome())+'/月'],['其中地图资产净收入',priceText(journeyMapPassiveIncome())+'/月'],['必要生活/保费/月供',priceText(state.expenses)+'/月'],['离严格超过还差',priceText(Math.max(0,roundCash(state.expenses-journeyPassiveIncome()+.01)))+'/月'],['下月预计被动收入',money(nextMonthPassiveIncome())+'/月'],['下一阶段','财务自由 · 快车道']],[['确认进入财务自由',enterFastTrack,true,!eligible],['返回继续积累',finish,false]]);
     if($('eventTitle').textContent==='第一阶段：积累资产'){
       const art=document.createElement('img');
       art.className='journey-stage-art';
@@ -228,7 +247,7 @@ function openDreamFulfilment(){
   if(j.win){showVictory();return}
   const q=dreamQuote(),gs=q.gs;
   const explanation=q.assetCreated?'确认后现金投入目标项目，增加同额梦想用途资产；该资产暂不产生经营收入。':q.cashCost?'确认后实际支付旅行或公益预算，该费用不增加个人资产。':'这是财务资产目标。满足原目标即可确认，不会将退休或投资本金作为费用扣掉。';
-  showEvent('人生梦想',gs.g.name,explanation+' 通关还需已进入第二阶段，并保持被动收入覆盖支出。',[['原目标要求',money(gs.target)+' · '+gs.label],['当前目标进度',money(gs.current)+' · '+gs.pct.toFixed(1)+'%'],['本次现金支出',priceText(q.cashCost)],['本次新增资产',priceText(q.assetCreated)],['可用现金',priceText(state.cash)],['年龄计划',gs.g.age+'岁；超期仍可继续完成']],[['确认实现梦想',fulfilDream,true,!q.can],['返回',finish,false]]);
+  showEvent('人生梦想',gs.g.name,explanation+' 通关还需已进入第二阶段，并保持被动收入覆盖支出。',[['原目标要求',money(gs.target)+' · '+gs.label],['当前目标进度',money(gs.current)+' · '+gs.pct.toFixed(1)+'%'],['本次现金支出',priceText(q.cashCost)],['本次新增资产',priceText(q.assetCreated)],['可用现金',priceText(state.cash)],['下月预计被动收入',money(nextMonthPassiveIncome())],['年龄计划',gs.g.age+'岁；超期仍可继续完成']],[['确认实现梦想',fulfilDream,true,!q.can],['返回',finish,false]]);
 }
 function fulfilDream(){
   const j=journeyState();if(j.win)return;
@@ -278,11 +297,16 @@ function openDreamFund(back=finish,notice=''){
   const owner=state,activeSlot=slot,month=state.month,move=state.town?.movement;
   const atDream=fast&&townPending()&&(townMoveType(move)==='fastDream'||(move.dreamCrossed&&!move.dreamHandled));
   const shortage=Math.max(0,roundCash(dream.target-state.cash));
+  const eligible=freedomEligible();
+  const flowGap=roundCash(Math.max(0,expenses-income+0.01));
+  const history=DreamGoals.freedom(state);
+  const actual=DreamGoals.accumulation(history);
   const actions=[];
   if(j.win)actions.push(['查看通关记录',()=>showVictory(()=>openDreamFund(back)),true]);
   else if(atDream)actions.push(['支付 '+money(dream.target)+'，实现梦想',()=>{
     if(state!==owner||slot!==activeSlot||state.month!==month||state.town?.movement!==move||
        !townPending()||!(townMoveType(move)==='fastDream'||(move.dreamCrossed&&!move.dreamHandled))||journeyState().phase!=='fast'||journeyState().win)return;
+    if(!freedomEligible())return openDreamFund(back);
     const snapshot=JSON.stringify(state);
     if(!spendConfirmed('dreamFulfilment',dream.target,{goal:state.lifeGoal}))return openDreamFund(back);
     state.dreamFulfilment={goal:state.lifeGoal,month,spent:dream.target,target:dream.target};
@@ -292,9 +316,9 @@ function openDreamFund(back=finish,notice=''){
     if(!persistDreamChange(snapshot,()=>openDreamFund(back,'本次操作未保存，请重试。')))return;
     render();
     showVictory(back);
-  },true,shortage>0]);
+  },true,shortage>0||!eligible]);
   else if(fast)actions.push(['前往快车道地图',openFastProjects,true,townPending()]);
-  else if(!townPending())actions.push(['进入快车道',enterFastTrack,true,!freedomEligible()]);
+  else if(!townPending())actions.push(['进入快车道',()=>confirmFastTrack(()=>openDreamFund(back)),true,!eligible]);
   actions.push([atDream?'继续走格':back===finish?'返回':'返回财务',back,false]);
   showEvent('梦想金','梦想金',notice,[],actions);
   if($('eventTitle').textContent!=='梦想金')return;
@@ -302,17 +326,24 @@ function openDreamFund(back=finish,notice=''){
   const art='<img class="dream-finance-banner" src="assets/finance/dream-'+banner+'-banner.webp" alt="">';
   const stage=j.win?'已通关':fast?'快车道':'慢车道';
   const status=j.win?'查看通关记录':atDream?'已到达梦想格':fast?'前往梦想格':'快车道实现梦想';
-  const details=j.win?j.win.title:atDream?(shortage?'还差 '+money(shortage):'可以支付费用实现梦想'):'到达梦想格并支付费用';
+  const blockers=[];
+  if(shortage>0)blockers.push('梦想费用还差 '+money(shortage));
+  if(!eligible)blockers.push(flowGap>0?'预计每月被动收入还差 '+money(flowGap)+' 才能超过必要支出':'请先确定住房并核对必要支出');
+  const details=j.win?j.win.title:atDream?(blockers.join('。')||'可以支付费用实现梦想'):'到达梦想格并支付费用，届时被动收入仍须超过必要支出。';
   const coverage=expenses>0?Math.min(100,Math.max(0,100*income/expenses)):0;
   $('eventTitle').closest('.card').classList.add('dream-fund');
   const data=$('eventData');
   data.innerHTML='<section class="dream-fund-hero"><h3>'+batchEscape(dream.name)+'</h3>'+art+
     '<p>实现费用 <strong>'+money(dream.target)+'</strong></p></section>'+
     '<section class="dream-fund-stage"><h3>当前阶段 · '+stage+'</h3>'+
-    (fast?'<dl><div><dt>可用现金</dt><dd>'+money(state.cash)+'</dd></div><div><dt>资金缺口</dt><dd>'+money(shortage)+'</dd></div></dl>':
-    '<progress max="100" value="'+coverage+'" aria-label="每月被动收入覆盖支出的比例"></progress>'+
-    '<dl><div><dt>每月被动收入</dt><dd>'+money(income)+'</dd></div><div><dt>每月支出</dt><dd>'+money(expenses)+'</dd></div></dl>'+
-    '<p>无需本人持续投入时间的资产净收入超过支出后，可进入快车道。</p>')+'</section>'+
+    (fast?'<dl><div><dt>可用现金</dt><dd>'+money(state.cash)+'</dd></div><div><dt>资金缺口</dt><dd>'+money(shortage)+'</dd></div></dl>':'')+
+    '<progress max="100" value="'+coverage+'" aria-label="本月预计被动收入覆盖支出的比例"></progress>'+
+    '<dl><div><dt>本月预计被动收入</dt><dd>'+money(income)+'</dd></div><div><dt>每月必要支出</dt><dd>'+money(expenses)+'</dd></div></dl>'+
+    '<dl><div><dt>本月预计缺口</dt><dd>'+money(Math.max(0,roundCash(expenses-income)))+'</dd></div>'+
+    '<div><dt>过去月结平均缺口</dt><dd>'+(history.months?money(actual.gap):'暂无记录')+'</dd></div></dl>'+
+    (history.months?'<p>根据最近 '+history.months+' 个有记录的月结计算。</p>':'')+
+    (atDream?'<dl><div><dt>下月预计被动收入</dt><dd>'+money(nextMonthPassiveIncome())+'</dd></div></dl><p>'+nextIncomeNote+'</p>':'')+
+    (fast?'':'<p>无需本人持续投入时间的资产净收入超过支出后，可进入快车道。</p>')+'</section>'+
     '<section class="dream-fund-status"><strong>'+status+'</strong><p>'+batchEscape(details)+'</p></section>';
   data.style.display='block';
   if(back!==finish){window.modalReturn=back;window.modalReturnDirect=true;}

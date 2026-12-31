@@ -29,7 +29,7 @@
 .pt-bar i {height:100%;background:linear-gradient(#9bbb42,#607e19)}
 .pt-sheet .pt-note {position:absolute;left:4%;width:92%;top:1%;font-size:3.6cqw;font-weight:800;background:#fff1c9;color:#45301d;border-radius:4cqw;padding:1.5cqw;text-align:center;box-sizing:border-box;box-shadow:0 2px 6px #442d173b}
 .pt-note:empty{display:none}
-.pt-sheet .pt-cell {border-radius:0}
+
 .pt-sheet .pt-pill {border-radius:7cqw}
 .career-overlay.pt-overlay {backdrop-filter:blur(5px)}
 
@@ -55,3 +55,90 @@
 .pt-hobbies .career-content button span {
  left:76%;width:13%;top:31%;height:38%;background:#ffe6a0;font:italic 800 4.3cqw/1 system-ui,sans-serif;
 }
+
+/* Match printed paper behind dynamic figures. */
+.pt-sheet .pt-qual-paper,
+.pt-sheet .pt-lead-pay,
+.pt-sheet .pt-stipend-paper,
+.pt-sheet .pt-progress-paper {
+ background:
+  repeating-linear-gradient(135deg,#e9b55512 0 .25cqw,transparent .25cqw .8cqw),
+  repeating-linear-gradient(43deg,#fff7e430 0 .18cqw,transparent .18cqw .6cqw),
+  var(--paper-color,#fff3d8);
+ mask-image:linear-gradient(to right,transparent,#000 1cqw,#000 calc(100% - 1cqw),transparent);
+}
+.pt-sheet .pt-stipend-rates {
+ justify-content:flex-start;
+ padding-left:.8cqw;
+ color:#242a19;
+}
+.pt-sheet .pt-progress-paper {
+ --paper-color:#fff4e2;
+ color:#102c16;
+}
+.pt-progress-paper.pt-progress-percent {--paper-color:#eeefb5}
+.pt-progress-paper.pt-progress-stipend {--paper-color:#faf4d8}
+.pt-progress-paper.pt-progress-cash {
+ justify-content:flex-end;
+ padding-right:2cqw;
+ font-variant-numeric:tabular-nums;
+}
+.pt-progress-paper.pt-progress-due {--paper-color:#ffeb89}
+.pt-progress-paper.pt-progress-paid {
+ --paper-color:#eff1bc;
+ mask-image:none;
+ color:#19491c;
+}
+.pt-sheet .pt-study-track {
+ border:.33cqw solid #a5682d;
+ background:#fff1d7;
+}
+.pt-sheet .pt-graduate-rates {
+ --paper-color:#fcf4d9;
+ padding-inline:1.6cqw;
+ justify-content:space-between;
+}
+.pt-graduate-rates mark {
+ color:inherit;
+ font:inherit;
+ padding:.13em .28em;
+ border-radius:1em;
+ background:
+  repeating-linear-gradient(132deg,#fff7ac55 0 .18cqw,transparent .18cqw .65cqw),
+  linear-gradient(100deg,#fbe87e,#ffdb34 45%,#ffe561);
+}
+.pt-sheet .pt-lead-pay {--paper-color:#ffeed9;color:#20190e}
+.pt-lead-pay.pt-green {--paper-color:#eff1b8;color:#17451d}
+.pt-lead-pay.pt-lead-increase {
+ --paper-color:#ffe695;
+ padding-inline:1.25cqw;
+}
+.pt-sheet .pt-earned {background:transparent}
+.pt-sheet .pt-qual-paper {--paper-color:#ffefdb}
+.pt-sheet .pt-qualified {color:#163910}
+.pt-sheet .pt-unearned::before {
+ content:"";
+ width:4.4cqw;height:4.4cqw;
+ border:.55cqw solid #785324;
+ border-radius:1cqw;
+ background:#fff6dc;
+ transform:rotate(-1deg);
+}
+.pt-sheet .pt-qual-table {
+ align-items:stretch;
+ display:grid;
+ grid-template-columns:54.5% 1fr;
+ grid-template-rows:repeat(4,1fr);
+ background:#95672d;
+ gap:.26cqw;
+ overflow:hidden;
+ border-radius:0 0 2.4cqw 2.4cqw;
+}
+.pt-qual-table .pt-qual-paper {
+ display:flex;align-items:center;justify-content:center;
+ mask-image:none;
+}
+.pt-qual-table .pt-current {--paper-color:#ebf0b4;color:#17451d}
+.pt-sheet .pt-soft.pt-qual-paper {--paper-color:#ebe3d6;mask-image:none}
+.pt-sheet .pt-lead-allowance {background:transparent;color:#256020}
+.pt-sheet .pt-lead-level {--paper-color:#fff0d8;color:#17451d}

@@ -434,8 +434,10 @@
   const quote=H.quote(state,'cooking',opts());
   const expected=H.token(state,'cooking',recipe.id);
   const repeat=H.recipes.indexOf(recipe)<H.cookingLevel(state);
-  const firstBlocked=['funds','energy','time','recovery'].includes(quote.reason)&&recipe.id==='egg'&&!repeat&&H.cookingXP(state)>=80&&
-   CHEF_STAGES.some(stage=>stage.job===state.job)&&recipe.cost===4&&recipe.hours===1&&recipe.energy===2&&recipe.stress===-3;
+  const firstBlocked=!repeat&&H.cookingXP(state)%100>=80&&CHEF_STAGES.some(stage=>stage.job===state.job)&&
+   recipe.hours===1&&recipe.energy===2&&recipe.stress===-3&&(
+    recipe.id==='egg'&&recipe.cost===4&&['funds','energy','time','recovery'].includes(quote.reason)||
+    recipe.id==='loofah'&&recipe.cost===5&&H.cookingLevel(state)===1&&['funds','energy','time','recovery'].includes(quote.reason));
   const first=quote.first||firstBlocked;
   const title=(first?'完成':repeat?'再做':'练习')+recipe.name;
   const backLabel=repeat?'返回菜谱':'返回厨艺';
@@ -443,9 +445,11 @@
   const printed=cookingPracticeValues[recipe.id];
   const eggBlocked=['funds','energy','time','recovery'].includes(quote.reason)&&recipe.id==='egg'&&!repeat&&H.cookingXP(state)<80&&
    CHEF_STAGES.some(stage=>stage.job===state.job)&&recipe.cost===4&&recipe.hours===1&&recipe.energy===2&&recipe.stress===-3;
-  const repeatBlocked=['funds','energy','time','recovery'].includes(quote.reason)&&repeat&&recipe.id==='egg'&&
-   CHEF_STAGES.some(stage=>stage.job===state.job)&&recipe.cost===4&&recipe.hours===1&&recipe.energy===2&&recipe.stress===-3;
-  const loofahBlocked=['funds','energy','time'].includes(quote.reason)&&recipe.id==='loofah'&&!repeat&&H.cookingLevel(state)===1&&H.cookingXP(state)%100<80&&
+  const repeatBlocked=repeat&&CHEF_STAGES.some(stage=>stage.job===state.job)&&
+   recipe.hours===1&&recipe.energy===2&&recipe.stress===-3&&(
+    recipe.id==='egg'&&recipe.cost===4&&['funds','energy','time','recovery'].includes(quote.reason)||
+    recipe.id==='loofah'&&recipe.cost===5&&['funds','energy','time'].includes(quote.reason));
+  const loofahBlocked=['funds','energy','time','recovery'].includes(quote.reason)&&recipe.id==='loofah'&&!repeat&&H.cookingLevel(state)===1&&H.cookingXP(state)%100<80&&
    CHEF_STAGES.some(stage=>stage.job===state.job)&&recipe.cost===5&&recipe.hours===1&&recipe.energy===2&&recipe.stress===-3;
   const illustrated=loofahBlocked||repeatBlocked||firstBlocked||eggBlocked||quote.ok&&quote.stress===-3&&
    printed?.[0]===quote.cost&&printed[1]===quote.hours&&printed[2]===quote.energy;
@@ -454,7 +458,7 @@
    illustrated?cookingPracticeCard(title,recipe,kind,back):panel(title,cookingArt+recipe.id+'.webp',back);
   const status=node('p',quote.ok?'':blockedText[quote.reason]||'当前无法练习。');
   status.setAttribute('role','status');
-  if((eggBlocked||firstBlocked||repeatBlocked)&&quote.reason==='recovery'){
+  if((eggBlocked||firstBlocked||repeatBlocked||loofahBlocked)&&quote.reason==='recovery'){
    overlay.classList.add('chef-egg-funds','chef-egg-recovery');
    status.replaceChildren(node('span',status.textContent));
    ctx.content.append(node('p','食材费 '+money(recipe.cost)+'，自由时间 −1 小时，能量 −2，压力 −3，'+(repeatBlocked?'本次不增加厨艺经验。':firstBlocked?'首次做成会收录菜谱。':'练习后厨艺 +10 XP。'),'cooking-sr'));
@@ -513,7 +517,7 @@
    }
   }
   if(illustrated&&!teacher&&first){
-   const gain=firstBlocked?100-H.cookingXP(state):quote.gain;
+   const gain=firstBlocked?100-H.cookingXP(state)%100:quote.gain;
    const skill=firstBlocked?recipe.skill:quote.skill;
    const skillGain=firstBlocked?Math.min(10,500-Math.max(0,Math.floor(Number(state.chefCareer?.xp?.[skill])||0))):quote.skillGain;
    const rewards=!skillGain&&ctx.content.closest('.pt-egg-first-confirm,.pt-loofah-first-confirm,.pt-beef-first-confirm,.pt-fish-first-confirm,.pt-chicken-first-confirm')?'厨艺 +'+gain+' XP':'厨艺 +'+gain+' XP · '+H.cookingSkillName(skill)+' +'+skillGain+' XP';

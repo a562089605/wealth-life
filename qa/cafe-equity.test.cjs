@@ -307,3 +307,25 @@ console.log('PASS cafe equity eligibility, locked quotes, settlement order, divi
  assert.equal(events.reserve(replaced,card,options).record?.cardId,card);
  console.log('PASS espresso machine repair weights, replacement protection, saved loan follow-up and rollback');
 }
+
+// Only the partner's full month off uses a substitute. Never charge the owner twice.
+{
+ const partner=structuredClone(before);
+ assert.equal(E.confirm(partner,E.quote(partner,id,51,'manage'),save).ok,true);
+ close(partner);
+ partner.monthLeave={month:partner.month};
+ const leave={month:partner.month+1,careerIncome:null};
+ E.closeMonth(partner,leave);
+ const result=E.current(partner).months[partner.month];
+ assert.equal(result.leaveManagementCost,5333.33);
+ assert.equal(result.fixed,28000);
+ assert.equal(result.shares,51);
+ assert.equal(leave.cafeDividend,3570);
+ const balance=partner.cash;
+ E.closeMonth(partner,leave);
+ assert.equal(partner.cash,balance);
+ partner.month++;
+ E.deliver(partner,leave);
+ assert.equal(E.current(partner).managing,true);
+ assert.equal(close(partner).cafeDividend,3315);
+}

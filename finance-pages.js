@@ -651,10 +651,10 @@
     '<div class="balance-total"><i class="overview-icon balance-icon" aria-hidden="true"></i><span>本月收支结余</span><strong>'+
     priceText(income-expenses)+'</strong></div>');
    const overview=$('eventData').querySelector('.approved-overview');
+   // Let the bill own scrolling, including long transaction lists.
    overview.insertAdjacentHTML('beforeend',
     '<div class="balance-total projected-cash"><span>预计月末现金</span><strong>'+priceText(investing.cash)+'</strong></div>'+
-    section('本月逐笔流水',detailRows(entries),'本月尚无已记账流水。','scroll'));
-   bindDetailScroll(overview);
+    section('本月逐笔流水',detailRows(entries),'本月尚无已记账流水。'));
    const buttons=$('actions');
    const optionalButtons=Array.from(buttons.children).slice(1,-1);
    if(optionalButtons.length){
@@ -663,25 +663,6 @@
     options.className='overview-options';
     options.append(...optionalButtons);
     $('eventData').querySelector('.expenses .asset-rows').append(options);
-   }
-   const currentExpenses=FinanceLedger.forecastExpenses();
-   if(!optionalButtons.length&&forecastRows.length===1&&forecastRows[0][0]==='预计工资（税前）'&&
-    currentExpenses.length===1&&currentExpenses[0][0]==='基本生活及日常养护'&&
-    investing.expenses.length===1&&investing.expenses[0][0]==='预计定投'&&investing.expenses[0][2]==='黄金'&&
-    !investing.skipped.length&&(!state.housing||state.housing==='unselected')&&entries.length>2){
-    mountOverviewPrint('bills',[
-     [totalFor(1),'$100.00',[66,28.6,28,2.55]],
-     [metrics.grossSalary,'$2,966.67',[66,31.55,28,2.55]],
-     [state.cash,'$7,353.40',[66,34.4,28,2.55]],
-     [income,'$3,066.67',[66,37.4,28,2.55],'overview-print-green'],
-     [totalFor(-1),'$1,500.00',[66,46.5,28,2.55]],
-     [metrics.prepaidExpenses,'$0.00',[66,49.3,28,2.55]],
-     [currentExpenses[0][1],'$800.00',[66,52.2,28,2.55]],
-     [investing.expenses[0][1],'$200.00',[66,55.1,28,2.55]],
-     [expenses,'$2,500.00',[66,58.4,28,2.65],'overview-print-green'],
-     [income-expenses,'$566.67',[71,66.55,23,2.7],'overview-print-green'],
-     [investing.cash,'$9,320.07',[71,71.6,23,2.7]]
-    ],'本月逐笔流水',[[11,91.35,39,5.55],[50.5,91.35,39,5.55]]);
    }
   }
 
