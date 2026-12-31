@@ -510,13 +510,43 @@
    metrics.append(tile);
   }
   paper.append(summary,metrics);
-  if(method==='coupon')paper.append(textNode('p','使用护理券1次，剩余'+Math.max(0,(state.petCareCoupons||0)-1)+'次'));const status=message(paper);
-  action(ctx,paper,method==='coupon'?'确认使用护理券':'确认支付',b=>{if(paying||!validPet(ctx,target,index))return;const fresh=preview(),t=petCareTasks(fresh).find(t=>t.pet===fresh.pets[index]&&t.key===task.key);if(!t)return;const nq=petCareQuote(fresh,selections);if(nq.blocked||nq.cost!==q.cost||nq.hours!==q.hours){status.textContent='条件已变化，请返回重新核对。';return;}
+  const couponNote=method==='coupon'?textNode('p','使用护理券 1 次，剩余 '+Math.max(0,(state.petCareCoupons||0)-1)+' 次'):null;
+  if(couponNote)paper.append(couponNote);
+  const status=message(paper);
+  const confirm=action(ctx,paper,method==='coupon'?'确认使用护理券':'确认支付',b=>{if(paying||!validPet(ctx,target,index))return;const fresh=preview(),t=petCareTasks(fresh).find(t=>t.pet===fresh.pets[index]&&t.key===task.key);if(!t)return;const nq=petCareQuote(fresh,selections);if(nq.blocked||nq.cost!==q.cost||nq.hours!==q.hours){status.textContent='条件已变化，请返回重新核对。';return;}
    paying=true;b.disabled=true;const before=copy(state);let ok=false;try{backup();ok=payPetCare(selections);}catch(e){for(const k of Object.keys(state))delete state[k];Object.assign(state,before);}finally{paying=false;}
    if(!ok){b.disabled=false;status.textContent='暂未完成：未结算费用、时间或照护日期，请检查余额和时间后重试。';return;}openDetail(index);
   },state.cash<q.cost||currentCareerTime().free<q.hours);
   if(state.cash<q.cost){status.textContent='现金不足，尚未扣款。';action(ctx,paper,'前往银行',()=>{close();openBankLoan(Math.max(1,Math.ceil(q.cost-state.cash)),{after:()=>{if(state===ctx.owner&&slot===ctx.chosenSlot&&state.month===ctx.month&&state.pets[index]===p)openCareConfirm(index,kind,method);}});});}
-  if(currentCareerTime().free<q.hours)status.textContent='自由时间不足，尚未扣款或扣时。';action(ctx,paper,'返回调整',()=>kind==='Clean'?openClean(index):openAnnual(index)).classList.add('pet-care-confirm-back');focusFirst(ctx);
+  if(currentCareerTime().free<q.hours)status.textContent='自由时间不足，尚未扣款或扣时。';
+  const back=action(ctx,paper,'返回调整',()=>kind==='Clean'?openClean(index):openAnnual(index));
+  back.classList.add('pet-care-confirm-back');
+  if(couponNote&&kind==='Clean'&&spec(p)==='dog'){
+   const image=document.createElement('img');
+   image.src='assets/pets/corgi-coupon-confirm-approved.webp';
+   image.alt='';
+   image.decode().then(()=>{
+    if(!ctx.valid())return;
+    const face=textNode('div',null,'pet-corgi-coupon-face');
+    const heading=paper.querySelector('h2');
+    const fields=[
+     [heading,'核对 柯基 的照护费用'],
+     [summary.lastElementChild,'$0.00 · 1 小时'],
+     [metrics.querySelector('dd'),'$15,000.00'],
+     [metrics.lastElementChild.querySelector('dd'),'75 → 95/100'],
+     [couponNote,'使用护理券 1 次，剩余 1 次']
+    ];
+    for(const [field,printed] of fields){
+     field.classList.add(field.textContent===printed?'pet-coupon-printed':'pet-coupon-live');
+    }
+    const focused=document.activeElement;
+    paper.prepend(face);
+    face.append(image,heading,summary,metrics,couponNote,confirm,back);
+    paper.classList.add('pet-corgi-coupon-painted');
+    if(face.contains(focused))focused.focus({preventScroll:true});
+   },()=>{});
+  }
+  focusFirst(ctx);
  }
  const legacyOpenCare=openPetCare;openPetCare=function(){if(paying)return;return openDueCare();};
  function openDueCare(){if(!state)return;const ctx=panel('到期宠物照护'),paper=plain(ctx,'到期宠物照护'),s=preview(),tasks=petCareTasks(s);if(!tasks.length)paper.append(textNode('p','目前没有到期照护。'));
