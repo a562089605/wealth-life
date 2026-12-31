@@ -39,7 +39,7 @@ window.RehabPages=(()=>{
   function bar(fraction,x,y,w,h){
    const track=field('',x,y,w,h,12,'pt-bar'),fill=document.createElement('i');
    fill.style.width=Math.max(0,Math.min(100,fraction*100))+'%';
-   track.append(fill);
+   track.append(fill);return track;
   }
   const status=document.createElement('div');status.className='pt-note';
   status.setAttribute('role','status');
@@ -52,22 +52,31 @@ window.RehabPages=(()=>{
   const q=R.plan(state),i=q.index,t=currentCareerTime(),director=i===3;
   const {field,hit,bar}=sheet(profiles[i],790,'我的职业',nav.room,true);
   hit('返回',7,59,77,36,nav.room);
-  const salary=R.active(state)?state.salary:0;
-  field(money(isMonthOnLeave()?0:salary),220,director?201:i===2?201:205,117,20,15);
-  field((isMonthOnLeave()?scheduledCareerWeeklyHours(state):t.weeklyHours)+'小时/周',237,director||i===2?221:228,100,19,14);
-  field(t.free+'小时',236,director||i===2?261:273,101,19,14);
-  if(state.ptMHA)field('DPT + MHA',259,143,89,17,11);
+  const senior=i===1,lead=i===2,management=lead||director,paper='pt-lead-pay';
+  const onLeave=isMonthOnLeave(),salary=R.active(state)&&!onLeave?state.salary:0;
+  field(money(salary),244,management?202:205,92,management?19:20,15,paper);
+  if(!management&&state.ptMHA){
+   const hint=senior?'晋升组长后津贴 +'+R.allowances[2]+'%':'管理岗位享学历津贴';
+   field(hint,133,205,110,20,11,'pt-lead-allowance');
+  }
+  if(management&&salary>0&&state.ptAllowanceApplied&&state.ptAllowancePercent){
+   field('含学历津贴 +'+state.ptAllowancePercent+'%',134,202,108,19,11.5,'pt-lead-allowance');
+  }
+  field((onLeave?scheduledCareerWeeklyHours(state):t.weeklyHours)+'小时/周',237,management?222.5:228,100,management?17.5:19,14,paper);
+  field(t.free+'小时',236,management?261:273,101,19,14,paper);
+  if(state.ptMHA)field('DPT + MHA',261,143,89,17,12,paper);
   const sy=[359,359,369,389][i];
   R.skills.forEach(({name},n)=>{
    const lv=R.level(state,n);
-   field('Lv.'+lv,69+113*n,sy-3,46,19,13,'pt-green');
+   field('Lv.'+lv,69+113*n,sy-3,46,19,13,'pt-lead-pay pt-lead-level');
    hit(name,13+113*n,sy-29,111,54,()=>detail(n,()=>skills(CareerPages.learning)));
   });
   if(director){
-   field('税前年薪 '+price(state.annualSalary),60,618,246,25,15);
+   field('税前年薪 '+price(state.annualSalary),60,618,246,25,15,paper);
   }else{
-   const left=Math.max(0,q.required-q.worked),lead=i===2;
-   field(state.job+'任职   '+q.worked+' / '+q.required+' 个月',37,lead?520:516,290,22,14);
+   const left=Math.max(0,q.required-q.worked);
+   const tenure='已任职 '+q.worked+' 个月 · 要求 '+q.required+' 个月';
+   field(tenure,37,lead?520:516,290,22,14,paper);
    bar(q.worked/q.required,31,lead?545:542,302,14);
    const label=lead?'查看康复科负责人竞聘资格 →':q.stage.next.job;
    let action=q.pending?'已确认 · 下个月生效':lead?label:left?label+' · 还需 '+left+' 个月':'晋升'+label;
@@ -84,20 +93,28 @@ window.RehabPages=(()=>{
   const q=R.plan(state),back=()=>profile(nav);
   const {field,hit,bar}=sheet('eligibility',730,'康复科负责人竞聘',back,true);
   hit('我的职业',6,50,100,38,back);
-  for(const [y,ok] of [[271,q.full],[304,q.degree]]){
-   field(ok?'☑':'☐',30,y,34,26,22);
-   field(ok?'减免 6 个月':'未达成',235,y,109,26,16,ok?'pt-green':'');
+  // The original artwork already has green ticks and the earned reductions.
+  for(const [y,ok,name] of [[271,q.full,'进度跟踪 Lv.5'],[301.5,q.degree,'医疗管理硕士']]){
+   const box=field('',31,y,33,26,14,ok?'pt-earned':'pt-qual-paper pt-unearned');
+   box.setAttribute('role','img');
+   box.setAttribute('aria-label',name+(ok?'已达成，减免 6 个月':'未达成'));
+   if(!ok)field('未达成',233,y,111,26,15,'pt-qual-paper');
   }
-  field(q.worked+' / '+q.required+' 个月',211,336,133,28,17);
-  bar(q.worked/q.required,24,370,316,15);
+  field(q.worked+' / '+q.required+' 个月',218,335,126,28,17,'pt-qual-paper pt-qualified');
+  bar(q.worked/q.required,24,370,317,15);
   const label=q.eligible?'已符合竞聘条件':q.pending?'已申请 · 下个月生效':q.worked<q.required?'还需任职 '+(q.required-q.worked)+' 个月':'暂不可竞聘';
-  field(label,89,395,188,30,19);
+  if(!q.eligible)field(label,87,394,192,32,18,'pt-qual-paper');
+  const table=field('',16,504,333,102,13,'pt-qual-table');
   ['基础要求','仅进度跟踪 Lv.5','仅获得 MHA','两项均达成'].forEach((name,n)=>{
    const current=n===Number(q.full)+2*Number(q.degree);
-   field(name+(current?'（当前）':''),17,504+n*25.5,180,25,13,current?'pt-green pt-cell':'pt-cell');
-   field([24,18,18,12][n]+' 个月',199,504+n*25.5,149,25,14,current?'pt-green pt-cell':'pt-cell');
+   for(const value of [name+(current?'（当前）':''),[24,18,18,12][n]+' 个月']){
+    const cell=document.createElement('span');
+    cell.className='pt-qual-paper'+(current?' pt-current':'');
+    cell.textContent=value;
+    table.append(cell);
+   }
   });
-  if(!q.eligible)field(label,34,622,293,49,17,'pt-soft');
+  if(!q.eligible)field(label,34,622,293,49,17,'pt-soft pt-qual-paper');
   hit('申请竞聘',30,617,303,58,()=>promotion(nav),!q.eligible);
  }
  function promotion(nav){
@@ -105,18 +122,25 @@ window.RehabPages=(()=>{
   if(!q.eligible)return profile(nav);
   const back=()=>lead?eligibility(nav):profile(nav),verb=lead?'竞聘':'晋升';
   const {field,hit,note}=sheet(['promote-senior','promote-lead','appoint-director'][i],730,verb+job,back,true);
-  const pay=R.pay(state,true,state.month+1),y=lead?422:451;
+  const pay=R.pay(state,true,state.month+1),y=lead?423.5:451;
   for(const [x,w,a,m] of [[128,105,pay.annual,state.salary],[237,114,pay.total,pay.monthly]]){
-   field(price(a),x,y,w,lead?22:23,16,x===237?'pt-green':'');
-   field(price(m),x,y+(lead?25:27),w,lead?22:23,16,x===237?'pt-green':'');
+   const theme=x===237?'pt-lead-pay pt-green':'pt-lead-pay';
+   field(price(a),x,y,w,lead?21:23,lead?15:16,theme);
+   field(price(m),x,y+(lead?23.5:27),w,lead?21:23,lead?15:16,theme);
   }
   const increase=price(roundCash(pay.monthly-state.salary));
-  field((pay.allowance&&i===1?'加薪 12% + MHA 5%':'加薪 '+[10,12,25][i]+'%')+'  ·  每月增加 '+increase,83,lead?525:511,260,lead?24:26,15);
+  const change='加薪 '+[10,12,25][i]+'%'+(pay.allowance?' · 津贴 '+pay.percent+'%':'');
+  field(change+(pay.allowance?' · 月增 ':'  ·  每月增加 ')+increase,83,lead?525:511,254,lead?24:26,pay.allowance?13:15,'pt-lead-pay pt-lead-increase');
   const bonus=R.level(state,2);
   if(lead){
-   field((100+bonus)+' 小时',132,494,100,21,14);
-   field((84+bonus)+' 小时',240,494,106,21,14,'pt-green');
+   field((100+bonus)+' 小时',132,494,100,21,14,'pt-lead-pay');
+   field((84+bonus)+' 小时',240,494,106,21,14,'pt-lead-pay pt-green');
   }else if(bonus)field('每月自由时间 '+(100+bonus)+' 小时',213,553,139,27,13);
+  // The preview uses current pay. Annual growth is applied at settlement.
+  if((state.month+1)%12===0&&!isMonthOnLeave(state)&&!isRecoveryMonth(state)){
+   field('新岗位及待遇从下个月起生效',85,596,234,16,13.5,'pt-lead-pay pt-green');
+   field('次月同时享受年度调薪，实际薪资以结算为准。',85,612,234,13,11,'pt-lead-pay pt-green');
+  }
   hit('暂不'+verb,10,634,173,54,back);
   hit('确认'+verb,183,634,172,54,()=>{
    if(timeReturnPending()||isRecoveryMonth(state)||state.health<30)return note('请先处理回家结算或康复事项');
@@ -171,6 +195,7 @@ window.RehabPages=(()=>{
   const st=state.study;
   if(!g&&(st?st.field!=='mha':!R.active(state)))return false;
   const room=()=>{CareerPages.close();openRoom();};
+  const stipend='康复组长 +'+R.allowances[2]+'% · 康复科负责人 +'+R.allowances[3]+'%';
   if(g||(!st&&state.ptMHA)){
    function acknowledge(){
     if(g){
@@ -183,12 +208,26 @@ window.RehabPages=(()=>{
     }
     room();
    }
-   const {hit,note}=sheet('graduate-crayon',609,'医疗管理硕士毕业',acknowledge);
+   const {field,hit,note}=sheet('graduate-crayon',609,'医疗管理硕士毕业',acknowledge);
+   const rates=field('',85,477,269,21,13,'pt-progress-paper pt-graduate-rates');
+   const highlight=percent=>{
+    const mark=document.createElement('mark');
+    mark.textContent='+'+percent+'%';
+    return mark;
+   };
+   const separator=document.createElement('span');
+   separator.textContent='·';
+   rates.append('康复组长',highlight(R.allowances[2]),separator,'康复科负责人',highlight(R.allowances[3]));
+   rates.setAttribute('aria-label','学历津贴 '+stipend);
    hit('返回房屋',32,533,303,66,acknowledge);
    return true;
   }
   if(!st){
-   const {hit,note}=sheet('enroll-crayon',547.5,'医疗管理硕士报名',room);
+   const {field,hit,note}=sheet('enroll-crayon',547.5,'医疗管理硕士报名',room);
+   // Keep the illustrated heading and cover only its obsolete rate and caption.
+   field('',237,355,47,19,12,'pt-stipend-paper').setAttribute('aria-hidden','true');
+   field(stipend,96,373,233,17,12,'pt-stipend-paper pt-stipend-rates')
+    .setAttribute('aria-label','管理岗位学历津贴 '+stipend);
    hit('确认报名',12,423,340,66,()=>{
     if(!R.canEnroll(state))return note('需持有 DPT 学位与 PT 执照，且无在读课程');
     if(timeReturnPending()||isRecoveryMonth(state)||state.health<30)return note('请先完成回家结算或康复事项');
@@ -206,17 +245,19 @@ window.RehabPages=(()=>{
    return true;
   }
   const {field,bar,hit,note}=sheet('progress-crayon',608,'医疗管理硕士学习进度',room);
+  const paper=(text,x,y,w,h,size,theme='')=>field(text,x,y,w,h,size,'pt-progress-paper '+theme);
+  paper('津贴 · '+stipend,106,467,245,18,11.5,'pt-progress-stipend');
   const due=E.due(st),remaining=E.balance(st),id=st.id,revision=st.revision;
   const fraction=st.progress/st.total;
-  field('已完成 '+st.progress+' / '+st.total+' 个月',85,157,127,29,14);
-  field(Math.floor(fraction*100)+'%',229,158,88,27,20,'pt-green');
-  bar(fraction,35,190,293,13);
-  field('预计还需 '+E.projection(st,st.pace)+' 个月',76,205,214,19,14);
-  field('剩余自由时间 '+currentCareerTime().free+' 小时',211,258,139,23,12);
-  field(price(st.paidCents/100),221,339,115,18,14);
-  field(price(remaining),221,357,115,19,14);
-  field(price(due),220,378,116,22,15);
-  if(!due)field('本期学费已缴清',34,495,296,50,17,'pt-green pt-pill');
+  paper('已完成 '+st.progress+' / '+st.total+' 个月',86,160,125,24,13);
+  paper(Math.floor(fraction*100)+'%',238,162,69,23,20,'pt-progress-percent');
+  bar(fraction,33,189.5,299,14).classList.add('pt-study-track');
+  paper('预计还需 '+E.projection(st,st.pace)+' 个月',122,205,122,18,13);
+  paper('剩余自由时间 '+currentCareerTime().free+' 小时',217,259,135,20,12);
+  paper(price(st.paidCents/100),260,339.5,76,17,14,'pt-progress-cash');
+  paper(price(remaining),260,358,76,17,14,'pt-progress-cash');
+  paper(price(due),260,378.5,76,21,15,'pt-progress-cash pt-progress-due');
+  if(!due)paper('本期学费已缴清',34,495,296,50,17,'pt-progress-paid pt-pill');
   hit(due?'缴清本期学费':'本期学费已缴清',32,493,302,55,()=>{
    if(!state.study||state.study.id!==id||state.study.revision!==revision)return note('学习进度已变化，请重新打开');
    if(state.cash<due){
