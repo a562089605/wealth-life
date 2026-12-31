@@ -198,11 +198,34 @@ function startAcceptedJob(s,offer){
  s.unemployedMonths=0;
  if(s.job==='注册护士 RN')window.HospitalCareers?.syncService(s);
 }
+// Internal transfers use the regular job handover slot, never a legacy preference.
+function estateTransferBlock(s){
+ const conflict=jobChangeBlock(s);
+ if(conflict)return conflict;
+ if(s.retired||s.unemployedMonths||!['房产经纪人助理','持牌房产经纪人'].includes(s.job))return '当前岗位无法转岗。';
+ if(s.job==='房产经纪人助理'&&(s.agentCareer?.stage!==3||!s.licenses?.includes('房地产经纪人')))return '请先取得房产经纪人执照。';
+ return '';
+}
 function deliverAcceptedJob(s,settlement){
  const pending=s.pendingJobChange;
  if(!pending||pending.effectiveMonth>s.month)return;
  delete s.pendingJobChange;
  if(s.retired||s.job!==pending.from)return;
+ if(pending.estateTransfer){
+  const toAgent=s.job==='房产经纪人助理',target=toAgent?'持牌房产经纪人':'房产经纪人助理';
+  if(pending.effectiveMonth!==s.month||pending.offer?.name!==target||estateTransferBlock(s))return;
+  const data=s.agentCareer??={};
+  if(toAgent)data.assistantPay={salary:s.salary,annualSalary:s.annualSalary};
+  s.job=target;
+  s.salary=toAgent?0:(data.assistantPay?.salary??3000);
+  s.annualSalary=toAgent?0:(data.assistantPay?.annualSalary??roundCash(s.salary*12));
+  data.decision=toAgent?'licensed':'stay';
+  data.roleSince=s.month;
+  delete data.hours;delete data.confirmed;
+  settlement.jobChange={from:pending.from,to:target,effectiveMonth:s.month,estateTransfer:true};
+  (s.timeline??=[]).push('转岗至'+target);
+  return;
+ }
  // Old offers predate the same-track and medical-credential checks.
  const hospital=window.HospitalCareers;
  if(hospital?.sameTrack?.(s,pending.offer.name)||
@@ -909,7 +932,8 @@ function showMonthlyAudit(s){
  const promotionNote=jobChange?.chefPromotion
   ? '<p>本月按'+batchEscape(jobChange.from)+'结算，下月起按'+batchEscape(jobChange.to)+'岗位计薪。</p>'
   : '';
- $('eventData').innerHTML=billArt+(s.serverPay?serverReceipt(s):'')+cafeSummary+chefPaySummary+skillPaySummary+annualBonusSummary+teamworkSummary+'<div class="wl-panel chef-bill-summary">'+cashMarkup+'<details><summary>持续收支结余怎么计算？</summary><small>持续月度收支结余 = 税后工资 − 401(k)缴费 + 持续资产收入/本期分红票息 − 必要月支出及应付月供。它不含学费、兴趣、机会投入、买卖资产、借款本金或到期返本；自动再投资另外减少现金。</small></details></div><details><summary>展开完整现金明细</summary>'+promotionNote+'<table class="wl-review">'+auditRows(s).map(([k,v])=>'<tr><th>'+batchEscape(k)+'</th><td>'+priceText(v)+'</td></tr>').join('')+'</table></details>'+sections;
+ const transferNote=jobChange?.estateTransfer?'<div class="wl-panel"><b>已转岗至'+batchEscape(jobChange.to)+'</b><p>本期按'+batchEscape(jobChange.from)+'结算。下月起'+(jobChange.to==='持牌房产经纪人'?'无底薪，独立接单暂未开放。':'恢复助理月薪。')+'</p></div>':'';
+ $('eventData').innerHTML=billArt+transferNote+(s.serverPay?serverReceipt(s):'')+cafeSummary+chefPaySummary+skillPaySummary+annualBonusSummary+teamworkSummary+'<div class="wl-panel chef-bill-summary">'+cashMarkup+'<details><summary>持续收支结余怎么计算？</summary><small>持续月度收支结余 = 税后工资 − 401(k)缴费 + 持续资产收入/本期分红票息 − 必要月支出及应付月供。它不含学费、兴趣、机会投入、买卖资产、借款本金或到期返本；自动再投资另外减少现金。</small></details></div><details><summary>展开完整现金明细</summary>'+promotionNote+'<table class="wl-review">'+auditRows(s).map(([k,v])=>'<tr><th>'+batchEscape(k)+'</th><td>'+priceText(v)+'</td></tr>').join('')+'</table></details>'+sections;
  if(s.serverPay){
   const data=$('eventData'),details=data.querySelector(':scope > details');
   details.querySelector('summary').textContent='查看完整收支明细';

@@ -1341,12 +1341,12 @@ function careerLeaveNotice(parent,regularPay=state.salary){
   back.focus({preventScroll:true});
  }
  function careerDetails(){
-  if(state.job==='房产经纪人助理'&&!state.retired&&!state.unemployedMonths&&window.createAgentOffice){
+  if(['房产经纪人助理','持牌房产经纪人'].includes(state.job)&&!state.retired&&!state.unemployedMonths&&window.createAgentOffice){
    close();clearModals();
-   const owner=state,chosen=slot,cycle=state.month;
+   const owner=state,chosen=slot,cycle=state.month,role=state.job;
    const office=window.createAgentOffice({
     src:'assets/career/real-estate/office.webp',profile:()=>({date:date(cycle)}),
-    valid:()=>active===office&&state===owner&&slot===chosen&&state.month===cycle&&state.job==='房产经纪人助理',
+    valid:()=>active===office&&state===owner&&slot===chosen&&state.month===cycle&&state.job===role&&!state.retired&&!state.unemployedMonths,
     exit:room,market:opportunities,resign:resignation
    });
    active=office;return;

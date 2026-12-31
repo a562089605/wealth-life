@@ -1,4 +1,4 @@
-// Only the assistant uses this scene. All game mutations stay in the existing career handlers.
+// Assistant and licensed agent share the same branch and contacts.
 window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
  const host=document.createElement('div'),root=host.attachShadow({mode:'open'});
  root.innerHTML=`<style>
@@ -67,6 +67,8 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
  const children=[];
  host._careerCleanup=()=>children.forEach(el=>el.remove());
  const cycle=state.month,dir='assets/career/real-estate/';
+ const broker=state.job==='持牌房产经纪人';
+ const queued=()=>state.pendingJobChange?.estateTransfer&&state.pendingJobChange.from===state.job;
  const saved=state.agentCareer||{};
  const shift=saved.month===cycle?{hours:saved.hours||0,confirmed:saved.confirmed}:{hours:0};
  const blocked=()=>isMonthOnLeave(state)||isRecoveryMonth(state);
@@ -131,8 +133,8 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
  const practiceTypes={
   storeXP:{licensed:true,activities:storeActivities,counter:'storeCounts',art:'store',purpose:'控制成本，规划门店业务',note:'练习使用模拟案例，不改变门店账目和管理奖金。'},
   teamXP:{licensed:true,activities:teamActivities,counter:'teamCounts',art:'team',purpose:'协调分工，指导团队成员',note:'练习使用模拟案例，不改变实际排班和团队分成。'},
-  clientXP:{activities:clientActivities,counter:'counts',art:'client',purpose:'了解客户需求，协调看房预约',note:'正常出勤月末经验 +5，关系卡也可获得经验。'},
-  dealXP:{activities:professionalActivities,counter:'dealCounts',art:'deal',purpose:'核实房源资料，识别交易风险',note:'每月正常出勤 +5 · 预备课程 +30 · 首次通过考试 +20'},
+  clientXP:{activities:clientActivities,counter:'counts',art:'client',purpose:'了解客户需求，协调看房预约',note:'助理正常出勤月末经验 +5，关系卡也可获得经验。'},
+  dealXP:{activities:professionalActivities,counter:'dealCounts',art:'deal',purpose:'核实房源资料，识别交易风险',note:'助理正常出勤 +5 · 预备课程 +30 · 首次通过考试 +20'},
   marketXP:{licensed:true,activities:marketActivities,counter:'marketCounts',art:'market',purpose:'比较成交价格，判断房源价值',note:'练习参考近期成交价、房屋状况和周边配套。'},
   negotiationXP:{licensed:true,activities:negotiationActivities,counter:'negotiationCounts',art:'negotiation',purpose:'协调价格、租期和交房日期',note:'练习使用模拟案例，不影响实际订单和佣金。'}
  };
@@ -265,10 +267,26 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
   }
   if(!sheet.open)sheet.showModal();sheet.scrollTop=0;
  }
+ function brokerPage(pay){
+  const title=find('#heading');
+  title.classList.remove('long-title');title.textContent=pay?'佣金明细':'工作安排';
+  title.append(node('small',state.job));
+  body.replaceChildren();
+  const art=node('img','');art.src=dir+(pay?'pay':'schedule')+'.webp';art.alt='';
+  art.style.cssText='aspect-ratio:auto;border-radius:14px';
+  body.append(art,node('h3',pay?'本月佣金　$0':'门店工作 · 每周 '+currentCareerTime().weeklyHours+' 小时'),
+   node('p',pay?'无固定底薪。每笔交易交割后，你可分得所在交易方实收佣金的 50%。':'持牌后不再安排助理加班。本月工作 '+currentCareerTime().monthlyWork+' 小时，可在职业技能中练习市场洞察和商务谈判。'),
+   node('p','独立接单暂未开放，当前没有成交佣金。'));
+  function link(label,action){const button=node('button',label);button.style.marginBottom='8px';button.onclick=()=>{sheet.close();action()};body.append(button)}
+  link(pay?'查看收入试算与晋升路线':'提升职业技能',pay?openPath:openSkills);
+  if(!pay){link('其他工作机会',market);link('离职安排',resign)}
+  find('#back').textContent='返回门店';find('#back').onclick=()=>sheet.close();sheet.showModal();sheet.scrollTop=0;
+ }
  function show(key){
   if(!valid())return;
   if(key==='door')return exit();
   if(key==='skills')return openSkills();
+  if(broker&&(key==='work'||key==='pay'))return brokerPage(key==='pay');
   if(key==='work')return openSchedule();
   if(key==='pay')return openPay();
   if(key==='exam')return openLicense();
@@ -283,7 +301,12 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
   b.onclick=()=>show(key);find('article').append(b);
  }
  find('img').src=src;
- find('aside').textContent='房产经纪人助理　·　'+profile().date;
+ function refreshOffice(){
+  find('aside').textContent=state.job+'　·　'+(queued()?'下月转岗':profile().date);
+  find('[data-action=exam]').textContent=queued()?'转岗安排':broker?'执照与岗位':state.agentCareer?.stage===3?'岗位选择':'考取执照';
+ }
+ if(broker){find('[data-action=pay]').textContent='佣金明细';find('img').alt='持牌房产经纪人在门店工作'}
+ refreshOffice();
 function createAssistantSchedule(art,onChange){
  const host=document.createElement('div'),root=host.attachShadow({mode:'open'});
  children.push(host);document.body.append(host);
@@ -465,6 +488,7 @@ function createLicense(art){
  li,.card{border:1px solid #dbbf87;border-radius:3.4cqw;padding:2.7cqw 3cqw;background:#fffdf3;margin:2cqw 0;gap:2.8cqw}
  li.active,.chosen{background:#ecf2d6;border-color:#7b9854}
  i{display:grid;place-items:center;width:6.8cqw;height:6.8cqw;background:#f7e9c9;border-radius:50%;font-style:normal;font-weight:700}
+ i.period{width:12cqw;border-radius:4cqw;font-style:normal;font-size:3.55cqw}
  .active i,.done i{background:#4c713f;color:white}
  li div{flex:1}
  strong{font-size:4.1cqw} small{display:block;margin-top:.55cqw}
@@ -491,10 +515,58 @@ function createLicense(art){
  h3{margin:1cqw 0}
  details{border-bottom:1px dashed #c5a976;padding:2cqw 0;font-size:3.65cqw}
  summary{cursor:pointer;font-weight:bold;font-size:4cqw}
+
+ #lic.transfer{width:min(94vw,415px);max-height:96dvh;scrollbar-width:none;padding:13px;border:2px solid #254c3b;border-radius:15px;outline:1px solid #d7b56b;outline-offset:-7px;background:#143f34;color:#fbe8b8;box-shadow:0 12px 38px #29190266;line-height:1.6}
+ .transfer header{justify-content:center;padding:1.6cqw 0 4cqw}
+ .transfer header b{font-size:4cqw;font-weight:500;letter-spacing:4px}
+ .transfer header b:before,.transfer header b:after{content:' ── ';color:#c3a061}
+ .transfer header span,.transfer #backOffice{display:none}
+ .transfer img{border:1px solid #dcb977;border-radius:5px;aspect-ratio:2.02;object-fit:cover}
+ .transfer main{background:none;padding:0;font-size:4.4cqw}
+ .transfer .paper{background:#fff5db;color:#273e31;padding:4.6cqw 4.7cqw 3.8cqw;border-radius:6px;margin-top:2cqw}
+ .transfer h1{justify-content:center;font:900 6.9cqw/1.4 "Noto Serif CJK SC",serif;margin-bottom:3.7cqw}
+ .transfer .step{display:grid;grid-template-columns:auto 1fr;align-items:center;padding:2.6cqw 0;border-top:1px dashed #c5ac79}
+ .step strong{justify-self:end;font-size:4.5cqw}
+ .transfer small{grid-column:1/-1;font-size:clamp(12px,3.88cqw,15px);color:#715334;margin:0;font-weight:400}
+ .transfer .warning{color:#8f421f;border-top:1px solid #d5b97f;padding-top:2.6cqw;font-size:clamp(13px,4.16cqw,16px);margin:0}
+ .transfer .hint{color:#fbe8b8;font-size:clamp(12px,3.9cqw,15px);margin:8cqw 0 4cqw}
+ .transfer .actions{display:grid;grid-template-columns:1fr 1.6fr;gap:3.6cqw;margin:0 2.4cqw 3.4cqw}
+ .transfer main button{border-radius:7px;background:none;color:inherit;border:1px solid #b8a078;font-size:4.7cqw;margin:0;min-height:44px;padding:2.9cqw 0}
+ .transfer main .primary{background:linear-gradient(#fbe4a4,#e1bb6d);color:#16382c;box-shadow:none}
+ .transfer main .optionRow{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:2.8cqw 3cqw;margin:2.5cqw 0;font-size:4.5cqw}
+ .optionRow:after{content:'›';font-size:6cqw;color:#8e6f3d}
+ .transfer main .optionRow.chosen{background:#e9efd8;border-color:#819558}
+ .optionRow.chosen:after{content:'✓';font-size:4cqw;color:#366343}
+ .transfer .paper+.primary{margin:5cqw 0 3cqw}
+ @media(max-height:650px){.transfer img{max-height:24dvh}.transfer .hint{margin:3cqw 0}}
  </style><dialog id="lic" aria-label="考取执照"><header><button id="backOffice">‹ 返回门店</button><b>考取执照</b><span>${profile().date}</span></header><img alt="助理在门店学习房产经纪教材"><main aria-live="polite"></main></dialog>`;
  const q=s=>root.querySelector(s),dlg=q('dialog'),body=q('main');
- q('img').src=art;q('#backOffice').onclick=()=>dlg.close();
+ q('img').alt='在门店查阅房产经纪教材';q('img').src=art;q('#backOffice').onclick=()=>dlg.close();
  let {stage=0,attempts=0,testing=false,decision='',spent=0}=saved,pending=false;
+ let reviewing=false;
+ const destination=broker?'房产经纪人助理':'持牌房产经纪人';
+ const assistantSalary=()=>dollars(broker?(state.agentCareer?.assistantPay?.salary??3000):state.salary);
+ function transferView(){
+  const conflict=queued()?'':estateTransferBlock(state);
+  const assistant='税前月薪 '+assistantSalary()+'，可另计加班费。';
+  const commission='无底薪，分得所在交易方实收佣金的 50%。';
+  const warning='<p class="warning">独立接单尚未开放。持牌岗位当前月收入为 <b>$0</b>，生活开支照常扣除。</p>';
+  if(queued()||reviewing){
+   return '<div class="paper"><h1>'+(queued()?'转岗安排':'岗位变更确认书')+'</h1>'+
+    '<div class="step">本月<strong>'+state.job+'</strong><small>'+(broker?'本月仍按佣金制结算。':'税前月薪 '+assistantSalary()+'，加班费另计。')+'</small></div>'+
+    '<div class="step">下月<strong>'+destination+'</strong><small>'+(broker?assistant:commission)+'</small></div>'+
+    (broker?'<p class="warning">转回助理后，你仍保留执照、技能经验和联系人。</p>':warning)+
+    '</div><p class="hint">'+(queued()?'已确认下月转岗':'转岗免费')+' · 月末结算前可撤回</p>'+
+    '<div class="actions">'+(queued()?'<button id="withdraw">撤回申请</button><button class="primary" id="finish">完成</button>':
+     '<button id="cancelTransfer">暂不转岗</button><button class="primary" id="confirmTransfer" '+(conflict?'disabled':'')+'>'+(conflict||'确认转岗')+'</button>')+'</div>';
+  }
+  return '<div class="paper"><h1>职业选择</h1><p class="sub">已取得执照 · 当前为'+state.job+'</p>'+
+   '<button class="optionRow '+(decision==='stay'||broker?'chosen':'')+'" id="stay"><span>留任'+state.job+'<small>'+(broker?commission:assistant)+'</small></span></button>'+
+   '<button class="optionRow" id="switch" '+(conflict?'disabled':'')+'><span>转为'+destination+'<small>'+(broker?assistant:commission)+'</small></span></button>'+
+   (conflict?'<p class="warning">'+conflict+'</p>':warning)+
+   (decision==='switch'?'<p class="hint">此前仅登记了意向，需重新确认才会转岗。</p>':'')+
+   '</div><button class="primary" id="finish">完成选择</button>';
+ }
  const eligible=state.age>=18&&!!EDU[state.education];
  const money=n=>'$'+n.toLocaleString('en-US');
  const titles=['预备课程','执照考试','申请执照'],costs=[500,100,250];
@@ -581,22 +653,26 @@ function createLicense(art){
  }
 
  function draw(){
+  refreshOffice();
+  q('header b').textContent=stage===3?'职业档案':'考取执照';
+  dlg.setAttribute('aria-label',q('header b').textContent);
+  if(stage===3){
+   dlg.classList.add('transfer');
+   q('img').src=dir+'transfer.webp';
+   q('img').alt='深绿色执照夹、房门钥匙和住宅图纸';
+   body.innerHTML=transferView();dlg.scrollTop=0;return;
+  }
   if(testing){
    const y=dlg.scrollTop;
    body.innerHTML=examView()+'<footer>游戏模拟考试 · 返回门店可续答 · 刷新后重置</footer>';
    dlg.scrollTop=result?0:y;
    return;
   }
-  const free=available()-extra(),passed=stage===3;
-  let html='<h1>房产经纪人执照<span>'+(passed?'已持牌':testing?'考试中':stage===0?'符合条件':stage===1?'课程已完成':'考试已通过')+'</span></h1>';
-  html+='<p>'+(passed?'已完成课程、考试和背景审查。': '须年满 18 岁并具有高中或以上学历。')+'</p>';
+  const free=available()-extra();
+  let html='<h1>房产经纪人执照<span>'+(stage===0?'符合条件':stage===1?'课程已完成':'考试已通过')+'</span></h1>';
+  html+='<p>须年满 18 岁并具有高中或以上学历。</p>';
   html+='<dl><div><dt>可用现金</dt><dd id="cash">'+money(state.cash)+'</dd></div><div><dt>自由时间</dt><dd id="time">'+free+' 小时</dd></div><div><dt>考证已付</dt><dd id="spent">'+money(spent)+'</dd></div></dl>';
-  if(passed){
-   html+='<h2>拿证后的职业选择</h2><p>拿证后可继续做助理，也可以主动转岗。</p>';
-   html+='<button class="secondary '+(decision==='stay'?'chosen':'')+'" id="stay">留任房产经纪人助理<small>税前月薪 '+dollars(state.salary)+'，可加班，无成交佣金。</small></button><button class="secondary '+(decision==='switch'?'chosen':'')+'" id="switch">登记持牌转岗意向<small>无底薪，获得所在交易方佣金的 50%。未成交时没有佣金收入。</small></button>';
-   if(decision)html+='<p class="hint">'+(decision==='stay'?'已选择留任，今后仍可转岗。':'已记录转岗意向。独立接单尚未开放，当前保留助理岗位和工资。')+'</p>';
-   html+='<button class="primary" id="finish">完成选择</button>';
-  }else{
+  {
    const retry=stage===1&&attempts>0;
    html+='<div class="row"><h2>考证流程</h2><small>首次通过共 $850</small></div><ol>';
    const notes=['使用 90 小时自由时间','10 题答对 8 题 · 可补考','含申请费及背景审查费'];
@@ -613,6 +689,7 @@ function createLicense(art){
  }
  body.onclick=e=>{
   const b=e.target.closest('button');if(!b||!body.contains(b)||b.disabled)return;
+  if(!valid())return;
   if(testing){examClick(b);if(persist())draw();return}
   switch(b.id){
    case 'advance':pending=true;break;
@@ -625,13 +702,25 @@ function createLicense(art){
     else stage=3;
     if(!persist(costs[before],before===0))return;break;
 
-   case 'stay':case 'switch':decision=b.id;if(!persist())return;break;
+   case 'switch':reviewing=true;break;
+   case 'cancelTransfer':reviewing=false;break;
+   case 'confirmTransfer':
+    if(!reviewing||stage!==3||estateTransferBlock(state))return;
+    if(!commit(data=>{
+     state.pendingJobChange={estateTransfer:true,from:state.job,offer:{name:destination},effectiveMonth:cycle+1};
+     data.decision=decision='scheduled';
+    }))return;
+    reviewing=false;break;
+   case 'withdraw':
+    if(!queued()||!commit(data=>{delete state.pendingJobChange;data.decision=decision=broker?'licensed':'stay'}))return;
+    break;
+   case 'stay':if(!commit(data=>{data.decision=decision=broker?'licensed':'stay'}))return;break;
    case 'finish':dlg.close();return;
   }
   draw()
  };
  readLicense=()=>({stage,testing,decision});
- return callback=>{pending=false;dlg.onclose=callback||null;q('#backOffice').textContent=callback?'‹ 返回路线':'‹ 返回门店';dlg.showModal();draw()};
+ return callback=>{reviewing=false;pending=false;dlg.onclose=callback||null;q('#backOffice').textContent=callback?'‹ 返回路线':'‹ 返回门店';dlg.showModal();draw()};
 }
 
 function createPath(art,status,license){
@@ -704,7 +793,12 @@ function createPath(art,status,license){
   const {stage,testing,decision}=status();
   q('#badge').textContent='当前岗位　·　'+['尚未持牌',testing?'考试中':'已完成课程','待申请执照','已持牌'][stage];
   q('#getLicense').textContent=['前往考证 ›',testing?'继续考试 ›':'报名考试 ›','申请执照 ›','查看职业选择 ›'][stage];
-  q('#progress').textContent=stage<3?'考证进度 '+stage+' / 3　·　拿证后可自行决定是否转岗':decision==='switch'?'已登记转岗意向 · 当前仍为助理':decision==='stay'?'已选择留任助理 · 以后仍可转岗':'已取得执照 · 尚未选择转岗';
+  if(broker){
+   q('.line h2').textContent='职业晋升路线';q('.start h1').textContent=state.job;q('.start p').textContent='无底薪 · 个人分成 50%';
+   q('.start small').textContent='独立接单暂未开放';q('.fork').style.display='none';
+   q('.start .face').style.backgroundPositionX='26.7%';
+  }
+  q('#progress').textContent=queued()?'已确认 · 下月转为'+state.pendingJobChange.offer.name:broker?'已转岗 · 可练习市场洞察和商务谈判':stage<3?'考证进度 '+stage+' / 3　·　拿证后可自行决定是否转岗':decision==='switch'?'此前已登记意向 · 需重新确认转岗':decision==='stay'?'已选择留任助理 · 以后仍可转岗':'已取得执照 · 尚未选择转岗';
  }
  q('#getLicense').onclick=()=>license(sync);
  const targets=[

@@ -74,7 +74,7 @@
    el('game').append(box);
   }
   const apartment=state.housing==='rent1',studio=state.housing==='studio',shared=state.housing==='shared',family=state.housing==='family';
-  const agentRoom=state.job==="房产经纪人助理"&&Object.hasOwn(agentAnchors,state.housing);
+  const agentRoom=['房产经纪人助理','持牌房产经纪人'].includes(state.job)&&Object.hasOwn(agentAnchors,state.housing);
   const serverRoom=serverJobs.has(state.job)&&Object.hasOwn(serverAnchors,state.housing);
   const chefRoom=chefJobs.has(state.job)&&Object.hasOwn(chefRoomAnchors,state.housing);
   const anchors=serverRoom?serverAnchors[state.housing]:agentRoom?agentAnchors[state.housing]:chefRoom?chefRoomAnchors[state.housing]:null;
@@ -110,7 +110,7 @@
    agentRoom?'assets/career/real-estate/'+state.housing+'.webp':chefRoom?'assets/career/restaurant/chef-room-'+state.housing+'.webp?v='+(state.housing==='shared'?'shared1':state.housing==='studio'?'studio2':state.housing==='rent1'?'rentcat1':'bluecat1'):hospitalRoom?.art??teacherRoom?.art??(schoolApartment?'assets/school-career/teacher-apartment.webp':window.roomArtworkForHousing(state.housing));
   if(img.getAttribute('src')!==src)img.setAttribute('src',src);
   img.width=anchors?1024:hospitalRoom?.width??teacherRoom?.width??(family?935:853);img.height=anchors?1536:hospitalRoom?.height??teacherRoom?.height??(family?1683:1844);
-  img.alt=serverRoom?'服务员和三花猫在家。':agentRoom?'房产经纪人助理和蓝猫在家。':chefRoom?'暖色蜡笔插画：主厨路线角色在家，蓝猫在身边。':hospitalRoom?'医院职业住房插画。':teacherRoom?'暖色蜡笔插画：小学教师在房间阅读，柯基在地毯上休息。':'温暖的手绘房间：人物在沙发阅读，柯基在地毯上休息。';
+  img.alt=serverRoom?'服务员和三花猫在家。':agentRoom?state.job+'和蓝猫在家。':chefRoom?'暖色蜡笔插画：主厨路线角色在家，蓝猫在身边。':hospitalRoom?'医院职业住房插画。':teacherRoom?'暖色蜡笔插画：小学教师在房间阅读，柯基在地毯上休息。':'温暖的手绘房间：人物在沙发阅读，柯基在地毯上休息。';
   box.classList.toggle('room-default',!(apartment||studio||shared||family));
   el('roomHousingTitle').textContent=(family?'与家人同住':shared?'合租':studio?'Studio':apartment?'小公寓':state.housing==='own'?'自住房':'房屋')+' · 本月安排';
   const time=currentCareerTime(),hoursBonus=time.coordinationBonus??0;

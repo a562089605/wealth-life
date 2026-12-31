@@ -88,7 +88,7 @@ function renderTown(){
  const die=last?.die||1;
  const hospitalRole=window.HospitalCareers.roleFor(state.job);
  const restaurantRole=Object.values(RESTAURANT_CAREERS).find(role=>role.job===state.job);
- const agent=state.job==='房产经纪人助理';
+ const agent=['房产经纪人助理','持牌房产经纪人'].includes(state.job);
  const pawnArt=agent?'real-estate.webp':restaurantRole?'restaurant-'+restaurantRole.art+'.webp'
   : hospitalRole?'hospital-'+hospitalRole+'.webp'
   : globalThis.SchoolCareer?.role(state.job) ? 'teacher.webp'
