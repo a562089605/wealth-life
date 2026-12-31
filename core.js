@@ -367,7 +367,7 @@ function degreeMissing(s,c){
 function careerMissing(c){if(degreeOpening(c))return degreeMissing(state,c);const d=c.domain||inferDomain(c.name),miss=[];if((EDU_RANK[state.education]||0)<EDU_RANK[c.edu])miss.push('学历：'+EDU[c.edu].name);if(!c.acceptsGeneralDegree&&d!=='general'&&d!=='hospitality'&&state.major!==d)miss.push('专业：'+d);const exp=d==='general'?(state.experienceYears||0):((state.domainExperience[d]||0)/12);if(exp<c.minExp)miss.push('相关经验 '+c.minExp+' 年');if(d==='nursing'&&!state.licenses.includes('RN'))miss.push('RN 执照');if(d==='education'&&!state.licenses.includes('teaching'))miss.push('教师执照');if(c.requiredLicense&&!state.licenses?.includes(c.requiredLicense))miss.push(c.requiredLicense+' 执照');if(c.requiresMedicalDegree&&state.medicalDegree!=='MD/DO')miss.push('医学专业博士（MD/DO）');return miss}
 $('jobMarketBtn').onclick=()=>{syncFinance();showEvent('JOB MARKET','工作机会','学历、专业、相关经验和已有执照共同决定资格。',CAREERS.map(c=>[c.name,money(c.salary)+'/年 · '+(careerMissing(c).join(' · ')||'可申请')]),CAREERS.map(c=>['申请 '+c.name,()=>{if(careerMissing(c).length||window.HospitalCareers?.sameTrack?.(state,c.name))return;if(Math.random()>=.55+Math.min(.25,(state.experienceYears||0)*.03)){showEvent('CAREER','这次没有录取','可以再次申请，或返回继续本月。',[],[['返回',finish,true]]);return}state.job=c.name;state.salary=roundCash(c.salary/12);state.annualSalary=c.salary;state.unemployedMonths=0;showEvent('CAREER','求职成功','工资从本月月末结算开始计入。',[['职位',c.name]],[['继续',finish,true]])},false,careerMissing(c).length>0]).concat([['返回',finish,true]]))};
 function settleLoan(l,balance){if(balance<=0)return{balance:0,paid:0,interest:0,principal:0};const interest=balance*l.apr/12,paid=l.monthsLeft===1?balance+interest:Math.min(l.payment,balance+interest),principal=paid-interest;l.monthsLeft=Math.max(0,l.monthsLeft-1);return{balance:Math.max(0,roundCash(balance-principal)),paid:roundCash(paid),interest:roundCash(interest),principal:roundCash(principal)}}
-function settleMonthUnsafe(){
+function settleMonthUnsafe(onSaved){
  if(!state||pending)return;if(state.housing==='unselected'||!state.housing){$('housingBtn').click();return}if(state.turn?.index!==9){window.startV24Turn?.(false);return}
  pending=true;const s=state,recovery=typeof isRecoveryMonth==='function'&&isRecoveryMonth(s),recoveryTreatment=recovery?Object.values(s.treatments).find(t=>t.paid&&t.status!=='completed'&&t.startMonth===s.month):null;syncFinance();const start=s.cash,month=s.month+1,metrics=calcMetrics(),cf=metrics.remainingCF;
  // All recurring flows are paid here; purchases remain immediate actions.
@@ -496,7 +496,7 @@ function settleMonthUnsafe(){
   settlement.promotionPay={job:s.job,monthly:s.salary};
  }
  globalThis.SchoolCareer?.reconcileAnnualAwards(s);
- s.turn={month:s.month,index:0,startCash:s.cash};if(isMonthOnLeave(s))s.monthLeave.hours=scheduledCareerWeeklyHours(s)*4;if(typeof applyPriorityRest==='function')applyPriorityRest(s);if(typeof prepareSmallOpportunityMonth==='function')prepareSmallOpportunityMonth(s,settlement);if(save()===false)throw Error('Monthly settlement save failed');render();const showSettlementAudit=()=>{if(typeof showMonthlyAudit==='function'){
+ s.turn={month:s.month,index:0,startCash:s.cash};if(isMonthOnLeave(s))s.monthLeave.hours=scheduledCareerWeeklyHours(s)*4;if(typeof applyPriorityRest==='function')applyPriorityRest(s);if(typeof prepareSmallOpportunityMonth==='function')prepareSmallOpportunityMonth(s,settlement);if(save()===false)throw Error('Monthly settlement save failed');onSaved?.();render();const showSettlementAudit=()=>{if(typeof showMonthlyAudit==='function'){
   showMonthlyAudit(settlement);
   if(settlement.chefWorkXP&&$('eventTitle').textContent==='第 '+month+' 月结算完成')showChefWorkXP(settlement.chefWorkXP);
  }else showEvent('MONTH END','第 '+month+' 月结算完成','本月已结算。',[['当前现金',money(s.cash)]],[['继续',()=>{clearModals();monthlyEvent()},true]]);};const showAudit=()=>allocateSlowLane&&canAllocateSlowLane()?openSlowLaneAllocation(settlement,showSettlementAudit):showSettlementAudit();const showPromotion=()=>{if(!globalThis.CareerPages?.showReadySchoolPromotion(showAudit))showAudit();};const showNext=()=>{if(settlement.schoolCampusProject)SchoolMapCards.showCampusProject(settlement.schoolCampusProject,showPromotion);else showPromotion();};const showReview=()=>{if(settlement.schoolReview&&globalThis.CareerPages?.schoolReviewResult)CareerPages.schoolReviewResult(settlement.schoolReview,showNext);else showNext();};const showResult=()=>typeof showSmallOpportunityNotices==='function'?showSmallOpportunityNotices(settlement,showReview):showReview();const showBondNotices=()=>BondApproved.showMaturities(settlement,showResult);const showMaturities=()=>typeof showCDMaturityNotices==='function'?showCDMaturityNotices(settlement,showBondNotices):showBondNotices();if(typeof showPetDeathNotice==='function'&&showPetDeathNotice(showMaturities))return;showMaturities();
@@ -510,11 +510,29 @@ function settleMonth(){
  if(state.turn?.index!==9||!state.housing||state.housing==='unselected'){settleMonthUnsafe();return}
  const snapshot=JSON.parse(JSON.stringify(state));
  settlementInProgress=true;
- try{settleMonthUnsafe()}
+ let saved=false;
+ try{settleMonthUnsafe(()=>{saved=true;})}
  catch(error){
+  if(saved){
+   console.error('Monthly settlement saved but result could not be displayed',error);
+   clearModals();
+   showEvent('月末结算','本月已结算','账目已经保存，可以继续游戏。',[],[['继续',finish,true]]);
+   return;
+  }
   console.error('Monthly settlement rolled back',error);
-  state=snapshot;pending=false;clearModals();save();render();window.refreshV24Turn?.();
-  showEvent('月末结算','本次结算未完成','本月账目已恢复，未重复扣款。请返回本月确认后重试。',[],[['返回本月确认',finish,true]]);
+  state=snapshot;
+  clearModals();
+  save();
+  render();
+  window.refreshV24Turn?.();
+  const retry=()=>{window.modalReturn=null;window.modalReturnDirect=false;clearModals();settleMonth();};
+  const showRetry=()=>{
+   showEvent('月末结算','本次结算未完成','已恢复结算前的账目。可以在这里重试本月结算。',[],[['重试本月结算',retry,true]]);
+   $('eventClose').hidden=true;
+   window.modalReturn=showRetry;
+   window.modalReturnDirect=true;
+  };
+  showRetry();
  }finally{settlementInProgress=false}
 }
 // Keep existing random opportunity content available in the opportunity action, rather than a second settlement.
