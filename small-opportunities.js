@@ -538,7 +538,7 @@ function reviewedOpportunityCard(id,stage,card){
   swapSettlement,
   swapPause,
   inlineReceipt,
-  floating:inlineReceipt||id==='weekend-coffee'||(stage==='main'&&(!!layout.mainArt||!!layout.floating))||!!resultButton,
+  floating:inlineReceipt||stage==='pause'||stage==='closed'||id==='weekend-coffee'||(stage==='main'&&(!!layout.mainArt||!!layout.floating))||!!resultButton,
   chanceCell:stage==='main'?(id==='weekend-coffee'?[58.7,63.05,34.1,3.9]:layout.chanceCell):null,
   coffeeChance:id==='weekend-coffee',
   buttons:stage==='main'?(layout.pair??[layout.single]):[resultButton??[8,87,84,11]]
