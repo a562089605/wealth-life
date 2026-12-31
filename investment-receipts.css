@@ -402,3 +402,37 @@ body:has(#game > .event.event-active .cd-approved) > .room-subpage-settle {displ
 .stock-reviewed-date {justify-content:center;background:#fae2a4;font-size:4.2cqw}
 .stock-reviewed-green {background:#e4e9b1}
 .stock-reviewed[data-stock-review="held"] .stock-reviewed-green {justify-content:center}
+
+.bond-holding-summary {
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ align-items:center;
+ margin:0;
+ border:1px solid #bfc27a;
+ border-radius:2.8cqw;
+ background:#f1ecc0;
+ color:#183c23;
+ text-align:center;
+}
+.bond-holding-summary > div + div {border-left:1px solid #c9c686}
+.bond-holding-summary dt {font:600 3.45cqw/1.05 WealthHand,serif}
+.bond-holding-summary dd {
+ margin:.4cqw 0 0;
+ overflow-wrap:anywhere;
+ font:700 3.85cqw/1.05 system-ui,sans-serif;
+ font-variant-numeric:tabular-nums;
+}
+.bond-holding-heading {
+ display:flex;
+ flex-wrap:wrap;
+ justify-content:space-between;
+ gap:.15em .5em;
+}
+.bond-holding-heading strong {overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.bond-manage-date {
+ display:grid;
+ place-items:center;
+ border-radius:999px;
+ background:#f9d872;
+ font:700 4.1cqw/1 WealthHand,serif;
+}

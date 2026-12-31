@@ -53,8 +53,18 @@ const BondApproved=(()=>{
     values([amountSample,amountSample,...sampleCoupons[term],term+' 个月','$9,000.00'],
      Array.from({length:6},(_,index)=>[57,46.9+index*4.49,23,3.6]));
    }else if(face==='manage'){
-    field('日期',date,dateSample,[30,11.8,40,3.2],'cd-approved-date');
-    values(['$1,000.00','$4.58'],[[21,34.5,26,4],[74,34.5,22,4]]);
+    field('日期',date,dateSample,[27.4,11.35,44.6,4.5],'bond-manage-date');
+    const summary=document.createElement('dl');
+    for(const [label,amount] of rows){
+     const item=document.createElement('div');
+     const term=document.createElement('dt');
+     const value=document.createElement('dd');
+     term.textContent=label;
+     value.textContent=amount;
+     item.append(term,value);
+     summary.append(item);
+    }
+    place(summary,[5.45,32.9,89.1,6.95],'bond-holding-summary');
     const bond=holdings[0];
     const sample=holdings.length===1&&compact(bond.name)===nameSample&&
      bond.face===1000&&bond.coupon===.055&&compact(bondMaturityText(bond))==='第2年第11月末';
@@ -69,7 +79,14 @@ const BondApproved=(()=>{
      holdings.forEach((holding,index)=>{
       const button=buttons[index];
       button.classList.add('bond-holding-row');
-      button.textContent=holding.name+' · '+priceText(holding.face);
+      const heading=document.createElement('span');
+      heading.className='bond-holding-heading';
+      const name=document.createElement('span');
+      const amount=document.createElement('strong');
+      name.textContent=holding.name;
+      amount.textContent=priceText(holding.face);
+      heading.append(name,amount);
+      button.replaceChildren(heading);
       const note=document.createElement('small');
       note.textContent='年票息 '+(holding.coupon*100).toFixed(2)+'% · '+bondMaturityText(holding)+'到期 · 查看详情';
       button.append(note);
