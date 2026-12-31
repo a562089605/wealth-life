@@ -199,6 +199,8 @@ async function animateTownMove(move){
 }
 function resumeTownMove(){
  const t=townState(),move=t.movement;if(townAnimating||!move||move.resolved)return;
+ // Older saves can retain an already-paid incident. Its payment card cannot reopen.
+ if(state.requiredIncident?.status==='paid')state.requiredIncident=null;
  if(state.requiredIncident)return openRequiredIncident();
  if(state.gameOver?.final)return showGameOver();
  if(townHousingBlocked())return;
