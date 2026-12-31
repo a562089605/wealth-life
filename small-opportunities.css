@@ -250,7 +250,7 @@
 }
 
 /* Use the town board itself behind opportunity cards. */
-body.town-map #game:has(> .event-active[data-town-opportunity]) #eventBackdrop {
+body.town-map.event-open #game:has(> .event-active[data-town-opportunity]) #eventBackdrop {
  background: transparent !important;
  backdrop-filter: none !important;
 }
@@ -259,35 +259,6 @@ body.town-map #game > .card.event.event-active[data-town-opportunity]:not(:has(.
  left: max(1rem, calc((100vw - 460px) / 2)) !important;
  right: max(1rem, calc((100vw - 460px) / 2)) !important;
 }
-body.town-map #game:has(> .event-active[data-town-opportunity]) > #townView {
- position: fixed;
- inset: 0;
- z-index: 20;
- overflow: hidden;
- margin: 0;
- pointer-events: none;
-}
-body.town-map #game:has(> .event-active[data-town-opportunity]) #townView > :not(.town-map-scene) {
- visibility: hidden;
-}
-body.town-map #game:has(> .event-active[data-town-opportunity]) #townView > .town-map-scene {
- position: absolute;
- top: 50%;
- left: 50%;
- width: max(100vw, 105dvh);
- max-width: none;
- margin: 0;
- border: 0;
- border-radius: 0;
- transform: translate(-50%, -50%);
-}
-body.town-map #game:has(> .event-active[data-town-opportunity]) > :not(#townView, #eventBackdrop, .event-active) {
- visibility: hidden;
-}
-body.town-map:has(#game > .event-active[data-town-opportunity]) #wlHeader {
- visibility: hidden;
-}
-
 .reviewed-floating-card:has(> img[src$="/swap-market-main.webp"]):not(.reviewed-image-unavailable) {
  clip-path: inset(.75% 1.15% .8% round 6% / 4%);
 }
