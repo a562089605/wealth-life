@@ -2019,3 +2019,8 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
 #game #eventData .editing-legacy-failure .town-project-reviewed-date {
  font-size: clamp(.68rem, 3.7cqw, 1.15rem);
 }
+.map-contract:is(.dryer-partnership,.apartment-coffee,.charging,.truck) .contract-scene {
+ background-size:106% auto; background-position:center 30%;
+}
+.map-contract.charging .contract-scene {background-position:center 27%}
+.map-contract.truck .contract-scene {background-position:center 25%}

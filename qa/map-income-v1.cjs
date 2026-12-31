@@ -35,7 +35,7 @@ for(const legacy of [true,false]){
 const s=game.state={month:7,cash:0,smallOpportunityContracts:[{...tent}]};
 for(const ok of [false,true]){
  game.save=()=>ok;
- game.previewTentTransfer(s.smallOpportunityContracts[0],()=>{});
+ game.previewEquipmentTransfer(s.smallOpportunityContracts[0],()=>{});
  const confirm=game.actions[0][1];
  confirm();confirm();
  assert.equal(s.cash,ok?3800:0);

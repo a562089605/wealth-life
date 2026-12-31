@@ -1,7 +1,7 @@
 const SMALL_OPPORTUNITY_RULES={
- 'dryer-partnership':{cost:500,hours:0,monthly:40,workHours:0,certain:true,once:true},
+ 'dryer-partnership':{cost:500,hours:0,monthly:40,recovery:20,periods:25,workHours:0,certain:true,once:true},
  'community-lockers':{cost:360,hours:2,monthly:25,workHours:0,certain:true,once:true},
- 'apartment-coffee':{cost:600,hours:0,monthly:55,workHours:3,certain:true,once:true,closeAfterMisses:true},
+ 'apartment-coffee':{cost:600,hours:0,monthly:90,workHours:3,certain:true,once:true,pausable:true},
  'market-tents':{cost:6000,hours:8,monthly:450,recovery:250,periods:24,workHours:0,certain:true,once:true},
 
  'ice-cream-freezer':{cost:240,hours:2,monthly:20,workHours:0,certain:true,once:true,requiresTime:true},
@@ -165,7 +165,8 @@ function openSmallOpportunity(move,offer,project,message=''){
    }
    if(success&&(rules.monthly||rules.salesFee)){
     const contract={id,start:state.month+(rules.immediate?0:1),misses:0};
-    if(id==='market-tents')Object.assign(contract,{
+    if(rules.pausable)Object.assign(contract,{monthly:rules.monthly,pausable:true});
+    if(rules.periods)Object.assign(contract,{
      monthly:rules.monthly,recovery:rules.recovery,periods:rules.periods
     });
     (state.smallOpportunityContracts??=[]).push(contract);
@@ -205,7 +206,7 @@ function openSmallOpportunity(move,offer,project,message=''){
     ]
    };
   }
-  if(id==='market-tents'&&success)return showMapContract(id,[['继续',finish,true]],true);
+  if(success&&(rules.periods||rules.pausable))return showMapContract(id,[['继续',finish,true]],true);
   smallOpportunityDisplay(deckTitle,resultCard,[['继续',finish,true]]);
  };
  const {time,energy}=shortage();
@@ -224,14 +225,14 @@ function openSmallOpportunity(move,offer,project,message=''){
   if(amount>0)openBankLoan(amount,{returnDirect:true,after:reopen});
   else reopen();
  };
- const tentLoan=id==='market-tents'&&fundingAvailable;
- if(tentLoan)actions.splice(1,0,['贷款',requestLoan,false]);
+ if(rules.periods||rules.pausable){
+  if(fundingAvailable)actions.splice(1,0,['贷款',requestLoan,false]);
+  const warning=unavailable?'该项目只能投资一次。':time?'自由时间不足，参与后本月探索结束。':'';
+  return showMapContract(id,actions,false,message||warning);
+ }
  const base=SMALL_OPPORTUNITY_CARDS[id].main;
  const card=rules.deferred?{...base,body:base.body+' 本月月底结算。'}:base;
  const preview=reviewedOpportunityCard(id,'main',card);
- if(id==='apartment-coffee'&&!fundingAvailable){
-  preview.reviewed.art='reviewed/apartment-coffee-cash-offer.webp';
- }
  if(preview.reviewed&&!rules.certain){
   preview.chance={actual:smallOpportunityChance(project,rules),base:rules.chance??project.chance,fixed:rules.fixedChance!=null};
  }
@@ -245,7 +246,6 @@ function openSmallOpportunity(move,offer,project,message=''){
  const missing=[time&&'自由时间',energy&&'能量'].filter(Boolean).join('和');
  const notice=missing&&!rules.coffee&&!rules.requiresTime?missing+'不足，仍可参与。完成后，本月探索结束并进入结算。':'';
  const warning=message||(unavailable&&!rules.coffee?'已经持有该项目。':notice);
- if(id==='market-tents')return showMapContract(id,actions,false,warning);
  smallOpportunityDisplay(deckTitle,preview,actions,warning);
 
  if(fundingAvailable&&$('eventTitle').textContent===preview.title){
@@ -313,9 +313,15 @@ function smallOpportunityCredit(s,settlement,id,amount,{passive=false}={}){
  if(passive)settlement.dreamMapIncome=(settlement.dreamMapIncome||0)+amount;
  settlement.netCF=roundCash(settlement.netCF+amount);
 }
-// Older tent rentals have no term and keep their original monthly payment.
-function tentTerms(contract,month){
- const monthly=contract.monthly??1000,recovery=contract.recovery??0;
+// Unversioned contracts keep the terms in effect when they were signed.
+function contractMonthly(contract){
+ if(contract.monthly!=null)return contract.monthly;
+ if(contract.id==='market-tents')return 1000;
+ if(contract.id==='apartment-coffee')return 55;
+ return SMALL_OPPORTUNITY_RULES[contract.id].monthly;
+}
+function equipmentTerms(contract,month){
+ const monthly=contractMonthly(contract),recovery=contract.recovery??0;
  const paid=Math.min(contract.periods??Infinity,Math.max(0,month-contract.start));
  const remaining=(contract.periods??Infinity)-paid;
  const balance=recovery?remaining*recovery:0;
@@ -325,12 +331,15 @@ function tentTerms(contract,month){
 function settleSmallOpportunities(s,settlement){
  for(const contract of s.smallOpportunityContracts||[]){
   const rules=SMALL_OPPORTUNITY_RULES[contract.id];
-  if(rules&&!contract.cancelled&&contract.start<=s.month&&(!rules.workHours||contract.fulfilled===s.month)){
-   if(contract.id==='market-tents'){
-    const terms=tentTerms(contract,s.month);
+  // A decision made after this month's work cannot erase earned pay.
+  const earned=contract.pausable&&contract.fulfilled===s.month;
+  if(rules&&(!contract.cancelled||earned)&&contract.start<=s.month&&(!rules.workHours||contract.fulfilled===s.month)){
+   if(contract.id==='market-tents'||contract.id==='dryer-partnership'){
+    const terms=equipmentTerms(contract,s.month);
     if(!terms.active)continue;
-    townProjectCredit(s,contract.id,terms.passive,s.month,'农贸市场帐篷出租 · 租金收益');
-    if(terms.recovery)townProjectCredit(s,contract.id,terms.recovery,s.month,'农贸市场帐篷出租 · 收回投入');
+    const name=SMALL_OPPORTUNITY_CARDS[contract.id].main.title;
+    townProjectCredit(s,contract.id,terms.passive,s.month,name+' · 被动收益');
+    if(terms.recovery)townProjectCredit(s,contract.id,terms.recovery,s.month,name+' · 收回投入');
     settlement.dreamMapIncome=(settlement.dreamMapIncome||0)+terms.passive;
     settlement.netCF=roundCash(settlement.netCF+terms.monthly);
     if(terms.remaining===1)contract.cancelled=true;
@@ -339,7 +348,7 @@ function settleSmallOpportunities(s,settlement){
     const net=roundCash(fees-rules.venueRent);
     smallOpportunityCredit(s,settlement,contract.id,net);
     (settlement.smallOpportunityNotices??=[]).push({id:contract.id,stage:'settlement',month:s.month,sales:contract.sales,fees,net});
-   }else smallOpportunityCredit(s,settlement,contract.id,rules.monthly,{passive:!rules.workHours});
+   }else smallOpportunityCredit(s,settlement,contract.id,contractMonthly(contract),{passive:!rules.workHours});
   }
  }
  const payments=s.smallOpportunityDeferred||[];
@@ -352,7 +361,7 @@ function settleSmallOpportunities(s,settlement){
 function prepareSmallOpportunityMonth(s,settlement){
  for(const contract of s.smallOpportunityContracts||[]){
   const rules=SMALL_OPPORTUNITY_RULES[contract.id];
-  if(!rules?.workHours||contract.cancelled||contract.start>s.month||contract.checked===s.month)continue;
+  if(!rules?.workHours||contract.cancelled||contract.paused||contract.start>s.month||contract.checked===s.month)continue;
   contract.checked=s.month;
   if(contract.misses>=3)contract.cancelled=true;
   else if(!smallOpportunityPauseReason(s,rules)){
@@ -363,15 +372,18 @@ function prepareSmallOpportunityMonth(s,settlement){
    // Monthly turnover is simulated once and persisted before settlement or reload.
    if(rules.salesFee)contract.sales=1000+100*Math.floor(Math.random()*21);
    if(previousMisses>0){
-    const expectedIncome=rules.salesFee?roundCash(roundCash(contract.sales*rules.salesFee)-rules.venueRent):rules.monthly;
+    const expectedIncome=rules.salesFee?roundCash(roundCash(contract.sales*rules.salesFee)-rules.venueRent):contractMonthly(contract);
     (settlement.smallOpportunityNotices??=[]).push({id:contract.id,stage:'resume',month:s.month,previousMisses,expectedIncome});
    }
    continue;
   }else{
    contract.misses=(contract.misses||0)+1;
-   if(rules.closeAfterMisses&&contract.misses>=3)contract.cancelled=true;
+   if(contract.misses>=3){
+    if(contract.pausable)contract.paused=true;
+    else if(rules.closeAfterMisses||contract.id==='apartment-coffee')contract.cancelled=true;
+   }
   }
-  (settlement.smallOpportunityNotices??=[]).push({id:contract.id,month:s.month,misses:contract.misses,cancelled:!!contract.cancelled,reason:smallOpportunityPauseReason(s,rules)});
+  (settlement.smallOpportunityNotices??=[]).push({id:contract.id,month:s.month,pausable:contract.pausable,paused:contract.paused,misses:contract.misses,cancelled:!!contract.cancelled,reason:smallOpportunityPauseReason(s,rules)});
  }
 }
 function smallOpportunityPauseReason(s,rules){
@@ -435,6 +447,15 @@ function showSmallOpportunityNotices(settlement,after){
  function next(index){
   const notice=notices[index];
   if(!notice){after();return;}
+  if(notice.pausable){
+   const advance=()=>next(index+1);
+   showEvent('机会结算',notice.paused?'咖啡机已暂停经营':'咖啡机本月未营业',
+    notice.paused?'连续 3 个月时间不足。可在地图资产恢复经营。':'本月没有收入。连续 3 个月时间不足后暂停，可恢复。',
+    [['连续缺工',notice.misses+' 个月'],['本月用时','0 小时']],[['继续',advance,true]]);
+   window.modalReturn=advance;
+   window.modalReturnDirect=true;
+   return;
+  }
   if(notice.stage==='resume'){
    showNotice(smallOpportunityResumeCard(notice),notice,index);
    return;
@@ -485,13 +506,14 @@ function showSmallOpportunityNotices(settlement,after){
 function smallOpportunityForecast(s,{passiveOnly=false}={}){
  return (s.smallOpportunityContracts||[]).flatMap(contract=>{
   const rules=SMALL_OPPORTUNITY_RULES[contract.id];
-  if(contract.id==='market-tents'){
-   const terms=tentTerms(contract,s.month);
+  if(contract.id==='market-tents'||contract.id==='dryer-partnership'){
+   const terms=equipmentTerms(contract,s.month);
    return terms.active?[{id:contract.id,amount:passiveOnly?terms.passive:terms.monthly,
     title:SMALL_OPPORTUNITY_CARDS[contract.id].main.title}]:[];
   }
-  return rules&&!contract.cancelled&&contract.start<=s.month&&(!rules.workHours||(!passiveOnly&&contract.fulfilled===s.month))?
-   [{id:contract.id,amount:rules.salesFee?roundCash(contract.sales*rules.salesFee-rules.venueRent):rules.monthly,title:SMALL_OPPORTUNITY_CARDS[contract.id].main.title}]:[];
+  const earned=contract.pausable&&contract.fulfilled===s.month;
+  return rules&&(!contract.cancelled||earned)&&contract.start<=s.month&&(!rules.workHours||(!passiveOnly&&contract.fulfilled===s.month))?
+   [{id:contract.id,amount:rules.salesFee?roundCash(contract.sales*rules.salesFee-rules.venueRent):contractMonthly(contract),title:SMALL_OPPORTUNITY_CARDS[contract.id].main.title}]:[];
  });
 }
 

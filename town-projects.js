@@ -3,8 +3,8 @@ const TOWN_PROJECTS={
  advertising:{name:'集市广告位经营权',cost:3600,description:'集市开放一年的广告位经营权。商家已签约，集市方负责更换和维护。',duration:12,monthly:345,recovery:300},
  postoffice:{name:'旧邮局改造',cost:21000,description:'旧邮局搬走了。你可以买下旧址，改成适合出租的小工作室。',duration:2,sale:24000,monthly:260},
  chamber:{name:'商会建设债券',cost:6000,description:'镇商会要给集市修一条遮雨走廊，邀请镇民认购建设债券。',duration:12,monthly:50},
- charging:{name:'社区充电站联营',cost:10500,description:'运营商想在镇口加装充电桩。你出资，运营商负责收费和维护。',monthly:310,fallback:-90,chance:.7},
- truck:{name:'旧货车整修转售',cost:5200,description:'镇上的送货车退役了。买下并检车后，你可以直接转卖、先修再卖，或租给本地配送队。',sale:5500,repair:1200,chance:.8,payout:7600,monthly:180},
+ charging:{name:'社区充电站联营',cost:10500,description:'运营商想在镇口加装充电桩。你出资，运营商负责收费和维护。',monthly:490,fallback:-90,chance:.7},
+ truck:{name:'旧货车整修转售',cost:5200,description:'镇上的送货车退役了。可直接卖，或花 4 小时整修后卖。出租后每月收租，不能再出售。',sale:5500,repair:1200,repairHours:4,chance:.8,payout:7600,monthly:180},
  vending:{name:'社区自助售货机',cost:7800,description:'体育馆开放售货机点位。你可以买下设备，自行补货或委托运营。',monthly:220,selfMonthly:340,hours:3,energy:4},
  auction:{name:'图书馆旧家具竞拍',cost:3200,description:'图书馆换了新书架。二手商愿整批收购，扣完运费后到账 $4,900。只有中标才扣款。',payout:4900,bids:[[3200,.4],[3800,.7],[4400,.95]]}
 };
@@ -20,11 +20,15 @@ function townProjectTime(hours,energy=0){
  state.opportunityTime={month:state.month,hours:(used?.month===state.month?used.hours:0)+hours};
  state.energy-=energy;
 }
+function chargingExpected(item){
+ const p=TOWN_PROJECTS.charging;
+ return roundCash((item.monthly??310)*p.chance+p.fallback*(1-p.chance));
+}
 function townProjectPassiveIncome(s=state){
  return (s.townProjects||[]).reduce((total,item)=>{
   const project=TOWN_PROJECTS[item.id];
   if(!project||item.status!=='active'||item.lastPaidMonth>=s.month||(item.due&&item.due<=s.month))return total;
-  if(item.id==='charging')return total+project.monthly*project.chance+project.fallback*(1-project.chance);
+  if(item.id==='charging')return total+chargingExpected(item);
   return total+townProjectContractMonthly(item,project)-(item.recovery||0);
  },0);
 }
@@ -42,8 +46,8 @@ function townProjectMonth(item,s,month,forecast=false){
   amount=townProjectContractMonthly(item,project);
   if(item.id==='charging'){
    const roll=(Math.imul((s.offerSeed||1)+closedMonth*7919+item.moveId,2654435761)>>>0)%100;
-   amount=forecast?project.monthly*project.chance+project.fallback*(1-project.chance):
-    roll<project.chance*100?project.monthly:project.fallback;
+   amount=forecast?chargingExpected(item):
+    roll<project.chance*100?(item.monthly??310):project.fallback;
   }
   if(item.id==='vending'&&item.restockMonth===closedMonth)amount=project.selfMonthly;
   if(item.due&&month>=item.due){
@@ -68,6 +72,9 @@ function settleTownProjects(s,settlement){
    const personalRestocking=item.id==='vending'&&item.restockMonth===s.month;
    const passiveAmount=personalRestocking?townProjectContractMonthly(item,TOWN_PROJECTS[item.id]):flow.amount-principal-recovery;
    settlement.dreamMapIncome=(settlement.dreamMapIncome||0)+passiveAmount;
+  }
+  if(item.id==='charging'&&item.status==='active'){
+   item.recentReceipts=[...(item.recentReceipts||[]),flow.amount].slice(-12);
   }
   item.status=flow.status;
   item.lastPaidMonth=settlement.month-1;
@@ -199,54 +206,14 @@ function showReviewedPostOfficeOffer(title,description,rows){
   data.replaceChildren(frame);
  },{once:true});
 }
-function showReviewedChargingOffer(title,description,rows){
- const data=$('eventData'),actions=$('actions'),original=data.firstElementChild;
- const buttons=[...actions.querySelectorAll('button')];
- const short=buttons.length===3;
- const frame=reviewedFrame('reviewed/charging-'+(short?'short':'ready')+'.webp',title+'。'+description);
- frame.classList.add('reviewed-floating-card','town-market-floating','charging-offer');
- const date=$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · ');
- const stamp=reviewedValue(frame,date,[30,12.55,40,3.7]);
- stamp.classList.add('charging-offer-date');
- rows.forEach(([label,value],index)=>{
-  const field=reviewedValue(frame,value,[54,61.7+index*4.85,33.8,4.2]);
-  field.setAttribute('aria-label',label+' '+value);
- });
- const positions=short?[[16.9,86.3,22.2,7.4],[40.3,86.3,23.2,7.4],[65,86.3,18,7.4]]:
-  [[20.6,86.3,29.7,7.4],[53.8,86.3,22.9,7.4]];
- const picture=frame.querySelector('img');
- function mount(){
-  if(data.firstElementChild!==original||!actions.contains(buttons[0]))return;
-  buttons.forEach((button,index)=>placeReviewedAction(frame,button,positions[index]));
-  if($('eventDesc').firstChild?.nodeValue===description)$('eventDesc').firstChild.remove();
-  data.replaceChildren(frame);
- }
- if(picture.complete&&picture.naturalWidth)mount();
- else picture.addEventListener('load',mount,{once:true});
-}
-// Draw the contract terms from the same rules as the transaction, including on loan offers.
-function showMapContract(id,actions,receipt=false,notice=''){
- const tent=id==='market-tents',bond=id==='chamber';
- const p=tent?SMALL_OPPORTUNITY_RULES[id]:TOWN_PROJECTS[id];
- const title=tent?SMALL_OPPORTUNITY_CARDS[id].main.title:p.name;
- const art=tent?'market-tents-offer-reviewed':bond?'chamber-ready-approved':'advertising-offer';
- const periods=tent?p.periods:p.duration;
- const rows=[
-  [receipt?'已支付':'投入',priceText(p.cost)+(tent?' · 8 小时':' · 0 小时')],
-  ['收款期限',(tent?'次月':'本月')+'起，共 '+periods+' 期'],
-  ['每月到账',priceText(p.monthly)],
-  ['计入被动收入',priceText(p.monthly-(p.recovery||0))+' / 月'],
-  bond?['到期返本',priceText(p.cost)]:['每月收回投入',priceText(p.recovery)],
-  ['全期净收益',priceText(p.monthly*periods-(bond?0:p.cost))]
- ];
- const note=tent?'社区负责搭拆和保管。可按未收回成本的八折转让，仅限一次投资。':
-  bond?'固定年利率 10%，持有期间不能提前赎回。':'商家负责维护。合同不能提前退出，到期不另返本。';
- if(!receipt&&state.cash<p.cost)rows.push(['还差',priceText(roundCash(p.cost-state.cash))]);
- showEvent('大机会',title+(receipt?' · 已签约':''),'',[],actions);
+// Keep prices, time and income in live text on both the offer and receipt.
+function showContractRows(id,title,art,rows,note,actions,receipt=false){
+ const category=SMALL_OPPORTUNITY_RULES[id]?.cost<=TOWN_SMALL_DEAL_LIMIT?'小机会':'大机会';
+ showEvent(category,title,'',[],actions);
  const data=$('eventData');
- const floatingOffer=!tent&&!receipt;
- const summary='<p>'+batchEscape(note+notice)+'</p>';
- const heading=floatingOffer?'<header class="contract-heading"><small>大机会 · '+batchEscape($('eventMonth').textContent)+'</small><h2>'+batchEscape(title)+'</h2></header>':'';
+ const floatingOffer=id!=='market-tents'&&!receipt;
+ const summary='<p>'+batchEscape(note)+'</p>';
+ const heading=floatingOffer?'<header class="contract-heading"><small>'+category+' · '+batchEscape($('eventMonth').textContent)+'</small><h2>'+batchEscape(title)+'</h2></header>':'';
  data.innerHTML='<section class="map-contract '+id+(floatingOffer?' contract-floating-offer':'')+'">'+heading+
   '<div class="contract-scene" aria-hidden="true" style="background-image:url(assets/small-opportunities/reviewed/'+art+'.webp)"></div>'+
   (floatingOffer?summary:'')+'<dl>'+
@@ -259,6 +226,47 @@ function showMapContract(id,actions,receipt=false,notice=''){
   data.firstElementChild.append(controls);
  }
  data.style.display='block';
+}
+function showMapContract(id,actions,receipt=false,notice=''){
+ const small=SMALL_OPPORTUNITY_RULES[id];
+ const p=small||TOWN_PROJECTS[id];
+ const title=small?SMALL_OPPORTUNITY_CARDS[id].main.title:p.name;
+ const art={'market-tents':'market-tents-offer-reviewed','dryer-partnership':'dryer-partnership-offer',
+  'apartment-coffee':'apartment-coffee-cash-offer',chamber:'chamber-ready-approved',
+  advertising:'advertising-offer',charging:'charging-ready'}[id];
+ const rows=[[receipt?'已支付':'投入',priceText(p.cost)+(p.hours?' · '+p.hours+' 小时':'')]];
+ let note;
+ if(id==='apartment-coffee'){
+  rows.push(['次月起每月投入',p.workHours+' 小时'],['营业月到账',priceText(p.monthly)],
+   ['计入被动收入',priceText(0)],['时间不足','当月无收入']);
+  note='连续 3 个月时间不足后暂停。可在地图资产暂停、恢复或结束经营，结束不返本。';
+ }else if(id==='charging'){
+  rows.push(['高用量月（70%）','+'+priceText(p.monthly)],['低用量月（30%）','−'+priceText(-p.fallback)],
+   ['预计每月被动',priceText(chargingExpected(p))],['每月投入','0 小时']);
+  note='本月起按用量结算，低用量时需要支付运营费。长期联营，无回购。';
+
+ }else{
+  const periods=p.periods||p.duration,bond=id==='chamber';
+  rows.push(['收款期限',(small?'次月':'本月')+'起，共 '+periods+' 期'],
+   ['每月到账',priceText(p.monthly)],['计入被动收入',priceText(p.monthly-(p.recovery||0))+' / 月'],
+   bond?['到期返本',priceText(p.cost)]:['每月收回投入',priceText(p.recovery)],
+   ['全期净收益',priceText(p.monthly*periods-(bond?0:p.cost))]);
+  note=small?(id==='market-tents'?'社区负责搭拆和保管。':'店主负责经营维护，不占用时间。')+'可按未收回成本的八折转让，仅限一次投资。':
+   bond?'固定年利率 10%，持有期间不能提前赎回。':'商家负责维护。合同不能提前退出，到期不另返本。';
+ }
+ if(!receipt&&state.cash<p.cost)rows.push(['还差',priceText(roundCash(p.cost-state.cash))]);
+ showContractRows(id,title+(receipt?' · 已签约':''),art,rows,note+notice,actions,receipt);
+}
+function showTruckTerms(item,actions){
+ const p=TOWN_PROJECTS.truck,hours=item.repairHours||0;
+ const rows=[['已支付',priceText(p.cost)],['直接卖到账',priceText(p.sale)],
+  ['整修另付',priceText(p.repair)+' · '+hours+' 小时'],['验收通过（80%）',priceText(p.payout)],
+  ['未通过仍可卖',priceText(p.sale)],['出租每月被动',priceText(p.monthly)]];
+ const needed=p.repair;
+ if(state.cash<needed)rows.push(['整修还差',priceText(roundCash(needed-state.cash))]);
+ if(hours>currentCareerTime().free)rows.push(['整修时间还差',(hours-currentCareerTime().free)+' 小时']);
+ showContractRows('truck','旧货车怎么处置','truck-decision-approved',rows,
+  '整修无论成败都扣费。出租从本月收租，出租后不能再出售。',actions);
 }
 function showTownProject(id,title,description,rows,actions,firstOffer=false){
  showEvent('大机会',title,description,[],actions);
@@ -284,7 +292,6 @@ function showTownProject(id,title,description,rows,actions,firstOffer=false){
     [[14.6,83.25,34,6.9],[52.4,83.25,33.5,6.9]]);
   return;
  }
- if(firstOffer&&id==='charging')return showReviewedChargingOffer(title,description,rows);
  if(firstOffer&&id==='postoffice')return showReviewedPostOfficeOffer(title,description,rows);
  if(firstOffer&&id==='orchard'&&actions.length===3){
   const gap=priceText(roundCash(TOWN_PROJECTS[id].cost-state.cash)).replace(/\.00$/,'');
@@ -343,7 +350,8 @@ function openTownProjectOffer(move,id){
      const status=['orchard','postoffice'].includes(id)?'waiting':['truck','vending'].includes(id)?'ready':'active';
      const item={id,moveId:move.id,status,started:state.month};
      if(p.duration)item.due=state.month+p.duration;
-     if(id==='chamber'||id==='advertising')item.monthly=p.monthly;
+     if(id==='chamber'||id==='advertising'||id==='charging')item.monthly=p.monthly;
+     if(id==='truck')item.repairHours=p.repairHours;
      if(p.recovery)item.recovery=p.recovery;
      if(id==='orchard'){
       townProjectTime(p.hours);
@@ -371,7 +379,7 @@ function openTownProjectOffer(move,id){
   if(project?.status==='ready')return openTownProjectDecision(project);
   const text=id==='auction'?(note==='未中标'?'没有扣款。':'转卖净赚 '+priceText(p.payout-cost)+'。'):
    project?.status==='waiting'?'可在小镇「地图资产」查看进度。':'月末结算，可在小镇「地图资产」查看。';
-  if(project&&(id==='chamber'||id==='advertising'))return showMapContract(id,[['继续',finish,true]],true);
+  if(project&&['chamber','advertising','charging'].includes(id))return showMapContract(id,[['继续',finish,true]],true);
   showEvent('大机会',note,text,[],[['继续',finish,true]]);
   if(id==='auction'&&$('eventTitle').textContent===note){
    const won=note==='竞拍成交';
@@ -382,25 +390,6 @@ function openTownProjectOffer(move,id){
    ]:[[priceText(cost),[46.8,67,37,6.1]]];
    showReviewedTownProjectPage('auction-'+(won?'win':'lose'),p.name+'。'+note+'。本次出价 '+priceText(cost)+'。'+text,
     6.15,[[32.8,85,34.1,9.6]],null,values);
-  }
-
-  if(id==='charging'&&project?.status==='active'&&$('eventTitle').textContent===note){
-   const data=$('eventData'),actions=$('actions'),button=actions.querySelector('button');
-   const frame=reviewedFrame('reviewed/charging-invested.webp',p.name+'投资回执。已付 '+priceText(cost)+'。'+text);
-   frame.classList.add('reviewed-floating-card','town-market-floating','charging-receipt');
-   const date=$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · ');
-   reviewedValue(frame,date,[28,23.25,44,4.4]).classList.add('charging-receipt-date');
-   reviewedValue(frame,priceText(cost),[38,68.9,51,7.4]).setAttribute('aria-label','已付 '+priceText(cost));
-   const picture=frame.querySelector('img');
-   function mount(){
-    if(!actions.contains(button))return;
-    placeReviewedAction(frame,button,[30.6,85,38.8,9.4]);
-    $('eventDesc').textContent='';
-    data.replaceChildren(frame);
-    data.style.display='block';
-   }
-   if(picture.complete&&picture.naturalWidth)mount();
-   else picture.addEventListener('load',mount,{once:true});
   }
 
   const postoffice=id==='postoffice'&&project?.status==='waiting'&&cost===21000&&project.due-project.started===2;
@@ -448,8 +437,6 @@ function openTownProjectOffer(move,id){
    money('丰收到账',p.payout);money('歉收到账',p.fallback);break;
   case 'postoffice':
    rows.push(['预计完工','2 个月后']);money('转卖到账',p.sale);money('出租月净租金',p.monthly);break;
-  case 'charging':
-   rows.push(['高用量月份概率','70%']);money('高用量月净收入',p.monthly);money('低用量月净支出',-p.fallback);break;
   case 'truck':
    money('直接卖到账',p.sale);money('整修追加费',p.repair);rows.push(['整修验收通过率','80%']);
    money('通过后到账',p.payout);money('未通过到账',p.sale);money('出租月净租金',p.monthly);break;
@@ -471,7 +458,7 @@ function openTownProjectOffer(move,id){
   if(state.cash<p.cost)actions.push(['申请贷款',()=>fund(p.cost),false]);
  }
  actions.push([({chamber:'不认购',vending:'不买'})[id]||'放弃',()=>choose(null),false]);
- if(id==='advertising'||id==='chamber')return showMapContract(id,actions);
+ if(['advertising','chamber','charging'].includes(id))return showMapContract(id,actions);
  showTownProject(id,p.name,p.description,rows,actions,true);
  if(timeShort()){
   const notice=document.createElement('p');
@@ -550,15 +537,19 @@ function showReviewedTownProjectPage(page,description,dateCenter,positions,decor
 }
 function openTownProjectDecision(item){
  const p=TOWN_PROJECTS[item.id],owner=state,chosenSlot=slot,status=item.status,month=state.month;
+ const repairHours=item.repairHours||0;
+ const canRepair=()=>state.cash>=p.repair&&currentCareerTime().free>=repairHours;
  function choose(option){
   if(state!==owner||slot!==chosenSlot||state.month!==month||!townProjects().includes(item)||item.status!==status)return;
-  if(option==='repair'&&state.cash<p.repair)return;
+  if(item.id==='truck'&&item.status!=='ready')return;
+  if(option==='repair'&&!canRepair())return;
   if(option==='restock'&&(item.restockMonth===month||state.energy<p.energy||currentCareerTime().free<p.hours))return;
   let description='';
   let scene;
   const result=CareerLearningRules.atomic(state,()=>{
    if(option==='repair'||option==='sell'){
     if(option==='repair'&&!spendConfirmed('opportunity',p.repair,{offer:item.id}))return false;
+    if(option==='repair'&&repairHours)townProjectTime(repairHours);
     const repaired=option==='repair'&&townMarketRoll({id:item.moveId})%100<p.chance*100;
     if(repaired)scene='town-project-truck-repair-success';
     const price=repaired?p.payout:p.sale;
@@ -608,20 +599,18 @@ function openTownProjectDecision(item){
  const actions=item.id==='vending'?
   [['委托运营',()=>choose('rent'),true,restocked],['本月自行补货',()=>choose('restock'),false,!canRestock]]:
   [['直接卖',()=>choose('sell'),true],['租出去',()=>choose('rent'),false]];
- if(item.id==='truck')actions.splice(1,0,['整修后卖',()=>choose('repair'),false,state.cash<p.repair]);
+ if(item.id==='truck'){
+  actions.splice(1,0,['整修后卖',()=>choose('repair'),false,!canRepair()]);
+  return showTruckTerms(item,actions);
+ }
  const rows=item.id==='vending'?[['委托运营月净收入',priceText(p.monthly)],['自行补货月净收入',priceText(p.selfMonthly)],['补货消耗','3 小时 · 4 点能量']]:
   [['直接转卖到账',priceText(p.sale)],['出租月净租金',priceText(p.monthly)]];
- if(item.id==='truck')rows.splice(1,0,['整修追加费',priceText(p.repair)],['验收通过率','80%'],['通过／未通过到账',priceText(p.payout)+'／'+priceText(p.sale)]);
- showTownProject(item.id,item.id==='truck'?'旧货车怎么处置':p.name,
+ showTownProject(item.id,p.name,
   item.id==='vending'?(restocked?'本月已经补货。':'当月有空可以自行补货，其余月份由运营商代管。'):'',rows,actions);
  if(item.id==='postoffice'&&$('eventTitle').textContent===p.name){
   const summary=rows.map(row=>row.join(' ')).join('。');
   showReviewedTownProjectPage('postoffice-decision',p.name+'。改造完工。'+summary,
    [29,12.3,42,4.3],[[6.5,83.4,42.5,9.9],[50.5,83.4,43,9.9]]);
- }
- if(item.id==='truck'&&$('eventTitle').textContent==='旧货车怎么处置'){
-  const summary=rows.map(([label,value])=>label+' '+value).join('。');
-  showReviewedTruckPage('decision','旧货车怎么处置。'+summary);
  }
  if(item.id==='vending'&&restocked&&$('eventTitle').textContent===p.name){
   showReviewedTownProjectPage('vending-restocked',
