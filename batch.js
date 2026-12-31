@@ -401,6 +401,27 @@ takeOpportunity=function(id,back){
   }
   return;
  }
+ if(!success&&id==='editing'){
+  const title='未成功：'+project.name;
+  const note='本次投入已支付，没有产生预期收入。';
+  showEvent('机会结果',title,note,rows,[['继续',()=>completeMonthlyStep(8),true]]);
+  if($('eventTitle').textContent===title){
+   const values=rows.map(([,value],index)=>[value,[60.5,56.9+index*6.23,32,4.65]]);
+   if(!mapPurchase)values.push([rows[3][0],[20.5,75.6,36.5,4.65]]);
+   showReviewedTownProjectPage('editing-legacy-failure',
+    [title,note,...rows.map(row=>row.join(' '))].join('。'),
+    [58,3.55,26,3.35],[[27,85,45,10]],button=>{
+     const frame=button.parentElement;
+     frame.classList.add('editing-legacy-failure');
+     const close=document.createElement('button');
+     close.type='button';
+     close.setAttribute('aria-label','关闭');
+     close.onclick=()=>$('eventClose').click();
+     placeReviewedAction(frame,close,[87,2.1,10,6.4]);
+    },values);
+  }
+  return;
+ }
  if(success)showOpportunityCompletion(project,rows);
  else showEvent('机会结果','未成功：'+project.name,project.recovery?(project.fallbackNote||'项目未达成，转卖回收款已到账。'):'本次投入已支付，没有产生预期收入。',rows,[['继续',()=>completeMonthlyStep(8),true]]);
 };

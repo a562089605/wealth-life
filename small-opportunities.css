@@ -2009,3 +2009,13 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  color: #344824;
 }
 #game .contract-controls button.primary { background: #f5cf6a; }
+
+#game #eventData .editing-legacy-failure .reviewed-opportunity-value {
+ background: #f9edcf url("assets/finance/paper.webp") center/cover;
+ color: #374313;
+ font: 800 clamp(.8rem, 4.7cqw, 1.55rem)/1 system-ui, sans-serif;
+ white-space: nowrap;
+}
+#game #eventData .editing-legacy-failure .town-project-reviewed-date {
+ font-size: clamp(.68rem, 3.7cqw, 1.15rem);
+}
