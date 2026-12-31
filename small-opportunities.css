@@ -1884,3 +1884,45 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  width: 93.4%;
  height: 10.4%;
 }
+
+/* Use the original illustrations with live contract values below them. */
+#game .event:has(.map-contract) #eventData {
+ display:block!important; padding:0; overflow-y:auto; max-height:60dvh;
+}
+.map-contract {
+ border:1px solid #c99750; border-radius:16px; overflow:hidden;
+ color:#423217; background:#fff6dd; font:600 15px/1.45 WealthHand,serif;
+}
+.map-contract .contract-scene {
+ aspect-ratio:2.52; background-size:105% auto;
+ background-position:center 21%; border-bottom:2px solid #d8a753;
+}
+.map-contract.chamber .contract-scene {background-size:112% auto;background-position:center 32%}
+.map-contract.advertising .contract-scene {background-position:center 27%}
+.map-contract dl {margin:5px 12px}
+.map-contract dl div {display:flex;justify-content:space-between;gap:6px;padding:5px 0;border-bottom:1px dashed #dfc899}
+.map-contract dd {margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.map-contract dl div:nth-child(4) {color:#12583b;background:#e4efc7;margin:0 -12px;padding:6px 12px}
+.map-contract p {margin:8px 12px 12px;font-size:14px;color:#6f4824}
+/* Cover the three-month penalty printed on the older deposit illustrations. */
+.finance-cd #eventData::after,.cd-approved-confirm::after {
+ position:absolute; display:grid; place-items:center; box-sizing:border-box;
+ padding:0 2%; background:#fbeac5; color:#203e23; text-align:left;
+ border-radius:6px; pointer-events:none; font-weight:700;
+}
+.finance-cd #eventData::after {
+ content:"新存款最多扣 1 个月利息，旧存款按原合同。";
+ inset:72% 21% 19.6% 33%;font-size:calc(var(--cd-frame)*.031);line-height:1.18;
+}
+.cd-approved-confirm::after {
+ content:"到期自动返本付息。提前支取本金全退，最多扣 1 个月已累积利息。";
+ inset:71.3% 9% 16.8% 26%;font-size:3.65cqw;line-height:1.18;
+}
+
+@media (max-height:740px) {
+ .map-contract .contract-scene {display:none}
+ .map-contract dl div {padding-block:2px}
+ .map-contract p {margin-block:4px}
+ #game .event:has(.map-contract) #actions {display:flex!important;flex-wrap:wrap;gap:6px}
+ #game .event:has(.map-contract) #actions button {flex:1 1 auto;width:auto!important;padding:8px;min-height:40px!important}
+}

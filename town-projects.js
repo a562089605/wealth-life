@@ -1,8 +1,8 @@
 const TOWN_PROJECTS={
  orchard:{name:'果园采收分成',cost:4800,description:'果园缺一笔采收周转金。你出资，果农负责采摘和销售，采收季结束后结算。',hours:2,duration:3,chance:.7,payout:6100,fallback:3600},
- advertising:{name:'集市广告位经营权',cost:3600,description:'集市开放一年的广告位经营权。商家已签约，集市方负责更换和维护。',duration:12,monthly:330},
+ advertising:{name:'集市广告位经营权',cost:3600,description:'集市开放一年的广告位经营权。商家已签约，集市方负责更换和维护。',duration:12,monthly:345,recovery:300},
  postoffice:{name:'旧邮局改造',cost:21000,description:'旧邮局搬走了。你可以买下旧址，改成适合出租的小工作室。',duration:2,sale:24000,monthly:260},
- chamber:{name:'商会建设债券',cost:6000,description:'镇商会要给集市修一条遮雨走廊，邀请镇民认购建设债券。',duration:12,monthly:20},
+ chamber:{name:'商会建设债券',cost:6000,description:'镇商会要给集市修一条遮雨走廊，邀请镇民认购建设债券。',duration:12,monthly:50},
  charging:{name:'社区充电站联营',cost:10500,description:'运营商想在镇口加装充电桩。你出资，运营商负责收费和维护。',monthly:310,fallback:-90,chance:.7},
  truck:{name:'旧货车整修转售',cost:5200,description:'镇上的送货车退役了。买下并检车后，你可以直接转卖、先修再卖，或租给本地配送队。',sale:5500,repair:1200,chance:.8,payout:7600,monthly:180},
  vending:{name:'社区自助售货机',cost:7800,description:'体育馆开放售货机点位。你可以买下设备，自行补货或委托运营。',monthly:220,selfMonthly:340,hours:3,energy:4},
@@ -25,7 +25,7 @@ function townProjectPassiveIncome(s=state){
   const project=TOWN_PROJECTS[item.id];
   if(!project||item.status!=='active'||item.lastPaidMonth>=s.month||(item.due&&item.due<=s.month))return total;
   if(item.id==='charging')return total+project.monthly*project.chance+project.fallback*(1-project.chance);
-  return total+townProjectContractMonthly(item,project);
+  return total+townProjectContractMonthly(item,project)-(item.recovery||0);
  },0);
 }
 function townProjectContractMonthly(item,project){
@@ -62,15 +62,20 @@ function settleTownProjects(s,settlement){
  for(const item of townProjects(s)){
   const flow=townProjectMonth(item,s,settlement.month);
   if(!flow)continue;
+  const recovery=item.recovery||0;
+  const principal=item.id==='chamber'&&flow.status==='closed'?TOWN_PROJECTS.chamber.cost:0;
   if(item.status==='active'){
-   const principal=item.id==='chamber'&&flow.status==='closed'?TOWN_PROJECTS.chamber.cost:0;
    const personalRestocking=item.id==='vending'&&item.restockMonth===s.month;
-   const passiveAmount=personalRestocking?townProjectContractMonthly(item,TOWN_PROJECTS[item.id]):flow.amount-principal;
+   const passiveAmount=personalRestocking?townProjectContractMonthly(item,TOWN_PROJECTS[item.id]):flow.amount-principal-recovery;
    settlement.dreamMapIncome=(settlement.dreamMapIncome||0)+passiveAmount;
   }
   item.status=flow.status;
   item.lastPaidMonth=settlement.month-1;
-  townProjectCredit(s,item.id,flow.amount,item.lastPaidMonth,flow.title);
+  const name=TOWN_PROJECTS[item.id].name;
+  townProjectCredit(s,item.id,flow.amount-recovery-principal,item.lastPaidMonth,
+   recovery?name+' · 被动收益':principal?name+' · 末期利息':flow.title);
+  if(recovery||principal)townProjectCredit(s,item.id,recovery||principal,item.lastPaidMonth,
+   name+(principal?' · 到期返本':' · 收回投入'));
   if(item.id==='chamber'&&flow.status==='closed'){
    (settlement.smallOpportunityNotices??=[]).push({
     id:item.id,stage:'chamber-maturity',month:item.lastPaidMonth,payout:flow.amount
@@ -201,6 +206,31 @@ function showReviewedChargingOffer(title,description,rows){
  if(picture.complete&&picture.naturalWidth)mount();
  else picture.addEventListener('load',mount,{once:true});
 }
+// Draw the contract terms from the same rules as the transaction, including on loan offers.
+function showMapContract(id,actions,receipt=false,notice=''){
+ const tent=id==='market-tents',bond=id==='chamber';
+ const p=tent?SMALL_OPPORTUNITY_RULES[id]:TOWN_PROJECTS[id];
+ const title=tent?SMALL_OPPORTUNITY_CARDS[id].main.title:p.name;
+ const art=tent?'market-tents-offer-reviewed':bond?'chamber-ready-approved':'advertising-offer';
+ const periods=tent?p.periods:p.duration;
+ const rows=[
+  [receipt?'已支付':'投入',priceText(p.cost)+(tent?' · 8 小时':' · 0 小时')],
+  ['收款期限',(tent?'次月':'本月')+'起，共 '+periods+' 期'],
+  ['每月到账',priceText(p.monthly)],
+  ['计入被动收入',priceText(p.monthly-(p.recovery||0))+' / 月'],
+  bond?['到期返本',priceText(p.cost)]:['每月收回投入',priceText(p.recovery)],
+  ['全期净收益',priceText(p.monthly*periods-(bond?0:p.cost))]
+ ];
+ const note=tent?'社区负责搭拆和保管。可按未收回成本的八折转让，仅限一次投资。':
+  bond?'固定年利率 10%，持有期间不能提前赎回。':'商家负责维护。合同不能提前退出，到期不另返本。';
+ if(!receipt&&state.cash<p.cost)rows.push(['还差',priceText(roundCash(p.cost-state.cash))]);
+ showEvent('大机会',title+(receipt?' · 已签约':''),'',[],actions);
+ const data=$('eventData');
+ data.innerHTML='<section class="map-contract '+id+'"><div class="contract-scene" aria-hidden="true" style="background-image:url(assets/small-opportunities/reviewed/'+art+'.webp)"></div><dl>'+
+  rows.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+batchEscape(value)+'</dd></div>').join('')+
+  '</dl><p>'+batchEscape(note+notice)+'</p></section>';
+ data.style.display='block';
+}
 function showTownProject(id,title,description,rows,actions,firstOffer=false){
  showEvent('大机会',title,description,[],actions);
  const art=id==='orchard'?'assets/confirmed-20261128/orchard.webp':firstOffer?
@@ -208,16 +238,6 @@ function showTownProject(id,title,description,rows,actions,firstOffer=false){
  $('eventData').innerHTML='<div class="town-opportunity town-market-card"><img class="town-opportunity-art" src="'+art+'" alt=""><dl>'+
   rows.map(([label,value])=>'<div><dt>'+batchEscape(label)+'</dt><dd>'+batchEscape(value)+'</dd></div>').join('')+'</dl></div>';
  $('eventData').style.display='block';
- if(firstOffer&&id==='chamber'){
-  const short=actions.length===3;
-  const gap=short?priceText(roundCash(TOWN_PROJECTS.chamber.cost-state.cash)).replace(/\.00$/,''):'';
-  const details=[title,description,...rows.map(row=>row.join(' ')),gap?'还差 '+gap:''].filter(Boolean).join('。');
-  return showReviewedTownProjectPage('chamber-'+(short?'loan':'ready'),details,
-   [28,12.65,44,4],short?[[12,86.5,25,7],[38,86.5,25,7],[64.5,86.5,25,7]]:
-    [[14,85.8,36,8],[53,85.8,35,8]],button=>{
-     if(button.textContent==='申请贷款')button.textContent='贷款';
-    },short?[['还差 '+gap,[31.5,81.4,37,4.4]]]:[]);
- }
  if(firstOffer&&id==='auction')return showReviewedAuctionOffer(title,description,rows,actions);
  if(firstOffer&&id==='truck'&&actions.length===3){
   const gap=priceText(roundCash(TOWN_PROJECTS.truck.cost-state.cash)).replace(/\.00$/,'');
@@ -237,41 +257,39 @@ function showTownProject(id,title,description,rows,actions,firstOffer=false){
  }
  if(firstOffer&&id==='charging')return showReviewedChargingOffer(title,description,rows);
  if(firstOffer&&id==='postoffice')return showReviewedPostOfficeOffer(title,description,rows);
- if(firstOffer&&(id==='orchard'||id==='advertising')&&actions.length===3){
-  const orchard=id==='orchard';
+ if(firstOffer&&id==='orchard'&&actions.length===3){
   const gap=priceText(roundCash(TOWN_PROJECTS[id].cost-state.cash)).replace(/\.00$/,'');
   const details=[title,description,...rows.map(row=>row.join(' ')),'还差 '+gap].join('。');
-  return showReviewedTownProjectPage(id+'-loan',details,orchard?[33,10.55,34,3.5]:[33,9.65,34,3.5],
-   orchard?[[4,87,34,9],[39,87,27,9],[67,87,29,9]]:[[3,85.5,34,11],[37.5,85.5,28,11],[66,85.5,31,11]],(button,index)=>{
+  return showReviewedTownProjectPage(id+'-loan',details,[33,10.55,34,3.5],
+   [[4,87,34,9],[39,87,27,9],[67,87,29,9]],(button,index)=>{
     if(index===1)button.textContent='贷款';
     if(index===0){
      const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
      close.onclick=()=>$('eventClose').click();
-     placeReviewedAction(button.parentElement,close,orchard?[89,2.4,7,5]:[90,2.4,7,5]);
+     placeReviewedAction(button.parentElement,close,[89,2.4,7,5]);
     }
-   },[['还差 '+gap,[25,orchard?80.4:78.4,50,5]]]);
+   },[['还差 '+gap,[25,80.4,50,5]]]);
  }
- const advertising=id==='advertising';
- if((id==='orchard'||advertising)&&firstOffer&&actions.length===2){
+ if(id==='orchard'&&firstOffer&&actions.length===2){
   const data=$('eventData');
   const original=data.firstElementChild;
   const buttons=[...$('actions').querySelectorAll('button')];
   const frame=reviewedFrame('reviewed/'+id+'-offer.webp',title+'。'+description);
   frame.classList.add('reviewed-floating-card','town-market-floating','school-flat-quote');
   const date=$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · ');
-  reviewedValue(frame,date,advertising?[34,11.4,32,3.5]:[35,13.4,30,3.5]).classList.add('school-flat-quote-date');
-  const rowTops=advertising?[58.3,64.8,71.35,78]:[49.5,55.1,60.4,65.8,71.2,77];
+  reviewedValue(frame,date,[35,13.4,30,3.5]).classList.add('school-flat-quote-date');
+  const rowTops=[49.5,55.1,60.4,65.8,71.2,77];
   for(const [index,[label,value]] of rows.entries()){
-   const field=reviewedValue(frame,value,advertising?[66,rowTops[index],27,4.4]:[64,rowTops[index],25.3,4.4]);
+   const field=reviewedValue(frame,value,[64,rowTops[index],25.3,4.4]);
    field.setAttribute('aria-label',label+' '+value);
   }
   const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
   close.onclick=()=>$('eventClose').click();
-  placeReviewedAction(frame,close,advertising?[91,4.5,5,4.5]:[89.7,4.2,5.2,4.5]);
+  placeReviewedAction(frame,close,[89.7,4.2,5.2,4.5]);
   frame.querySelector('img').addEventListener('load',()=>{
    if(data.firstElementChild!==original||!$('actions').contains(buttons[0]))return;
-   placeReviewedAction(frame,buttons[0],advertising?[7.6,85.6,42.5,10]:[6.1,85.5,43.3,10]);
-   placeReviewedAction(frame,buttons[1],advertising?[52.6,85.6,40,10]:[51,85.5,43,10]);
+   placeReviewedAction(frame,buttons[0],[6.1,85.5,43.3,10]);
+   placeReviewedAction(frame,buttons[1],[51,85.5,43,10]);
    if($('eventDesc').firstChild?.nodeValue===description)$('eventDesc').firstChild.remove();
    data.replaceChildren(frame);
   },{once:true});
@@ -297,6 +315,7 @@ function openTownProjectOffer(move,id){
      const item={id,moveId:move.id,status,started:state.month};
      if(p.duration)item.due=state.month+p.duration;
      if(id==='chamber'||id==='advertising')item.monthly=p.monthly;
+     if(p.recovery)item.recovery=p.recovery;
      if(id==='orchard'){
       townProjectTime(p.hours);
       item.payout=townMarketRoll(move)%100<p.chance*100?p.payout:p.fallback;
@@ -323,17 +342,7 @@ function openTownProjectOffer(move,id){
   if(project?.status==='ready')return openTownProjectDecision(project);
   const text=id==='auction'?(note==='未中标'?'没有扣款。':'转卖净赚 '+priceText(p.payout-cost)+'。'):
    project?.status==='waiting'?'可在小镇「地图资产」查看进度。':'月末结算，可在小镇「地图资产」查看。';
-  if(id==='chamber'&&project?.status==='active'){
-   const receiptRows=[['已支付',priceText(cost)],['持有期限',p.duration+' 个月'],
-    ['每月利息',priceText(project.monthly)],['到期返还本金',priceText(p.cost)]];
-   showEvent('大机会','认购成功',text,receiptRows,[['继续',finish,true]]);
-   if($('eventTitle').textContent==='认购成功'){
-    showReviewedTownProjectPage('chamber-receipt',
-     [p.name,'认购成功',...receiptRows.map(row=>row.join(' '))].join('。'),
-     null,[[20.5,85.1,59.5,9]]);
-   }
-   return;
-  }
+  if(project&&(id==='chamber'||id==='advertising'))return showMapContract(id,[['继续',finish,true]],true);
   showEvent('大机会',note,text,[],[['继续',finish,true]]);
   if(id==='auction'&&$('eventTitle').textContent===note){
    const won=note==='竞拍成交';
@@ -365,17 +374,16 @@ function openTownProjectOffer(move,id){
    else picture.addEventListener('load',mount,{once:true});
   }
 
-  const advertising=id==='advertising'&&project&&cost===3600&&project.due-project.started===12&&project.monthly===330;
   const postoffice=id==='postoffice'&&project?.status==='waiting'&&cost===21000&&project.due-project.started===2;
-  if(id==='orchard'||advertising||postoffice){
+  if(id==='orchard'||postoffice){
    const data=$('eventData');
    const button=$('actions').querySelector('button');
    const summary=postoffice?'本次投入 '+priceText(cost)+'，预计完工 2 个月后。':
-    advertising?'本次投入 '+priceText(cost)+'，合同期限 12个月，每月净收入 '+priceText(project.monthly)+'。':'';
+    '';
    const frame=reviewedFrame('reviewed/'+id+'-invested.webp',note+'。'+p.name+'。'+summary+text);
    frame.classList.add('reviewed-floating-card','town-market-floating','school-flat-quote');
    const date=$('eventMonth').textContent.replace(/\s+/g,'').replace('·',' · ');
-   reviewedValue(frame,date,postoffice?[31.5,15.3,37,4.1]:advertising?[31.5,16.2,37,4.1]:[32,16.4,36,3.55]).classList.add('school-flat-quote-date');
+   reviewedValue(frame,date,postoffice?[31.5,15.3,37,4.1]:[32,16.4,36,3.55]).classList.add('school-flat-quote-date');
    const receiptRows=id!=='orchard'?[]:[
     ['本次投入',priceText(cost)],
     ['自由时间','−'+p.hours+' 小时'],
@@ -387,10 +395,10 @@ function openTownProjectOffer(move,id){
    }
    const close=Object.assign(document.createElement('button'),{type:'button',textContent:'关闭'});
    close.onclick=()=>$('eventClose').click();
-   placeReviewedAction(frame,close,postoffice?[88,4,7,5]:advertising?[87,3.7,7,5]:[87.8,4,5.2,4.5]);
+   placeReviewedAction(frame,close,postoffice?[88,4,7,5]:[87.8,4,5.2,4.5]);
    frame.querySelector('img').addEventListener('load',()=>{
     if(!$('actions').contains(button))return;
-    placeReviewedAction(frame,button,postoffice?[23.5,83.5,52,11.5]:advertising?[24,86,52,10]:[24,86,52,9.7]);
+    placeReviewedAction(frame,button,postoffice?[23.5,83.5,52,11.5]:[24,86,52,9.7]);
     $('eventDesc').textContent='';
     data.replaceChildren(frame);
     data.style.display='block';
@@ -409,12 +417,8 @@ function openTownProjectOffer(move,id){
   case 'orchard':
    rows.push(['自由时间','−2 小时'],['基础丰收率','70%'],['结算时间','3 个月后']);
    money('丰收到账',p.payout);money('歉收到账',p.fallback);break;
-  case 'advertising':
-   rows.push(['合同期限','12 个月']);money('每月净收入',p.monthly);money('到期累计净赚',p.monthly*p.duration-p.cost);break;
   case 'postoffice':
    rows.push(['预计完工','2 个月后']);money('转卖到账',p.sale);money('出租月净租金',p.monthly);break;
-  case 'chamber':
-   rows.push(['持有期限','12 个月，不能提前赎回']);money('每月利息',p.monthly);money('返还本金',p.cost);break;
   case 'charging':
    rows.push(['高用量月份概率','70%']);money('高用量月净收入',p.monthly);money('低用量月净支出',-p.fallback);break;
   case 'truck':
@@ -438,6 +442,7 @@ function openTownProjectOffer(move,id){
   if(state.cash<p.cost)actions.push(['申请贷款',()=>fund(p.cost),false]);
  }
  actions.push([({chamber:'不认购',vending:'不买'})[id]||'放弃',()=>choose(null),false]);
+ if(id==='advertising'||id==='chamber')return showMapContract(id,actions);
  showTownProject(id,p.name,p.description,rows,actions,true);
  if(timeShort()){
   const notice=document.createElement('p');

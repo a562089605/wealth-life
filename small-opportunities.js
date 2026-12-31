@@ -2,7 +2,7 @@ const SMALL_OPPORTUNITY_RULES={
  'dryer-partnership':{cost:500,hours:0,monthly:40,workHours:0,certain:true,once:true},
  'community-lockers':{cost:360,hours:2,monthly:25,workHours:0,certain:true,once:true},
  'apartment-coffee':{cost:600,hours:0,monthly:55,workHours:3,certain:true,once:true,closeAfterMisses:true},
- 'market-tents':{cost:6000,hours:8,monthly:1000,workHours:0,certain:true,once:true},
+ 'market-tents':{cost:6000,hours:8,monthly:450,recovery:250,periods:24,workHours:0,certain:true,once:true},
 
  'ice-cream-freezer':{cost:240,hours:2,monthly:20,workHours:0,certain:true,once:true,requiresTime:true},
  'breakfast-pickup':{cost:180,hours:0,monthly:35,workHours:2,certain:true,once:true},
@@ -164,7 +164,11 @@ function openSmallOpportunity(move,offer,project,message=''){
     state.weekendCoffeeCompleted=true;
    }
    if(success&&(rules.monthly||rules.salesFee)){
-    (state.smallOpportunityContracts??=[]).push({id,start:state.month+(rules.immediate?0:1),misses:0});
+    const contract={id,start:state.month+(rules.immediate?0:1),misses:0};
+    if(id==='market-tents')Object.assign(contract,{
+     monthly:rules.monthly,recovery:rules.recovery,periods:rules.periods
+    });
+    (state.smallOpportunityContracts??=[]).push(contract);
    }
    if(rules.deferred){
     (state.smallOpportunityDeferred??=[]).push({id,month:state.month,income,success});
@@ -201,12 +205,8 @@ function openSmallOpportunity(move,offer,project,message=''){
     ]
    };
   }
+  if(id==='market-tents'&&success)return showMapContract(id,[['继续',finish,true]],true);
   smallOpportunityDisplay(deckTitle,resultCard,[['继续',finish,true]]);
-  if(id==='market-tents'&&success&&$('eventTitle').textContent===resultCard.title){
-   const receipt='农贸市场帐篷出租。20顶帐篷已验收交接。租约下月生效，由社区负责每周搭拆和收存。';
-   const details='已支付 '+priceText(rules.cost)+'。本次扣除自由时间 '+rules.hours+' 小时。次月起每月净收入 +'+priceText(rules.monthly)+'。';
-   showReviewedTownProjectPage('market-tents-receipt',receipt+details,6.3,[[20.4,82.5,58.5,11.3]]);
-  }
  };
  const {time,energy}=shortage();
  const resourceBlocked=((rules.coffee||rules.requiresTime)&&time)||(rules.coffee&&energy);
@@ -244,15 +244,9 @@ function openSmallOpportunity(move,offer,project,message=''){
  if(rules.requiresTime&&time)preview.entryNotice='自由时间不足，还差 '+roundCash(rules.hours-currentCareerTime().free)+' 小时';
  const missing=[time&&'自由时间',energy&&'能量'].filter(Boolean).join('和');
  const notice=missing&&!rules.coffee&&!rules.requiresTime?missing+'不足，仍可参与。完成后，本月探索结束并进入结算。':'';
- smallOpportunityDisplay(deckTitle,preview,actions,message||(unavailable&&!rules.coffee?'已经持有该项目。':notice));
- if(id==='market-tents'&&$('eventTitle').textContent===preview.title){
-  const offerSummary='社区负责搭拆和收存。采购20顶 $6,000。自由时间8小时。每顶每场租金 $20。按4场计算，月毛租金 $1,600，月运输与维护预留 $600，次月起每月净收入 $1,000。';
-  const positions=tentLoan?[[14,79.8,26.6,8.5],[41.3,79.8,19.3,8.5],[61.4,79.8,24.8,8.5]]:
-   [[17.3,85.8,31.8,9.1],[51.5,85.8,31.1,9.1]];
-  showReviewedTownProjectPage(tentLoan?'market-tents-loan':'market-tents-offer',preview.title+'。'+offerSummary,
-   tentLoan?13.3:12.25,positions);
-  return;
- }
+ const warning=message||(unavailable&&!rules.coffee?'已经持有该项目。':notice);
+ if(id==='market-tents')return showMapContract(id,actions,false,warning);
+ smallOpportunityDisplay(deckTitle,preview,actions,warning);
 
  if(fundingAvailable&&$('eventTitle').textContent===preview.title){
   const funding=document.createElement('section');
@@ -319,11 +313,28 @@ function smallOpportunityCredit(s,settlement,id,amount,{passive=false}={}){
  if(passive)settlement.dreamMapIncome=(settlement.dreamMapIncome||0)+amount;
  settlement.netCF=roundCash(settlement.netCF+amount);
 }
+// Older tent rentals have no term and keep their original monthly payment.
+function tentTerms(contract,month){
+ const monthly=contract.monthly??1000,recovery=contract.recovery??0;
+ const paid=Math.min(contract.periods??Infinity,Math.max(0,month-contract.start));
+ const remaining=(contract.periods??Infinity)-paid;
+ const balance=recovery?remaining*recovery:0;
+ return {monthly,recovery,passive:monthly-recovery,paid,remaining,balance,
+  transfer:roundCash(balance*.8),active:!contract.cancelled&&month>=contract.start&&remaining>0};
+}
 function settleSmallOpportunities(s,settlement){
  for(const contract of s.smallOpportunityContracts||[]){
   const rules=SMALL_OPPORTUNITY_RULES[contract.id];
   if(rules&&!contract.cancelled&&contract.start<=s.month&&(!rules.workHours||contract.fulfilled===s.month)){
-   if(rules.salesFee){
+   if(contract.id==='market-tents'){
+    const terms=tentTerms(contract,s.month);
+    if(!terms.active)continue;
+    townProjectCredit(s,contract.id,terms.passive,s.month,'农贸市场帐篷出租 · 租金收益');
+    if(terms.recovery)townProjectCredit(s,contract.id,terms.recovery,s.month,'农贸市场帐篷出租 · 收回投入');
+    settlement.dreamMapIncome=(settlement.dreamMapIncome||0)+terms.passive;
+    settlement.netCF=roundCash(settlement.netCF+terms.monthly);
+    if(terms.remaining===1)contract.cancelled=true;
+   }else if(rules.salesFee){
     const fees=roundCash(contract.sales*rules.salesFee);
     const net=roundCash(fees-rules.venueRent);
     smallOpportunityCredit(s,settlement,contract.id,net);
@@ -474,6 +485,11 @@ function showSmallOpportunityNotices(settlement,after){
 function smallOpportunityForecast(s,{passiveOnly=false}={}){
  return (s.smallOpportunityContracts||[]).flatMap(contract=>{
   const rules=SMALL_OPPORTUNITY_RULES[contract.id];
+  if(contract.id==='market-tents'){
+   const terms=tentTerms(contract,s.month);
+   return terms.active?[{id:contract.id,amount:passiveOnly?terms.passive:terms.monthly,
+    title:SMALL_OPPORTUNITY_CARDS[contract.id].main.title}]:[];
+  }
   return rules&&!contract.cancelled&&contract.start<=s.month&&(!rules.workHours||(!passiveOnly&&contract.fulfilled===s.month))?
    [{id:contract.id,amount:rules.salesFee?roundCash(contract.sales*rules.salesFee-rules.venueRent):rules.monthly,title:SMALL_OPPORTUNITY_CARDS[contract.id].main.title}]:[];
  });

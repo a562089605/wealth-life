@@ -57,7 +57,7 @@ const CD_TERMS=[6,12,24];
 const CD_PRINCIPAL=1000;
 function cdRate(months){
  const shortRate=Math.max(.05,.06+ECONOMIES[state.economy||0].rate-ECONOMIES[0].rate);
- const termPremium=months===6?0:months===24?.01:.005;
+ const termPremium=months===6?.005:months===24?.015:.009;
  return Math.round((shortRate+termPremium)*10000)/10000;
 }
 function cdMaturityLabel(month){
@@ -67,7 +67,7 @@ openCD=function(back=finish,illustrated=false){
  if(typeof back!=='function')back=finish;
  const reopen=()=>openCD(back,illustrated);
  const holdings=state.assets.filter(asset=>asset.kind==='cd');
- showEvent('CD','定期存款','每笔存入 $1,000.00，确认时锁定年利率。到期自动返本付息。提前支取整笔会扣除最多 3 个月的已累积利息。',[
+ showEvent('CD','定期存款','每笔存入 $1,000.00，确认时锁定年利率。到期自动返本付息。新存款提前支取最多扣 1 个月利息，旧存款按原合同。',[
   ['可用现金',priceText(state.cash)],
   ...CD_TERMS.map(months=>[months+' 个月固定年利率',(cdRate(months)*100).toFixed(2)+'%']),
   ['现有定期存款',holdings.length+' 笔']
@@ -115,7 +115,7 @@ function previewCD(months,back){
  const maturesAt=state.month+months;
  const interest=roundCash(CD_PRINCIPAL*rate*months/12);
  const title=months+' 个月 CD';
- showEvent('CD',title,'到期自动返本付息。若提前支取，只从已累积利息中扣最多 3 个月利息，本金全额退回。',[
+ showEvent('CD',title,'到期自动返本付息。若提前支取，只从已累积利息中扣最多 1 个月利息，本金全额退回。',[
   ['存入本金',priceText(CD_PRINCIPAL)],['固定年利率',(rate*100).toFixed(2)+'%'],
   ['到期时间',cdMaturityLabel(maturesAt)],['到期利息',priceText(interest)],
   ['到期总额',priceText(CD_PRINCIPAL+interest)]
@@ -124,7 +124,7 @@ function previewCD(months,back){
    if(cdRate(months)!==rate||state.month+months!==maturesAt)return previewCD(months,back);
    const previous=structuredClone(state);
    if(!spendConfirmed('cdPurchase',CD_PRINCIPAL,{choice:title}))return previewCD(months,back);
-   state.assets.push({id:assetId(),name:title,kind:'cd',cost:CD_PRINCIPAL,cf:0,rate,maturesAt,interestAccrued:0});
+   state.assets.push({id:assetId(),name:title,kind:'cd',cost:CD_PRINCIPAL,cf:0,rate,maturesAt,penaltyMonths:1,interestAccrued:0});
    const deposit=state.assets.at(-1);
    const details=()=>InvestmentReceipts.show({kind:'CD',title:'定期存款详情',name:months+' 个月定期存款',
     label:'存入本金',value:priceText(deposit.cost),
@@ -152,7 +152,7 @@ function previewCD(months,back){
 }
 function cdWithdrawalQuote(asset){
  const accrued=Math.max(0,asset.interestAccrued||0);
- const penalty=state.month>=asset.maturesAt?0:Math.min(accrued,Math.max(0,asset.cost*asset.rate*3/12||0));
+ const penalty=state.month>=asset.maturesAt?0:Math.min(accrued,Math.max(0,asset.cost*asset.rate*(asset.penaltyMonths??3)/12||0));
  const netInterest=roundCash(accrued-penalty);
  return {accrued:roundCash(accrued),penalty:roundCash(penalty),netInterest,payout:roundCash(asset.cost+netInterest)};
 }

@@ -666,7 +666,31 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
   },{once:true});
  }
 }
+function previewTentTransfer(contract,back){
+ const owner=state,month=state.month,chosenSlot=slot;
+ const t=tentTerms(contract,month);
+ if(contract.cancelled||!t.transfer)return back();
+ showEvent('地图专用','转让农贸市场帐篷','确认后立即停租，不能再次认购。',[
+  ['已收租金',priceText(t.paid*t.monthly)],['未收回成本',priceText(t.balance)],
+  ['转让到账（八折）',priceText(t.transfer)],['放弃租金',t.remaining+' 期'],
+  ['每月被动收入减少',priceText(t.passive)]
+ ],[['确认转让',()=>{
+  if(state!==owner||slot!==chosenSlot||state.month!==month||contract.cancelled||
+    !state.smallOpportunityContracts?.includes(contract)||tentTerms(contract,month).transfer!==t.transfer)return;
+  const result=CareerLearningRules.atomic(state,()=>{
+   contract.cancelled=true;
+   townProjectCredit(state,contract.id,t.transfer,month,'农贸市场帐篷 · 转让回款');
+   return {};
+  },save);
+  if(result.ok)render();
+  showEvent('地图专用',result.ok?'帐篷已转让':'转让未保存',
+   result.ok?'到账 '+priceText(t.transfer)+'，租约已结束。':result.reason,[],[['返回地图资产',back,true]]);
+ },true],['取消',back,false]]);
+ window.modalReturn=back;
+ window.modalReturnDirect=true;
+}
 function openTownMarketHoldings(back){
+ const actions=[];
  const rows=townMarketHoldings().map(holding=>{
   const deal=TOWN_MARKET_DEALS[holding.deal];
   const detail=deal.term?holding.quantity+' '+deal.unit+' · 每月利息 '+priceText(roundCash(holding.quantity*deal.coupon))+
@@ -680,9 +704,18 @@ function openTownMarketHoldings(back){
  for(const contract of state.smallOpportunityContracts||[]){
   if(contract.cancelled)continue;
   const rules=SMALL_OPPORTUNITY_RULES[contract.id],card=SMALL_OPPORTUNITY_CARDS[contract.id];
+  if(contract.id==='market-tents'){
+   const t=tentTerms(contract,state.month);
+   if(!t.remaining)continue;
+   rows.push([card.main.title,(state.month<contract.start?'次月起':'')+'每月到账 '+priceText(t.monthly)+' · 被动 '+priceText(t.passive)]);
+   if(contract.periods){
+    rows.push(['剩余 '+t.remaining+' 期','累计到账 '+priceText(t.paid*t.monthly)+' · 未收回 '+priceText(t.balance)]);
+    actions.push(['转让帐篷 · '+priceText(t.transfer),()=>previewTentTransfer(contract,()=>openTownMarketHoldings(back)),false]);
+   }
+   continue;
+  }
   if(card&&rules)rows.push([card.main.title,rules.salesFee?'成交额的 5% 减每场 '+priceText(rules.venueRent)+' 场租':(rules.workHours?'履约后月收入 ':'每月净收入 ')+priceText(rules.monthly)]);
  }
- const actions=[];
  for(const item of townProjects().filter(project=>project.status!=='closed')){
   const project=TOWN_PROJECTS[item.id];
   const detail=item.status==='waiting'?'剩余 '+Math.max(0,item.due-state.month)+' 个月':
@@ -691,6 +724,11 @@ function openTownMarketHoldings(back){
    item.id==='vending'?'本月预计 '+priceText(item.restockMonth===state.month?project.selfMonthly:project.monthly):
    '每月 '+priceText(townProjectContractMonthly(item,project))+(item.due?' · 剩余 '+(item.due-state.month)+' 个月':'');
   rows.push([project.name,detail]);
+  if(item.recovery){
+   const paid=state.month-item.started;
+   rows.push(['每月被动 '+priceText(item.monthly-item.recovery),'累计到账 '+priceText(paid*item.monthly)+' · 未收回 '+priceText((item.due-state.month)*item.recovery)]);
+  }
+  if(item.id==='chamber')rows.push(['到期返本 '+priceText(project.cost),'累计利息 '+priceText((state.month-item.started)*townProjectContractMonthly(item,project))+' · 不可提前赎回']);
   if(item.status==='ready'||item.id==='vending')actions.push([project.name,()=>openTownProjectDecision(item),false]);
  }
  actions.push(['返回',back,true]);
