@@ -195,6 +195,29 @@ body:not(.town-map) :is(.wl-town-status-title,#wlStress,#wlFreeTime,#wlEnergy) {
  box-shadow:inset 0 0 0 2px #f8f6de,0 2px 0 #8d98713d;
 }
 
+#townView .town-roll-controls-with-fast {
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:clamp(4px,1.7vw,8px);
+}
+#townView .town-roll-controls-with-fast button {
+ padding-inline:clamp(3px,1.1vw,8px);
+ white-space:nowrap;
+}
+#townView .town-roll-controls-with-fast button img {
+ flex:none;
+ width:clamp(20px,6vw,29px);
+}
+#townView .town-roll-controls .town-fast-entry-button {
+ background:#e5ebbd;
+ border-color:#a1ad76;
+ box-shadow:inset 0 0 0 2px #f4f5d5,0 2px 0 #8d98713d;
+}
+#townView .town-fast-entry-button img {
+ mix-blend-mode:multiply;
+ mask-image:radial-gradient(ellipse farthest-side,#000 60%,transparent 100%);
+}
+
 #townView {background:#fff1d4 url("assets/finance/paper.webp") repeat}
 #townView .town-toolbar {border:1px solid #bca25e;border-radius:18px;padding:.45rem .6rem;background:#fff4dc}
 #townView .town-toolbar:has(.town-approved-title) {
