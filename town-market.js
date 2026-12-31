@@ -667,7 +667,7 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
  }
 }
 function previewEquipmentTransfer(contract,back){
- const name=contract.id==='market-tents'?'帐篷':'烘干机';
+ const name=SMALL_OPPORTUNITY_CARDS[contract.id].main.title;
  const owner=state,month=state.month,chosenSlot=slot;
  const t=equipmentTerms(contract,month);
  if(contract.cancelled||!t.transfer)return back();
@@ -741,14 +741,13 @@ function openTownMarketHoldings(back){
    actions.push(['管理咖啡机',()=>manageApartmentCoffee(contract,()=>openTownMarketHoldings(back)),false]);
    continue;
   }
-  if(contract.id==='market-tents'||contract.id==='dryer-partnership'){
+  if(rules?.periods){
    const t=equipmentTerms(contract,state.month);
    if(!t.remaining)continue;
    rows.push([card.main.title,(state.month<contract.start?'次月起':'')+'每月到账 '+priceText(t.monthly)+' · 被动 '+priceText(t.passive)]);
    if(contract.periods){
     rows.push(['剩余 '+t.remaining+' 期','累计到账 '+priceText(t.paid*t.monthly)+' · 未收回 '+priceText(t.balance)]);
-    const name=contract.id==='market-tents'?'帐篷':'烘干机';
-    actions.push(['转让'+name+' · '+priceText(t.transfer),()=>previewEquipmentTransfer(contract,()=>openTownMarketHoldings(back)),false]);
+    if(t.transfer)actions.push(['转让'+card.main.title+' · '+priceText(t.transfer),()=>previewEquipmentTransfer(contract,()=>openTownMarketHoldings(back)),false]);
    }
    continue;
   }

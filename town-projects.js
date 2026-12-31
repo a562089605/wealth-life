@@ -231,7 +231,8 @@ function showMapContract(id,actions,receipt=false,notice=''){
  const small=SMALL_OPPORTUNITY_RULES[id];
  const p=small||TOWN_PROJECTS[id];
  const title=small?SMALL_OPPORTUNITY_CARDS[id].main.title:p.name;
- const art={'market-tents':'market-tents-offer-reviewed','dryer-partnership':'dryer-partnership-offer',
+ const art={'dog-walk':'dog-walk-delegated-cash','parcel-pickup':'parcel-pickup-paired',
+  'ice-cream-freezer':'ice-cream-freezer-paired','market-tents':'market-tents-offer-reviewed','dryer-partnership':'dryer-partnership-offer',
   'apartment-coffee':'apartment-coffee-cash-offer',chamber:'chamber-ready-approved',
   advertising:'advertising-offer',charging:'charging-ready'}[id];
  const rows=[[receipt?'已支付':'投入',priceText(p.cost)+(p.hours?' · '+p.hours+' 小时':'')]];
@@ -251,7 +252,10 @@ function showMapContract(id,actions,receipt=false,notice=''){
    ['每月到账',priceText(p.monthly)],['计入被动收入',priceText(p.monthly-(p.recovery||0))+' / 月'],
    bond?['到期返本',priceText(p.cost)]:['每月收回投入',priceText(p.recovery)],
    ['全期净收益',priceText(p.monthly*periods-(bond?0:p.cost))]);
-  note=small?(id==='market-tents'?'社区负责搭拆和保管。':'店主负责经营维护，不占用时间。')+'可按未收回成本的八折转让，仅限一次投资。':
+  if(id==='dog-walk')note='宠物店店员代为遛狗，已扣工资。无需工时，不能提前退出，到期不另返本，仅限一次。';
+  else if(id==='parcel-pickup'||id==='ice-cream-freezer'){
+   note=(id==='parcel-pickup'?'店员代收快递。':'店主负责补货。')+'每月无需工时，可按未收回成本的八折转让，到期不另返本，仅限一次。';
+  }else note=small?(id==='market-tents'?'社区负责搭拆和保管。':'店主负责经营维护，不占用时间。')+'可按未收回成本的八折转让，仅限一次投资。':
    bond?'固定年利率 10%，持有期间不能提前赎回。':'商家负责维护。合同不能提前退出，到期不另返本。';
  }
  if(!receipt&&state.cash<p.cost)rows.push(['还差',priceText(roundCash(p.cost-state.cash))]);

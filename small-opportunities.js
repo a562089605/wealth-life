@@ -4,7 +4,7 @@ const SMALL_OPPORTUNITY_RULES={
  'apartment-coffee':{cost:600,hours:0,monthly:90,workHours:3,certain:true,once:true,pausable:true},
  'market-tents':{cost:6000,hours:8,monthly:450,recovery:250,periods:24,workHours:0,certain:true,once:true},
 
- 'ice-cream-freezer':{cost:240,hours:2,monthly:20,workHours:0,certain:true,once:true,requiresTime:true},
+ 'ice-cream-freezer':{cost:240,hours:2,monthly:20,recovery:12,periods:20,workHours:0,certain:true,once:true,requiresTime:true},
  'breakfast-pickup':{cost:180,hours:0,monthly:35,workHours:2,certain:true,once:true},
  'flower-stand':{cost:220,hours:0,monthly:40,workHours:2,certain:true,once:true,closeAfterMisses:true},
 
@@ -23,8 +23,8 @@ const SMALL_OPPORTUNITY_RULES={
  resale:{cost:600,monthly:40,certain:true,once:true},
  design:{cost:75,hours:3,energy:5,happiness:2,reward:210},
  sound:{cost:300,reward:500,recovery:200,deferred:true},
- 'dog-walk':{cost:120,monthly:40,certain:true,once:true},
- 'parcel-pickup':{cost:360,hours:2,monthly:25,certain:true,once:true},
+ 'dog-walk':{cost:120,monthly:16,recovery:10,periods:12,certain:true,once:true},
+ 'parcel-pickup':{cost:360,hours:2,monthly:25,recovery:12,periods:30,requiresTime:true,certain:true,once:true},
  'swap-market':{cost:120,workHours:3,certain:true,once:true,closeAfterMisses:true,salesFee:.05,venueRent:100},
 };
 const APPROVED_OPPORTUNITY_OFFERS=Object.entries(SMALL_OPPORTUNITY_CARDS)
@@ -227,7 +227,8 @@ function openSmallOpportunity(move,offer,project,message=''){
  };
  if(rules.periods||rules.pausable){
   if(fundingAvailable)actions.splice(1,0,['贷款',requestLoan,false]);
-  const warning=unavailable?'该项目只能投资一次。':time?'自由时间不足，参与后本月探索结束。':'';
+  const warning=unavailable?'该项目只能投资一次。':time&&rules.requiresTime?'自由时间还差 '+roundCash(rules.hours-currentCareerTime().free)+' 小时，无法开办。':
+   time?'自由时间不足，参与后本月探索结束。':'';
   return showMapContract(id,actions,false,message||warning);
  }
  const base=SMALL_OPPORTUNITY_CARDS[id].main;
@@ -316,6 +317,7 @@ function smallOpportunityCredit(s,settlement,id,amount,{passive=false}={}){
 // Unversioned contracts keep the terms in effect when they were signed.
 function contractMonthly(contract){
  if(contract.monthly!=null)return contract.monthly;
+ if(contract.id==='dog-walk')return 40; // Legacy contracts did not store monthly income.
  if(contract.id==='market-tents')return 1000;
  if(contract.id==='apartment-coffee')return 55;
  return SMALL_OPPORTUNITY_RULES[contract.id].monthly;
@@ -326,7 +328,7 @@ function equipmentTerms(contract,month){
  const remaining=(contract.periods??Infinity)-paid;
  const balance=recovery?remaining*recovery:0;
  return {monthly,recovery,passive:monthly-recovery,paid,remaining,balance,
-  transfer:roundCash(balance*.8),active:!contract.cancelled&&month>=contract.start&&remaining>0};
+  transfer:contract.id==='dog-walk'?0:roundCash(balance*.8),active:!contract.cancelled&&month>=contract.start&&remaining>0};
 }
 function settleSmallOpportunities(s,settlement){
  for(const contract of s.smallOpportunityContracts||[]){
@@ -334,7 +336,7 @@ function settleSmallOpportunities(s,settlement){
   // A decision made after this month's work cannot erase earned pay.
   const earned=contract.pausable&&contract.fulfilled===s.month;
   if(rules&&(!contract.cancelled||earned)&&contract.start<=s.month&&(!rules.workHours||contract.fulfilled===s.month)){
-   if(contract.id==='market-tents'||contract.id==='dryer-partnership'){
+   if(rules?.periods){
     const terms=equipmentTerms(contract,s.month);
     if(!terms.active)continue;
     const name=SMALL_OPPORTUNITY_CARDS[contract.id].main.title;
@@ -506,7 +508,7 @@ function showSmallOpportunityNotices(settlement,after){
 function smallOpportunityForecast(s,{passiveOnly=false}={}){
  return (s.smallOpportunityContracts||[]).flatMap(contract=>{
   const rules=SMALL_OPPORTUNITY_RULES[contract.id];
-  if(contract.id==='market-tents'||contract.id==='dryer-partnership'){
+  if(rules?.periods){
    const terms=equipmentTerms(contract,s.month);
    return terms.active?[{id:contract.id,amount:passiveOnly?terms.passive:terms.monthly,
     title:SMALL_OPPORTUNITY_CARDS[contract.id].main.title}]:[];
