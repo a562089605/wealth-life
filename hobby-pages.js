@@ -437,7 +437,7 @@
   const firstBlocked=!repeat&&H.cookingXP(state)%100>=80&&CHEF_STAGES.some(stage=>stage.job===state.job)&&
    recipe.hours===1&&recipe.energy===2&&recipe.stress===-3&&(
     recipe.id==='egg'&&recipe.cost===4&&['funds','energy','time','recovery'].includes(quote.reason)||
-    recipe.id==='loofah'&&recipe.cost===5&&H.cookingLevel(state)===1&&['funds','energy'].includes(quote.reason));
+    recipe.id==='loofah'&&recipe.cost===5&&H.cookingLevel(state)===1&&['funds','energy','time'].includes(quote.reason));
   const first=quote.first||firstBlocked;
   const title=(first?'完成':repeat?'再做':'练习')+recipe.name;
   const backLabel=repeat?'返回菜谱':'返回厨艺';
