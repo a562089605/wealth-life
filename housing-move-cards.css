@@ -265,3 +265,74 @@ body #game > .event.event-active:has(.housing-move-illustration) {
  overflow:hidden;
  white-space:nowrap;
 }
+
+/* The rental handover uses the illustrated housing-selection paper and controls. */
+body #game > .event.event-active:has(.housing-move-illustration.handover) {
+ padding:14px 12px;
+}
+#game > .event:has(.housing-move-illustration.handover) {
+ & #eventTitle {
+  margin:3px 0 10px;
+  font:800 25px/1.2 system-ui,sans-serif !important;
+ }
+ & #eventDesc {
+  margin:0 4px 9px;
+  font:500 13px/1.5 system-ui,sans-serif;
+ }
+ & #eventData {
+  display:grid !important;
+  grid-template-columns:minmax(0,1fr);
+  gap:0;
+ }
+ & .housing-move-illustration.handover {
+  width:100%;
+  height:auto;
+  max-height:204px;
+  margin:0;
+  object-fit:cover;
+  border-radius:9px;
+  mask-image:linear-gradient(#000 83%,transparent);
+ }
+ & #eventData > .stat {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+  padding:6px 8px;
+  border:0;
+  border-bottom:1px solid #d4bc8a;
+  border-radius:0;
+  background:transparent;
+  color:#12432d;
+ }
+ & #eventData > .stat .value {
+  font-weight:800;
+  font-variant-numeric:tabular-nums;
+  white-space:nowrap;
+ }
+ & #eventData > .stat:first-of-type {
+  margin:0 0 4px;
+  border:1px solid #a6aa75;
+  border-radius:16px;
+  background:#edeccc;
+ }
+ & #eventData > .stat:last-of-type {border-bottom:0}
+ & #actions {
+  display:grid !important;
+  grid-template-columns:repeat(2,minmax(0,1fr)) !important;
+  gap:6px;
+  margin:10px 0 1px;
+ }
+ & #actions > button {
+  width:100%;
+  border:1px solid #3c6548;
+  border-radius:18px;
+  background:#fcf4df !important;
+  color:#12432d !important;
+  font:750 17px/1.2 system-ui,sans-serif;
+ }
+ & #actions > button:first-child {
+  border-color:#a97739;
+  background:#f2c75d !important;
+ }
+}
