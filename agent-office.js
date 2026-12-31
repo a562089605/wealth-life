@@ -56,6 +56,7 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
  #sheet .notice{font-size:13px;margin:10px 0;text-align:center}
  #sheet .gain{font-size:16px;color:#246443;text-align:center;font-weight:bold}
  #sheet button:disabled{opacity:.65;cursor:default}
+ #sheet .cap-warning{margin:12px 0;padding:10px 12px;background:#ffedc7;color:#794110;border:1px solid #dcaa57;border-radius:12px;font-size:14px;line-height:1.6}
  #sheet #confirm{background:#ffcf68;color:#5f3917}
  #sheet .entry{border:0;border-radius:0;font-size:14px}
  </style><dialog id="scene" aria-label="房产中介门店"><article><img alt="房产经纪人助理在门店录入房源"><aside></aside></article></dialog>
@@ -187,7 +188,7 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
    const note=node('p',preview()?'点击卡片查看练习内容，预览不消耗资源。':seniorLimit(key)?'当前可练至 2 级，晋升团队负责人后可继续提升。':hint);note.className='notice';body.append(note);
   }
   function showActivity(i,receipt){
-   const [label,,,,,,prompt,result]=activities[i];
+   const [label,,,,baseXP,,prompt,result]=activities[i];
    const {hours,energy,cash,gain,reason}=receipt||quote(i);
    practicePage(receipt?'练习完成':label,'返回'+name,showPractice);
    body.append(paint(i),node('h3',receipt?label:'练习内容'),node('p',receipt?result:prompt));
@@ -201,6 +202,14 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
     note.className='notice';body.append(note);return;
    }
    const accept=node('button',reason||(cash?'确认支付 '+dollars(cash)+' 并参加':'确认练习'));
+   if(cash&&!reason&&gain<baseXP){
+    const cap=seniorLimit(key)?'本职级上限':'满级';
+    award.className='cap-warning';award.id='capWarning';
+    award.replaceChildren(node('strong',name+'距'+cap+'只差 '+gain+' 点经验'),
+     '本次培训只能获得 '+gain+' 点经验（通常为 '+baseXP+' 点），仍需支付全额学费 '+dollars(cash)+'。');
+    accept.setAttribute('aria-describedby',award.id);
+    accept.textContent='仍要支付 '+dollars(cash)+' 参加培训';
+   }
    accept.disabled=!!reason;accept.id='confirm';body.append(accept);
    accept.onclick=()=>{
     if(!valid()||!accept.isConnected||accept.disabled)return;
