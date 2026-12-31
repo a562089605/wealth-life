@@ -25,7 +25,15 @@ globalThis.EstateListings=(()=>{
  ];
  const slots=['周六下午','工作日傍晚','周日上午','周六上午'];
  const features=['步行到地铁站约十分钟。','带独立车位。','业主同意养猫。','后院有围栏。'];
- const term=r=>r.rent?3:6;
+ const term=r=>r.exclusive?(r.rent?5:9):(r.rent?3:6);
+ const canPitch=(r,job)=>job==='资深房产经纪人'&&r.stage===2&&!r.closed&&!r.expired&&!r.reserved&&r.exclusive==null;
+ const pitchChance=({market,client})=>Math.min(85,35+5*(market-1)+5*(client-1));
+ function pitch(r,job,skills){
+  if(!canPitch(r,job))throw Error('当前房源无法洽谈独家委托');
+  // Older verified properties have no saved owner preference.
+  const roll=r.ownerRoll??((r.id*37+(r.marketMonth||0)*19+r.price+13)%100);
+  return roll<pitchChance(skills);
+ }
  const active=r=>r.stage===3&&!r.closed&&!r.expired;
  function next(s,source){
   const rows=s.agentCareer?.listings||[];
@@ -60,5 +68,5 @@ globalThis.EstateListings=(()=>{
    }
   }
  }
- return {next,term,active,refresh};
+ return {next,term,active,refresh,canPitch,pitchChance,pitch};
 })();

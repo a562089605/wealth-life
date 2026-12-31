@@ -21,6 +21,10 @@ globalThis.EstateBargain=(()=>{
   return {raise,cut,canRaise:open&&!b.raised&&raise>b.offer,canTrade:open&&!b.traded,
    acceptance:b.price>b.limit?0:room===0?100:Math.min(95,odds.agree+(b.raised?4:0))};
  }
+ function canMediate(b,job){
+  return job==='资深房产经纪人'&&['counter','revised'].includes(b.stage)&&
+   b.round===3&&!b.mediated&&b.price>b.limit&&b.offer<=b.limit;
+ }
  function advance(b,action,o,ctx){
   const {rolls,odds,level,base,flexible,month,date}=ctx;
   const next={...b,terms:b.terms||base};
@@ -35,6 +39,13 @@ globalThis.EstateBargain=(()=>{
    if(rolls[2]<odds.revise){
     Object.assign(next,{price:Math.max(b.floor,b.price-o.cut),terms:flexible,level,stage:'revised'});
    }else next.declined=true;
+  }else if(action==='mediate'&&canMediate(b,ctx.job)){
+   // Ask for a final quote without revealing the client's budget.
+   if(b.floor>b.limit)return null;
+   next.price=Math.max(b.offer,b.floor);
+   next.mediated=true;
+   next.history=[...b.history,{action,offer:b.offer,price:next.price,month}];
+   return next;
   }else if(action==='accept'&&b.round>0){
    if(rolls[3]>=o.acceptance)return null;
    return {...next,stage:'agreed',date,agreedMonth:month};
@@ -43,5 +54,5 @@ globalThis.EstateBargain=(()=>{
   next.history=[...b.history,{action,offer:next.offer,price:next.price,month}];
   return next;
  }
- return {terms,options,advance};
+ return {terms,options,advance,canMediate};
 })();

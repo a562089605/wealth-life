@@ -36,5 +36,24 @@ globalThis.EstateLeads=(()=>{
   if(advance||(migrating&&!q.active.length))supply(q,closings);
   return q;
  }
- return {refresh};
+ const referralChance=level=>35+5*(level-1);
+ function callbacks(s){
+  const rows=s.agentCareer?.closings||[];
+  if(s.job!=='资深房产经纪人'||s.retired||s.unemployedMonths||rows.some(x=>x.callback?.month===s.month))return [];
+  return rows.filter(x=>x.customer&&x.house!=null&&x.month<s.month&&!x.callback);
+ }
+ function callFormer(s,house,level){
+  const x=callbacks(s).find(x=>x.house===house);
+  if(!x)throw Error('本次回访不可用');
+  const q=refresh(s);
+  // Legacy receipts predate the saved referral roll.
+  const roll=x.referralRoll??((x.house*37+x.month*19+Math.round(x.price||0)+11)%100);
+  x.callback={month:s.month};
+  if(roll>=referralChance(level))return null;
+  add(q,(x.house+x.month+q.serial)%types.length,'老客回访',x.customer);
+  const lead=q.active.at(-1);
+  x.callback.lead=lead.id;
+  return lead;
+ }
+ return {refresh,callbacks,callFormer,referralChance};
 })();
