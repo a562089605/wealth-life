@@ -448,7 +448,7 @@
   const repeatBlocked=repeat&&CHEF_STAGES.some(stage=>stage.job===state.job)&&
    recipe.hours===1&&recipe.energy===2&&recipe.stress===-3&&(
     recipe.id==='egg'&&recipe.cost===4&&['funds','energy','time','recovery'].includes(quote.reason)||
-    recipe.id==='loofah'&&recipe.cost===5&&['funds','energy'].includes(quote.reason));
+    recipe.id==='loofah'&&recipe.cost===5&&['funds','energy','time'].includes(quote.reason));
   const loofahBlocked=['funds','energy','time','recovery'].includes(quote.reason)&&recipe.id==='loofah'&&!repeat&&H.cookingLevel(state)===1&&H.cookingXP(state)%100<80&&
    CHEF_STAGES.some(stage=>stage.job===state.job)&&recipe.cost===5&&recipe.hours===1&&recipe.energy===2&&recipe.stress===-3;
   const illustrated=loofahBlocked||repeatBlocked||firstBlocked||eggBlocked||quote.ok&&quote.stress===-3&&
