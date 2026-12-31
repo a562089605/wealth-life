@@ -607,10 +607,6 @@ body:has(#roomView:not([hidden])) .hobby-overlay.approved-skill-card {
 }
 
 /* Approved nurse overview and the inner card of the yoga training mockup. */
-.career-overlay .career-paper button.yoga-entry {
- display:block;width:94%;margin:8px auto;padding:12px;background:#ffefd6;color:#462516;
- border:2px solid #d68b37;border-radius:18px;font:bold 20px sans-serif;
-}
 .career-overlay.rn-hobbies,.hobby-overlay.yoga-training {display:flex;padding:10px;align-items:flex-start;background:#21190370}
 .hobby-overlay.yoga-training {background:transparent}
 .rn-hobbies .career-paper,.yoga-training .hobby-paper {
@@ -1397,7 +1393,6 @@ body .hobby-overlay.chef-kitchen{position:fixed;inset:0;display:flex;overflow:au
 .chef-loofah-first-confirm.chef-egg-funds.cooking-practice-card .hobby-content [role=status]{top:79.6%;height:8.8%}
 .chef-loofah-first-confirm.chef-egg-funds .chef-egg-fee.chef-egg-energy{top:59%;height:7.15%}
 .chef-loofah-repeat-confirm.chef-egg-funds.cooking-practice-card .hobby-content [role=status]{top:80.95%;height:8.85%}
-.career-overlay .career-paper button.nail-entry{background:#ffebdf;border-color:#d49b80;color:#703d39}
 .hobby-overlay.nail-practice{display:flex;padding:12px;background:#35241c85;color:#573922;font:15px/1.5 system-ui,sans-serif}
 .nail-practice .hobby-paper{width:min(100%,410px);min-height:0;padding:14px;background:#fff9e9;border-radius:24px;border:3px solid #784535;box-shadow:0 5px #603627,0 7px 24px #35201355}
 .nail-practice header{position:relative;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
@@ -1427,14 +1422,37 @@ body .hobby-overlay.chef-kitchen{position:fixed;inset:0;display:flex;overflow:au
 .nail-practice .hobby-paper{box-sizing:border-box}
 .nail-practice .hobby-level{font-size:14px}
 .nail-practice .hobby-stats dt{font-size:13px}
-.career-overlay .career-paper > button.nail-entry{
- display:flex;align-items:center;gap:12px;width:96%;margin:6px auto;padding:4px 10px 4px 5px;
- border:1px solid #d49b80;border-radius:14px;min-height:54px;text-align:left;
+/* Fit the ten hobby rows and their illustrated headings on one phone screen. */
+.chef-hobby-overview .career-content > img {height:274.5cqw;object-fit:fill}
+.chef-hobby-overview .chef-hobby-stage {top:12.33%}
+.chef-hobby-overview .chef-hobby-date {top:14.92%}
+.chef-hobby-overview .chef-hobby-row {height:6.95%}
+.chef-hobby-overview .chef-hobby-back {height:4.36%}
+.chef-hobby-overview .career-paper {width:min(100%,390px,calc((100dvh - 32px)*.364))}
+.career-overlay.rn-hobbies .career-paper {width:min(100%,390px,calc((100dvh - 24px)*.379))}
+.rn-hobbies .rn-hobby-date {top:15.67%}
+.career-overlay.pt-hobbies .career-paper {width:min(100%,390px,calc((100dvh - 24px)*.429))}
+.career-overlay.pt-hobbies .pt-hobby-date {top:9.48%}
+.career-overlay.hobby-confirmed-overview {display:flex;align-items:center}
+.career-overlay.career-hobby-menu.hobby-confirmed-overview > .career-paper {width:min(100%,390px,calc((100dvh - 48px)*.355 + 16px))}
+.career-hobby-menu .career-hobby-grid [data-hobby="cooking"] .career-thumb img{object-fit:contain}
+.hobby-confirmed-overview .skill-art-stage span.skill-art-position{pointer-events:none}
+.career-overlay:is(.rn-hobbies,.pt-hobbies,.chef-hobby-overview) .career-content button:hover{background:transparent}
+/* The portrait replaces the top 474 units of the shared 757 × 2242 artwork. */
+.personal-hobby-overview .career-content > img.personal-hobby-header{
+ position:absolute;inset:0 0 auto;height:21.14%;width:100%;pointer-events:none
 }
-.career-paper > .nail-entry .nail-thumbnail{width:58px;height:44px;overflow:hidden;border-radius:10px}
-.career-paper > .nail-entry .nail-thumbnail img{width:100%;height:100%;object-fit:cover}
-.career-paper > .nail-entry strong{font:700 17px WealthHand,serif}
-.career-paper > .nail-entry small{display:inline-block;margin-left:10px;padding:2px 6px;background:#e7edce;color:#365b36;border-radius:9px;font:600 13px system-ui}
-.career-paper > .nail-entry .career-skills-arrow{margin-left:auto;font:22px system-ui}
-.career-overlay .career-paper > button.nail-entry{flex:none;height:58px;max-height:none}
-.career-paper > .nail-entry .nail-thumbnail img{display:block}
+.personal-hobby-overview .chef-hobby-stage,.personal-hobby-overview .chef-hobby-date{
+ display:grid;place-items:center;left:61%;right:5%;white-space:nowrap;color:#492514
+}
+.personal-hobby-overview .chef-hobby-stage{background:none;top:10.9%;height:2.45%;font:700 4.35cqw/1.1 system-ui}
+.personal-hobby-overview .chef-hobby-date{top:13.7%;height:2%;font:600 3.8cqw/1.1 system-ui}
+.personal-hobby-overview .chef-hobby-back{top:.95%;left:4%;width:43%;height:3.8%}
+.personal-hobby-underline{
+ position:absolute;left:37%;top:91.4%;width:23%;height:2.4%;background:#fff0db url('assets/hobby-cards-confirmed/cooking-row-underline.webp') center/100% 65% no-repeat;pointer-events:none
+}
+.personal-hobby-overview .career-content > img:first-child{clip-path:inset(21.14% 0 0)}
+.personal-hobby-overview .chef-hobby-label-background{
+ left:45%;width:16%;height:1.95%;transform:translateY(-4%);
+ background:#ffeed7 url('assets/hobby-cards-confirmed/cooking-row-underline.webp') center/100% 65% no-repeat
+}

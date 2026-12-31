@@ -157,12 +157,12 @@
   p.content.hidden=true;
   button.focus({preventScroll:true});
  }
- function hobbyOverview(p,role,heading,list,cooking,cookingLevel,roleLabel){
-  const size=[852,2036],rows=[491,678,860,1046,1228,1403,1590];
-  const levels=[543,731,916,1104,1278,1457,1644];
+ function hobbyOverview(p,role,heading,list,roleLabel){
+  const size=[852,2404],rows=[491,678,860,1046,1228,1403,1590,1782,1966,2146];
+  const levels=[543,731,916,1104,1278,1457,1644,1835,2019,2199];
   const recommended={barista:[0,1],teacher:[3,4],doctor:[6],rehab:[]}[role];
   const paper=p.content.parentElement;
-  const frame=stage(paper,'hobby-'+role,size,'hobby-cards-confirmed');
+  const frame=stage(paper,'menu-'+role,size,'hobby-cards-confirmed');
   p.section.classList.add('skill-confirmed-overview','hobby-confirmed-overview');
   const header=heading.querySelector('header'),back=header.querySelector('button');
   if(roleLabel)field(frame,roleLabel,[513,285,250,49],size,'skill-art-role-label');
@@ -175,12 +175,9 @@
    field(frame,status.split(' · ')[0],[667,levels[index],134,61],size,'skill-art-badge');
    control(frame,button,[16,rows[index],820,170],size);
   });
-  field(frame,'',[55,1789,215,158],size,'hobby-art-cooking-icon').ariaHidden='true';
-  field(frame,'',[317,1810,149,69],size,'hobby-art-cooking-title').ariaHidden='true';
-  field(frame,'',[297,1889,228,34],size,'hobby-art-cooking-underline').ariaHidden='true';
-  field(frame,'Lv.'+cookingLevel,[667,1831,134,61],size,'skill-art-badge');
-  cooking.classList.remove('cooking-shared-entry');
-  control(frame,cooking,[16,1778,820,172],size);
+  field(frame,'',[55,2157,215,158],size,'hobby-art-cooking-icon').ariaHidden='true';
+  field(frame,'',[317,2178,149,69],size,'hobby-art-cooking-title').ariaHidden='true';
+  field(frame,'',[297,2257,228,34],size,'hobby-art-cooking-underline').ariaHidden='true';
   paper.querySelector('.career-scene').hidden=true;
   heading.hidden=true;
   p.content.hidden=true;
