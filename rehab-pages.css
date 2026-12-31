@@ -32,3 +32,26 @@
 .pt-sheet .pt-cell {border-radius:0}
 .pt-sheet .pt-pill {border-radius:7cqw}
 .career-overlay.pt-overlay {backdrop-filter:blur(5px)}
+
+.career-overlay.pt-hobbies {display:flex;padding:10px;align-items:flex-start;overflow-y:auto}
+.pt-hobbies .career-paper {
+ margin:auto;width:min(390px,100%);min-height:0;padding:0;border:0;background:none;
+ border-radius:20px;overflow:hidden;box-shadow:0 6px 20px #34291052;
+}
+.pt-hobbies .career-content {position:relative;container-type:inline-size;display:block;padding:0}
+.pt-hobbies .career-content img {display:block;width:100%;height:auto}
+.pt-hobbies .career-content button {
+ position:absolute;left:2%;width:96%;height:7.609%;margin:0;padding:0;min-height:0;
+ background:transparent;color:transparent;border:0;box-shadow:none;border-radius:6cqw;
+}
+.pt-hobbies .career-content button.pt-hobby-back {left:3%;top:1.5%;width:29%;height:4.5%}
+.pt-hobbies .career-content span {
+ display:flex;position:absolute;align-items:center;justify-content:center;white-space:nowrap;
+ color:#183f21;border-radius:4cqw;
+}
+.pt-hobbies .pt-hobby-date {
+ left:51.5%;top:10.25%;width:29.5%;height:1.95%;background:#fff1d7;font:700 3.1cqw/1 sans-serif;
+}
+.pt-hobbies .career-content button span {
+ left:76%;width:13%;top:31%;height:38%;background:#ffe6a0;font:italic 800 4.3cqw/1 system-ui,sans-serif;
+}

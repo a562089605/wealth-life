@@ -25,10 +25,10 @@
   }
   return node;
  }
- function stage(parent,id,[width,height],folder='skill-cards-confirmed'){
+ function stage(parent,id,[width,height],folder='skill-cards-confirmed',extension='webp'){
   const frame=document.createElement('div'),img=document.createElement('img');
   frame.className='skill-art-stage';
-  img.src='assets/'+folder+'/'+id+'.webp';
+  img.src='assets/'+folder+'/'+id+'.'+extension;
   img.width=width;
   img.height=height;
   img.alt='';
@@ -186,6 +186,62 @@
   p.content.hidden=true;
   back.focus({preventScroll:true});
  }
+ function rehabFitnessCard(paper,content,data){
+  const size=[948,1659];
+  const frame=stage(paper,'fitness',size,'career/hospital/rehab-therapist','png');
+  frame.classList.add('pt-fitness-card');
+  const back=content.querySelector('.fitness-back');
+  back.textContent='← 返回个人爱好';
+  control(frame,back,[25,21,368,91],size,back.textContent);
+  // Keep the printed values whenever they match the player's state.
+  function value(text,printed,rect,cls){
+   if(text!==printed)field(frame,text,rect,size,cls);
+  }
+  value('Lv.'+data.level,'Lv.0',[80,609,181,100],'skill-art-level');
+  value(data.progress,'0 / 50 XP',[349,607,504,52],'skill-art-xp');
+  frame.append(place(content.querySelector('progress'),[334,673,544,32],size,'skill-art-track'));
+  value('−'+data.energy,'−4',[714,969,118,56],'hobby-art-value');
+  value(data.xp,'+10 XP',[700,1151,191,55],'hobby-art-value');
+  value('+'+data.health,'+1',[699,1211,93,54],'hobby-art-value');
+  value(content.querySelector('.fitness-milestone').textContent,'Lv.2 起，每次能量消耗降为 3 点',[166,1363,613,61],'hobby-art-milestone');
+  control(frame,content.querySelector('.hobby-primary'),[163,1468,614,151],size,data.action);
+  finishDetail(frame,content);
+  paper.querySelector('.hobby-scene').hidden=true;
+  back.focus({preventScroll:true});
+ }
+ // Visible area and controls in original pixels. Only the empty lower margin is hidden.
+ const rehabHobbyLayouts={
+  personalReading:{size:[1049,1500],back:[24,23,352,81],level:[73,582,184,94],progress:[360,576,506,53],
+   track:[323,645,597,29],gain:[716,1099,199,60],action:[150,1334,674,144]},
+  drawing:{size:[1050,1498],back:[24,23,352,81],level:[73,581,184,94],progress:[360,576,506,52],
+   track:[323,644,597,29],gain:[716,1098,199,60],action:[150,1333,674,144]},
+  tasting:{size:[992,1508],back:[25,21,356,83],level:[78,587,179,93],progress:[348,581,487,53],
+   track:[326,647,535,31],gain:[682,1108,193,59],action:[152,1342,610,146]},
+  baking:{size:[1024,1462],back:[24,22,346,80],level:[71,569,178,91],progress:[352,562,490,52],
+   track:[315,627,582,30],gain:[699,1071,194,59],action:[146,1300,657,141]}
+ };
+ rehabHobbyLayouts.photography=rehabHobbyLayouts.baking;
+ rehabHobbyLayouts.gardening={...rehabHobbyLayouts.personalReading,size:[1049,1499]};
+ function rehabHobbyCard(paper,content,id,data){
+  const layout=rehabHobbyLayouts[id],size=layout.size;
+  const frame=stage(paper,id,size,'career/hospital/rehab-therapist','png');
+  frame.classList.add('pt-hobby-card','pt-'+id+'-card');
+  frame.style.aspectRatio=size.join('/');
+  const header=paper.querySelector('header'),back=header.querySelector('button');
+  back.textContent='← 返回个人爱好';
+  control(frame,back,layout.back,size,back.textContent);
+  if(data.level)field(frame,'Lv.'+data.level,layout.level,size,'skill-art-level');
+  if(data.progress!=='0 / 50 XP')field(frame,data.progress,layout.progress,size,'skill-art-xp');
+  const track=content.querySelector('progress')||document.createElement('progress');
+  if(!track.isConnected){track.max=1;track.value=1;track.setAttribute('aria-label','当前等级经验');}
+  frame.append(place(track,layout.track,size,'skill-art-track'));
+  if(data.xp!=='+10 XP')field(frame,data.xp,layout.gain,size,'hobby-art-value');
+  control(frame,content.querySelector('.hobby-primary'),layout.action,size,data.action);
+  finishDetail(frame,content);
+  header.hidden=true;
+  paper.querySelector('.hobby-scene').hidden=true;
+  back.focus({preventScroll:true});
+ }
  function hobbyDetail(ctx,id,data){
   const {content}=ctx,paper=content.parentElement,section=paper.parentElement;
   const fitness=id==='fitness',size=[948,1660];
@@ -207,6 +263,8 @@
    section.classList.add('barista-hobby-over-home');
    window.showRoomBehindPanel?.();
   }
+  if(rehab&&rehabHobbyLayouts[id])return rehabHobbyCard(paper,content,id,data);
+  if(rehab&&fitness)return rehabFitnessCard(paper,content,data);
   const frame=stage(paper,chef?id+'-chef':rehab?id+'-rehab':nurse?id+'-nurse':doctor?id+'-doctor':teacher?id+'-teacher':barista&&id==='drawing'?'drawing-barista':id,size,'hobby-cards-confirmed');
   const header=paper.querySelector('header');
   const back=fitness?content.querySelector('.fitness-back'):header.querySelector('button');
