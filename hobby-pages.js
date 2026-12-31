@@ -450,7 +450,7 @@
    recipe.stress===-3&&(
     recipe.hours===1&&recipe.energy===2&&['funds','energy','time','recovery'].includes(quote.reason)&&(
      recipe.id==='egg'&&recipe.cost===4||recipe.id==='loofah'&&recipe.cost===5)||
-    recipe.id==='beef'&&recipe.cost===9&&recipe.hours===2&&recipe.energy===3&&quote.reason==='funds');
+    recipe.id==='beef'&&recipe.cost===9&&recipe.hours===2&&recipe.energy===3&&['funds','energy'].includes(quote.reason));
   const loofahBlocked=['funds','energy','time','recovery'].includes(quote.reason)&&recipe.id==='loofah'&&!repeat&&H.cookingLevel(state)===1&&H.cookingXP(state)%100<80&&
    CHEF_STAGES.some(stage=>stage.job===state.job)&&recipe.cost===5&&recipe.hours===1&&recipe.energy===2&&recipe.stress===-3;
   const beefBlocked=['funds','energy','time','recovery'].includes(quote.reason)&&recipe.id==='beef'&&!repeat&&H.cookingLevel(state)===2&&H.cookingXP(state)%100<80&&
