@@ -438,7 +438,7 @@
    recipe.stress===-3&&(
     recipe.hours===1&&recipe.energy===2&&['funds','energy','time','recovery'].includes(quote.reason)&&(
      recipe.id==='egg'&&recipe.cost===4||recipe.id==='loofah'&&recipe.cost===5&&H.cookingLevel(state)===1)||
-    recipe.id==='beef'&&recipe.cost===9&&recipe.hours===2&&recipe.energy===3&&H.cookingLevel(state)===2&&quote.reason==='funds');
+    recipe.id==='beef'&&recipe.cost===9&&recipe.hours===2&&recipe.energy===3&&H.cookingLevel(state)===2&&['funds','energy'].includes(quote.reason));
   const first=quote.first||firstBlocked;
   const title=(first?'完成':repeat?'再做':'练习')+recipe.name;
   const backLabel=repeat?'返回菜谱':'返回厨艺';
