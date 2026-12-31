@@ -505,6 +505,30 @@ function settleMonthUnsafe(onSaved){
   if(settlement.chefWorkXP&&$('eventTitle').textContent==='第 '+month+' 月结算完成')showChefWorkXP(settlement.chefWorkXP);
  }else showEvent('MONTH END','第 '+month+' 月结算完成','本月已结算。',[['当前现金',money(s.cash)]],[['继续',()=>{clearModals();monthlyEvent()},true]]);};const showAudit=()=>allocateSlowLane&&canAllocateSlowLane()?openSlowLaneAllocation(settlement,showSettlementAudit):showSettlementAudit();const showPromotion=()=>{if(!globalThis.CareerPages?.showReadySchoolPromotion(showAudit))showAudit();};const showNext=()=>{if(settlement.schoolCampusProject)SchoolMapCards.showCampusProject(settlement.schoolCampusProject,showPromotion);else showPromotion();};const showReview=()=>{if(settlement.schoolReview&&globalThis.CareerPages?.schoolReviewResult)CareerPages.schoolReviewResult(settlement.schoolReview,showNext);else showNext();};const showResult=()=>typeof showSmallOpportunityNotices==='function'?showSmallOpportunityNotices(settlement,showReview):showReview();const showBondNotices=()=>BondApproved.showMaturities(settlement,showResult);const showMaturities=()=>typeof showCDMaturityNotices==='function'?showCDMaturityNotices(settlement,showBondNotices):showBondNotices();if(typeof showPetDeathNotice==='function'&&showPetDeathNotice(showMaturities))return;showMaturities();
 }
+function exportCurrentSave(){
+ let raw;
+ try{
+  if(state)raw=localStorage.getItem(key(slot));
+ }catch(error){
+  console.warn('Could not read save for export',error);
+  alert('无法读取当前存档，请保留此页面。');
+  return;
+ }
+ if(!raw){
+  alert('当前存档槽没有已保存的进度。');
+  return;
+ }
+ const file=new Blob([raw],{type:'application/json'});
+ const url=URL.createObjectURL(file);
+ const link=document.createElement('a');
+ link.href=url;
+ link.download='财富人生-原档副本.json';
+ document.body.append(link);
+ link.click();
+ link.remove();
+ setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+
 // Settlement owns its synchronous lock; a stale event flag cannot strand the month.
 let settlementInProgress=false;
 function settleMonth(){
@@ -531,7 +555,7 @@ function settleMonth(){
   window.refreshV24Turn?.();
   const retry=()=>{window.modalReturn=null;window.modalReturnDirect=false;clearModals();settleMonth();};
   const showRetry=()=>{
-   showEvent('月末结算','本次结算未完成','已恢复结算前的账目。可以在这里重试本月结算。',[],[['重试本月结算',retry,true]]);
+   showEvent('月末结算','本次结算未完成','已恢复结算前的账目。可以在这里重试本月结算。',[],[['重试本月结算',retry,true],['导出存档',exportCurrentSave,false]]);
    $('eventClose').hidden=true;
    const data=$('eventData');
    const art=new Image();
