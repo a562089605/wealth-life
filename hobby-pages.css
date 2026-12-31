@@ -1456,3 +1456,5 @@ body .hobby-overlay.chef-kitchen{position:fixed;inset:0;display:flex;overflow:au
  left:45%;width:16%;height:1.95%;transform:translateY(-4%);
  background:#ffeed7 url('assets/hobby-cards-confirmed/cooking-row-underline.webp') center/100% 65% no-repeat
 }
+.chef-beef-first-confirm.chef-egg-funds .chef-egg-fee{top:51%}
+.chef-beef-first-confirm.chef-egg-funds.cooking-practice-card .hobby-content [role=status]{top:79.5%;height:8.8%}
