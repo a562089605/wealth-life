@@ -312,9 +312,10 @@ body {
 </head><body class="entry-cover"><main>
 <section id="welcomeScreen" aria-label="财富人生游戏封面">
  <div class="entry-art"><h1 class="entry-fallback-title">财富人生 <small>WEALTH LIFE</small></h1><img id="welcomeArt" src="assets/confirmed-20261128/entry-cover.webp" width="853" height="1280" fetchpriority="high" alt="财富人生 Wealth Life：石板路通往喷泉，沿街有咖啡馆和书店的河畔小镇。">
+ <button id="wlCoverVersion" type="button" data-wl-version aria-haspopup="dialog" title="查看更新日志">V29.0.0</button>
  <button id="enterGame" type="button" aria-label="进入游戏" disabled><span>进入游戏 →</span></button></div>
 </section>
-<div class="top"><div><h1>财富人生</h1><div class="sub">Wealth Life · 多路线人生理财游戏 · 城市、年龄阶段与Turn-Based</div></div><div style="text-align:right"><span class="beta">V28.11</span><br><span id="saveState" class="save">自动存档</span></div></div>
+<div class="top"><div><h1>财富人生</h1><div class="sub">Wealth Life · 多路线人生理财游戏 · 城市、年龄阶段与Turn-Based</div></div><div style="text-align:right"><button class="beta" id="wlVersion" type="button" data-wl-version aria-haspopup="dialog" title="查看更新日志">V29.0.0</button><br><span id="saveState" class="save">自动存档</span></div></div>
 <dialog id="gameplayIntro">
  <img width="671" height="1172" alt="">
  <button type="button" data-intro-back aria-label="返回存档列表"></button>
@@ -1134,6 +1135,39 @@ window.showRedrawnEventArt=function(title,name){
 <link rel="stylesheet" href="zhou-relationship.css?v=1">
 <link rel="stylesheet" href="pet-policy-original.css?v=20261216-paid-insurance-art1">
 <link rel="stylesheet" href="nurse-skills.css?v=nurse-reviewed-cards1"><script src="nurse-skills.js?v=nurse-reviewed-cards1"></script><link rel="stylesheet" href="nurse-ui.css?v=nurse-next-month1"><script src="nurse-ui.js?v=career-book-674ccd0"></script>
+<style>
+#welcomeScreen #wlCoverVersion, .top #wlVersion {
+  display:inline-block;width:auto;min-height:32px;padding:6px 13px;border-radius:24px;
+  background:#fff7df;color:#314f40;border:1px solid #af9060;box-shadow:0 2px 5px #462d191f;
+  font:700 13px/1.4 system-ui;cursor:pointer;text-decoration:underline;text-underline-offset:3px
+}
+#welcomeScreen #wlCoverVersion{position:absolute;top:12px;right:12px}
+#wlHistory{width:min(88vw,400px);max-height:78vh;box-sizing:border-box;border:1px solid #c1a474;
+  padding:0;border-radius:20px;background:#fffaee;color:#3d382b;overscroll-behavior:contain}
+#wlHistory::backdrop{background:#25281f88}
+#wlHistory header{display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;
+  background:#f7efd9;padding:14px 18px;color:#314f40}
+#wlHistory h2{font-size:19px;margin:0}
+#wlHistory button{background:#345944;color:white;border:0;border-radius:18px;padding:8px 16px;width:auto;font-size:14px}
+#wlHistory article{margin:0 20px;padding:18px 0;border-bottom:1px solid #e8d9bd;overflow-wrap:anywhere}
+#wlHistory strong{color:#345944}
+#wlHistory time{float:right;color:#776348;font-size:13px}
+#wlHistory p{font-size:15px;line-height:1.7;margin:8px 0 0}
+</style>
+<dialog id="wlHistory" aria-labelledby="wlLogTitle">
+<header><h2 id="wlLogTitle">更新日志</h2><button type="button" autofocus>关闭</button></header>
+<!--wl-log--><article><strong>V29.0.0</strong><time>2026-12-31</time><p>新增美甲分级练习和五张共同兴趣地图卡，优化收支流水与债券持仓显示。点击版本号即可查看更新记录。</p></article>
+<article><strong>V28.11</strong><time></time><p>7 种宠物共有 35 张生活事件卡。简化游戏标题和版本标记。</p></article><!--wl-end-->
+</dialog>
+<script>
+(()=>{
+ const historyDialog=document.getElementById('wlHistory');
+ document.querySelectorAll('[data-wl-version]').forEach(button=>{
+   button.addEventListener('click',()=>{historyDialog.showModal();historyDialog.scrollTop=0});
+ });
+ historyDialog.querySelector('button').addEventListener('click',()=>historyDialog.close());
+})();
+</script>
 </body></html>
 
 

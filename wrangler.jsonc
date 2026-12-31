@@ -1,5 +1,6 @@
 {
   "name": "wealth-life",
+  "build": {"command": "node qa/build-release.mjs"},
   "main": "save-worker.js",
   "compatibility_date": "2026-10-17",
   "workers_dev": true,
