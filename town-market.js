@@ -666,12 +666,16 @@ function openTownMarketTrade(move,dealId,quote=null,selectedQuantity=null){
   },{once:true});
  }
 }
+function equipmentName(contract){
+ if(contract.id==='craft')return '缝纫机 · 第 '+(signedContracts(contract.id).indexOf(contract)+1)+' 台';
+ return SMALL_OPPORTUNITY_CARDS[contract.id].main.title;
+}
 function previewEquipmentTransfer(contract,back){
- const name=SMALL_OPPORTUNITY_CARDS[contract.id].main.title;
+ const name=equipmentName(contract);
  const owner=state,month=state.month,chosenSlot=slot;
  const t=equipmentTerms(contract,month);
  if(contract.cancelled||!t.transfer)return back();
- showEvent('地图专用','转让'+name,'确认后立即停止收款，不能再次认购。',[
+ showEvent('地图专用','转让'+name,contract.id==='craft'?'仅转让这台，立即停租，不恢复签约名额。':'确认后立即停止收款，不能再次认购。',[
   ['累计到账',priceText(t.paid*t.monthly)],['未收回成本',priceText(t.balance)],
   ['转让到账（八折）',priceText(t.transfer)],['放弃收款',t.remaining+' 期'],
   ['每月被动收入减少',priceText(t.passive)]
@@ -744,10 +748,11 @@ function openTownMarketHoldings(back){
   if(rules?.periods){
    const t=equipmentTerms(contract,state.month);
    if(!t.remaining)continue;
-   rows.push([card.main.title,(state.month<contract.start?'次月起':'')+'每月到账 '+priceText(t.monthly)+' · 被动 '+priceText(t.passive)]);
+   const name=equipmentName(contract);
+   rows.push([name,(state.month<contract.start?'次月起':'')+'每月到账 '+priceText(t.monthly)+' · 被动 '+priceText(t.passive)]);
    if(contract.periods){
     rows.push(['剩余 '+t.remaining+' 期','累计到账 '+priceText(t.paid*t.monthly)+' · 未收回 '+priceText(t.balance)]);
-    if(t.transfer)actions.push(['转让'+card.main.title+' · '+priceText(t.transfer),()=>previewEquipmentTransfer(contract,()=>openTownMarketHoldings(back)),false]);
+    if(t.transfer)actions.push(['转让'+name+' · '+priceText(t.transfer),()=>previewEquipmentTransfer(contract,()=>openTownMarketHoldings(back)),false]);
    }
    continue;
   }

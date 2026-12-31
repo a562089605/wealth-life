@@ -227,11 +227,11 @@ function showContractRows(id,title,art,rows,note,actions,receipt=false){
  }
  data.style.display='block';
 }
-function showMapContract(id,actions,receipt=false,notice=''){
+function showMapContract(id,actions,receipt=false,notice='',chance){
  const small=SMALL_OPPORTUNITY_RULES[id];
  const p=small||TOWN_PROJECTS[id];
  const title=small?SMALL_OPPORTUNITY_CARDS[id].main.title:p.name;
- const art={'dog-walk':'dog-walk-delegated-cash','parcel-pickup':'parcel-pickup-paired',
+ const art={craft:'craft-paired',resale:'resale-paired','dog-walk':'dog-walk-delegated-cash','parcel-pickup':'parcel-pickup-paired',
   'ice-cream-freezer':'ice-cream-freezer-paired','market-tents':'market-tents-offer-reviewed','dryer-partnership':'dryer-partnership-offer',
   'apartment-coffee':'apartment-coffee-cash-offer',chamber:'chamber-ready-approved',
   advertising:'advertising-offer',charging:'charging-ready'}[id];
@@ -248,18 +248,25 @@ function showMapContract(id,actions,receipt=false,notice=''){
 
  }else{
   const periods=p.periods||p.duration,bond=id==='chamber';
-  rows.push(['收款期限',(small?'次月':'本月')+'起，共 '+periods+' 期'],
+  rows.push(['收款期限',(small&&!p.immediate?'次月':'本月')+'起，共 '+periods+' 期'],
    ['每月到账',priceText(p.monthly)],['计入被动收入',priceText(p.monthly-(p.recovery||0))+' / 月'],
    bond?['到期返本',priceText(p.cost)]:['每月收回投入',priceText(p.recovery)],
    ['全期净收益',priceText(p.monthly*periods-(bond?0:p.cost))]);
-  if(id==='dog-walk')note='宠物店店员代为遛狗，已扣工资。无需工时，不能提前退出，到期不另返本，仅限一次。';
+  if(id==='craft'){
+   const count=signedContracts(id).length;
+   rows[0][1]=priceText(p.cost);
+   rows.push(['试机消耗',p.hours+' 小时 · '+p.energy+' 点能量']);
+   note=(receipt?'第 '+count+' 台已签约。':'签约率 '+(chance*100).toFixed(1)+'%。未签约回购 '+priceText(p.buyback)+'，损失 '+priceText(p.cost-p.buyback)+'。已签 '+count+'/'+p.limit+' 台。')+
+    '店主维护，无需月工时。未收回成本八折转让，不恢复名额。到期不另返本。';
+  }else if(id==='resale')note='社区负责运营，无需工时。可按未收回成本八折转让，到期不另返本，每局一次。';
+  else if(id==='dog-walk')note='宠物店店员代为遛狗，已扣工资。无需工时，不能提前退出，到期不另返本，仅限一次。';
   else if(id==='parcel-pickup'||id==='ice-cream-freezer'){
    note=(id==='parcel-pickup'?'店员代收快递。':'店主负责补货。')+'每月无需工时，可按未收回成本的八折转让，到期不另返本，仅限一次。';
   }else note=small?(id==='market-tents'?'社区负责搭拆和保管。':'店主负责经营维护，不占用时间。')+'可按未收回成本的八折转让，仅限一次投资。':
    bond?'固定年利率 10%，持有期间不能提前赎回。':'商家负责维护。合同不能提前退出，到期不另返本。';
  }
  if(!receipt&&state.cash<p.cost)rows.push(['还差',priceText(roundCash(p.cost-state.cash))]);
- showContractRows(id,title+(receipt?' · 已签约':''),art,rows,note+notice,actions,receipt);
+ showContractRows(id,title+(receipt&&id!=='craft'?' · 已签约':''),art,rows,note+notice,actions,receipt);
 }
 function showTruckTerms(item,actions){
  const p=TOWN_PROJECTS.truck,hours=item.repairHours||0;

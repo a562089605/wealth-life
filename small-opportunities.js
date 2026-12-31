@@ -17,10 +17,10 @@ const SMALL_OPPORTUNITY_RULES={
  'bakery-bulk':{cost:0,monthly:400,workHours:16,workEnergy:8,workStress:8,stressLimit:72,certain:true},
  tutor:{cost:80,hours:3,energy:5,reward:260,failure:{hours:0,energy:1}},
  repair:{cost:200,hours:3,energy:4,reward:340,recovery:140},
- craft:{cost:450,hours:3,energy:5,monthly:30,immediate:true},
+ craft:{cost:450,hours:3,energy:5,monthly:30,immediate:true,periods:25,recovery:18,buyback:360,limit:2},
  'market-research':{cost:20,hours:1,energy:3,reward:90},
  garden:{cost:0,hours:3,energy:6,chance:.95,reward:140,failure:{hours:1,energy:1}},
- resale:{cost:600,monthly:40,certain:true,once:true},
+ resale:{cost:600,monthly:40,periods:30,recovery:20,certain:true,once:true},
  design:{cost:75,hours:3,energy:5,happiness:2,reward:210},
  sound:{cost:300,reward:500,recovery:200,deferred:true},
  'dog-walk':{cost:120,monthly:16,recovery:10,periods:12,certain:true,once:true},
@@ -32,10 +32,15 @@ const APPROVED_OPPORTUNITY_OFFERS=Object.entries(SMALL_OPPORTUNITY_CARDS)
  .map(([id,card])=>({id,name:card.main.title,cost:SMALL_OPPORTUNITY_RULES[id].cost}));
 const RETIRED_SMALL_OFFERS=new Set(['flower-stand','community-lockers','rental']);
 const SMALL_ART='assets/small-opportunities/';
+// All signed contracts count, even after transfer or expiry. Failed attempts create none.
+function signedContracts(id,s=state){
+ return (s.smallOpportunityContracts||[]).filter(contract=>contract.id===id);
+}
 function smallOpportunityAvailable(id,s=state){
  if(id==='weekend-coffee'&&s.weekendCoffeeCompleted)return false;
- return !SMALL_OPPORTUNITY_RULES[id]?.once ||
-  !(s.smallOpportunityContracts||[]).some(contract=>contract.id===id);
+ const rules=SMALL_OPPORTUNITY_RULES[id];
+ const limit=rules?.once?1:rules?.limit;
+ return !limit||signedContracts(id,s).length<limit;
 }
 function smallOpportunityProject(project){
  const rules=SMALL_OPPORTUNITY_RULES[project.id];
@@ -147,7 +152,7 @@ function openSmallOpportunity(move,offer,project,message=''){
   if(((rules.coffee||rules.requiresTime)&&time)||(rules.coffee&&energy))return;
   const chance=smallOpportunityChance(project,rules);
   const success=chance===1||Math.random()<chance;
-  const income=(success?rules.reward:rules.recovery)||0;
+  const income=(success?rules.reward:rules.buyback??rules.recovery)||0;
   let coffeeXp;
   const result=CareerLearningRules.atomic(state,()=>{
    if(rules.cost&&!spendConfirmed('opportunity',rules.cost,{offer:id}))return false;
@@ -174,7 +179,8 @@ function openSmallOpportunity(move,offer,project,message=''){
    if(rules.deferred){
     (state.smallOpportunityDeferred??=[]).push({id,month:state.month,income,success});
    }else if(income){
-    townProjectCredit(state,id,income,state.month,SMALL_OPPORTUNITY_CARDS[id].main.title);
+    const title=SMALL_OPPORTUNITY_CARDS[id].main.title;
+    townProjectCredit(state,id,income,state.month,rules.buyback&&!success?title+' · 设备回购':title);
    }
    Object.assign(offer,{resolved:SMALL_OPPORTUNITY_CARDS[id].main.title,success,cost:rules.cost,
     income:rules.deferred?0:income,newMonthlyIncome:success?(rules.monthly||0):0,chance});
@@ -182,6 +188,12 @@ function openSmallOpportunity(move,offer,project,message=''){
   },save);
   if(!result.ok){openTownOpportunity(result.reason);return;}
   if(rules.deferred){finish();return;}
+  if(!success&&rules.buyback){
+   return showContractRows(id,'租约未签成','craft-failure',[
+    ['已付购机款',priceText(rules.cost)],['设备商回购',priceText(income)],
+    ['本次净损失',priceText(rules.cost-income)],['试机消耗',rules.hours+' 小时 · '+rules.energy+' 点能量']
+   ],'设备已退回，回购款已到账。不产生租金，不占签约名额。',[['继续',finish,true]],true);
+  }
   const base=SMALL_OPPORTUNITY_CARDS[id][success?'success':'failure'];
   const resultCard=reviewedOpportunityCard(id,success?'success':'failure',base);
   const experience=coffeeXp?[
@@ -227,9 +239,9 @@ function openSmallOpportunity(move,offer,project,message=''){
  };
  if(rules.periods||rules.pausable){
   if(fundingAvailable)actions.splice(1,0,['贷款',requestLoan,false]);
-  const warning=unavailable?'该项目只能投资一次。':time&&rules.requiresTime?'自由时间还差 '+roundCash(rules.hours-currentCareerTime().free)+' 小时，无法开办。':
-   time?'自由时间不足，参与后本月探索结束。':'';
-  return showMapContract(id,actions,false,message||warning);
+  const warning=unavailable?(rules.limit?'已达本局签约上限。':'该项目只能投资一次。'):time&&rules.requiresTime?'自由时间还差 '+roundCash(rules.hours-currentCareerTime().free)+' 小时，无法开办。':
+   time||energy?'时间或能量不足，参与后本月探索结束。':'';
+  return showMapContract(id,actions,false,message||warning,smallOpportunityChance(project,rules));
  }
  const base=SMALL_OPPORTUNITY_CARDS[id].main;
  const card=rules.deferred?{...base,body:base.body+' 本月月底结算。'}:base;
