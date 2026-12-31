@@ -521,16 +521,17 @@
   if(currentCareerTime().free<q.hours)status.textContent='自由时间不足，尚未扣款或扣时。';
   const back=action(ctx,paper,'返回调整',()=>kind==='Clean'?openClean(index):openAnnual(index));
   back.classList.add('pet-care-confirm-back');
-  if(couponNote&&kind==='Clean'&&spec(p)==='dog'){
+  if(couponNote&&kind==='Clean'){
+   const species=spec(p),artName=species==='dog'?'corgi':species;
    const image=document.createElement('img');
-   image.src='assets/pets/corgi-coupon-confirm-approved.webp';
+   image.src='assets/pets/'+artName+'-coupon-confirm-approved.webp';
    image.alt='';
    image.decode().then(()=>{
     if(!ctx.valid())return;
     const face=textNode('div',null,'pet-corgi-coupon-face');
     const heading=paper.querySelector('h2');
     const fields=[
-     [heading,'核对 柯基 的照护费用'],
+     [heading,'核对 '+PET_CARE_RULES[species].name+' 的照护费用'],
      [summary.lastElementChild,'$0.00 · 1 小时'],
      [metrics.querySelector('dd'),'$15,000.00'],
      [metrics.lastElementChild.querySelector('dd'),'75 → 95/100'],
