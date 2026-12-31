@@ -529,6 +529,14 @@ function settleMonth(){
   const showRetry=()=>{
    showEvent('月末结算','本次结算未完成','已恢复结算前的账目。可以在这里重试本月结算。',[],[['重试本月结算',retry,true]]);
    $('eventClose').hidden=true;
+   const data=$('eventData');
+   const art=new Image();
+   art.className='settlement-retry-art';
+   art.alt='';
+   art.onload=()=>{
+    if($('eventTitle').textContent==='本次结算未完成')data.replaceChildren(art);
+   };
+   art.src='assets/finance/settlement-retry.webp';
    window.modalReturn=showRetry;
    window.modalReturnDirect=true;
   };
