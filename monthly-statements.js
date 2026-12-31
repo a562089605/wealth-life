@@ -78,6 +78,10 @@ strong{font:800 27px/1.2 Arial;color:#204934;background:linear-gradient(176deg,t
 .note{font-size:13px;margin-top:4px;color:#755638}
 .time{margin:14px 5px 12px}
 .time h2:after{content:'';flex:1;border-top:3px double #b8915b}
+#pay .row{min-height:31px}
+#pay .subtotal{border-top:1px dashed #ae8554;font-weight:700;margin-top:3px;padding-top:3px}
+#pay .minus span{color:#a4492a}
+#pay .plus span{color:#33704a}
 .time .row{margin:0 6px}.time span{font:600 15px "Noto Sans CJK SC"}
 footer{display:flex;align-items:center;gap:10px;justify-content:center}
 button:not(.close){width:76%;font:700 18px/2.3 "Noto Sans CJK SC";border-radius:25px;border:2px solid #905419;background:#ffd56b url(assets/finance/paper.webp);background-blend-mode:multiply;color:#543017;box-shadow:inset 0 0 0 2px #ffeb9f,0 2px #ad772d}
@@ -128,7 +132,9 @@ footer button:not(.close){font-size:20px;line-height:2.1;background-color:#ffda7
 footer svg{width:45px;flex:none}
 `;
 layouts['rehab-therapist'] = `<style>
+
 ${medicalBase}
+
 .clip{position:absolute;width:122px;height:32px;left:50%;top:-8px;transform:translateX(-50%);filter:drop-shadow(0 2px 1px #442c1438)}
 .walk{position:absolute;left:5px;top:6px;width:40px;transform:rotate(20deg)}
 .scene{background:url(assets/career/hospital/rehab-therapist/training.png) center -70px/336px auto no-repeat;height:137px;border-radius:11px 12px 10px 12px;box-shadow:0 0 0 1px #c9ab78}
@@ -174,6 +180,8 @@ footer{justify-content:center}footer button:not(.close){width:76%;margin:0}
 <svg viewBox="0 0 46 46" stroke="#894828" stroke-width="1.7"><path fill="#ef9873" d="M23 39C-14 14 13 -1 23 14C34 -1 59 14 23 39Z"/><use href="#beat" transform="translate(6 17) scale(.68)" style="stroke:white"/></svg>
 </footer></div></main>`;
 layouts['nurse'] = `<style>
+
+
 ${medicalBase}
 main{padding:6px;background-color:#ecc084;border-color:#985b2a;box-shadow:inset 0 0 0 2px #f8d99b,0 3px #955a2e,0 4px 10px #71401044}
 .paper{padding:0 10px 12px;border-color:#ad722d;border-radius:12px;overflow:hidden}
@@ -237,6 +245,16 @@ function sheet(kind) {
   host.dataset.kind = kind;
   const root = host.attachShadow({mode:'open'});
   root.innerHTML = layouts[kind] + `<style>
+.parts{margin:4px 0 0;padding:2px 8px 3px 10px;border-bottom:1px dashed #b89452;background:linear-gradient(96deg,#ffe6a769,#ffe6a722)}
+.parts div{display:flex;gap:8px;align-items:center;font:500 14px/1.85 "Noto Sans CJK SC";color:#5a482f}
+.parts div:before{content:"";width:6px;height:6px;background:#edb84e;border:1px solid #ac722d;border-radius:50%}
+.parts span{margin-left:auto;font:600 15px Arial;letter-spacing:.3px}
+.parts div+div span{color:#367252}
+.promotion{margin:4px 0;display:flex;gap:9px;align-items:center;padding:5px 9px;background:linear-gradient(95deg,#ffdc8399,#ffe49a42);border-block:1px dashed #c69750;color:#714520;font:700 15px/1.45 "Noto Sans CJK SC"}
+.promotion svg{width:33px;flex:none}
+.promotion div{flex:1}
+.promotion p{margin:0;display:flex;justify-content:space-between;align-items:center;font:500 13px/1.5 "Noto Sans CJK SC";color:#34523d}
+.promotion strong{font:700 17px Arial;color:#88411e;letter-spacing:.3px}
     main {margin:0 auto;text-align:left;letter-spacing:normal}
     .line span {white-space:pre-line}
     button, summary {cursor:pointer}
@@ -295,8 +313,10 @@ function mount(parent,host) {
 
 function audit(s,cashSummary) {
   if(s.chefMonthBill || s.serverPay || s.careerIncome) return;
-  const job=s.jobChange?.from || state.job;
+  const job=s.payrollJob || s.jobChange?.from || state.job;
   if(!job) return;
+  const leaveRole=s.coffeeLeaveRole;
+  if(leaveRole && !s.grossSalary) return coffeeLeave(s,cashSummary,leaveRole);
   const kind=window.SchoolCareer?.role(job)?'teacher':window.HospitalCareers?.roleFor(job);
   if(!layouts[kind]) return;
   const data=$('eventData'),{host,root,find}=sheet(kind);
@@ -304,6 +324,32 @@ function audit(s,cashSummary) {
   if(kind==='nurse') find('.title').textContent=job.replace(' RN',' · RN');
   if(kind==='rehab-therapist') find('.title').textContent=job;
   if(kind==='teacher') find('header small').textContent=job;
+  const stage=kind==='teacher' && SchoolCareer.role(job);
+  if(s.grossSalary>0 && (stage?.allowance || s.nursePay || s.mhaPercent)){
+    const parts=document.createElement('div');
+    parts.className='parts';
+    const base=s.nursePay ? roundCash(s.nursePay.base/12) :
+      s.mhaPercent ? roundCash(s.grossSalary*100/(100+s.mhaPercent)) : roundCash(stage.base/12);
+    const total=s.nursePay ? roundCash(s.nursePay.annual/12) :
+      stage ? roundCash(base+stage.allowance/12) : s.grossSalary;
+    const label=s.nursePay ? '护理博士加薪（10%）' :
+      s.mhaPercent ? 'MHA 津贴（'+s.mhaPercent+'%）' : stage.name+'岗位津贴';
+    row(parts,'基本工资',priceText(base),'span','part');
+    row(parts,label,'+'+priceText(roundCash(total-base)),'span','part');
+    const extra=(s.schoolSkillAllowance||0)+(s.schoolDoctorateAllowance||0)+(s.schoolTransferRaise||0)+(s.schoolAnnualBonus||0);
+    const delta=roundCash(s.grossSalary-total-extra);
+    if(delta)row(parts,'其他工资调整',(delta>0?'+':'−')+priceText(Math.abs(delta)),'span','part');
+    if(extra)row(parts,'其他加薪及津贴奖励','+'+priceText(roundCash(extra)),'span','part');
+    find('#rows').before(parts);
+  }
+  if(s.promotionPay){
+      const note=document.createElement('aside');
+      note.className='promotion';
+      note.innerHTML='<svg viewBox="0 0 40 48" stroke="#885029" stroke-width="1.7" stroke-linejoin="round"><path fill="#d97547" d="M10 24L4 44l9-4 4 6 4-18 5 18 4-7 8 4-8-21z"/><circle fill="#f6be4e" cx="20" cy="18" r="16"/><circle fill="#ffe399" stroke="#c88638" cx="20" cy="18" r="12.5"/><path fill="#fff8d2" d="M20 8l3 6 7 1-5 5 1 7-6-4-6 4 1-7-5-5 7-1z"/></svg><div><span></span><p>下月起岗位月薪<strong></strong></p></div>';
+      note.querySelector('span').textContent='晋升为'+s.promotionPay.job;
+      note.querySelector('strong').textContent=priceText(s.promotionPay.monthly);
+      find('#rows').after(note);
+  }
   if(kind==='doctor'){
     const title=find('.title');
     title.replaceChildren(title.firstElementChild,job.split(' /')[0],title.lastElementChild);
@@ -327,7 +373,7 @@ function audit(s,cashSummary) {
   mount(data,host);
 }
 
-function coffee(paper,role) {
+function coffee(paper,role,receipt) {
   const {host,find}=sheet('coffee');
   find('.awning').innerHTML='<i></i>'.repeat(11);
   find('#billDate').textContent=paper.querySelector('header span').textContent;
@@ -337,10 +383,65 @@ function coffee(paper,role) {
   find('strong').textContent=paper.querySelector('.income-summary strong').textContent;
   find('.stamp').textContent=paper.querySelector('.income-state').textContent;
   find('.note').textContent=paper.querySelector('.career-note').textContent;
+  // The automatic arrival receipt, including in older saves, may contain only careerIncome.
+  const settled=receipt?.month===state.lastSettlement?.month ? state.lastSettlement : receipt;
+  if(settled?.careerIncome && Number.isFinite(settled.grossSalary)){
+    const {grossSalary:gross,kContrib=0,tax=0,cafeDividend=0}=settled;
+    const net=roundCash(gross-kContrib-tax);
+    const pay=find('#pay');
+    row(pay,'税前工资',priceText(gross),'span','row subtotal');
+    if(kContrib)row(pay,'401(k) 缴费','−'+priceText(kContrib),'span','row minus');
+    if(tax)row(pay,'工资税','−'+priceText(tax),'span','row minus');
+    if(cafeDividend){
+      row(pay,'工资到账',priceText(net),'span','row subtotal');
+      row(pay,'门店分红','+'+priceText(cafeDividend),'span','row plus');
+    }
+    find('.total').firstChild.textContent=cafeDividend?'合计到账':'工资到账';
+    find('strong').textContent=priceText(roundCash(net+cafeDividend));
+    find('.note').textContent='已计入本月现金，生活等支出另列。';
+  }
   for(const item of paper.querySelectorAll('.career-row')) row(find('#hours'),item.firstChild.textContent,item.lastChild.textContent);
   bind(find('.close'),paper.querySelector('header button'));
   bind(find('footer button'),paper.querySelector('.career-back'));
   mount(paper,host);
+}
+function coffeeLeave(s,summary,role){
+ const data=$('eventData'),{host,root,find}=sheet('coffee');
+ find('.awning').innerHTML='<i></i>'.repeat(11);
+ find('#billDate').textContent='第'+Math.ceil(s.month/12)+'年 · '+((s.month-1)%12+1)+'月';
+ find('h1').childNodes[1].textContent=({shiftLead:'值班主管',manager:'店长',partner:'合伙人'}[role]||'咖啡师')+'月结单';
+ find('.stamp').textContent='已结算';
+ row(find('#pay'),'出勤状态','整月请假');
+ row(find('#pay'),'本月工作时间','0 小时');
+ find('.total').firstChild.textContent='工资到账';
+ find('strong').textContent=priceText(s.grossSalary);
+ find('.note').textContent='本月未出勤，工资、小费及全勤奖金均为零。';
+ const delegated=Object.values(state.cafeEquity?.stores||{}).map(a=>a.months?.[s.month-1]).find(m=>m?.leaveManagementCost);
+ if(delegated){
+   find('.note').textContent='本月由店长临时代管，代管费已计入门店成本。';
+   row(find('#pay'),'门店代管费',priceText(delegated.leaveManagementCost));
+ }
+ const time=find('.time');
+ find('.time h2').lastChild.textContent='现金收支';
+ for(const [label,value] of summary){
+   row(find('#hours'),label,priceText(value));
+   if(value<0)find('#hours').lastChild.lastChild.classList.add('debit');
+ }
+ for(const el of data.querySelectorAll(':scope > .wl-panel:not(.chef-bill-summary),details'))time.append(el.cloneNode(true));
+ for(const h of data.querySelectorAll(':scope > h3')){
+   const lines=[];
+   for(let item=h.nextElementSibling;item?.tagName==='P';item=item.nextElementSibling)lines.push(item.textContent);
+   row(time,h.textContent,lines.join(' '),'span','line');
+ }
+ const style=document.createElement('style');
+ style.textContent='main .time{margin:9px 4px} .time .row{min-height:29px;font-size:14px;margin:0 3px}.time .row span{font:700 16px Arial;color:#254734}.time .row span.debit{color:#844026}.time .row:first-child span{background:#ffde8580}.row:first-child span{color:#97521d;font:700 15px "Noto Sans CJK SC"} .line,summary{display:flex;gap:6px;align-items:center;min-height:30px;border-bottom:1px dashed #c7ac83;font-size:14px}.line span{margin-left:auto}summary:before{content:"▸"}details[open] summary:before{content:"▾"}details{font-size:13px}table{table-layout:fixed;width:100%}th{text-align:left}td{text-align:right}.allocate:not(.close){width:96%;display:block;margin:7px auto 8px;background-color:#e0e9cc;color:#254734;border:1px solid #6d874c;border-radius:11px;font-size:15px}';
+ root.append(style);
+ const actions=[...$('actions').children],allocate=document.createElement('button');
+ allocate.className='allocate';find('footer').before(allocate);
+ bind(allocate,actions.length>1?actions[0]:null);
+ bind(find('footer button'),actions.at(-1));
+ bind(find('.close'),$('eventClose'));
+ mount(data,host);
 }
 window.MonthlyStatements={audit,coffee};
 })();

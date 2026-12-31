@@ -368,6 +368,21 @@ function settleMonthUnsafe(){
  pending=true;const s=state,recovery=typeof isRecoveryMonth==='function'&&isRecoveryMonth(s),recoveryTreatment=recovery?Object.values(s.treatments).find(t=>t.paid&&t.status!=='completed'&&t.startMonth===s.month):null;syncFinance();const start=s.cash,month=s.month+1,metrics=calcMetrics(),cf=metrics.remainingCF;
  // All recurring flows are paid here; purchases remain immediate actions.
  s.cash+=cf;const settlement={month,startCash:start,recovery:!!recovery,careerIncome:metrics.careerIncome?structuredClone(metrics.careerIncome):null,investmentIncomeBudget:typeof expectedInvestmentIncome==='function'?expectedInvestmentIncome():0,grossSalary:metrics.grossSalary,chefEducationAllowance:metrics.chefEducationAllowance,schoolDoctorateAllowance:metrics.schoolDoctorateAllowance,schoolTransferRaise:metrics.schoolTransferRaise,schoolSkillAllowance:metrics.schoolSkillAllowance,schoolAnnualBonus:metrics.schoolAnnualBonus,audiobookIncome:metrics.audiobookIncome,tax:metrics.tax,kContrib:metrics.kContrib,passive:s.passive,expenses:s.expenses,netCF:cf,prepaidExpenses:metrics.prepaidExpenses,totalMonthlyCF:metrics.monthlyCF};
+ // Keep display data from the paid month before promotions, raises and graduations.
+ const hospitalRole=globalThis.HospitalCareers?.roleFor(s.job);
+ if(globalThis.SchoolCareer?.role(s.job)||hospitalRole==='nurse'||hospitalRole==='rehab-therapist'){
+  settlement.payrollJob=s.job;
+  if(hospitalRole==='nurse' && metrics.grossSalary>0){
+   const pay=HospitalCareers.nursePay(s);
+   if(pay.active)settlement.nursePay={base:pay.base,annual:pay.annual};
+  }
+  if(hospitalRole==='rehab-therapist' && metrics.grossSalary>0 && s.ptAllowanceApplied){
+   settlement.mhaPercent=s.ptAllowancePercent;
+  }
+ }
+ if(isMonthOnLeave(s)&&!recovery&&typeof coffeeSalaryRole==='function'&&coffeeSalaryRole(s.job)){
+  settlement.coffeeLeaveRole=coffeeSalaryRole(s.job);
+ }
  if(metrics.serverPay)settlement.serverPay=metrics.serverPay;
  if(chefPayrollStage(s)>=0)settlement.chefMonthBill=true;
  if(metrics.schoolAnnualBonus)globalThis.SchoolCareer.settleAnnualAwards(s);
@@ -467,6 +482,10 @@ function settleMonthUnsafe(){
  if(!offWork&&!globalThis.SchoolCareer?.role(s.job)&&!window.HospitalCareers?.roleFor(s.job))applyCareerProgression();if(recoveryTreatment){completeTreatment(s,{id:recoveryTreatment.id,completedMonth:month-1,monthEffectsComplete:true});settlement.recoveryTreatmentId=recoveryTreatment.id;}if(typeof applyCoffeeSalaryForNextMonth==='function')applyCoffeeSalaryForNextMonth(settlement);if(typeof deliverAcceptedJob==='function')deliverAcceptedJob(s,settlement);
  globalThis.HospitalCareers?.startNurseMonth?.(s);
  globalThis.RehabCareer?.startMonth(s);
+ if(settlement.payrollJob && settlement.payrollJob!==s.job && !settlement.jobChange &&
+    (settlement.schoolPromotion || (hospitalRole && s.lastPromotionMonth===s.month && hospitalRole===HospitalCareers.roleFor(s.job)))){
+  settlement.promotionPay={job:s.job,monthly:s.salary};
+ }
  globalThis.SchoolCareer?.reconcileAnnualAwards(s);
  s.turn={month:s.month,index:0,startCash:s.cash};if(isMonthOnLeave(s))s.monthLeave.hours=scheduledCareerWeeklyHours(s)*4;if(typeof applyPriorityRest==='function')applyPriorityRest(s);if(typeof prepareSmallOpportunityMonth==='function')prepareSmallOpportunityMonth(s,settlement);if(save()===false)throw Error('Monthly settlement save failed');render();const showSettlementAudit=()=>{if(typeof showMonthlyAudit==='function'){
   showMonthlyAudit(settlement);
