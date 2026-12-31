@@ -434,8 +434,10 @@
   const quote=H.quote(state,'cooking',opts());
   const expected=H.token(state,'cooking',recipe.id);
   const repeat=H.recipes.indexOf(recipe)<H.cookingLevel(state);
-  const firstBlocked=['funds','energy','time','recovery'].includes(quote.reason)&&recipe.id==='egg'&&!repeat&&H.cookingXP(state)>=80&&
-   CHEF_STAGES.some(stage=>stage.job===state.job)&&recipe.cost===4&&recipe.hours===1&&recipe.energy===2&&recipe.stress===-3;
+  const firstBlocked=!repeat&&H.cookingXP(state)%100>=80&&CHEF_STAGES.some(stage=>stage.job===state.job)&&
+   recipe.hours===1&&recipe.energy===2&&recipe.stress===-3&&(
+    recipe.id==='egg'&&recipe.cost===4&&['funds','energy','time','recovery'].includes(quote.reason)||
+    recipe.id==='loofah'&&recipe.cost===5&&H.cookingLevel(state)===1&&quote.reason==='funds');
   const first=quote.first||firstBlocked;
   const title=(first?'完成':repeat?'再做':'练习')+recipe.name;
   const backLabel=repeat?'返回菜谱':'返回厨艺';
@@ -513,7 +515,7 @@
    }
   }
   if(illustrated&&!teacher&&first){
-   const gain=firstBlocked?100-H.cookingXP(state):quote.gain;
+   const gain=firstBlocked?100-H.cookingXP(state)%100:quote.gain;
    const skill=firstBlocked?recipe.skill:quote.skill;
    const skillGain=firstBlocked?Math.min(10,500-Math.max(0,Math.floor(Number(state.chefCareer?.xp?.[skill])||0))):quote.skillGain;
    const rewards=!skillGain&&ctx.content.closest('.pt-egg-first-confirm,.pt-loofah-first-confirm,.pt-beef-first-confirm,.pt-fish-first-confirm,.pt-chicken-first-confirm')?'厨艺 +'+gain+' XP':'厨艺 +'+gain+' XP · '+H.cookingSkillName(skill)+' +'+skillGain+' XP';
