@@ -93,13 +93,11 @@ function renderTown(){
   : hospitalRole?'hospital-'+hospitalRole+'.webp'
   : globalThis.SchoolCareer?.role(state.job) ? 'teacher.webp'
   : 'barista.webp';
- const customFastPawn=agent||hospitalRole||restaurantRole;
- const fastPawn=customFastPawn?'<img src="'+TOWN_ART+pawnArt+'" alt="">':'●';
  if(onFastBoard()){
   box.innerHTML=`<div class="town-map-scene town-stepping-board fast-track-board">
    <img class="fast-board-art" src="assets/finance/fast-track-board-no-pawn.webp" alt="手绘快车道地图，二十四格环绕花园">
    ${FAST_BOARD_TYPES.map((type,i)=>{const pos=townPoint(i);return `<span class="fast-board-tile ${type}" style="left:${pos.x}%;top:${pos.y}%" role="img" aria-label="第 ${i+1} 格 ${FAST_BOARD_LABELS[type]}"></span>`;}).join('')}
-   <span class="town-pawn fast-track-pawn${customFastPawn?' fast-track-hospital-pawn':''}" data-town-pawn style="left:${pos.x}%;top:${pos.y}%" aria-label="当前位置第${t.position+1}格">${fastPawn}</span>
+   <span class="town-pawn fast-track-pawn" data-town-pawn style="left:${pos.x}%;top:${pos.y}%" aria-label="当前位置第${t.position+1}格"><img src="${TOWN_ART}${pawnArt}" alt=""></span>
    <img class="town-flight-die" data-town-flight alt="" hidden>
    <button type="button" class="fast-board-roll" data-town="roll" aria-label="掷骰子" ${locked?'disabled':''}>掷骰子</button>
    <button type="button" class="fast-board-return" data-town="fast-return" aria-label="返回起步小镇" ${locked?'disabled':''}>返回起步小镇</button>
@@ -541,8 +539,7 @@ townPaydayStyles.textContent=`
 #townView .fast-board-roll{left:29%;width:33%}
 #townView .fast-track-board>.fast-board-return{left:63%;width:30%;padding:0;background:#fff0c8 url("assets/finance/paper.webp") center/cover;border:1px solid #957027;color:#30462a;font-size:clamp(10px,3.35cqw,17px);font-weight:750;white-space:nowrap}
 #townView .fast-track-board>button:focus-visible{outline:3px solid #315139}
-#townView .fast-track-board>.fast-track-pawn{width:5%;height:auto;aspect-ratio:1;background:#fff2c1;border:2px solid #294b34;border-radius:50%;display:grid;place-items:center;color:#315139;z-index:2;transform:translate(-50%,-50%)}
-#townView .fast-track-board>.fast-track-hospital-pawn{aspect-ratio:auto;background:none;border:0;border-radius:0;transform:translate(-50%,-96%)}
+#townView .fast-track-board>.fast-track-pawn{width:5%}
 #townView .town-asset-controls {display:flex;justify-content:center;padding:6px 0 12px;}
 #townView .town-asset-controls button {min-height:44px;padding:5px 16px;border:1px solid #b8ae85;border-radius:999px;background:#fbf2d8;color:#284836;font-size:.86rem;}
 
