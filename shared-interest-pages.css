@@ -511,3 +511,57 @@
 }
 .interest-yoga .interest-action:disabled {backdrop-filter:grayscale(.9)}
 .interest-yoga .interest-message:not(:empty) {padding:8px;background:#fff2d4;color:#853e12}
+
+.interest-nails .interest-scene{aspect-ratio:2}
+.interest-nails .interest-scene img[src$="/light.webp"]{object-position:center}
+.interest-nails .interest-paper{font-family:system-ui,"PingFang SC",sans-serif}
+.interest-nails .interest-story{line-height:1.55;font-size:16px}
+.interest-nails .interest-action{display:flex;align-items:center;font:bold 16px/1.4 system-ui;text-align:left}
+.interest-nails .interest-action:disabled{opacity:.55}
+.interest-nails .interest-stats{margin:8px 0 4px}
+.interest-nails .interest-option:nth-of-type(3) .interest-action{background:#f7d7c2}
+.interest-overlay.interest-nails{display:flex;flex-direction:column;box-sizing:border-box}
+.interest-nails .interest-paper{margin:auto;flex:none;box-shadow:0 6px 22px #42280940}
+.interest-nails .interest-paper>h1{margin:6px auto 4px;font:750 clamp(21px,6vw,27px)/1.35 system-ui;padding:1px 12px}
+.interest-nails .interest-paper>h1::before,.interest-nails .interest-paper>h1::after{display:none}
+.interest-nails .interest-paper>.interest-person{margin:9px auto 0;font:600 14px/1.5 system-ui}
+.salon-invite .interest-paper{padding:0;border-radius:0;margin:auto;overflow:visible}
+.salon-invite .interest-invite-art{overflow:hidden}
+.salon-invite .interest-invite-art>img{position:absolute;top:0;left:0}
+.salon-invite .interest-invite-value{transform:translate(-50%,-50%);background:none;white-space:pre;text-align:center}
+.salon-invite .interest-invite-art .interest-action{background:transparent;font-size:0;color:transparent}
+.salon-invite .interest-invite-art [data-choice-letter="A"]{top:56.9%;height:31.8%}
+.salon-invite .interest-invite-art [data-choice-letter="B"]{top:89.8%;height:9.1%}
+.salon-invite .interest-invite-art .interest-action:disabled{background:#f9efd9a6}
+.salon-invite .interest-hint{margin:0;padding:6px;text-align:center}
+.ring-invite .ring-story{position:absolute;inset:45.8% 4% 43.6%;display:grid;align-content:center;text-align:center;white-space:pre-line;background:#fff3e2;color:#142118;font:700 4cqw/1.22 system-ui}
+.salon-invite .ring-invite [data-choice-letter="A"]{top:57%;height:25%}
+.salon-invite .ring-invite [data-choice-letter="B"]{top:83%;height:16%}
+.glow-invite .glow-story{position:absolute;inset:46.9% 2% 42.8%;display:grid;align-content:center;text-align:center;text-wrap:balance;background:#fff3e2;color:#142118;font:700 4cqw/1.22 system-ui}
+.salon-invite .glow-invite [data-choice-letter="A"]{top:57.4%;height:32%}
+.salon-invite .glow-invite [data-choice-letter="B"]{top:90.5%;height:8.5%}
+.flower-invite .flower-story{position:absolute;inset:44% 3% 45%;display:grid;align-content:center;text-align:center;text-wrap:balance;color:#142118;font:700 4cqw/1.23 system-ui}
+.salon-invite .flower-invite [data-choice-letter="A"]{top:55%;height:16.6%}
+.salon-invite .flower-invite [data-choice-letter="B"]{top:72%;height:17.2%}
+.salon-invite .flower-invite [data-choice-letter="C"]{top:90.5%;height:8.5%}
+.seaside-invite .flower-story{position:absolute;inset:44% 3% 45%;display:grid;align-content:center;text-align:center;text-wrap:balance;color:#142118;font:700 4cqw/1.23 system-ui}
+.salon-invite .seaside-invite [data-choice-letter="A"]{top:55%;height:24%}
+.salon-invite .seaside-invite [data-choice-letter="B"]{top:80%;height:18%}
+.salon-invite .interest-invite-value.nail-ribbon{
+ box-sizing:border-box;width:72%;height:6.6%;padding-left:9%;border-radius:20cqw;
+ background:linear-gradient(100deg,#fff377,#fff054);pointer-events:none
+}
+.salon-invite .nail-ribbon::before{
+ content:attr(data-letter);position:absolute;left:0;display:grid;place-items:center;
+ width:10cqw;height:10cqw;border-radius:50%;background:#fa5c25;color:white;font:italic 800 7cqw/1 system-ui
+}
+.salon-invite .interest-invite-value.nail-ribbon[data-letter=B]{background:linear-gradient(100deg,#baffea,#98f7da)}
+.salon-invite .nail-ribbon[data-letter=B]::before{background:#009cff}
+.salon-invite .seaside-invite .nail-ribbon[data-letter=B]{width:94%;padding-left:9%}
+.interest-nails:not(.salon-invite) .interest-scene{display:none}
+.interest-nails:not(.salon-invite) .interest-paper{background:#fff5e6;padding:12px}
+.interest-nails:not(.salon-invite) .interest-paper>h1{background:#fff376;border-radius:30px}
+.interest-nails:not(.salon-invite) .interest-option .interest-action{border:0;border-radius:24px;background:#fff477;color:#142118}
+.interest-nails:not(.salon-invite) .interest-option .interest-action[data-choice-letter=B]{background:#abffe5}
+.interest-nails:not(.salon-invite) .interest-option .interest-action[data-choice-letter=C]{background:#ffdfcb}
+.interest-nails:not(.salon-invite) .interest-option .interest-stats>div{display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap}

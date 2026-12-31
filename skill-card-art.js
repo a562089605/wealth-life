@@ -242,9 +242,40 @@
   paper.querySelector('.hobby-scene').hidden=true;
   back.focus({preventScroll:true});
  }
+ // Keep the original guarded buttons and live values usable without the illustration.
+ function nailFallback(frame,content,header,back,track,data){
+  const paper=content.parentElement,section=paper.parentElement;
+  if(!section.isConnected)return;
+  const action=frame.querySelector('.hobby-primary'),status=frame.querySelector('[role="status"]');
+  for(const el of [back,action,track]){
+   el.classList.remove('skill-art-position','skill-art-control','skill-art-track');
+   el.removeAttribute('style');
+  }
+  status.classList.remove('skill-art-feedback');
+  section.className='hobby-overlay nail-practice';
+  header.hidden=false;
+  back.textContent='← 返回个人爱好';
+  header.append(back,content.querySelector('h1'));
+  const level=content.querySelector('.hobby-level');
+  level.querySelector('span')?.remove();
+  const xp=document.createElement('span');
+  xp.textContent=data.progress;
+  level.append(track,xp);
+  const topic=document.createElement('strong');
+  topic.className='nail-topic';
+  topic.textContent=data.topic;
+  level.after(topic);
+  const kit=document.createElement('p');
+  kit.className='nail-desc';
+  kit.textContent=data.buyKit?'首次购买全套美甲工具，之后练习免费。':'已拥有美甲工具套装，练习免费。';
+  content.append(kit,status,action);
+  frame.remove();
+  back.focus({preventScroll:true});
+ }
  function hobbyDetail(ctx,id,data){
   const {content}=ctx,paper=content.parentElement,section=paper.parentElement;
-  const fitness=id==='fitness',size=[948,1660];
+  const nails=id==='nailArt',fitness=id==='fitness',size=[948,1660];
+  if(nails)section.classList.add('nail-card');
   section.classList.remove('fitness-illustrated','hobby-latte-card','hobby-crayon-card','personal-hobby-card');
   section.classList.add('skill-confirmed-detail','hobby-confirmed-detail');
   const barista=window.CareerLearningRules?.role(state.job)==='barista';
@@ -259,13 +290,13 @@
   if(rehab)section.classList.add('rehab-hobby-detail');
   const chef=['tasting','baking','photography','drawing','personalReading','gardening','fitness'].includes(id)&&CHEF_STAGES.some(stage=>stage.job===state.job);
   if(chef)section.classList.add('chef-hobby-detail');
-  if((barista&&!fitness)||teacher||doctor||nurse||rehab||chef){
+  if(nails||(barista&&!fitness)||teacher||doctor||nurse||rehab||chef){
    section.classList.add('barista-hobby-over-home');
    window.showRoomBehindPanel?.();
   }
   if(rehab&&rehabHobbyLayouts[id])return rehabHobbyCard(paper,content,id,data);
   if(rehab&&fitness)return rehabFitnessCard(paper,content,data);
-  const frame=stage(paper,chef?id+'-chef':rehab?id+'-rehab':nurse?id+'-nurse':doctor?id+'-doctor':teacher?id+'-teacher':barista&&id==='drawing'?'drawing-barista':id,size,'hobby-cards-confirmed');
+  const frame=stage(paper,nails?id+'-'+data.level:chef?id+'-chef':rehab?id+'-rehab':nurse?id+'-nurse':doctor?id+'-doctor':teacher?id+'-teacher':barista&&id==='drawing'?'drawing-barista':id,size,'hobby-cards-confirmed');
   const header=paper.querySelector('header');
   const back=fitness?content.querySelector('.fitness-back'):header.querySelector('button');
   back.textContent='← 返回个人爱好';
@@ -276,17 +307,33 @@
   if(!track.isConnected){track.max=1;track.value=1;track.setAttribute('aria-label','当前等级经验');}
   frame.append(place(track,[338,720,537,28],size,'skill-art-track'));
   field(frame,data.xp,[677,1228,198,63],size,'hobby-art-value');
+  if(nails){
+   const [fee,time,energy]=data.stats;
+   field(frame,data.topic,[317,756,580,43],size,'nail-caption');
+   for(const [i,item] of [fee,time,energy].entries()){
+    const value=field(frame,item[1],[38+i*301,1030,279,69],size,'hobby-art-value');
+    value.setAttribute('aria-label',item.join(' '));
+   }
+   frame.querySelector('img').alt='美甲 · 个人爱好。幸福度 +4，压力 −4';
+   field(frame,data.buyKit?'工具只买一次，之后免费':'已拥有美甲工具套装',[125,1588,698,55],size,'nail-caption');
+  }
   if(fitness){
    field(frame,'−'+data.energy,[725,1034,112,58],size,'hobby-art-value');
    field(frame,'+'+data.health,[569,1280,104,60],size,'hobby-art-value');
    const hint=content.querySelector('.fitness-milestone');
    field(frame,hint.textContent,[240,1417,466,52],size,'hobby-art-milestone');
   }
-  control(frame,content.querySelector('.hobby-primary'),fitness?[219,1481,508,133]:[219,1450,508,133],size,data.action);
+  control(frame,content.querySelector('.hobby-primary'),fitness?[219,1481,508,133]:[219,1450,508,133],size,nails?null:data.action);
   finishDetail(frame,content);
   if(header)header.hidden=true;
   paper.querySelector('.hobby-scene').hidden=true;
   back.focus({preventScroll:true});
+  if(nails){
+   const img=frame.querySelector('img');
+   const fallback=()=>nailFallback(frame,content,header,back,track,data);
+   if(img.complete&&!img.naturalWidth)fallback();
+   else img.addEventListener('error',fallback,{once:true});
+  }
  }
  window.SkillCardArt={overview,detail,hobbyOverview,hobbyDetail,rehabOverview};
 })();

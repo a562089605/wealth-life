@@ -1397,3 +1397,44 @@ body .hobby-overlay.chef-kitchen{position:fixed;inset:0;display:flex;overflow:au
 .chef-loofah-first-confirm.chef-egg-funds.cooking-practice-card .hobby-content [role=status]{top:79.6%;height:8.8%}
 .chef-loofah-first-confirm.chef-egg-funds .chef-egg-fee.chef-egg-energy{top:59%;height:7.15%}
 .chef-loofah-repeat-confirm.chef-egg-funds.cooking-practice-card .hobby-content [role=status]{top:80.95%;height:8.85%}
+.career-overlay .career-paper button.nail-entry{background:#ffebdf;border-color:#d49b80;color:#703d39}
+.hobby-overlay.nail-practice{display:flex;padding:12px;background:#35241c85;color:#573922;font:15px/1.5 system-ui,sans-serif}
+.nail-practice .hobby-paper{width:min(100%,410px);min-height:0;padding:14px;background:#fff9e9;border-radius:24px;border:3px solid #784535;box-shadow:0 5px #603627,0 7px 24px #35201355}
+.nail-practice header{position:relative;display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.nail-practice header button{position:absolute;left:0;background:#fce3ce;color:#73382e;border:1px solid #daa380;border-radius:18px;font:600 13px system-ui;padding:7px}
+.nail-practice h1{font:bold 26px/1.5 system-ui;margin:0;color:#823e40;letter-spacing:3px}
+.nail-practice .hobby-scene{aspect-ratio:2;border-radius:14px}
+.nail-practice .hobby-content{padding:0}
+.nail-desc{font-size:14px;margin:12px 2px}
+.nail-practice .hobby-level{display:flex;align-items:center;gap:9px;font:600 14px system-ui;margin:12px 0}
+.nail-practice progress{width:0;flex:1;accent-color:#bf6365}
+.nail-practice .hobby-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+.nail-practice .hobby-stats>div{background:#ffebd4;border:1px solid #eccba6;border-radius:12px;text-align:center;padding:7px 2px}
+.nail-practice .hobby-stats>div:nth-child(n+4){background:#edf1db;border-color:#ced7b4;color:#305e43}
+.nail-practice .hobby-stats dt{font:14px/1.6 system-ui}
+.nail-practice .hobby-stats dd{font:bold 16px/1.5 system-ui;margin:0}
+.nail-practice .hobby-resources,.nail-practice .hobby-message{font:13px/1.6 system-ui;text-align:center;margin:6px 0}
+.nail-practice .hobby-message:empty{display:none}
+.nail-practice .hobby-content button.hobby-primary{background:#97454d;color:white;font:700 17px system-ui;border:none;border-radius:15px;margin:10px 0 0}
+.career-hobby-grid .hobby-fallback{display:grid;place-items:center;height:100%;font-size:25px;background:#fae7cd}
+.nail-practice .nail-topic{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#f8e3db;border-radius:10px;color:#793844;font-size:14px}
+.nail-practice .nail-topic span{font-size:12px;letter-spacing:1px;border-right:1px solid #cd9d8b;padding-right:10px}
+.nail-practice .hobby-level{justify-content:space-between}
+.nail-practice .nail-tip{margin:8px 2px;font:14px/1.6 system-ui;color:#643f33}
+.nail-practice .hobby-scene{display:none}
+.nail-practice header{justify-content:space-between}
+.nail-practice header button{position:static}
+.nail-practice .hobby-paper{box-sizing:border-box}
+.nail-practice .hobby-level{font-size:14px}
+.nail-practice .hobby-stats dt{font-size:13px}
+.career-overlay .career-paper > button.nail-entry{
+ display:flex;align-items:center;gap:12px;width:96%;margin:6px auto;padding:4px 10px 4px 5px;
+ border:1px solid #d49b80;border-radius:14px;min-height:54px;text-align:left;
+}
+.career-paper > .nail-entry .nail-thumbnail{width:58px;height:44px;overflow:hidden;border-radius:10px}
+.career-paper > .nail-entry .nail-thumbnail img{width:100%;height:100%;object-fit:cover}
+.career-paper > .nail-entry strong{font:700 17px WealthHand,serif}
+.career-paper > .nail-entry small{display:inline-block;margin-left:10px;padding:2px 6px;background:#e7edce;color:#365b36;border-radius:9px;font:600 13px system-ui}
+.career-paper > .nail-entry .career-skills-arrow{margin-left:auto;font:22px system-ui}
+.career-overlay .career-paper > button.nail-entry{flex:none;height:58px;max-height:none}
+.career-paper > .nail-entry .nail-thumbnail img{display:block}

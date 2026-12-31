@@ -8,9 +8,10 @@
  function close(){active?.remove();active=null;document.body.classList.remove('shared-interest-open');}
  const text={'trial-used':'你已经上过这家健身房的免费体验课。',funds:'现金不足，请先筹措费用。',time:'自由时间不足，或需预留宠物照护时间。',energy:'能量不足，请先休息。',recovery:'请先处理当前健康或必要事项。',stale:'页面已过期，请重新打开。',save:'本次未保存，所有变化已撤回，请重试。'};
  const effectIcons={cash:'cost',hours:'time',energy:'energy',xp:'xp',happiness:'happiness',stress:'stress',intimacy:'happiness'};
- function stats(e,hobby,reviewed=false,skill,note){const d=el('dl',null,'interest-stats');
+ function stats(e,hobby,reviewed=false,skill,note,requested){const d=el('dl',null,'interest-stats');
   for(const [k,label]of [['cash',note||'金钱'],['hours','自由时间'],['energy','能量'],['xp',hobby==='tasting'?'品鉴经验':HobbyLearning.activities[hobby].name+'经验'],['skillXP',skill?HobbyLearning.cookingSkillName(skill)+'经验':''],['happiness','幸福度'],['stress','压力'],['intimacy','亲密度']]){
-   if(!e[k])continue;const v=e[k],row=el('div');row.append(el('dt',label),el('dd',k==='cash'?(v>0?'+':'−')+money(Math.abs(v)):k==='hours'?'−'+v+'小时':(v>0?'+':'−')+Math.abs(v)+(k==='xp'?' XP':'')));if(effectIcons[k]){
+   const limit=requested?.[k]&&!e[k]&&({happiness:'已满',stress:'已最低',intimacy:'已满',xp:'已满级'})[k];
+   if(!e[k]&&!limit)continue;const v=e[k],row=el('div');row.append(el('dt',label),el('dd',limit?limit:k==='cash'?(v>0?'+':'−')+money(Math.abs(v)):k==='hours'?'−'+v+'小时':(v>0?'+':'−')+Math.abs(v)+(k==='xp'?' XP':'')));if(!requested&&effectIcons[k]){
     if(k==='xp'&&hobby==='gardening'){
      const icon=el('span','🌱','interest-effect-icon interest-garden-sprout');
      icon.setAttribute('aria-hidden','true');row.prepend(icon);d.append(row);continue;
@@ -38,6 +39,131 @@
    row.append(stat);
   }
   return row;
+ }
+ function showNailInvite(section,paper,body,story,def,valid){
+  const tide=def.id==='nail-tide',flower=def.id==='nail-blue',ring=def.id==='nail-veil',glow=def.id==='nail-light';
+  const frame=el('div',null,'interest-invite-art'),image=el('img');
+  image.src=def.art;
+  image.alt='';
+  frame.append(image);
+  image.decode().then(()=>{
+   if(!valid())return;
+   // Skip the blank strip above the friends icon and the excess paper below B.
+   const cut=1164, gap=ring||glow||flower||tide?0:48, height=flower||tide?1576:glow?1584:(ring?1516:1504)-gap;
+   frame.style.aspectRatio='1024 / '+height;
+   if(gap){
+    const bottom=image.cloneNode();
+   bottom.style.top=-gap/height*100+'%';
+   bottom.style.clipPath='inset('+((cut+gap)/1536*100)+'% 0 0)';
+    frame.append(bottom);
+   }
+   function label(value,x,y,size){
+    const span=el('span',value,'interest-invite-value');
+    span.setAttribute('aria-hidden','true');
+    span.style.left=x/1024*100+'%';
+    span.style.top=(y>cut?y-gap:y)/height*100+'%';
+    span.style.fontSize=size+'cqw';
+    frame.append(span);
+    return span;
+   }
+   const shift=glow?48:0;
+   label('兴趣生活卡',289,514+shift,4.7);
+   label('美甲',713,514+shift,5.4);
+   label(def.title,512,623+shift,tide?8:flower?8.4:ring?8.6:9.3);
+   const buttons=body.querySelectorAll('.interest-action');
+   const stats=[...body.querySelectorAll('.interest-option')].map(option=>
+    [...option.querySelectorAll('.interest-stats>div')].map(row=>
+     [row.querySelector('dt').textContent,row.querySelector('dd').textContent.replace(/\.00$/,'')].join(' ')));
+   const [a,b]=stats;
+   if(flower||tide){
+    frame.classList.add(tide?'seaside-invite':'flower-invite');
+    const lower=image.cloneNode();
+    lower.style.top=40/height*100+'%';
+    lower.style.clipPath='inset(48% 0 0)';
+    frame.insertBefore(lower,image.nextSibling);
+    const text=el('span',story,'flower-story');
+    text.setAttribute('aria-hidden','true');
+    frame.append(text);
+    function stat(row,name,x,y){
+     const value=row.find(v=>v.startsWith(name))||name+(name==='美甲经验'?' 已满级':' 已满');
+     label(value.replace(' ','\n'),x,y,4.15);
+    }
+    // Widen the painted headers, retaining the original hit areas.
+    function ribbon(index,y){
+     const title=label(buttons[index].textContent,512,y,index&&tide?4.18:4.8);
+     title.classList.add('nail-ribbon');
+     title.dataset.letter=buttons[index].dataset.choiceLetter;
+    }
+    ribbon(0,917);
+    ribbon(1,tide?1320:1189);
+    if(tide){
+     stat(a,'金钱',245,1048);
+     stat(a,'自由时间',562,1048);
+     stat(a,'能量',885,1048);
+     stat(a,'美甲经验',332,1177);
+     label(a.find(v=>v.startsWith('亲密度'))||'亲密度 已满',835,1177,4.6);
+     label(b[0]||'亲密度 已满',570,1457,5.4);
+    }else{
+     label(buttons[2].textContent,600,1494,5);
+     stat(a,'自由时间',248,1051);
+     stat(a,'美甲经验',566,1051);
+     stat(a,'亲密度',910,1051);
+     stat(b,'金钱',248,1330);
+     stat(b,'幸福度',566,1330);
+     stat(b,'亲密度',910,1330);
+    }
+   }else if(glow){
+    frame.classList.add('glow-invite');
+    // Extend the cream band for three lines while keeping the illustration at full scale.
+    const lower=image.cloneNode();
+    lower.style.top=80/height*100+'%';
+    lower.style.clipPath='inset(49% 0 0)';
+    frame.insertBefore(lower,image.nextSibling);
+    const text=el('span',story,'glow-story');
+    text.setAttribute('aria-hidden','true');
+    frame.append(text);
+    label(buttons[0].textContent,553,955,5);
+    label(a[0].replace(' ',''),321,1084,3.9);
+    label(a[1],790,1084,5);
+    label(a.find(v=>v.startsWith('美甲经验'))?.replace(' ','\n')||'美甲经验\n已满级',320,1275,4.8);
+    label(a.find(v=>v.startsWith('亲密度'))||'亲密度 已满',832,1275,4.5);
+    label(buttons[1].textContent,614,1498,4.5);
+   }else if(ring){
+    frame.classList.add('ring-invite');
+    const text=el('span',story.replace('消息：','消息：\n').replace('上手照。','上手照。\n'),'ring-story');
+    text.setAttribute('aria-hidden','true');
+    frame.append(text);
+    label(buttons[0].textContent,534,906,5.1);
+    label(a[0].replace(' ',''),338,1024,3.85);
+    label(a[1],802,1024,4.9);
+    label(a[2]||'亲密度 已满',607,1165,5.4);
+    label(buttons[1].textContent,586,1308,4.9);
+    label(b[0]||'亲密度 已满',607,1423,5.4);
+   }else{
+    const split=story.indexOf('“');
+    label(story.slice(0,split),512,715,4.05);
+    label(story.slice(split).replace('优惠，','优惠，\n'),512,787,4.05);
+    label(a[0],322,963,4.8);
+    label(a[1],800,963,4.15);
+    label(a[2],322,1084,4.8);
+    label(a[3],796,1084,4.8);
+    label(a[4]||'亲密度 已满',620,1266,5.4);
+    label(buttons[0].textContent,555,873,5.8);
+    label(buttons[1].textContent,608,1418,6.1);
+   }
+   const focused=document.activeElement;
+   for(const button of buttons){
+    const option=button.parentElement;
+    button.setAttribute('aria-label',[button.textContent,option.querySelector('.interest-stats').textContent].join(' '));
+    const hint=option.querySelector('.interest-hint');
+    if(hint)body.append(hint);
+    frame.append(button);
+    option.remove();
+   }
+   paper.prepend(frame);
+   section.classList.add('interest-invite-approved','salon-invite');
+   if(frame.contains(focused))focused.focus({preventScroll:true});
+  }).catch(()=>{}); // Keep the interactive text layout if the painting is unavailable.
  }
  function showApprovedFitnessCard(section,paper,body,kind,effects,valid){
   const invite=kind==='fitness-invite';
@@ -175,13 +301,18 @@
   const paper=el('div',null,'interest-paper'),scene=el('div',null,'interest-scene'),img=el('img');
   const artId=follow?def.id+'-'+art.id:def.id;
   const fitness=r.hobby==='fitness',cooking=r.hobby==='cooking',invite=def.id==='fitness-invite';
+  const nails=r.hobby==='nailArt';
   const reviewed=def.reviewed;
+  if(nails){
+   section.classList.add('interest-nails');
+   scene.hidden=true;
+  }
   const yoga=r.hobby==='yoga';
-  img.src=yoga||cooking||reviewed||fitness||r.hobby==='personalReading'?art.art:artId==='drawing-invite'?'assets/confirmed-20261128/drawing-invite.webp':def.id==='baking-burnt'?'assets/hobbies/events/baking-earring-crayon.webp':'assets/hobbies/events/crayon/'+artId+'.webp';
+  if(!nails)img.src=yoga||cooking||reviewed||fitness||r.hobby==='personalReading'?art.art:artId==='drawing-invite'?'assets/confirmed-20261128/drawing-invite.webp':def.id==='baking-burnt'?'assets/hobbies/events/baking-earring-crayon.webp':'assets/hobbies/events/crayon/'+artId+'.webp';
   img.alt='';scene.append(img);paper.append(scene);section.append(paper);
   const body=el('div',null,'interest-content'),heading=el('h1',title);
   const category=el('p','共同兴趣事件卡 · '+HobbyLearning.activities[r.hobby].name,'interest-person');
-  category.title=r.personName;
+  category.title=r.personName||'';
   section.classList.add('interest-illustrated-event');
   paper.prepend(category,heading);
   paper.append(body);
@@ -196,7 +327,7 @@
   }
   const reading=r.hobby==='personalReading';
   const readingRedraw=reading&&art.readingRedraw;
-  if(reviewed){section.classList.add('interest-reviewed');category.textContent='兴趣生活卡 · '+HobbyLearning.activities[r.hobby].name;paper.replaceChildren(scene,category,heading,body);}
+  if(reviewed){section.classList.add('interest-reviewed');category.textContent=('兴趣生活卡 · ')+HobbyLearning.activities[r.hobby].name;paper.replaceChildren(scene,category,heading,body);}
   else if(reading)section.classList.add('interest-reading');
   if(readingRedraw){
    section.classList.add('interest-reading-confirmed');
@@ -223,7 +354,7 @@
   choices.forEach((q,index)=>{
    const quote=C.quote(state,r,index,opts()),baseEffects=quote.ok?quote.effects:{...C.optionEffects(state,q)};
    const effects=garden?C.gardenDisplayEffects(state,r,baseEffects):baseEffects;
-   if(effects.xp)effects.xp=cooking?HobbyLearning.cookingMapGain(state,effects.xp):Math.min(effects.xp,Math.max(0,800-HobbyLearning.xp(state,r.hobby)));
+   if(effects.xp)effects.xp=cooking?HobbyLearning.cookingMapGain(state,effects.xp):Math.min(effects.xp,Math.max(0,HobbyLearning.maxXP(r.hobby)-HobbyLearning.xp(state,r.hobby)));
    if(garden)gardenEffects.push(effects);
    if(def.id==='tasting-invite'&&!follow&&!index)tastingXP=effects.xp||0;
    const label=garden||def.id==='fitness-news'&&!previousScene?def.options[index].label:q.label;
@@ -253,6 +384,17 @@
     if(choices.length===1)box.classList.add('interest-confirmed-single');
     box.append(b);
     if(summary.childElementCount)box.append(summary);
+   }else if(nails){
+    b.disabled=!quote.ok;
+    const contact=state.people.find(p=>p.id===r.personId);
+    // Preview the actual change without modifying the saved option or settlement.
+    const preview={...effects,intimacy:Math.min(effects.intimacy||0,Math.max(0,100-(contact?.relation||0)))};
+    for(const key of ['happiness','stress']){
+     if(effects[key])preview[key]=Math.max(0,Math.min(100,state[key]+effects[key]))-state[key];
+    }
+    const summary=stats(preview,r.hobby,false,null,null,effects);
+    box.append(b,summary);
+    if(!summary.childElementCount)box.append(el('p','无属性变化','interest-reviewed-note'));
    }else if(reviewed){
     if(def.installments)box.append(el('p','次月起每月 +'+money(def.installments.amount)+'，持续 '+def.installments.months+' 个月','interest-installments'));
     box.append(stats(effects,r.hobby,true));
@@ -285,7 +427,7 @@
     if(!result.ok){
      message.textContent=text[result.reason]||text.save;
      for(const [i,btn] of [...section.querySelectorAll('.interest-action')].entries())
-      btn.disabled=(garden||yoga)&&!C.quote(state,yoga?current():r,i,opts()).ok;
+      btn.disabled=(garden||yoga||nails)&&!C.quote(state,yoga||nails?current():r,i,opts()).ok;
 
      if(result.reason==='funds'&&!body.querySelector('.interest-funding')){const fund=el('button','筹措本次费用','interest-funding');fund.type='button';fund.onclick=()=>{if(!valid())return;const required=Math.max(0,-(effects.cash||0)-(index===def.followup?.choice?(r.lockedOutcome?.effects?.cash||0):0));close();showFundingOptions(required,()=>{if(state===owner&&slot===chosen)open();});};body.append(fund);}return;
     }
@@ -310,6 +452,7 @@
    const followupKind=trainingAvailable?'fitness-visit-train':art.id==='alternate-gym'?'fitness-visit-alternate':'fitness-visit-leave';
    showApprovedFitnessCard(section,paper,body,followupKind,firstFitnessEffects,valid);
   }
+  if(nails)showNailInvite(section,paper,body,story,def,valid);
   if(tastingXP!==undefined)showApprovedTastingInvite(section,paper,body,tastingXP,valid);
   if(garden)showApprovedGardenCard(section,paper,body,def,gardenEffects,valid);
   section.onkeydown=e=>{if(e.key==='Tab'){const all=[...section.querySelectorAll('button')].filter(b=>!b.disabled),first=all[0],last=all.at(-1);if(e.shiftKey&&document.activeElement===first){e.preventDefault();last?.focus();}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first?.focus();}}};section.querySelector('button:not(:disabled)')?.focus({preventScroll:true});return true;

@@ -4,7 +4,7 @@
  const S=root.SharedInterestSelection||(typeof require==='function'?require('./shared-interest-selection'):null);
  const forceTime=root.recordForcedEventTime||(typeof require==='function'?require('./time-ledger').recordForcedEventTime:null);
  const H=root.HobbyLearning||(typeof require==='function'?require('./hobby-learning'):null);
- const cards=Object.fromEntries([...D.cards,...D.cookingCards].map(c=>[c.id,c])),copy=x=>JSON.parse(JSON.stringify(x)),clamp=x=>Math.max(0,Math.min(100,x));
+ const cards=Object.fromEntries([...D.cards,...D.cookingCards,...D.nailCards].map(c=>[c.id,c])),copy=x=>JSON.parse(JSON.stringify(x)),clamp=x=>Math.max(0,Math.min(100,x));
  const current=s=>s.town?.movement?.sharedInterestCard;
  const hours=s=>(s.sharedInterestCards?.receipts||[]).filter(r=>r.month===s.month).reduce((n,r)=>n+(r.time?.used??r.effects.hours),0);
  function installmentDue(s){
@@ -57,9 +57,9 @@
   if(!Number.isFinite(s.cash)||(requiredCash<0&&s.cash+requiredCash<0))return fail('funds');
   if(!Number.isFinite(opts.free)||opts.free<0||!Number.isFinite(opts.reserve??0))return fail('time');
   const available=Math.max(0,opts.free-Math.max(0,opts.reserve||0));
-  if(['fitness','cooking','yoga'].includes(r.hobby)&&effects.hours>available)return fail('time');
+  if(['fitness','cooking','yoga','nailArt'].includes(r.hobby)&&effects.hours>available)return fail('time');
   if(!Number.isFinite(s.energy)||s.energy+requiredEnergy<0)return fail('energy');
-  effects.xp=r.hobby==='cooking'?H.cookingMapGain(s,effects.xp):Math.min(effects.xp,Math.max(0,800-H.xp(s,r.hobby)));
+  effects.xp=r.hobby==='cooking'?H.cookingMapGain(s,effects.xp):Math.min(effects.xp,Math.max(0,H.maxXP(r.hobby)-H.xp(s,r.hobby)));
   return {ok:true,label:q.label,effects,followup,available};
  }
  function gardenDisplayEffects(s,r,effects){

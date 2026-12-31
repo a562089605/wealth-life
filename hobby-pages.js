@@ -18,7 +18,7 @@
  function room(){close();openRoom();}
  function menu(kind='hobby'){if(!state)return;if(window.CareerPages)return kind==='specialist'?CareerPages.skills():CareerPages.hobbies();const skills=kind==='specialist',ctx=panel(skills?'饮品制作专项':'兴趣爱好',skills?'latte-art-confirmed':'coffee-tasting-10xp-confirmed',room);
   const list=node('div',null,'hobby-list');ctx.content.append(list);
-  for(const [id,a]of Object.entries(H.activities)){if(a.kind!==kind)continue;const n=H.xp(state,id),b=ctx.button('',()=>detail(id),false,false,list);b.className='hobby-choice';b.append(node('strong',a.name),node('span','Lv.'+H.level(n)+(n>=800?' · 已满级':' · '+n+' XP')),node('small',money(a.cost)+' · '+a.hours+'小时 · 能量−'+(id==='fitness'?H.fitnessEffects(H.level(n)).energy:a.energy)));}
+  for(const id of Object.keys(H.activities)){const a=H.practice(state,id);if(a.kind!==kind)continue;const n=H.xp(state,id),b=ctx.button('',()=>detail(id),false,false,list);b.className='hobby-choice';b.append(node('strong',a.name),node('span','Lv.'+H.level(n,id)+(n>=H.maxXP(id)?' · 已满级':' · '+n+' XP')),node('small',money(a.cost)+' · '+a.hours+'小时 · 能量−'+(id==='fitness'?H.fitnessEffects(H.level(n)).energy:a.energy)));}
   if(!skills){ctx.button('厨艺',()=>cooking(()=>menu()));const old=[...new Set([...Object.keys(state.hobbies||{}),...Object.keys(state.hobbyXP||{})])];if(old.length){const history=node('details',null,'hobby-legacy');history.append(node('summary','原有兴趣记录'));for(const name of old)history.append(node('p',name+(Number.isFinite(state.hobbies?.[name])?' · Lv.'+state.hobbies[name]:'')+(Number.isFinite(state.hobbyXP?.[name])?' · '+state.hobbyXP[name]+' XP':' · 经验未记录')));ctx.content.append(history);}}
   ctx.button(skills?'返回房屋':'饮品制作专项',skills?room:()=>menu('specialist'));if(!skills)ctx.button('返回房屋',room);
  }
@@ -669,36 +669,46 @@
  function detail(id,notice='',returnToCareer=null){
   if(id==='cooking')return cooking();
   if(!state||!H.activities[id])return;
-  const a=H.activities[id],back=returnToCareer||(()=>menu(a.kind));
+  const a=H.practice(state,id),levels=H.levelsFor(id),cap=H.maxXP(id),back=returnToCareer||(()=>menu(a.kind));
   if(id==='yoga')return yogaDetail(back,notice);
   if(id==='fitness')return fitnessDetail(back,notice);
-  const n=H.xp(state,id),lv=H.level(n),expected=H.token(state,id),q=H.quote(state,id,options());
+  const n=H.xp(state,id),lv=H.level(n,id),expected=H.token(state,id),q=H.quote(state,id,options());
   const resourcesText='现金 '+money(state.cash)+' · 自由时间 '+currentCareerTime().free+'小时 · 能量 '+Math.round(state.energy);
-  const stats=[['费用',money(a.cost)],['自由时间','−'+a.hours+'小时'],['能量','−'+a.energy],[a.name==='咖啡品鉴'?'品鉴经验':a.name==='手冲咖啡'?'手冲经验':a.name+'经验',n>=800?'已满级':'+'+Math.min(a.xp,800-n)+' XP']];
+  const cost=H.practiceCost(state,id),buyKit=a.kit&&cost>0;
+  const stats=[[buyKit?'工具套装':'费用',cost?money(cost):'免费'],['自由时间','−'+a.hours+'小时'],['能量','−'+a.energy],[a.name==='咖啡品鉴'?'品鉴经验':a.name==='手冲咖啡'?'手冲经验':a.name+'经验',n>=cap?'已满级':'+'+Math.min(a.xp,cap-n)+' XP']];
   if(id==='latte'||id==='pourOver'){
-   const start=H.thresholds[lv],end=H.thresholds[lv+1];
+   const start=levels[lv],end=levels[lv+1];
    return skill({id,title:a.name,back,backLabel:returnToCareer?'返回我的职业':'返回职业技能',
-    level:lv,xp:n>=800?1:n-start,max:n>=800?1:end-start,progressText:n>=800?'已满级':'',
+    level:lv,xp:n>=cap?1:n-start,max:n>=cap?1:end-start,progressText:n>=cap?'已满级':'',
     stats,note:resourcesText,notice:notice||(!q.ok&&q.reason!=='max'?blockedText[q.reason]:''),
-    action:n>=800?'已满级':a.action,disabled:!q.ok,confirm(){
+    action:n>=cap?'已满级':a.action,disabled:!q.ok,confirm(){
      const result=H.confirm(state,id,expected,options());
      if(!result.ok)return blockedText[result.reason]||'本次未完成';
      render();detail(id,'本次练习已保存。',returnToCareer);
     }});
   }
-  const art=a.kind==='hobby'?'assets/hobby-review/'+id+'.webp':a.practiceArt||'assets/practice-crayon/'+id+'.webp';
+  const art=id==='nailArt'?a.practiceArt:a.kind==='hobby'?'assets/hobby-review/'+id+'.webp':a.practiceArt||'assets/practice-crayon/'+id+'.webp';
   const ctx=panel(a.name,art,back);
   ctx.content.closest('.hobby-overlay').classList.add('hobby-latte-card','hobby-crayon-card');
   if(a.kind==='hobby')ctx.content.closest('.hobby-overlay').classList.add('personal-hobby-card');
-  const progress=node('div',null,'hobby-level');progress.append(node('strong','Lv.'+lv+(n>=800?' · 已满级':'')));
-  if(n<800){const start=H.thresholds[lv],end=H.thresholds[lv+1],bar=node('progress');bar.max=end-start;bar.value=n-start;bar.setAttribute('aria-label','当前等级经验');progress.append(bar,node('span',(n-start)+' / '+(end-start)+' XP'));}ctx.content.append(progress);
+  const progress=node('div',null,'hobby-level');progress.append(node('strong','Lv.'+lv+(n>=cap?' · 已满级':'')));
+  if(n<cap){const start=levels[lv],end=levels[lv+1],bar=node('progress');bar.max=end-start;bar.value=n-start;bar.setAttribute('aria-label','当前等级经验');progress.append(bar,node('span',(n-start)+' / '+(end-start)+' XP'));}ctx.content.append(progress);
   const grid=node('dl',null,'hobby-stats');
   if(a.kind==='hobby')stats.push(['幸福度','+4'],['压力','−4']);
   for(const [label,value]of stats){const box=node('div');box.append(node('dt',label),node('dd',value));grid.append(box);}ctx.content.append(grid);
   const resources=node('p',resourcesText,'hobby-resources');ctx.content.append(resources);
-  const status=node('p',notice||(!q.ok&&q.reason!=='max'?blockedText[q.reason]:''),'hobby-message');status.setAttribute('role','status');ctx.content.append(status);
-  ctx.button(n>=800&&!a.repeatAtMax?'已满级':a.action,b=>{b.disabled=true;const r=H.confirm(state,id,expected,options());if(!r.ok){status.textContent=blockedText[r.reason]||'本次未完成';b.disabled=false;return;}render();detail(id,'本次练习已保存。',returnToCareer);},true,!q.ok);
+  const blocked=!q.ok&&q.reason!=='max'?blockedText[q.reason]:'';
+  const message=id==='nailArt'&&blocked?(q.reason==='energy'?'能量不足，请先休息':blocked):notice||blocked;
+  const status=node('p',message,'hobby-message');status.setAttribute('role','status');ctx.content.append(status);
+  ctx.button(n>=cap&&!a.repeatAtMax?'已满级':buyKit?'购买工具并开始练习':a.action,b=>{b.disabled=true;const r=H.confirm(state,id,expected,options());if(!r.ok){status.textContent=blockedText[r.reason]||'本次未完成';b.disabled=false;return;}render();detail(id,id==='nailArt'&&H.level(H.xp(state,id),id)>lv?'已解锁「'+H.practice(state,id).topic+'」':'本次练习已保存。',returnToCareer);},true,!q.ok);
   if(a.kind!=='hobby'||returnToCareer)ctx.button(returnToCareer?'返回我的职业':a.kind==='hobby'?'返回兴趣爱好':'返回职业技能',back);
+  if(id==='nailArt'){
+   const paper=ctx.content.parentElement,header=ctx.content.querySelector('header');
+   paper.prepend(header);
+   return SkillCardArt.hobbyDetail(ctx,id,{level:lv,
+    progress:n>=cap?cap+' / '+cap+' XP':progress.querySelector('span').textContent,
+    xp:stats[3][1],stats,topic:a.topic,buyKit,action:a.action});
+  }
   if(a.kind==='hobby'){
    const header=ctx.content.querySelector('header'),title=ctx.content.querySelector('h1');
    header.querySelector('button').textContent='← 返回兴趣爱好';
@@ -711,7 +721,7 @@
    });
    ctx.content.tabIndex=0;
    ctx.content.setAttribute('aria-label',a.name+'练习，可上下滑动');
-   SkillCardArt.hobbyDetail(ctx,id,{level:lv,progress:n>=800?'已满级':progress.querySelector('span').textContent,
+   SkillCardArt.hobbyDetail(ctx,id,{level:lv,progress:n>=cap?'已满级':progress.querySelector('span').textContent,
     xp:stats[3][1],action:a.action});
   }else{const paper=ctx.content.parentElement,header=ctx.content.querySelector('header'),title=ctx.content.querySelector('h1');header.append(title,node('span','练习档案','hobby-file-label'));paper.prepend(header);
    const level=ctx.content.querySelector('.hobby-level');level.prepend(node('span','当前等级','hobby-level-label'));
