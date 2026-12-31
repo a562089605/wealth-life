@@ -1926,3 +1926,86 @@ body.town-map #game:has(> .event-active .reviewed-coffee-card) #eventBackdrop {
  #game .event:has(.map-contract) #actions {display:flex!important;flex-wrap:wrap;gap:6px}
  #game .event:has(.map-contract) #actions button {flex:1 1 auto;width:auto!important;padding:8px;min-height:40px!important}
 }
+
+
+.truck-offer-top,
+.truck-offer-bottom {
+ position: relative;
+ overflow: hidden;
+}
+.truck-offer-top { aspect-ratio: 1040 / 642.39; }
+.truck-offer-bottom { aspect-ratio: 1040 / 668.61; }
+.truck-offer-top img,
+.truck-offer-bottom img {
+ position: absolute;
+ left: 0;
+ width: 100%;
+ height: auto;
+}
+.truck-offer-top img { top: 0; }
+.truck-offer-bottom img { bottom: 0; }
+.truck-offer-note {
+ margin: 0;
+ padding: .5rem 7%;
+ background: #f8e7b7;
+ border-inline: 1px solid #d7b565;
+ color: #384521;
+ font-size: clamp(.75rem, 3.6cqw, .95rem);
+ line-height: 1.5;
+}
+.truck-offer-floating.reviewed-image-unavailable .truck-offer-top,
+.truck-offer-floating.reviewed-image-unavailable .truck-offer-bottom {
+ aspect-ratio: auto;
+}
+.truck-offer-floating.reviewed-image-unavailable img { display: none; }
+
+#game > .card.event.event-active:has(.contract-floating-offer) {
+ padding: 0 !important;
+ border: 0 !important;
+ background: transparent !important;
+ box-shadow: none !important;
+}
+#game .event:has(.contract-floating-offer) :is(#eventType,#eventMonth,#eventTitle,#eventDesc,#actions) {
+ display: none !important;
+}
+#game .event:has(.contract-floating-offer) #eventData {
+ max-height: none;
+ margin: 0;
+ overflow: visible;
+}
+.contract-floating-offer {
+ border-radius: 20px;
+ background: #fff2d2 url('assets/finance/paper.webp') center;
+}
+.contract-heading {
+ padding: 14px 40px 10px;
+ text-align: center;
+}
+.contract-heading small { color: #665630; }
+.contract-heading h2 {
+ margin: 3px 0 0;
+ color: #304821;
+ font-size: clamp(1.15rem, 5.6vw, 1.65rem);
+ line-height: 1.2;
+}
+.contract-floating-offer .contract-scene { display: block; }
+.contract-floating-offer p { margin: 8px 12px; }
+.contract-controls {
+ display: flex;
+ flex-wrap: wrap;
+ gap: 6px;
+ padding: 8px 12px 12px;
+ font-family: system-ui,sans-serif;
+}
+#game .contract-controls button {
+ flex: 1 1 auto;
+ width: auto;
+ min-height: 42px;
+ margin: 0;
+ padding: 6px 10px;
+ border: 1px solid #bc9b57;
+ border-radius: 999px;
+ background: #f3e6b6;
+ color: #344824;
+}
+#game .contract-controls button.primary { background: #f5cf6a; }

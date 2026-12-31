@@ -121,23 +121,40 @@ const TOWN_BIG_CARD_LAYOUTS={
  'station-shop':{date:[32.5,7.5,35,4.2],buttons:[[9.5,83.6,39.5,10.8],[50.5,83.6,39.5,10.8]]},
  'river-home':{date:[32.5,7.5,35,4.2],buttons:[[9.5,84,39.5,10.6],[50.5,84,39.5,10.6]]},
  auction:{date:[32.9,7.8,34.3,4.4],buttons:[[3.3,57.2,93.5,8],[3.3,66.1,93.5,8],[3.3,75,93.5,8],[15.8,86.4,68,9.4]]},
- truck:{date:[34.3,7.1,31.4,3.7],buttons:[[9,84.5,40.8,10.5],[51,84.5,40.8,10.5]]}
+ truck:{date:[34.3,14.5,31.4,7.55],buttons:[[9,69.6,40.8,20.6],[51,69.6,40.8,20.6]]}
 };
 function applyTownBigCard(id,title,details,description){
  const layout=TOWN_BIG_CARD_LAYOUTS[id];
  const data=$('eventData'),actions=$('actions');
  const frame=reviewedFrame('big-'+id+'.webp',title);
  frame.classList.add('town-big-reviewed');
+ const picture=frame.querySelector('img');
+ let dateFrame=frame, actionFrame=frame;
+ if(id==='truck'){
+  frame.classList.add('reviewed-floating-card','truck-offer-floating');
+  dateFrame=document.createElement('div');
+  dateFrame.className='truck-offer-top';
+  actionFrame=document.createElement('div');
+  actionFrame.className='truck-offer-bottom';
+  const lowerPicture=picture.cloneNode();
+  lowerPicture.alt='';
+  dateFrame.append(picture);
+  actionFrame.append(lowerPicture);
+  const note=document.createElement('p');
+  note.className='truck-offer-note';
+  note.textContent=description;
+  frame.append(dateFrame,note,actionFrame);
+ }
  const date=$('eventMonth')?.textContent.trim();
  if(state.month!==0&&date){
-  const stamp=reviewedValue(frame,date,layout.date);
+  const stamp=reviewedValue(dateFrame,date,layout.date);
   stamp.classList.add('town-big-date');
   stamp.setAttribute('aria-hidden','true');
  }
  const buttons=[...actions.querySelectorAll('button')];
  const inCard=id==='truck'?[buttons[0],buttons.at(-1)]:buttons;
  inCard.forEach((button,index)=>{
-  placeReviewedAction(frame,button,layout.buttons[index]);
+  placeReviewedAction(actionFrame,button,layout.buttons[index]);
   if(id==='auction'&&index<3){
    const result=details.querySelectorAll('dd')[index].textContent;
    button.setAttribute('aria-label',button.textContent+' · '+result);
@@ -150,9 +167,10 @@ function applyTownBigCard(id,title,details,description){
   }
  });
  details.classList.add('town-big-details');
- frame.querySelector('img').after(details);
+ frame.append(details);
  data.replaceChildren(frame);
- if(description){
+ if(id==='truck')$('eventDesc').textContent='';
+ if(description&&id!=='truck'){
   const note=document.createElement('p');
   note.className='town-big-note';
   note.textContent=description;
@@ -226,9 +244,20 @@ function showMapContract(id,actions,receipt=false,notice=''){
  if(!receipt&&state.cash<p.cost)rows.push(['还差',priceText(roundCash(p.cost-state.cash))]);
  showEvent('大机会',title+(receipt?' · 已签约':''),'',[],actions);
  const data=$('eventData');
- data.innerHTML='<section class="map-contract '+id+'"><div class="contract-scene" aria-hidden="true" style="background-image:url(assets/small-opportunities/reviewed/'+art+'.webp)"></div><dl>'+
+ const floatingOffer=!tent&&!receipt;
+ const summary='<p>'+batchEscape(note+notice)+'</p>';
+ const heading=floatingOffer?'<header class="contract-heading"><small>大机会 · '+batchEscape($('eventMonth').textContent)+'</small><h2>'+batchEscape(title)+'</h2></header>':'';
+ data.innerHTML='<section class="map-contract '+id+(floatingOffer?' contract-floating-offer':'')+'">'+heading+
+  '<div class="contract-scene" aria-hidden="true" style="background-image:url(assets/small-opportunities/reviewed/'+art+'.webp)"></div>'+
+  (floatingOffer?summary:'')+'<dl>'+
   rows.map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+batchEscape(value)+'</dd></div>').join('')+
-  '</dl><p>'+batchEscape(note+notice)+'</p></section>';
+  '</dl>'+(floatingOffer?'':summary)+'</section>';
+ if(floatingOffer){
+  const controls=document.createElement('div');
+  controls.className='contract-controls';
+  controls.append(...$('actions').children);
+  data.firstElementChild.append(controls);
+ }
  data.style.display='block';
 }
 function showTownProject(id,title,description,rows,actions,firstOffer=false){
