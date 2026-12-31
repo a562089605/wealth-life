@@ -216,6 +216,23 @@ function resumeTownMove(){
   return;
  }
  if(townMoveType(move)==='payday'){resolveTownMove();return}
+ if(townMoveType(move)==='opportunity'&&move.month<state.month){
+  const dismiss=()=>{
+   if(state.town?.movement!==move||move.resolved)return;
+   const result=CareerLearningRules.atomic(state,()=>{
+    move.resolved=true;move.completedMonth=state.month;
+    if(move.offers&&!move.offers.resolved)move.offers.resolved='已过期';
+    return {};
+   },save);
+   clearModals();
+   if(result.ok)render();
+   else resumeTownMove();
+  };
+  showEvent('小镇','这次机会已过期','这张机会卡来自之前的月份。结束这次事件后，即可继续探索小镇。',[],[['结束旧机会，返回小镇',dismiss,true]]);
+  window.modalReturn=()=>{clearModals();render();};
+  window.modalReturnDirect=true;
+  return;
+ }
  openTownLanding();
 }
 function previewTownPayday(){
