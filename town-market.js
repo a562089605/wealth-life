@@ -694,13 +694,19 @@ function previewEquipmentTransfer(contract,back){
  window.modalReturn=back;
  window.modalReturnDirect=true;
 }
-function manageApartmentCoffee(contract,back){
+function businessTitle(contract){
+ const all=signedContracts(contract.id);
+ return SMALL_OPPORTUNITY_CARDS[contract.id].main.title+
+  (all.length>1?' · 第 '+(all.indexOf(contract)+1)+' 份':'');
+}
+function manageBusiness(contract,back){
+ const rules=contractRules(contract),name=businessTitle(contract);
  const owner=state,month=state.month,chosenSlot=slot;
  const paused=!!contract.paused;
  const valid=()=>state===owner&&month===state.month&&chosenSlot===slot&&
-  state.smallOpportunityContracts?.includes(contract)&&contract.pausable&&!contract.cancelled&&!!contract.paused===paused;
+  state.smallOpportunityContracts?.includes(contract)&&rules.pausable&&!contract.cancelled&&!!contract.paused===paused;
  const earned=contract.fulfilled===month;
- const summary=earned?'本月已投入 3 小时，月底照常收款。':'本月未营业，无收入。';
+ const summary=earned?'本月已履约，月底照常结算 '+priceText(workPayment(contract,rules))+'。':'本月未营业，无收入。';
  function change(end){
   if(!valid())return;
   const result=CareerLearningRules.atomic(state,()=>{
@@ -715,12 +721,14 @@ function manageApartmentCoffee(contract,back){
  }
  function confirmEnd(){
   if(!valid())return;
-  showEvent('地图专用','结束咖啡机经营',summary+'结束后不返本，也不能重新购买。',[],
-   [['确认结束',()=>change(true),true],['取消',()=>manageApartmentCoffee(contract,back),false]]);
+  showEvent('地图专用','结束'+name,summary+'结束后不返本，无法恢复这份合同。'+(rules.once?'本局不能再次购买。':''),[],
+   [['确认结束',()=>change(true),true],['取消',()=>manageBusiness(contract,back),false]]);
   window.modalReturn=back;window.modalReturnDirect=true;
  }
- showEvent('地图专用','公寓自助咖啡机',summary+'暂停或恢复从下月排班起生效。连续 3 个月时间不足会暂停。',
-  [['下月安排',paused?'暂停':'经营 3 小时'],['营业月到账',priceText(contract.monthly)],['计入被动收入',priceText(0)]],
+ showEvent('地图专用',name,summary+'暂停或恢复从下月起生效。连续 3 个月未履约自动暂停。'+
+  (rules.stressLimit?'压力达到 '+rules.stressLimit+' 时停工。':''),
+  [['下月安排',paused?'暂停':'经营'],['营业月投入',workCostText(rules)],
+   ['营业月净额',workIncomeText(rules,contractMonthly(contract))],['计入被动收入',priceText(0)]],
   [[paused?'恢复经营':'暂停经营',()=>change(false),true],['结束经营',confirmEnd,false],['返回',back,false]]);
  window.modalReturn=back;window.modalReturnDirect=true;
 }
@@ -739,10 +747,14 @@ function openTownMarketHoldings(back){
  for(const contract of state.smallOpportunityContracts||[]){
   if(contract.cancelled)continue;
   const rules=SMALL_OPPORTUNITY_RULES[contract.id],card=SMALL_OPPORTUNITY_CARDS[contract.id];
-  if(contract.pausable){
-   const status=contract.paused?'已暂停':contract.misses?'连续缺工 '+contract.misses+' 个月':'每月 3 小时';
-   rows.push([card.main.title,status+' · 本月到账 '+priceText(contract.fulfilled===state.month?contract.monthly:0)+' · 被动 $0']);
-   actions.push(['管理咖啡机',()=>manageApartmentCoffee(contract,()=>openTownMarketHoldings(back)),false]);
+  if(rules?.pausable){
+   const terms=contractRules(contract),name=businessTitle(contract);
+   const status=contract.paused?'已暂停':contract.misses?'连续缺工 '+contract.misses+' 个月':
+    state.month<contract.start?'次月开始':'经营中';
+   const amount=contract.fulfilled===state.month?workPayment(contract,terms):0;
+   rows.push([name,status+' · 本月净额 '+priceText(amount)+' · 被动 $0'],
+    ['营业月',workIncomeText(terms,contractMonthly(contract))+' · '+workCostText(terms)]);
+   actions.push(['管理'+name,()=>manageBusiness(contract,()=>openTownMarketHoldings(back)),false]);
    continue;
   }
   if(rules?.periods){

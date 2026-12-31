@@ -65,13 +65,12 @@ for(const legacy of [true,false]){
  const s=game.state={...empty(),smallOpportunityContracts:[c]};
  free=2;
  for(s.month=2;s.month<=4;s.month++)game.prepareSmallOpportunityMonth(s,receipt(s));
- assert.equal(!!c.cancelled,legacy);
- if(legacy)continue;
+ assert.equal(!!c.cancelled,false);
  assert.equal(c.paused,true);
  free=3;
  game.prepareSmallOpportunityMonth(s,receipt(s));
  assert.equal(s.opportunityTime,undefined);
- const manage=()=>game.manageApartmentCoffee(c,()=>{});
+ const manage=()=>game.manageBusiness(c,()=>{});
  manage();game.actions[0][1]();
  assert.equal(c.paused,false);
  assert.equal(c.misses,0);
@@ -81,18 +80,18 @@ for(const legacy of [true,false]){
  manage();game.actions[0][1]();
  assert.equal(c.paused,true);
  game.settleSmallOpportunities(s,receipt(s));
- assert.equal(s.cash,90);
+ assert.equal(s.cash,legacy?55:90);
  s.month++;
  game.prepareSmallOpportunityMonth(s,receipt(s));
  game.settleSmallOpportunities(s,receipt(s));
- assert.equal(s.cash,90);
+ assert.equal(s.cash,legacy?55:90);
  manage();game.actions[0][1]();
  s.month++;
  game.prepareSmallOpportunityMonth(s,receipt(s));
  manage();game.actions[1][1]();game.actions[0][1]();
  assert.equal(c.cancelled,true);
  game.settleSmallOpportunities(s,receipt(s));
- assert.equal(s.cash,180);
+ assert.equal(s.cash,legacy?110:180);
  assert.equal(game.smallOpportunityAvailable(c.id,s),false);
 }
 console.log('72 monthly payments, old contracts, dryer sale and coffee management passed.');

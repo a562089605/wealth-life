@@ -5,16 +5,16 @@ const SMALL_OPPORTUNITY_RULES={
  'market-tents':{cost:6000,hours:8,monthly:450,recovery:250,periods:24,workHours:0,certain:true,once:true},
 
  'ice-cream-freezer':{cost:240,hours:2,monthly:20,recovery:12,periods:20,workHours:0,certain:true,once:true,requiresTime:true},
- 'breakfast-pickup':{cost:180,hours:0,monthly:35,workHours:2,certain:true,once:true},
+ 'breakfast-pickup':{cost:180,hours:0,monthly:50,pausable:true,workHours:2,certain:true,once:true},
  'flower-stand':{cost:220,hours:0,monthly:40,workHours:2,certain:true,once:true,closeAfterMisses:true},
 
  freelance:{cost:0,hours:4,energy:8,reward:180,certain:true},
- photo:{cost:900,hours:3,energy:4,fixedChance:.75,monthly:50,workHours:2,workEnergy:2},
- editing:{cost:300,hours:3,energy:5,chance:.8,monthly:95,workHours:3,workEnergy:5},
+ photo:{cost:600,buyback:480,pausable:true,hours:3,energy:4,fixedChance:.75,monthly:80,workHours:2,workEnergy:2},
+ editing:{cost:300,buyback:180,pausable:true,activeLimit:2,hours:3,energy:5,chance:.8,monthly:95,workHours:3,workEnergy:5},
  rental:{cost:800,stress:2,monthly:40,workHours:2},
  'weekend-coffee':{cost:240,hours:4,energy:6,reward:360,recovery:120,fixedChance:.75,coffee:true},
  'pet-photos':{cost:0,hours:2,energy:2,stress:1,reward:80,certain:true},
- 'bakery-bulk':{cost:0,monthly:400,workHours:16,workEnergy:8,workStress:8,stressLimit:72,certain:true},
+ 'bakery-bulk':{cost:0,monthly:400,pausable:true,activeLimit:1,workHours:12,workEnergy:6,workStress:4,stressLimit:72,certain:true},
  tutor:{cost:80,hours:3,energy:5,reward:260,failure:{hours:0,energy:1}},
  repair:{cost:200,hours:3,energy:4,reward:340,recovery:140},
  craft:{cost:450,hours:3,energy:5,monthly:30,immediate:true,periods:25,recovery:18,buyback:360,limit:2},
@@ -25,7 +25,7 @@ const SMALL_OPPORTUNITY_RULES={
  sound:{cost:300,reward:500,recovery:200,deferred:true},
  'dog-walk':{cost:120,monthly:16,recovery:10,periods:12,certain:true,once:true},
  'parcel-pickup':{cost:360,hours:2,monthly:25,recovery:12,periods:30,requiresTime:true,certain:true,once:true},
- 'swap-market':{cost:120,workHours:3,certain:true,once:true,closeAfterMisses:true,salesFee:.05,venueRent:100},
+ 'swap-market':{cost:120,workHours:3,certain:true,once:true,pausable:true,salesFee:.09,venueRent:100},
 };
 const APPROVED_OPPORTUNITY_OFFERS=Object.entries(SMALL_OPPORTUNITY_CARDS)
  .filter(([id,card])=>card.main.approved||['dog-walk','parcel-pickup','swap-market'].includes(id))
@@ -39,6 +39,8 @@ function signedContracts(id,s=state){
 function smallOpportunityAvailable(id,s=state){
  if(id==='weekend-coffee'&&s.weekendCoffeeCompleted)return false;
  const rules=SMALL_OPPORTUNITY_RULES[id];
+ // Pausing reserves the slot. Only ending a contract releases it.
+ if(rules?.activeLimit)return signedContracts(id,s).filter(c=>!c.cancelled).length<rules.activeLimit;
  const limit=rules?.once?1:rules?.limit;
  return !limit||signedContracts(id,s).length<limit;
 }
@@ -170,7 +172,10 @@ function openSmallOpportunity(move,offer,project,message=''){
    }
    if(success&&(rules.monthly||rules.salesFee)){
     const contract={id,start:state.month+(rules.immediate?0:1),misses:0};
-    if(rules.pausable)Object.assign(contract,{monthly:rules.monthly,pausable:true});
+    if(rules.pausable)Object.assign(contract,{
+     monthly:rules.monthly,pausable:true,workHours:rules.workHours,workEnergy:rules.workEnergy||0,
+     workStress:rules.workStress||0,salesFee:rules.salesFee,venueRent:rules.venueRent
+    });
     if(rules.periods)Object.assign(contract,{
      monthly:rules.monthly,recovery:rules.recovery,periods:rules.periods
     });
@@ -180,7 +185,7 @@ function openSmallOpportunity(move,offer,project,message=''){
     (state.smallOpportunityDeferred??=[]).push({id,month:state.month,income,success});
    }else if(income){
     const title=SMALL_OPPORTUNITY_CARDS[id].main.title;
-    townProjectCredit(state,id,income,state.month,rules.buyback&&!success?title+' · 设备回购':title);
+    townProjectCredit(state,id,income,state.month,rules.buyback&&!success?title+(id==='editing'?' · 软件退款':' · 设备回购'):title);
    }
    Object.assign(offer,{resolved:SMALL_OPPORTUNITY_CARDS[id].main.title,success,cost:rules.cost,
     income:rules.deferred?0:income,newMonthlyIncome:success?(rules.monthly||0):0,chance});
@@ -189,10 +194,11 @@ function openSmallOpportunity(move,offer,project,message=''){
   if(!result.ok){openTownOpportunity(result.reason);return;}
   if(rules.deferred){finish();return;}
   if(!success&&rules.buyback){
-   return showContractRows(id,'租约未签成','craft-failure',[
-    ['已付购机款',priceText(rules.cost)],['设备商回购',priceText(income)],
-    ['本次净损失',priceText(rules.cost-income)],['试机消耗',rules.hours+' 小时 · '+rules.energy+' 点能量']
-   ],'设备已退回，回购款已到账。不产生租金，不占签约名额。',[['继续',finish,true]],true);
+   const software=id==='editing';
+   return showContractRows(id,id==='craft'?'租约未签成':'未接到订单',id+'-failure',[
+    ['已支付',priceText(rules.cost)],[software?'软件退款':'设备回购',priceText(income)],
+    ['本次净损失',priceText(rules.cost-income)],['本次消耗',rules.hours+' 小时 · '+rules.energy+' 点能量']
+   ],(software?'软件退款':'设备回购款')+'已到账。未签约，不占名额。',[['继续',finish,true]],true);
   }
   const base=SMALL_OPPORTUNITY_CARDS[id][success?'success':'failure'];
   const resultCard=reviewedOpportunityCard(id,success?'success':'failure',base);
@@ -239,7 +245,7 @@ function openSmallOpportunity(move,offer,project,message=''){
  };
  if(rules.periods||rules.pausable){
   if(fundingAvailable)actions.splice(1,0,['贷款',requestLoan,false]);
-  const warning=unavailable?(rules.limit?'已达本局签约上限。':'该项目只能投资一次。'):time&&rules.requiresTime?'自由时间还差 '+roundCash(rules.hours-currentCareerTime().free)+' 小时，无法开办。':
+  const warning=unavailable?(rules.activeLimit?'经营名额已满，暂停仍占名额。':rules.limit?'已达本局签约上限。':'该项目只能投资一次。'):time&&rules.requiresTime?'自由时间还差 '+roundCash(rules.hours-currentCareerTime().free)+' 小时，无法开办。':
    time||energy?'时间或能量不足，参与后本月探索结束。':'';
   return showMapContract(id,actions,false,message||warning,smallOpportunityChance(project,rules));
  }
@@ -327,8 +333,32 @@ function smallOpportunityCredit(s,settlement,id,amount,{passive=false}={}){
  settlement.netCF=roundCash(settlement.netCF+amount);
 }
 // Unversioned contracts keep the terms in effect when they were signed.
+function contractRules(contract){
+ const rules=SMALL_OPPORTUNITY_RULES[contract.id];
+ if(!rules?.pausable)return rules;
+ if(contract.workHours!=null){
+  const {workHours,workEnergy,workStress,salesFee,venueRent}=contract;
+  return {...rules,workHours,workEnergy,workStress,salesFee,venueRent};
+ }
+ // Pre-management contracts keep their original workload and commission rate.
+ if(contract.id==='bakery-bulk')return {...rules,workHours:16,workEnergy:8,workStress:8};
+ if(contract.id==='swap-market')return {...rules,salesFee:.05};
+ return rules;
+}
+function workCostText(rules){
+ return [rules.workHours+' 小时',(rules.workEnergy||0)+' 能量',
+  rules.workStress?'压力 +'+rules.workStress:''].filter(Boolean).join(' · ');
+}
+function workIncomeText(rules,monthly){
+ return rules.salesFee?'成交额 '+Math.round(rules.salesFee*100)+'% − '+priceText(rules.venueRent):priceText(monthly);
+}
+function workPayment(contract,rules){
+ return rules.salesFee?roundCash(roundCash(contract.sales*rules.salesFee)-rules.venueRent):contractMonthly(contract);
+}
 function contractMonthly(contract){
  if(contract.monthly!=null)return contract.monthly;
+ if(contract.id==='breakfast-pickup')return 35;
+ if(contract.id==='photo')return 50;
  if(contract.id==='dog-walk')return 40; // Legacy contracts did not store monthly income.
  if(contract.id==='market-tents')return 1000;
  if(contract.id==='apartment-coffee')return 55;
@@ -344,9 +374,9 @@ function equipmentTerms(contract,month){
 }
 function settleSmallOpportunities(s,settlement){
  for(const contract of s.smallOpportunityContracts||[]){
-  const rules=SMALL_OPPORTUNITY_RULES[contract.id];
+  const rules=contractRules(contract);
   // A decision made after this month's work cannot erase earned pay.
-  const earned=contract.pausable&&contract.fulfilled===s.month;
+  const earned=rules?.pausable&&contract.fulfilled===s.month;
   if(rules&&(!contract.cancelled||earned)&&contract.start<=s.month&&(!rules.workHours||contract.fulfilled===s.month)){
    if(rules?.periods){
     const terms=equipmentTerms(contract,s.month);
@@ -361,7 +391,7 @@ function settleSmallOpportunities(s,settlement){
     const fees=roundCash(contract.sales*rules.salesFee);
     const net=roundCash(fees-rules.venueRent);
     smallOpportunityCredit(s,settlement,contract.id,net);
-    (settlement.smallOpportunityNotices??=[]).push({id:contract.id,stage:'settlement',month:s.month,sales:contract.sales,fees,net});
+    (settlement.smallOpportunityNotices??=[]).push({id:contract.id,stage:'settlement',month:s.month,sales:contract.sales,fees,net,salesFee:rules.salesFee});
    }else smallOpportunityCredit(s,settlement,contract.id,contractMonthly(contract),{passive:!rules.workHours});
   }
  }
@@ -374,10 +404,10 @@ function settleSmallOpportunities(s,settlement){
 }
 function prepareSmallOpportunityMonth(s,settlement){
  for(const contract of s.smallOpportunityContracts||[]){
-  const rules=SMALL_OPPORTUNITY_RULES[contract.id];
+  const rules=contractRules(contract);
   if(!rules?.workHours||contract.cancelled||contract.paused||contract.start>s.month||contract.checked===s.month)continue;
   contract.checked=s.month;
-  if(contract.misses>=3)contract.cancelled=true;
+  if(contract.misses>=3&&!rules.pausable)contract.cancelled=true;
   else if(!smallOpportunityPauseReason(s,rules)){
    smallOpportunityEffects(s,{hours:rules.workHours,energy:rules.workEnergy,stress:rules.workStress});
    const previousMisses=contract.misses||0;
@@ -386,18 +416,18 @@ function prepareSmallOpportunityMonth(s,settlement){
    // Monthly turnover is simulated once and persisted before settlement or reload.
    if(rules.salesFee)contract.sales=1000+100*Math.floor(Math.random()*21);
    if(previousMisses>0){
-    const expectedIncome=rules.salesFee?roundCash(roundCash(contract.sales*rules.salesFee)-rules.venueRent):contractMonthly(contract);
-    (settlement.smallOpportunityNotices??=[]).push({id:contract.id,stage:'resume',month:s.month,previousMisses,expectedIncome});
+    const expectedIncome=workPayment(contract,rules);
+    (settlement.smallOpportunityNotices??=[]).push({id:contract.id,stage:'resume',month:s.month,previousMisses,expectedIncome,effort:workCostText(rules)});
    }
    continue;
   }else{
    contract.misses=(contract.misses||0)+1;
    if(contract.misses>=3){
-    if(contract.pausable)contract.paused=true;
+    if(rules.pausable)contract.paused=true;
     else if(rules.closeAfterMisses||contract.id==='apartment-coffee')contract.cancelled=true;
    }
   }
-  (settlement.smallOpportunityNotices??=[]).push({id:contract.id,month:s.month,pausable:contract.pausable,paused:contract.paused,misses:contract.misses,cancelled:!!contract.cancelled,reason:smallOpportunityPauseReason(s,rules)});
+  (settlement.smallOpportunityNotices??=[]).push({id:contract.id,month:s.month,pausable:rules.pausable,paused:contract.paused,misses:contract.misses,cancelled:!!contract.cancelled,reason:smallOpportunityPauseReason(s,rules)});
  }
 }
 function smallOpportunityPauseReason(s,rules){
@@ -412,7 +442,7 @@ function reviewedSettlementCard(notice){
   const rules=SMALL_OPPORTUNITY_RULES[notice.id];
   return {
    title:'本月集市结算',
-   body:'按成交额的 5% 收取服务费，扣除场租后计入本月净额。成交额达 $2,000 即可保本。',
+   body:'按成交额的 '+Math.round((notice.salesFee??.05)*100)+'% 收取服务费，扣除场租后计入本月净额。',
    rows:[['本场成交额',priceText(notice.sales)],['成交服务费',priceText(notice.fees)],
     ['本场场租',priceText(rules.venueRent)],['本场净额',priceText(notice.net)]],
    settlementMonth:'第'+(Math.floor(notice.month/12)+1)+'年 · 第'+(notice.month%12+1)+'月',
@@ -444,7 +474,7 @@ function smallOpportunityResumeCard(notice){
  const name=SMALL_OPPORTUNITY_CARDS[notice.id].main.title;
  const title=name+' · 本月恢复履约';
  const count=notice.previousMisses+' → 0 个月';
- const effort=[rules.workHours+' 小时',rules.workEnergy?rules.workEnergy+' 能量':'',
+ const effort=notice.effort||[rules.workHours+' 小时',rules.workEnergy?rules.workEnergy+' 能量':'',
   rules.workStress?'压力 +'+rules.workStress:''].filter(Boolean).join(' · ');
  const expected=priceText(notice.expectedIncome);
  return {title,reviewed:{
@@ -463,8 +493,9 @@ function showSmallOpportunityNotices(settlement,after){
   if(!notice){after();return;}
   if(notice.pausable){
    const advance=()=>next(index+1);
-   showEvent('机会结算',notice.paused?'咖啡机已暂停经营':'咖啡机本月未营业',
-    notice.paused?'连续 3 个月时间不足。可在地图资产恢复经营。':'本月没有收入。连续 3 个月时间不足后暂停，可恢复。',
+   const name=SMALL_OPPORTUNITY_CARDS[notice.id].main.title;
+   showEvent('机会结算',name+(notice.paused?'已暂停经营':'本月未营业'),
+    notice.reason+'。'+(notice.paused?'连续 3 个月未履约，可在地图资产恢复经营。':'本月无收入，连续 3 个月未履约后自动暂停。'),
     [['连续缺工',notice.misses+' 个月'],['本月用时','0 小时']],[['继续',advance,true]]);
    window.modalReturn=advance;
    window.modalReturnDirect=true;
@@ -519,15 +550,15 @@ function showSmallOpportunityNotices(settlement,after){
 }
 function smallOpportunityForecast(s,{passiveOnly=false}={}){
  return (s.smallOpportunityContracts||[]).flatMap(contract=>{
-  const rules=SMALL_OPPORTUNITY_RULES[contract.id];
+  const rules=contractRules(contract);
   if(rules?.periods){
    const terms=equipmentTerms(contract,s.month);
    return terms.active?[{id:contract.id,amount:passiveOnly?terms.passive:terms.monthly,
     title:SMALL_OPPORTUNITY_CARDS[contract.id].main.title}]:[];
   }
-  const earned=contract.pausable&&contract.fulfilled===s.month;
+  const earned=rules?.pausable&&contract.fulfilled===s.month;
   return rules&&(!contract.cancelled||earned)&&contract.start<=s.month&&(!rules.workHours||(!passiveOnly&&contract.fulfilled===s.month))?
-   [{id:contract.id,amount:rules.salesFee?roundCash(contract.sales*rules.salesFee-rules.venueRent):contractMonthly(contract),title:SMALL_OPPORTUNITY_CARDS[contract.id].main.title}]:[];
+   [{id:contract.id,amount:workPayment(contract,rules),title:SMALL_OPPORTUNITY_CARDS[contract.id].main.title}]:[];
  });
 }
 

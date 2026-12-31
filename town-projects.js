@@ -231,16 +231,23 @@ function showMapContract(id,actions,receipt=false,notice='',chance){
  const small=SMALL_OPPORTUNITY_RULES[id];
  const p=small||TOWN_PROJECTS[id];
  const title=small?SMALL_OPPORTUNITY_CARDS[id].main.title:p.name;
- const art={craft:'craft-paired',resale:'resale-paired','dog-walk':'dog-walk-delegated-cash','parcel-pickup':'parcel-pickup-paired',
+ const art={'breakfast-pickup':'breakfast-pickup-paired','bakery-bulk':'bakery-bulk-main',
+  photo:'photo-paired',editing:'editing-paired','swap-market':'swap-market-main',craft:'craft-paired',resale:'resale-paired','dog-walk':'dog-walk-delegated-cash','parcel-pickup':'parcel-pickup-paired',
   'ice-cream-freezer':'ice-cream-freezer-paired','market-tents':'market-tents-offer-reviewed','dryer-partnership':'dryer-partnership-offer',
   'apartment-coffee':'apartment-coffee-cash-offer',chamber:'chamber-ready-approved',
   advertising:'advertising-offer',charging:'charging-ready'}[id];
  const rows=[[receipt?'已支付':'投入',priceText(p.cost)+(p.hours?' · '+p.hours+' 小时':'')]];
  let note;
- if(id==='apartment-coffee'){
-  rows.push(['次月起每月投入',p.workHours+' 小时'],['营业月到账',priceText(p.monthly)],
-   ['计入被动收入',priceText(0)],['时间不足','当月无收入']);
-  note='连续 3 个月时间不足后暂停。可在地图资产暂停、恢复或结束经营，结束不返本。';
+ if(p.pausable){
+  rows[0][1]=priceText(p.cost);
+  rows.push(['次月起每月',workCostText(p)],['营业月净额',workIncomeText(p,p.monthly)],
+   ['计入被动收入',priceText(0)]);
+  if(p.hours)rows.push(['开办消耗',p.hours+' 小时 · '+p.energy+' 能量']);
+  if(!receipt&&p.buyback)rows.push(['签约率',(chance*100).toFixed(1)+'%'],['失败退回',priceText(p.buyback)+' · 净损失 '+priceText(p.cost-p.buyback)]);
+  const conditions=p.salesFee?'每场成交额 $1,000～3,000，净额 −$10～$170。':
+   p.stressLimit?'月初压力达到 '+p.stressLimit+' 时停工。':'';
+  const limit=p.activeLimit?'同时最多 '+p.activeLimit+' 份，暂停占名额。':p.once?'每局一次。':'';
+  note=conditions+limit+'连续 3 个月未履约自动暂停。地图资产可暂停、恢复或结束，结束不返本。';
  }else if(id==='charging'){
   rows.push(['高用量月（70%）','+'+priceText(p.monthly)],['低用量月（30%）','−'+priceText(-p.fallback)],
    ['预计每月被动',priceText(chargingExpected(p))],['每月投入','0 小时']);
