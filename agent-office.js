@@ -694,7 +694,7 @@ function createPath(art,status,license){
  const q=s=>root.querySelector(s),dlg=q('#route'),calc=q('#calc');
  const jobs=[
  ['持牌房产经纪人','无底薪 · 个人分成 50%','完成预备课程、通过考试并取得执照后，可主动转岗。负责带看、协商报价和跟进交割。没有成交时没有佣金。'],
- ['资深房产经纪人','无底薪 · 个人分成 70%','独立处理复杂交易，维护客户关系。累计执业满 12 个月、个人成交 8 单，客户沟通与专业素养均达 3 级。'],
+ ['资深房产经纪人','无底薪 · 个人分成 70%','独立处理复杂交易，维护客户关系。累计执业满 12 个月、个人成交 8 单，客户沟通与专业素养均达 3 级，市场洞察与商务谈判均达 2 级。'],
  ['经纪团队负责人','无底薪 · 个人分成 80% ＋ 团队 5%','带领团队、分配客户并指导新人。团队分成为直属成员当月佣金的 5%，由公司支付，不计本人订单。'],
  ['房地产经纪公司负责人','月薪 $5,000 ＋ 管理奖金','负责门店运营、人员管理和业务规划。固定月薪 $5,000，另加正营业利润的 10%，不再领取个人及团队分成。']];
  q('.track').innerHTML=jobs.map(([title,pay,desc],i)=>'<details><summary data-num="'+(i+1)+'"><i class="face"></i><div><b>'+title+'</b><small>'+pay+'</small></div></summary><p>'+desc+'</p></details>').join('');
@@ -708,11 +708,11 @@ function createPath(art,status,license){
  }
  q('#getLicense').onclick=()=>license(sync);
  const targets=[
- [['累计执业（月）',12],['个人累计成交（单）',8],['客户沟通',3],['专业素养',3]],
- [['累计执业（月）',24],['资深岗任职（月）',6],['个人累计成交（单）',24],['客户沟通',4],['专业素养',4],['团队管理',2]],
- [['累计执业（月）',48],['带队任职（月）',12],['近 12 个月成员成交（单）',36],['专业素养',5],['团队管理',4]]
+ [['累计执业（月）',12],['个人累计成交（单）',8],['客户沟通',3],['专业素养',3],['市场洞察',2],['商务谈判',2]],
+ [['累计执业（月）',24],['资深岗任职（月）',6],['个人累计成交（单）',24],['客户沟通',4],['专业素养',4],['市场洞察',3],['商务谈判',3],['团队管理',2]],
+ [['累计执业（月）',48],['带队任职（月）',12],['近 12 个月成员成交（单）',36],['专业素养',5],['市场洞察',4],['团队管理',4]]
  ];
- const examples=[[12,7,3,3],[24,8,23,4,4,2],[48,12,34,5,4]];
+ const examples=[[12,7,3,3,2,1],[24,8,23,4,4,2,3,2],[48,12,34,5,3,4]];
  const townImage='assets/career/real-estate/header.webp';
  const css=document.createElement('style');
  css.textContent=`
@@ -771,7 +771,8 @@ function createPath(art,status,license){
  const cash=[6000,24000,30000],money=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD'}),positions=[2.6,26.7,50,74.7,99];
  const face=i=>'<i class="avatar" style="background-position-x:'+positions[i]+'%"></i>';
  const labels=['资深经纪人','团队负责人','公司负责人'];
- const metrics=[['累计执业','个人成交','客户沟通','专业素养'],['累计执业','资深岗任职','个人成交','客户沟通','专业素养','团队管理'],['累计执业','带队任职','成员成交¹','专业素养','团队管理']];
+ const shortNames={'个人累计成交（单）':'个人成交','近 12 个月成员成交（单）':'成员成交¹'};
+ const metrics=targets.map(group=>group.map(([name])=>shortNames[name]||name.split('（')[0]));
  let last=1;
  function view(title,subtitle,content){
   calc.setAttribute('aria-label',title);
@@ -783,16 +784,16 @@ function createPath(art,status,license){
  function assess(k){
   last=k;
   const gaps=[],rows=targets[k].map(([name,min],i)=>{
-   const skill=!name.includes('（'),unit=skill?'级':name.includes('月')?'个月':'单',v=examples[k][i],gap=min-v;
+   const skill=!name.includes('（'),unit=skill?'级':name.endsWith('（月）')?'个月':'单',v=examples[k][i],gap=min-v;
    if(gap>0)gaps.push(metrics[k][i].replace('¹','')+'还差 '+gap+' '+unit);
-   return (skill&&!targets[k][i-1][0].includes('（')?'<div class="seam"></div>':'')+'<div class="metric '+(gap>0?'short':'')+'"><span>'+metrics[k][i]+'</span><i><u style="width:'+Math.min(100,v/min*100)+'%"></u></i><b>'+v+' / '+min+'</b><span>'+(gap>0?'!':'✓')+'</span></div>';
+   return (skill&&targets[k][i-1][0].includes('（')?'<div class="seam"></div>':'')+'<div class="metric '+(gap>0?'short':'')+'"><span>'+metrics[k][i]+'</span><i><u style="width:'+Math.min(100,v/min*100)+'%"></u></i><b>'+v+' / '+min+'</b><span>'+(gap>0?'!':'✓')+'</span></div>';
   }).join('');
   view('晋升条件','职业档案 · 示例进度','<nav>'+labels.map((n,i)=>'<button aria-pressed="'+(i===k)+'">'+n+'</button>').join('')+'</nav>'+
    '<div class="target">'+face(k+2)+'<div><strong>'+jobs[k+1][0]+'</strong><small>'+jobs[k+1][1]+'</small></div></div>'+
    '<div class="panel"><div class="flex"><b class="cap">晋升进度 · '+(targets[k].length-gaps.length)+' / '+targets[k].length+'</b><button class="link" id="edit">调整数据 ›</button></div>'+
    '<div class="sub"><span>任职与技能</span><span>当前 / 目标</span></div>'+rows+
    '<output class="'+(gaps.length?'':'full')+'">'+(gaps.join('，')||'全部达标 · 月末可申请晋升')+'</output></div>'+
-   '<details><summary>技能如何提升？</summary><p>每项从 1 级起，每 100 点经验升一级，最高 5 级。每月首次有效带看，沟通 +10。个人每交割一单，沟通 +10、实务 +25。资深岗起，每月带教一次，管理 +20。每次专项训练用 4 小时，所选技能 +10，每项每月最多两次。</p></details>'+
+   '<details><summary>技能如何提升？</summary><p>各项技能从 1 级起，累计经验达到 50、150、300、500 点时，依次升至 2、3、4、5 级。可在「职业技能」里选择练习。</p><p>转岗为持牌房产经纪人后，可练习市场洞察和商务谈判。资深房产经纪人可将团队管理练到 2 级，晋升团队负责人后可继续提升。</p></details>'+
    '<p>任职按月计算，成交按已交割单数计算。'+(k===2?'¹ 仅计近 12 个月带队期间直属成员的成交。':'')+'需持有效执照并任'+jobs[k][0]+'。月末达标可留任或晋升，下月生效。</p>'+
    '<div class="bar"><button id="doneCalc">返回路线</button><button class="gold" id="payTest">收入试算 ›</button></div>');
   calc.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>assess(i));
@@ -802,8 +803,8 @@ function createPath(art,status,license){
   const isPay=k===-1,model=isPay?cash:examples[k];
   const fields=isPay?['本人所在交易方实收佣金','直属成员佣金（不含本人）','公司营业利润（可为负）']:targets[k].map(([name])=>name+(name.includes('（')?'':'（级）'));
   view('调整数据',isPay?'收入试算 · 美元':labels[k]+' · 条件试算','<form><div class="panel">'+fields.map((x,i)=>{
-   const skill=x.includes('级');
-   return '<label>'+x+'<input required type="number" min="'+(isPay&&i===2?-999999999:skill?1:0)+'" max="'+(isPay?999999999:skill?5:9999)+'" step="'+(isPay?0.01:1)+'" value="'+model[i]+'"></label>'
+   const skill=x.includes('级'),seniorCap=k===1&&x==='团队管理（级）';
+   return '<label>'+x+'<input required type="number" min="'+(isPay&&i===2?-999999999:skill?1:0)+'" max="'+(isPay?999999999:seniorCap?2:skill?5:9999)+'" step="'+(isPay?0.01:1)+'" value="'+model[i]+'"></label>'
   }).join('')+'<button type="button" class="link" id="preset">'+(isPay?'恢复示例金额':'试填达标数据')+'</button></div><p role="alert">仅用于试算，不改变角色存档。</p><div class="bar"><button type="button" id="cancelEdit">取消</button><button type="submit" class="gold">查看结果</button></div></form>');
   const inputs=[...calc.querySelectorAll('input')],back=()=>isPay?income():assess(k);
   q('#cancelEdit').onclick=back;
