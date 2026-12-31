@@ -1635,14 +1635,82 @@
 .pickup-effects strong:nth-child(2)::before {background-position:-61.2cqw -90.8cqw}
 .pickup-effects strong:nth-child(3)::before {background-position:-17cqw -106.9cqw}
 .pickup-effects strong:nth-child(4)::before {background-size:93cqw auto; background-position:-55.9cqw -100.35cqw; height:10.4cqw; margin-top:-.8cqw}
-.relationship-manager-original .relationship-live-pay.shifts {
- left:14%; top:84%; width:32%; height:3.5%;
+/* Align the archived extra-shift icons above the saved quote. */
+.shift-effects {
+ position:absolute; inset:57.8% 6% 12.3%; pointer-events:none;
+ display:grid; grid-template-columns:repeat(6,1fr); grid-template-rows:repeat(2,1fr);
+ color:#062813;
+ background:linear-gradient(#ffdb55,#ffdb55) center/100% 1px no-repeat,#fff7e8;
 }
-.relationship-manager-original .relationship-live-pay strong {
- font-size:clamp(11px,4.3cqw,23px);
+.shift-effects strong {
+ grid-column:span 2; display:flex; flex-direction:column;
+ align-items:center; justify-content:center; white-space:nowrap;
+ font:700 4.2cqw/1.18 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+}
+.shift-effects strong:nth-child(n+4) {grid-column:span 3}
+.shift-effects strong:not(:nth-child(3)):not(:last-child) {
+ background:linear-gradient(#ffdb55,#ffdb55) right center/1px 83% no-repeat;
+}
+.shift-effects strong::before {
+ content:""; width:24cqw; height:10.45cqw;
+ background:var(--shift-art) no-repeat -7.8cqw -80.45cqw/92cqw auto;
+}
+.shift-effects strong:nth-child(2)::before {background-position:-34.3cqw -80.45cqw}
+.shift-effects strong:nth-child(3)::before {background-position:-60.2cqw -80.45cqw}
+.shift-effects strong:nth-child(4)::before {background-position:-15.1cqw -101.1cqw}
+.shift-effects strong:nth-child(5)::before {background-position:-51.9cqw -101.1cqw}
+/* Coffee manager check-in. Align the original icons and both rows of effects. */
+.care-effects {
+ position:absolute; left:5.5%; width:89%; top:59.5%; height:11.6%;
+ display:flex; pointer-events:none; color:#062813; background:#fff7e8;
+}
+.care-effects + .care-effects {top:81.7%; height:12.3%}
+.care-effects strong {
+ flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+ gap:.4cqw; font:700 4cqw/1.2 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
  white-space:nowrap;
 }
-
+.care-effects strong + strong {
+ background:linear-gradient(#ffdb55,#ffdb55) left center/1px 86% no-repeat;
+}
+.care-effects strong::before {
+ content:""; width:21cqw; height:10.6cqw;
+ background:var(--care-art) no-repeat -9.4cqw -90.1cqw/100cqw auto;
+}
+.care-effects strong:nth-child(2)::before {background-size:92cqw auto; background-position:-36cqw -82.4cqw}
+.care-effects strong:nth-child(3)::before {background-size:92cqw auto; background-position:-64cqw -82.4cqw}
+.care-effects + .care-effects strong::before {background-size:92cqw auto; background-position:-15.9cqw -113.5cqw}
+.care-effects + .care-effects strong:nth-child(2)::before {background-size:89cqw auto; background-position:-52.4cqw -109.5cqw}
+.tasting-effects {top:68%; height:12.2%}
+.tasting-effects strong::before {background-position:-9.4cqw -103.5cqw}
+.tasting-effects strong:nth-child(2)::before {background-size:86cqw auto; background-position:-32.7cqw -88cqw}
+.tasting-effects strong:nth-child(3)::before {background-size:100cqw auto; background-position:-70cqw -103.4cqw}
+.tasting-effects + .tasting-effects {top:91.1%; height:6.8%; left:47%; width:25%}
+.tasting-effects + .tasting-effects strong {align-items:flex-start; padding-left:1cqw}
+.tasting-effects + .tasting-effects strong::before {content:none}
+.experience-effects strong::before {background-position:-16.4cqw -90cqw}
+.experience-effects strong:nth-child(2)::before {background-size:93cqw auto; background-position:-55.3cqw -83cqw}
+.experience-effects + .experience-effects strong:nth-child(2)::before {
+ background-size:86cqw auto; background-position:-50.8cqw -106cqw;
+}
+.aircon-effects {top:60.4%; height:12%; background:#fff5e5}
+.aircon-effects strong {font-size:4.3cqw}
+.aircon-effects strong::before {height:10.4cqw; background-size:86cqw auto; background-position:-13.6cqw -78.1cqw}
+.aircon-effects strong:nth-child(2)::before {background-size:86cqw auto; background-position:-51.8cqw -78.1cqw}
+.aircon-effects + .aircon-effects {
+ top:82.65%; height:11.7%; background:#d1ffdd;
+}
+.aircon-effects + .aircon-effects strong::before {background-size:95cqw auto; background-position:-8.4cqw -117.95cqw}
+.aircon-effects + .aircon-effects strong:nth-child(2)::before {background-size:95cqw auto; background-position:-36.1cqw -117.95cqw}
+.aircon-effects + .aircon-effects strong:nth-child(3)::before {background-position:-64.5cqw -117.95cqw}
+.library-effects {top:68%; height:14.6%; background:#fff5e0}
+.library-effects strong {gap:.75cqw}
+.library-effects strong:first-child {flex:1.17}
+.library-effects strong::before {
+ width:24cqw; height:13.4cqw; background-position:-9.85cqw -102.4cqw;
+}
+.library-effects strong:nth-child(2)::before {background-size:100cqw auto; background-position:-39.7cqw -102.4cqw}
+.library-effects strong:nth-child(3)::before {background-size:98cqw auto; background-position:-65.7cqw -100.2cqw}
 /* Keep the map visible around the hand-drawn outlines of the full-card artwork. */
 .relationship-life-canvas:not(.relationship-redraw):has(> img) {
  filter:drop-shadow(0 8px 12px rgb(30 25 11 / .23));

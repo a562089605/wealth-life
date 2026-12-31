@@ -664,13 +664,47 @@
    Object.assign(scene.style,{position:'absolute',inset:'0',width:'100%',height:'100%',clipPath:'inset(0 0 '+(100-outcomeArt.bottom)+'% 0)',pointerEvents:'none'});
    canvas.append(scene);
   }
-  if(!redraw&&!f&&useManagerArt&&r.kind==='manager-pickup'){
+  const library=r.kind==='classmate-library'&&art===def.art;
+  const aircon=r.kind==='landlord-aircon'&&art===def.art;
+  const coffeeManager=useManagerArt&&['manager-care','manager-tasting','manager-experience'].includes(r.kind);
+  if(!redraw&&!f&&(library||aircon||coffeeManager)&&window.CareerLearningRules?.role(state.job)){
+   const [a,b]=options,tasting=r.kind==='manager-tasting';
+   const first=['自由时间−'+a.hours+'小时',aircon?'压力+'+a.stress:'经理亲密度+'+a.intimacy];
+   if(tasting)first.push('能量−'+Math.abs(a.energy));
+   if(r.kind==='manager-care')first.push('压力−'+Math.abs(a.stress));
+   const second=aircon?['能量−'+Math.abs(b.energy),'压力+'+b.stress,'幸福度−'+Math.abs(b.happiness)]:
+    tasting?['幸福度+'+b.happiness]:['能量+'+b.energy,'压力−'+Math.abs(b.stress)];
+   const rows=library?[['自由时间−'+a.hours+'小时','能量−'+Math.abs(a.energy),'亲密度+'+a.intimacy]]:[first,second];
+   for(const labels of rows){
+    const row=el('div',null,'care-effects');
+    if(library)row.classList.add('library-effects');
+    if(aircon)row.classList.add('aircon-effects');
+    if(tasting)row.classList.add('tasting-effects');
+    if(r.kind==='manager-experience')row.classList.add('experience-effects');
+    row.setAttribute('aria-hidden','true');
+    row.style.setProperty('--care-art','url("'+img.src+'")');
+    for(const label of labels)row.append(el('strong',label));
+    canvas.append(row);
+   }
+  }else if(!redraw&&!f&&useManagerArt&&r.kind==='manager-pickup'){
    const q=options[0],grid=el('div',null,'pickup-effects');
    grid.setAttribute('aria-hidden','true');
    grid.style.setProperty('--pickup-art','url("'+img.src+'")');
    for(const label of ['自由时间−'+q.hours+'小时','能量−'+Math.abs(q.energy),
      '额外工资+'+priceText(q.cash),'经理亲密度+'+q.intimacy]){
     grid.append(el('strong',label));
+   }
+   canvas.append(grid);
+  }else if(!redraw&&!f&&useManagerArt&&r.kind==='manager-extra-shifts'){
+   const q=options[0],grid=el('div',null,'shift-effects');
+   grid.setAttribute('aria-hidden','true');
+   grid.style.setProperty('--shift-art','url("'+img.src+'")');
+   const effects=[['自由时间','−'+q.hours+'小时'],['能量','−'+Math.abs(q.energy)],
+    ['压力','+'+q.stress],['工资＋小费','+'+priceText(q.cash)],['经理亲密度','+'+q.intimacy]];
+   for(const [label,value] of effects){
+    const item=el('strong',null);
+    item.append(el('span',label),el('span',value));
+    grid.append(item);
    }
    canvas.append(grid);
   }else if(!redraw&&!f&&def.payMode&&(!useManagerArt||options[0].cash!==def.options[0].cash)){
