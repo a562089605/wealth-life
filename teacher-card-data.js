@@ -1,4 +1,4 @@
-// Approved first four teacher cards. No natural selector or job-offer trigger.
+// Teacher encounters and career-specific referrals.
 RelationshipCardData.cards.push(...[
   {
     "id": "teacher-01-after-class-question",
@@ -163,6 +163,27 @@ RelationshipCardData.cards.push(...[
     boxes: [],
     options: [
       {label:'了解店长岗位',hours:0,energy:0,intimacy:0,happiness:0,stress:0,cash:0},
+      {label:'暂时不考虑，谢谢老师',hours:0,energy:0,intimacy:0,happiness:0,stress:0,cash:0}
+    ]
+  },
+  {
+    id:'teacher-rehab-referral',
+    title:'老师推荐你担任康复科负责人',
+    role:'教师',
+    minIntimacy:80,
+    oncePerSave:true,
+    rehabReferral:true,
+    // Both layouts must be approved before this can enter the map pool.
+    art:'assets/career/hospital/rehab-therapist/teacher-referral.png',
+    boxes:[[2,58.5,96,26.6],[2,86.2,96,11.9]],
+    offer:{
+      key:'rehab-director-offer',title:'外院聘用报价',
+      art:'assets/career/hospital/rehab-therapist/teacher-director-offer.png',
+      boxes:[[2,80,48.5,18],[51.5,80,46.5,18]],
+      options:[{label:'确认入职'},{label:'返回介绍卡'}]
+    },
+    options:[
+      {label:'了解康复科负责人岗位',hours:0,energy:0,intimacy:0,happiness:0,stress:0,cash:0},
       {label:'暂时不考虑，谢谢老师',hours:0,energy:0,intimacy:0,happiness:0,stress:0,cash:0}
     ]
   },

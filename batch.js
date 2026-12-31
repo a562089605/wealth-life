@@ -168,7 +168,8 @@ function settleMonthlyDebts(settlement){
  }
 }
 // Career cards combine requirements and action; browsing never resigns.
-function jobChangeBlock(s){
+function jobChangeBlock(s,{browse=false}={}){
+ if(!browse&&window.RehabCareer?.referralPending(s))return '已确认外院聘用，下月入职后可申请其他工作。';
  const pending=s.pendingJobChange;
  if(pending?.estatePromotion)return '已申请晋升，下月生效。';
  if(pending)return '已接受「'+pending.offer.name+'」的录取，下个月入职。';
@@ -279,10 +280,11 @@ function reviewCafeCareerOffer(offer){
   },true],['暂不接受',openCareerMarket,false]]);
 }
 function openCareerMarket(offers=CAREERS,back=finish){syncFinance();
- const blocked=jobChangeBlock(state);
+ const blocked=jobChangeBlock(state,{browse:true});
+ const readOnly=window.RehabCareer?.referralPending(state);
  if(blocked)return showEvent('职业市场','工作机会',blocked,[],[['返回',back,true]]);
- showEvent('职业市场','工作机会','',[],[['返回',back,true]]);
- $('eventData').innerHTML='<img class="jobs-art" src="assets/career-crayon/job-opportunities.webp" alt=""><div class="wl-careers">'+CAREERS.map((c,i)=>({c,i})).filter(({c})=>offers.includes(c)).sort((a,b)=>careerMissing(a.c).length-careerMissing(b.c).length||a.i-b.i).map(({c,i})=>{const missing=careerMissing(c),applied=appliedForJobThisMonth(state,c.name),offered=pendingCareerOffer(state,c.name);const currentTrack=sameServerTrack(state,c.name)||window.HospitalCareers?.sameTrack?.(state,c.name)||(c.name==='小学教师'&&window.SchoolCareer?.role(state.job)&&!state.unemployedMonths);return '<div class="wl-panel" '+(missing.length&&degreeOpening(c)?'style="filter:grayscale(1);opacity:.72"':'')+'><h3>'+batchEscape(c.name)+'</h3><b>'+(c.name===SERVER_STAGES[0].job?'基础时薪 '+priceText(SERVER_STAGES[0].rate)+' ＋ 浮动小费':priceText(careerSalary(c))+'/年')+'</b><p>'+batchEscape(c.requiresMedicalDegree?'博士':c.edu==='associate'?'学历门槛：AA 或以上':EDU[c.edu].name)+' · 相关经验 '+c.minExp+' 年<strong class="'+(missing.length?'':'eligible')+'">'+batchEscape(currentTrack?'已在该职业线任职，请在「我的职业」推进晋升':missing.length?'尚缺：'+missing.join('；'):'资格符合，可申请')+'</strong></p><button data-batch="applyCareer" data-i="'+i+'" '+(currentTrack||missing.length||applied&&!offered?'disabled':'')+'>'+ (currentTrack?'已在职':offered?'查看录取':applied?'本月已申请，下月可再试':'确认申请 '+batchEscape(c.name))+'</button></div>'}).join('')+'</div>';$('eventData').style.display='block';
+ showEvent('职业市场','工作机会',readOnly?jobChangeBlock(state):'',[],[['返回',back,true]]);
+ $('eventData').innerHTML='<img class="jobs-art" src="assets/career-crayon/job-opportunities.webp" alt=""><div class="wl-careers">'+CAREERS.map((c,i)=>({c,i})).filter(({c})=>offers.includes(c)).sort((a,b)=>careerMissing(a.c).length-careerMissing(b.c).length||a.i-b.i).map(({c,i})=>{const missing=careerMissing(c),applied=appliedForJobThisMonth(state,c.name),offered=pendingCareerOffer(state,c.name);const currentTrack=sameServerTrack(state,c.name)||window.HospitalCareers?.sameTrack?.(state,c.name)||(c.name==='小学教师'&&window.SchoolCareer?.role(state.job)&&!state.unemployedMonths);return '<div class="wl-panel" '+(missing.length&&degreeOpening(c)?'style="filter:grayscale(1);opacity:.72"':'')+'><h3>'+batchEscape(c.name)+'</h3><b>'+(c.name===SERVER_STAGES[0].job?'基础时薪 '+priceText(SERVER_STAGES[0].rate)+' ＋ 浮动小费':priceText(careerSalary(c))+'/年')+'</b><p>'+batchEscape(c.requiresMedicalDegree?'博士':c.edu==='associate'?'学历门槛：AA 或以上':EDU[c.edu].name)+' · 相关经验 '+c.minExp+' 年<strong class="'+(missing.length?'':'eligible')+'">'+batchEscape(currentTrack?'已在该职业线任职，请在「我的职业」推进晋升':missing.length?'尚缺：'+missing.join('；'):readOnly?'资格符合':'资格符合，可申请')+'</strong></p><button data-batch="applyCareer" data-i="'+i+'" '+(readOnly||currentTrack||missing.length||applied&&!offered?'disabled':'')+'>'+ (currentTrack?'已在职':readOnly?'外院入职后可申请':offered?'查看录取':applied?'本月已申请，下月可再试':'确认申请 '+batchEscape(c.name))+'</button></div>'}).join('')+'</div>';$('eventData').style.display='block';
 }
 function applyCareer(i){
  const c=CAREERS[i];if(!c||sameServerTrack(state,c.name)||(c.name==='小学教师'&&window.SchoolCareer?.role(state.job)&&!state.unemployedMonths)||state.retired||jobChangeBlock(state)||window.HospitalCareers?.sameTrack?.(state,c.name)||careerMissing(c).length)return;

@@ -2107,12 +2107,14 @@ p.row(work,'岗位',state.job||'未就业');p.row(work,'工资',money(k&&isMonth
  const generalCareerMarket=openCareerMarket;
  function opportunities(){close();const offers=window.CafeEquity?.hasDelegatedControl(state)?CAREERS:CAREERS.filter(c=>c.name===SERVER_STAGES[0].job||degreeOpening(c)||c.acceptsGeneralDegree||window.HospitalCareers.roleFor(state.job)&&window.HospitalCareers.roleFor(c.name));return generalCareerMarket(offers,career);}
  function adjustment(){return resignation();}
- function resignation(){const job=state.job,scheduled=state.pendingResignation,p=panel('辞职确认','resignation',career);p.content.append(node('p',job||'未就业'),node('h2','确定离开当前工作吗？'),node('p','本月仍正常结算应得工资，辞职从下个月开始生效。'),p.message);
+ function resignation(){
+  if(window.RehabCareer?.referralPending(state))return career();
+  const job=state.job,scheduled=state.pendingResignation,p=panel('辞职确认','resignation',career);p.content.append(node('p',job||'未就业'),node('h2','确定离开当前工作吗？'),node('p','本月仍正常结算应得工资，辞职从下个月开始生效。'),p.message);
   const keepsShares=window.CafeEquity?.position(state).some(a=>a.managing&&a.shares>0&&a.trade?.target!==0||a.trade?.buy&&a.trade.from===0);
   if(keepsShares)p.content.insertBefore(node('p','离职后保留门店股份和按股比分红的资格。已确认的首次入股照常交割，离职后由店长管理。'),p.message);
   const transfer=SchoolCareer.pendingTransfer(state);
   if(transfer)p.content.append(node('p','已接受同级换校安排，交接完成后可申请辞职。'));
-  p.button(scheduled?'已安排，下个月离职':'确认辞职',b=>{if(state.job!==job||!job||state.pendingJobChange||state.pendingResignation||SchoolCareer.pendingTransfer(state))return;b.disabled=true;const r=R.atomic(state,()=>{state.pendingResignation={from:job,requestedCycle:state.month,effectiveCycle:state.month+1};if(state.coffee?.progression)state.coffee.progression.pending=null;return {};},save);if(!r.ok){p.message.textContent=r.reason;b.disabled=false;return;}render();career();},{disabled:!!scheduled||!!state.pendingJobChange||transfer||!job});p.button(scheduled?'返回我的职业':'继续当前工作',career,{primary:true});compactCareer(p);
+  p.button(scheduled?'已安排，下个月离职':'确认辞职',b=>{if(state.job!==job||!job||window.RehabCareer?.referralPending(state)||state.pendingJobChange||state.pendingResignation||SchoolCareer.pendingTransfer(state))return;b.disabled=true;const r=R.atomic(state,()=>{state.pendingResignation={from:job,requestedCycle:state.month,effectiveCycle:state.month+1};if(state.coffee?.progression)state.coffee.progression.pending=null;return {};},save);if(!r.ok){p.message.textContent=r.reason;b.disabled=false;return;}render();career();},{disabled:!!scheduled||!!state.pendingJobChange||transfer||!job});p.button(scheduled?'返回我的职业':'继续当前工作',career,{primary:true});compactCareer(p);
  }
  function layoutCareerIncome(p,status,total,automatic){
   const paper=p.section.querySelector('.career-paper'),scene=paper.querySelector('.career-scene');

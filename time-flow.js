@@ -32,6 +32,20 @@ function markExplorationReturn(){if(!explorationStarted()||unfinishedCareerGroup
 }
 function openForcedTimeReturn(){if(!timeReturnPending())return false;
  const r=shiftRecord();if(r?.follow&&!r.follow.settled){openShiftFollow();return true;}
+ // A saved, resolved assignment already has its history entry. Resume here
+ // after an interrupted save without reapplying the choice or rolling again.
+ const move=state.town?.movement,assignment=move?.relationshipLifeCard;
+ if(move?.resolved&&assignment?.status==='resolved'&&assignment.month===state.month&&
+    assignment.receipt?.revisionDebt&&assignment.kind==='teacher-03-revise-assignment'){
+  townVisible=false;
+  state.roomLocation='home';
+  state.town.movement={id:move.id,to:state.town.position,die:0,type:'payday',month:state.month,
+   settlementOnly:true,resolved:false,payExpected:state.month+1,returnReason:'forced-time'};
+  clearModals();pending=false;
+  state.turn={month:state.month,index:9,startCash:state.turn?.month===state.month?state.turn.startCash:state.cash};
+  settleMonth();
+  return true;
+ }
  // Some older saves and map events only recorded the excess in the time ledger.
  const recordedDebt=Object.values(state.eventTimeLedger?.events||{})
   .filter(entry=>entry.month===state.month)

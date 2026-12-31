@@ -60,7 +60,9 @@ function isMonthOnLeave(s=state){
 }
 
 function applySchoolEnergyDebt(s){
- const debt=s?.schoolCareer?.energyDebt;
+ return applyDueEnergyDebt(s,s?.schoolCareer?.energyDebt);
+}
+function applyDueEnergyDebt(s,debt){
  if(!debt||!Number.isFinite(s.energy))return 0;
  let applied=0;
  for(const [dueMonth,remaining] of Object.entries(debt)){
@@ -265,7 +267,7 @@ calcMetrics=function(){
 const savedRender=render;
 render=function(){if(!state)return;syncFinance();savedRender();const m=calcMetrics();$('net').textContent=money(m.monthlyCF);$('net').className='value '+(m.monthlyCF>=0?'good':'bad');$('salary').textContent=money(m.grossSalary)+'/月（税前）';$('annualSalary').textContent='年薪 '+money(state.annualSalary||0)+' · 游戏税款 '+money(m.tax)+'/月';if(window.refreshV24Turn)window.refreshV24Turn();};
 let saveTimer;
-save=function(){if(!state)return;applySchoolEnergyDebt(state);syncFinance();try{localStorage.setItem(key(slot),JSON.stringify(state));$('saveState').textContent='已自动存档';clearTimeout(saveTimer);saveTimer=setTimeout(()=>$('saveState').textContent='自动存档',900);return true;}catch(e){$('saveState').textContent='保存失败，请保留此页面';console.error('Save failed',e);return false;}};
+save=function(){if(!state)return;applySchoolEnergyDebt(state);applyDueEnergyDebt(state,state.relationshipLife?.revisionEnergyDebt);syncFinance();try{localStorage.setItem(key(slot),JSON.stringify(state));$('saveState').textContent='已自动存档';clearTimeout(saveTimer);saveTimer=setTimeout(()=>$('saveState').textContent='自动存档',900);return true;}catch(e){$('saveState').textContent='保存失败，请保留此页面';console.error('Save failed',e);return false;}};
 function clearModals(){document.querySelectorAll('.event-active').forEach(e=>e.classList.remove('event-active'));$('eventBackdrop').classList.remove('active');$('v242RE').classList.remove('open');$('v245Housing').classList.remove('open');document.body.classList.remove('event-open');pending=false;$('next').disabled=false;}
 const openBase=openGame;openGame=function(){clearModals();syncFinance();openBase();window.startV24Turn?.(false)};
 const homeBase=home;home=function(){clearModals();homeBase();state=null;};
@@ -467,6 +469,8 @@ function settleMonthUnsafe(onSaved){
  if(!recovery){s.happiness=Math.max(0,s.happiness-1);s.energy=Math.max(0,s.energy-2);s.stress=Math.min(100,s.stress+2);s.social=Math.max(0,s.social-1);s.friendship=Math.max(0,s.friendship-.5);if(s.relationship==='married')s.partnerQuality=Math.max(0,s.partnerQuality-.4);if(typeof RelationshipHomeRules==='undefined')(s.people||[]).forEach(p=>p.relation=Math.max(0,p.relation-.22));}
  const schoolEnergyDebtApplied=applySchoolEnergyDebt(s);
  if(schoolEnergyDebtApplied)settlement.schoolEnergyDebtApplied=schoolEnergyDebtApplied;
+ const revisionEnergyPaid=applyDueEnergyDebt(s,s.relationshipLife?.revisionEnergyDebt);
+ if(revisionEnergyPaid)settlement.revisionEnergyPaid=revisionEnergyPaid;
  if(teamworkLevel>0){
   const before=s.stress;
   s.stress=Math.max(0,before-teamworkLevel);

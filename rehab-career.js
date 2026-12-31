@@ -61,14 +61,37 @@ window.RehabCareer=(()=>{
  const paidPercent=s=>s.ptAllowanceApplied?(s.ptAllowancePercent??5):0;
  const allowanceFor=(s,index,month)=>s.ptMHA?.effectiveMonth<=month?allowances[index]:0;
  // Strip the already-paid supplement before applying another grade's raise.
- function pay(s,promote=false,month=s.month){
+ function calculatePay(s,promote,month,external=false){
   const {index}=plan(s);
   const annual=cent(s.salary*12)===s.annualSalary||cent(s.annualSalary/12)===s.salary?s.annualSalary:cent(s.salary*12);
   const base=cent(annual*100/(100+paidPercent(s)));
-  const next=promote?cent(base*(100+raises[index])/100):base;
+  const standard=promote?cent(base*(100+raises[index])/100):base;
+  const next=external?cent(standard*110/100):standard;
   const percent=allowanceFor(s,index+Number(promote),month);
   const total=cent(next+cent(next*percent/100));
-  return {annual,total,allowance:percent>0,percent,monthly:cent(total/12)};
+  return {annual,base:next,total,allowance:percent>0,percent,monthly:cent(total/12)};
+ }
+ function pay(s,promote=false,month=s.month){
+  return calculatePay(s,promote,month);
+ }
+ function referralOffer(s,professorId){
+  const q=plan(s);
+  if(!q?.eligible||q.index!==2||!s.ptMHA?.id||!(s.ptMHA.effectiveMonth<=s.month)||
+     s.forcedTimeReturn?.month===s.month||isRecoveryMonth(s)||
+     !s.people?.some(p=>p.id===professorId&&p.relationshipRole==='teacher'&&
+       p.mhaProfessor&&p.studyProjectId===s.ptMHA.id&&Number.isFinite(p.relation)&&p.relation>=80))return null;
+  return {...calculatePay(s,true,s.month+1,true),professorId,to:q.stage.next.job,effectiveMonth:s.month+1};
+ }
+ function referralPending(s){
+  const pending=s?.pendingPTPromotion;
+  return !!pending?.referral&&pending.from===s.job&&active(s);
+ }
+ function queueReferral(s,offer){
+  const current=offer&&referralOffer(s,offer.professorId);
+  if(!current||current.effectiveMonth!==offer.effectiveMonth||current.to!==offer.to||
+     current.total!==offer.total||!queue(s,current.to))return false;
+  s.pendingPTPromotion.referral=current;
+  return true;
  }
  function applyPay(s,q){
   s.annualSalary=q.total;s.salary=q.monthly;s.ptAllowanceApplied=q.allowance;s.ptAllowancePercent=q.percent;
@@ -98,7 +121,7 @@ window.RehabCareer=(()=>{
   if(pending&&pending.effectiveMonth<=s.month){
    delete s.pendingPTPromotion;
    if(active(s)&&pending.from===s.job&&plan(s).stage.next?.job===pending.to){
-    applyPay(s,pay(s,true));
+    applyPay(s,pending.referral||pay(s,true));
     s.job=pending.to;
     s.careerStartedAt=s.lastPromotionMonth=s.month;
     s.hospitalService={job:s.job,months:0};
@@ -119,5 +142,5 @@ window.RehabCareer=(()=>{
   s.study=null;
   (s.timeline??=[]).push('取得医疗管理硕士（MHA），保留 DPT 学位及 PT 执照。');
  }
- return {allowances,skills,active,plan,time,xp,level,blocked,practice,eventEffects,queue,sync,pay,startMonth,canEnroll,graduate};
+ return {allowances,skills,active,plan,time,xp,level,blocked,practice,eventEffects,queue,referralOffer,referralPending,queueReferral,sync,pay,startMonth,canEnroll,graduate};
 })();

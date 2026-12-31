@@ -86,7 +86,9 @@ window.RehabPages=(()=>{
    hit(action,24,590,317,50,()=>lead?eligibility(nav):promotion(nav),!enabled);
   }
   hit('查看其他工作机会',24,648,161,38,nav.opportunities);
-  hit(state.pendingResignation?'已安排下个月离职':'申请辞职',186,648,156,38,nav.resignation,!!state.retired);
+  if(R.referralPending(state)){
+   field('外院入职后可辞职',186,648,156,38,14,'pt-soft');
+  }else hit(state.pendingResignation?'已安排下个月离职':'申请辞职',186,648,156,38,nav.resignation,!!state.retired);
   hit('返回房屋',27,687,311,46,nav.room);
  }
  function eligibility(nav){

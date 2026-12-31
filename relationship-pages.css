@@ -3509,3 +3509,92 @@ body:has(.nurse-journal[aria-label="我的关系网"],.nurse-journal :is(.nurse-
 .estate-life [data-scene="classmate-plan"]{aspect-ratio:3.3;background-size:109% auto;background-position:center 2.5%}
 .estate-life .estate-potentialListings i{color:#50834e}
 .estate-life p{text-wrap:balance}
+
+/* MHA study plan. Positions relative to choice A in the 1024 × 1536 card. */
+.relationship-life-hit.rehab-plan-accept {container-type:inline-size;padding:0}
+.rehab-plan-balance {
+ position:absolute;left:70.4%;right:2.8%;top:77.4%;bottom:7.6%;
+ display:grid;place-items:center;pointer-events:none;white-space:nowrap;
+ color:#831706;background:#ffdaa7;border-radius:1.8cqw;
+ font:900 5.35cqw/1 Arial,sans-serif;letter-spacing:-.1cqw;
+}
+.rehab-plan-balance.with-cents {font-size:4.25cqw}
+/* Paid MHA plan: join rows 1262 and 1348 of the same 1024 × 1536
+   artwork. Both sections retain their original proportions. */
+.relationship-life-canvas.rehab-plan-paid > img:first-child {
+ aspect-ratio:1024 / 1450;object-fit:cover;object-position:top;
+ clip-path:inset(0 0 12.9%);
+}
+.relationship-life-canvas.rehab-plan-paid::after {
+ border-radius:0 0 6cqw 6cqw;
+ content:'';position:absolute;inset:auto 0 0;height:calc(100% * 216 / 1450);
+ /* Include the full rounded corners along both edges. */
+ clip-path:polygon(0 0,3.55% 0,3.55% 13%,96.45% 13%,96.45% 0,100% 0,100% 100%,0 100%);
+ background:var(--plan-art) center bottom / 100% auto no-repeat;
+ pointer-events:none;
+}
+
+/* Keep all 1536 rows of the approved artwork at one scale. Insert the
+   per-choice notices between the printed panels only when borrowing. */
+.relationship-life-canvas.revision-advance {
+ overflow:hidden;
+ border-radius:5% / 3%;
+ background:#fff6df;
+}
+.relationship-life-canvas.revision-advance > img:first-child {
+ height:85.546875cqw;
+ object-fit:cover;
+ object-position:top;
+ border-radius:0;
+}
+.revision-advance .relationship-life-hit {
+ display:block;
+ position:relative;
+ inset:auto!important;
+ width:100%!important;
+ height:auto!important;
+ padding:0;
+ margin:0;
+ border-radius:0;
+ box-shadow:none;
+}
+.revision-advance .relationship-life-hit::before,
+.revision-advance::after {
+ content:"";
+ display:block;
+ background:var(--revision-art) no-repeat center bottom / 100% auto;
+}
+.revision-advance .revision-full::before {height:31.0546875cqw;background-position:center -85.546875cqw}
+.revision-advance .revision-quick::before {height:30.859375cqw;background-position:center -116.6015625cqw}
+.revision-advance::after {height:2.5390625cqw}
+.revision-advance .revision-notice {
+ display:block;
+ background:#ffe1a5;
+ color:#782909;
+ font:bold clamp(12px,4cqw,21px)/1.5 "Noto Sans CJK SC","Microsoft YaHei",sans-serif;
+ white-space:normal;
+ text-align:center;
+ padding:1cqw 0;
+ border-inline:1.5cqw double #dc630b;
+}
+
+/* The referral's three salary fields are relative to the A hit area. */
+.rehab-referral-pay {
+ position:absolute;right:2.7%;left:54%;height:19%;
+ display:flex;align-items:center;justify-content:flex-end;
+ box-sizing:border-box;padding-right:1cqw;white-space:nowrap;
+ background:#fff9e3;color:#15130b;font:900 6cqw/1 Arial,sans-serif;
+ pointer-events:none;
+}
+.rehab-referral-pay.base {top:28.4%}
+.rehab-referral-pay.allowance {top:50.5%;left:68%}
+.rehab-referral-pay.total {top:73.2%;height:21%;color:#114d12;font-size:6.65cqw}
+
+/* The offer lists the saved amounts above the two side-by-side choices. */
+.rehab-director-offer > .rehab-referral-pay {
+ left:53%;right:3.2%;height:4.9%;background:#fff9e9;
+}
+.rehab-director-offer > .base {top:50.5%}
+.rehab-director-offer > .allowance {top:56%;left:65%}
+.rehab-director-offer > .total {top:61.6%}
+.rehab-director-offer > .monthly {top:67.2%;color:#114d12;font-size:6.65cqw}
