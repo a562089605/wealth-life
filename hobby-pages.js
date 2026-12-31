@@ -451,7 +451,7 @@
     recipe.id==='loofah'&&recipe.cost===5&&['funds','energy','time','recovery'].includes(quote.reason));
   const loofahBlocked=['funds','energy','time','recovery'].includes(quote.reason)&&recipe.id==='loofah'&&!repeat&&H.cookingLevel(state)===1&&H.cookingXP(state)%100<80&&
    CHEF_STAGES.some(stage=>stage.job===state.job)&&recipe.cost===5&&recipe.hours===1&&recipe.energy===2&&recipe.stress===-3;
-  const beefBlocked=['funds','energy'].includes(quote.reason)&&recipe.id==='beef'&&!repeat&&H.cookingLevel(state)===2&&H.cookingXP(state)%100<80&&
+  const beefBlocked=['funds','energy','time'].includes(quote.reason)&&recipe.id==='beef'&&!repeat&&H.cookingLevel(state)===2&&H.cookingXP(state)%100<80&&
    CHEF_STAGES.some(stage=>stage.job===state.job)&&recipe.cost===9&&recipe.hours===2&&recipe.energy===3&&recipe.stress===-3;
   const illustrated=beefBlocked||loofahBlocked||repeatBlocked||firstBlocked||eggBlocked||quote.ok&&quote.stress===-3&&
    printed?.[0]===quote.cost&&printed[1]===quote.hours&&printed[2]===quote.energy;
@@ -479,7 +479,7 @@
     fee.classList.add('chef-egg-energy');
     fee.append(node('span','能量 −'+recipe.energy),node('strong','还差 '+(recipe.energy-state.energy)+' 点'));
    }else fee.append(node('span','食材费 '+money(recipe.cost)),node('strong','还差 '+money(recipe.cost-state.cash)));
-   ctx.content.append(fee,node('p',(lowTime?'食材费 '+money(recipe.cost)+'，能量 −2':lowEnergy?'食材费 '+money(recipe.cost)+'，自由时间 −'+recipe.hours+' 小时':'自由时间 −'+recipe.hours+' 小时，能量 −'+recipe.energy)+(repeatBlocked?'，压力 −3，本次不增加厨艺经验。':firstBlocked?'，压力 −3，首次做成会收录菜谱。':'，压力 −3，练习后厨艺 +10 XP。'),'cooking-sr'));
+   ctx.content.append(fee,node('p',(lowTime?'食材费 '+money(recipe.cost)+'，能量 −'+recipe.energy:lowEnergy?'食材费 '+money(recipe.cost)+'，自由时间 −'+recipe.hours+' 小时':'自由时间 −'+recipe.hours+' 小时，能量 −'+recipe.energy)+(repeatBlocked?'，压力 −3，本次不增加厨艺经验。':firstBlocked?'，压力 −3，首次做成会收录菜谱。':'，压力 −3，练习后厨艺 +10 XP。'),'cooking-sr'));
   }else if(teacher){
    const costs=node('div',null,'teacher-recipe-costs');
    for(const line of ['食材费 '+money(recipe.cost),'自由时间 −'+recipe.hours+' 小时','能量 −'+recipe.energy,'压力 '+recipe.stress]){
