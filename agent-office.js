@@ -59,6 +59,28 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
  #sheet .cap-warning{margin:12px 0;padding:10px 12px;background:#ffedc7;color:#794110;border:1px solid #dcaa57;border-radius:12px;font-size:14px;line-height:1.6}
  #sheet #confirm{background:#ffcf68;color:#5f3917}
  #sheet .entry{border:0;border-radius:0;font-size:14px}
+ #sheet.desk{width:min(96vw,431px,56dvh);min-width:min(96vw,310px);container-type:inline-size;outline:1px solid #dbb773;outline-offset:-7px;background:#143f34;color:#fff0c9;border-color:#234c3c;border-radius:18px}
+ .desk #heading{padding:5cqw 5cqw 3cqw;background:none;text-align:center;font:900 6.9cqw/1.4 "Noto Serif CJK SC",serif;letter-spacing:.12em;color:#ffe6ab}
+ .desk #heading span:before,.desk #heading span:after{content:' ── ';font:400 3.7cqw system-ui;color:#caa76a}
+ .desk #heading small{display:block;color:#f7e5bf;font:500 3.55cqw/1.9 system-ui;letter-spacing:0}
+ #sheet.desk section{padding:0 5cqw}
+ .desk .summary{background:#fff4d9;color:#364933;border-radius:8px;display:flex;padding:2.5cqw 0;text-align:center;font-size:3.55cqw}
+ .desk .summary span{flex:1}
+ .desk .summary span+span{border-left:1px solid #dbbd87}
+ .desk .summary b{display:block;font-size:4.4cqw;color:#173e31}
+ .desk .tiles{display:grid;grid-template-columns:1fr 1fr;gap:2.6cqw;margin-top:3.5cqw}
+ #sheet.desk .tile{padding:0;border:1px solid #e9c484;border-radius:10px;overflow:hidden;background:#fff5db;color:#1e4335;font:750 4.35cqw/2.2 system-ui}
+ .desk .sceneArt{display:block;background:url(assets/career/real-estate/broker-work.webp) 0 0/202% 303%;aspect-ratio:1.5}
+ .desk .tile:active{transform:translateY(2px)}
+ .desk .shortcuts{display:flex;justify-content:space-between}
+ #sheet.desk .shortcuts button{border:0;box-shadow:none;background:none;color:#ffebbf;font:500 max(12px,3.55cqw) system-ui;padding:3cqw 0;min-height:42px}
+ #sheet.desk footer{background:#143f34;padding:0 5cqw 5cqw;position:static}
+ #sheet.desk #back{background:linear-gradient(#fbe4a4,#e1bb6d);color:#143f34;border:1px solid #deb473;border-radius:8px;font-size:max(14px,4cqw)}
+ #sheet.desk .detail{background:#fff5db;border-radius:9px;overflow:hidden;color:#254133;margin-bottom:4cqw}
+ #sheet.desk .detail h3,#sheet.desk .detail p{margin:3.6cqw 4cqw}
+ #sheet.desk .detail p{font-size:max(14px,4cqw)}
+ .desk .detail p:last-child{color:#8d4a22}
+ @media(max-height:670px){.desk #heading{padding:3.4cqw 4cqw 1.6cqw}#sheet.desk footer{padding-bottom:3.8cqw}.desk .tile .sceneArt{aspect-ratio:1.85;background-size:202% 374%}}
  </style><dialog id="scene" aria-label="房产中介门店"><article><img alt="房产经纪人助理在门店录入房源"><aside></aside></article></dialog>
  <dialog id="sheet" aria-labelledby="heading"><h2 id="heading"></h2><section></section><footer><button id="back">返回门店</button></footer></dialog>`;
  const find=s=>root.querySelector(s),scene=find('#scene'),sheet=find('#sheet'),body=find('section');
@@ -267,26 +289,69 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
   }
   if(!sheet.open)sheet.showModal();sheet.scrollTop=0;
  }
- function brokerPage(pay){
+ function workDesk(){
+  const count=state.agentCareer?.potentialListings||0;
+  const sections=[
+   ['房源管理',count?'潜在房源 · '+count+' 套':'暂无房源线索',count?'房东介绍了待出租的房子。还需联系业主，核实租金和看房时间。':'答应房东帮忙出租朋友的房子后，线索会记录在这里。','房源登记暂未开放。'],
+   ['客户管理','暂无客户','接待客户时，先了解预算、意向区域和入住时间，再筛选合适的房源。','客户登记暂未开放。'],
+   ['预约带看','暂无预约','与客户和业主确认看房时间，安排路线，带看后记录客户的反馈。','预约功能暂未开放。'],
+   ['商务洽谈','暂无洽谈','客户看中房子后，向业主转达报价，协商租金、押金和起租日期。','报价功能暂未开放。'],
+   ['签约交割','暂无待签合同','双方达成一致后，核对合同条款，安排签字和钥匙交接。','签约功能暂未开放。'],
+   ['业绩统计','本月成交 0 单 · 佣金 $0','持牌经纪人无底薪。每笔交易交割后，个人可分得所在交易方实收佣金的 50%。','独立接单暂未开放。']
+  ];
+  const back=find('#back'),title=find('#heading');
+  function art(i){
+   const pic=node('span','');pic.className='sceneArt';
+   pic.style.backgroundPosition=(i%2?100:0)+'% '+[0,50,100][Math.floor(i/2)]+'%';
+   return pic;
+  }
+  function heading(text){
+   title.className='';title.replaceChildren(node('span',text),node('small',state.job+'　·　'+profile().date));
+   body.replaceChildren();sheet.scrollTop=0;
+  }
+  function detail(i){
+   const [name,status,desc,note]=sections[i];
+   heading(name);
+   const panel=node('div','');panel.className='detail';
+   panel.append(art(i),node('h3',status),node('p',desc),node('p',note));body.append(panel);
+   back.textContent='返回工作安排';back.onclick=()=>{home();findAllTiles()[i].focus()};
+  }
+  const findAllTiles=()=>body.querySelectorAll('.tile');
+  function home(){
+   heading('工作安排');
+   const stats=node('div',''),grid=node('div',''),links=node('div','');
+   stats.className='summary';grid.className='tiles';links.className='shortcuts';
+   for(const [label,value] of [['本月工时',currentCareerTime().monthlyWork+' 小时'],['潜在房源',count+' 套'],['本月佣金','$0']]){
+    const item=node('span',label);item.append(node('b',value));stats.append(item);
+   }
+   sections.forEach(([name],i)=>{
+    const button=node('button',name);button.className='tile';button.prepend(art(i));button.onclick=()=>detail(i);grid.append(button);
+   });
+   for(const [name,action] of [['职业技能',openSkills],['其他工作机会',market],['离职安排',resign]]){
+    const button=node('button',name+' ›');button.onclick=()=>{if(valid()){sheet.classList.remove('desk');sheet.close();action()}};links.append(button);
+   }
+   body.append(stats,grid,links);
+   back.textContent='返回门店';back.onclick=()=>sheet.close();
+  }
+  sheet.classList.add('desk');home();sheet.showModal();sheet.scrollTop=0;
+ }
+ function openCommissions(){
   const title=find('#heading');
-  title.classList.remove('long-title');title.textContent=pay?'佣金明细':'工作安排';
+  title.classList.remove('long-title');title.textContent='佣金明细';
   title.append(node('small',state.job));
-  body.replaceChildren();
-  const art=node('img','');art.src=dir+(pay?'pay':'schedule')+'.webp';art.alt='';
+  const art=node('img','');art.src=dir+'pay.webp';art.alt='';
   art.style.cssText='aspect-ratio:auto;border-radius:14px';
-  body.append(art,node('h3',pay?'本月佣金　$0':'门店工作 · 每周 '+currentCareerTime().weeklyHours+' 小时'),
-   node('p',pay?'无固定底薪。每笔交易交割后，你可分得所在交易方实收佣金的 50%。':'持牌后不再安排助理加班。本月工作 '+currentCareerTime().monthlyWork+' 小时，可在职业技能中练习市场洞察和商务谈判。'),
-   node('p','独立接单暂未开放，当前没有成交佣金。'));
-  function link(label,action){const button=node('button',label);button.style.marginBottom='8px';button.onclick=()=>{sheet.close();action()};body.append(button)}
-  link(pay?'查看收入试算与晋升路线':'提升职业技能',pay?openPath:openSkills);
-  if(!pay){link('其他工作机会',market);link('离职安排',resign)}
+  const button=node('button','查看收入试算与晋升路线');button.style.marginBottom='8px';button.onclick=()=>{sheet.close();openPath()};
+  body.replaceChildren(art,node('h3','本月佣金　$0'),node('p','无固定底薪。每笔交易交割后，你可分得所在交易方实收佣金的 50%。'),node('p','独立接单暂未开放，当前没有成交佣金。'),button);
   find('#back').textContent='返回门店';find('#back').onclick=()=>sheet.close();sheet.showModal();sheet.scrollTop=0;
  }
  function show(key){
   if(!valid())return;
   if(key==='door')return exit();
+  sheet.classList.remove('desk');
   if(key==='skills')return openSkills();
-  if(broker&&(key==='work'||key==='pay'))return brokerPage(key==='pay');
+  if(broker&&key==='work')return workDesk();
+  if(broker&&key==='pay')return openCommissions();
   if(key==='work')return openSchedule();
   if(key==='pay')return openPay();
   if(key==='exam')return openLicense();
