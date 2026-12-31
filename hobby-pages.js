@@ -445,7 +445,7 @@
    CHEF_STAGES.some(stage=>stage.job===state.job)&&recipe.cost===4&&recipe.hours===1&&recipe.energy===2&&recipe.stress===-3;
   const repeatBlocked=['funds','energy','time','recovery'].includes(quote.reason)&&repeat&&recipe.id==='egg'&&
    CHEF_STAGES.some(stage=>stage.job===state.job)&&recipe.cost===4&&recipe.hours===1&&recipe.energy===2&&recipe.stress===-3;
-  const loofahBlocked=['funds','energy','time'].includes(quote.reason)&&recipe.id==='loofah'&&!repeat&&H.cookingLevel(state)===1&&H.cookingXP(state)%100<80&&
+  const loofahBlocked=['funds','energy','time','recovery'].includes(quote.reason)&&recipe.id==='loofah'&&!repeat&&H.cookingLevel(state)===1&&H.cookingXP(state)%100<80&&
    CHEF_STAGES.some(stage=>stage.job===state.job)&&recipe.cost===5&&recipe.hours===1&&recipe.energy===2&&recipe.stress===-3;
   const illustrated=loofahBlocked||repeatBlocked||firstBlocked||eggBlocked||quote.ok&&quote.stress===-3&&
    printed?.[0]===quote.cost&&printed[1]===quote.hours&&printed[2]===quote.energy;
@@ -454,7 +454,7 @@
    illustrated?cookingPracticeCard(title,recipe,kind,back):panel(title,cookingArt+recipe.id+'.webp',back);
   const status=node('p',quote.ok?'':blockedText[quote.reason]||'当前无法练习。');
   status.setAttribute('role','status');
-  if((eggBlocked||firstBlocked||repeatBlocked)&&quote.reason==='recovery'){
+  if((eggBlocked||firstBlocked||repeatBlocked||loofahBlocked)&&quote.reason==='recovery'){
    overlay.classList.add('chef-egg-funds','chef-egg-recovery');
    status.replaceChildren(node('span',status.textContent));
    ctx.content.append(node('p','食材费 '+money(recipe.cost)+'，自由时间 −1 小时，能量 −2，压力 −3，'+(repeatBlocked?'本次不增加厨艺经验。':firstBlocked?'首次做成会收录菜谱。':'练习后厨艺 +10 XP。'),'cooking-sr'));
