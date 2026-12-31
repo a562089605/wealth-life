@@ -12,7 +12,7 @@
  const serverJobs=['餐厅服务员','资深服务员','领班','前厅主管'];
  const unitJobs=['当班组长','资深护士','注册护士 RN','护士'];
  function workKey(job){
-  if(job==='持牌房产经纪人')return '房产经纪人助理'; // 同门店转岗，沿用原上司和同事。
+  if(['持牌房产经纪人','资深房产经纪人','经纪团队负责人','房地产经纪公司负责人'].includes(job))return '房产经纪人助理'; // 同门店转岗，沿用原上司和同事。
   if(unitJobs.includes(job))return nurseUnit;
   if(chefJobs.includes(job))return chefRestaurant;
   if(serverJobs.includes(job))return 'restaurant-server';
@@ -210,7 +210,7 @@
    const d=data(s),id='relationship-home-'+(++d.sequence),happy=s.happiness;s.cash=Math.round((s.cash-q.cost)*100)/100;s.energy=clamp(s.energy-q.energy);s.happiness=clamp(s.happiness+outcomes.reduce((n,o)=>n+o.happiness,0));
    for(const o of outcomes){const p=s.people.find(p=>identity(p)===o.person),prior=p.relation;p.relation=clamp(prior+o.gain);o.appliedGain=Math.round((p.relation-prior)*100)/100;p.lastContactMonth=s.month;}
    const receipt={id,month:s.month,...q,outcomes,happinessChange:s.happiness-happy};
-   const moments=['房产经纪人助理','持牌房产经纪人'].includes(s.job)&&agentMoments[kind];
+   const moments=['房产经纪人助理','持牌房产经纪人','资深房产经纪人','经纪团队负责人','房地产经纪公司负责人'].includes(s.job)&&agentMoments[kind];
    if(moments&&Math.random()<0.5)receipt.agentMoment=moments[Math.floor(Math.random()*moments.length)];
    d.actions.push(receipt);if(q.cost)(s.financeLedger??=[]).push({kind:kind==='visit'?'socialVisit':'socialMeal',source:'relationshipHome',month:s.month,amount:q.cost,eventId:id});
    if(save()===false)throw Error('save failed');return {ok:true,receipt};

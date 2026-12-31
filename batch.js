@@ -170,6 +170,7 @@ function settleMonthlyDebts(settlement){
 // Career cards combine requirements and action; browsing never resigns.
 function jobChangeBlock(s){
  const pending=s.pendingJobChange;
+ if(pending?.estatePromotion)return '已申请晋升，下月生效。';
  if(pending)return '已接受「'+pending.offer.name+'」的录取，下个月入职。';
  if(window.SchoolCareer?.pendingTransfer(s))return '已接受同级换校安排，交接完成前不能接受其他录取。';
  if(s.pendingResignation||s.coffee?.progression?.pending||s.schoolCareer?.pending||
@@ -202,7 +203,7 @@ function startAcceptedJob(s,offer){
 function estateTransferBlock(s){
  const conflict=jobChangeBlock(s);
  if(conflict)return conflict;
- if(s.retired||s.unemployedMonths||!['房产经纪人助理','持牌房产经纪人'].includes(s.job))return '当前岗位无法转岗。';
+ if(s.retired||s.unemployedMonths||!['房产经纪人助理','持牌房产经纪人','资深房产经纪人','经纪团队负责人','房地产经纪公司负责人'].includes(s.job))return '当前岗位无法转岗。';
  if(s.job==='房产经纪人助理'&&(s.agentCareer?.stage!==3||!s.licenses?.includes('房地产经纪人')))return '请先取得房产经纪人执照。';
  return '';
 }
@@ -211,6 +212,7 @@ function deliverAcceptedJob(s,settlement){
  if(!pending||pending.effectiveMonth>s.month)return;
  delete s.pendingJobChange;
  if(s.retired||s.job!==pending.from)return;
+ if(pending.estatePromotion)return EstatePromotion.deliver(s,pending,settlement);
  if(pending.estateTransfer){
   const toAgent=s.job==='房产经纪人助理',target=toAgent?'持牌房产经纪人':'房产经纪人助理';
   if(pending.effectiveMonth!==s.month||pending.offer?.name!==target||estateTransferBlock(s))return;
@@ -932,8 +934,8 @@ function showMonthlyAudit(s){
  const promotionNote=jobChange?.chefPromotion
   ? '<p>本月按'+batchEscape(jobChange.from)+'结算，下月起按'+batchEscape(jobChange.to)+'岗位计薪。</p>'
   : '';
- const transferNote=jobChange?.estateTransfer?'<div class="wl-panel"><b>已转岗至'+batchEscape(jobChange.to)+'</b><p>本期按'+batchEscape(jobChange.from)+'结算。下月起'+(jobChange.to==='持牌房产经纪人'?'无底薪，独立接单暂未开放。':'恢复助理月薪。')+'</p></div>':'';
- $('eventData').innerHTML=billArt+transferNote+(s.serverPay?serverReceipt(s):'')+cafeSummary+chefPaySummary+skillPaySummary+annualBonusSummary+teamworkSummary+'<div class="wl-panel chef-bill-summary">'+cashMarkup+'<details><summary>持续收支结余怎么计算？</summary><small>持续月度收支结余 = 税后工资 − 401(k)缴费 + 持续资产收入/本期分红票息 − 必要月支出及应付月供。它不含学费、兴趣、机会投入、买卖资产、借款本金或到期返本；自动再投资另外减少现金。</small></details></div><details><summary>展开完整现金明细</summary>'+promotionNote+'<table class="wl-review">'+auditRows(s).map(([k,v])=>'<tr><th>'+batchEscape(k)+'</th><td>'+priceText(v)+'</td></tr>').join('')+'</table></details>'+sections;
+ const transferNote=jobChange?.estatePromotion?'<div class="wl-panel"><b>已晋升为'+batchEscape(jobChange.to)+'</b><p>本期按原岗位结算，新岗位待遇从下月起生效。</p></div>':jobChange?.estateTransfer?'<div class="wl-panel"><b>已转岗至'+batchEscape(jobChange.to)+'</b><p>本期按'+batchEscape(jobChange.from)+'结算。下月起'+(jobChange.to==='持牌房产经纪人'?'无底薪，交割后按月结算佣金。':'恢复助理月薪。')+'</p></div>':'';
+ $('eventData').innerHTML=billArt+transferNote+(s.estateCommission?'<div class="wl-panel"><b>房产经纪佣金　'+priceText(s.estateCommission)+'</b><p>已计入本月税前工资。</p></div>':'')+(s.serverPay?serverReceipt(s):'')+cafeSummary+chefPaySummary+skillPaySummary+annualBonusSummary+teamworkSummary+'<div class="wl-panel chef-bill-summary">'+cashMarkup+'<details><summary>持续收支结余怎么计算？</summary><small>持续月度收支结余 = 税后工资 − 401(k)缴费 + 持续资产收入/本期分红票息 − 必要月支出及应付月供。它不含学费、兴趣、机会投入、买卖资产、借款本金或到期返本；自动再投资另外减少现金。</small></details></div><details><summary>展开完整现金明细</summary>'+promotionNote+'<table class="wl-review">'+auditRows(s).map(([k,v])=>'<tr><th>'+batchEscape(k)+'</th><td>'+priceText(v)+'</td></tr>').join('')+'</table></details>'+sections;
  if(s.serverPay){
   const data=$('eventData'),details=data.querySelector(':scope > details');
   details.querySelector('summary').textContent='查看完整收支明细';

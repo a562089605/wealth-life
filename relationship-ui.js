@@ -173,7 +173,7 @@
   paper.querySelector('button')?.focus({preventScroll:true});
  }
  function contacts(){if(!state)return;if(window.RelationshipAvatars?.needsSync(state)||state.people?.some(needsProfile))save();const ctx=panel('我的关系网',home);
-  if(['房产经纪人助理','持牌房产经纪人'].includes(state.job))return agentBook(ctx);
+  if(['房产经纪人助理','持牌房产经纪人','资深房产经纪人','经纪团队负责人','房地产经纪公司负责人'].includes(state.job))return agentBook(ctx);
   if(chefLayout()||serverLayout())ctx.stage.classList.add('chef-book');
   if(serverLayout())ctx.stage.classList.add('server-book');
   const career=window.HospitalCareers?.roleFor(state.job),journal=career==='nurse';
@@ -499,8 +499,8 @@
   const ids=[id],back=()=>detail(id),ctx=panel(name,back);
   const q=R.quote(state,kind,ids,{free:freeFor(kind),recovery:recovery()});
   const token=R.token(state,kind,ids);
-  if(['房产经纪人助理','持牌房产经纪人'].includes(state.job)&&['walk','meal'].includes(kind))return agentPostcard(ctx,p,q,back,()=>execute(ctx,kind,ids,token));
-  if(['房产经纪人助理','持牌房产经纪人'].includes(state.job)&&kind==='chat')return agentChat(ctx,p,q,back,()=>execute(ctx,kind,ids,token));
+  if(['房产经纪人助理','持牌房产经纪人','资深房产经纪人','经纪团队负责人','房地产经纪公司负责人'].includes(state.job)&&['walk','meal'].includes(kind))return agentPostcard(ctx,p,q,back,()=>execute(ctx,kind,ids,token));
+  if(['房产经纪人助理','持牌房产经纪人','资深房产经纪人','经纪团队负责人','房地产经纪公司负责人'].includes(state.job)&&kind==='chat')return agentChat(ctx,p,q,back,()=>execute(ctx,kind,ids,token));
   if(['chat','meal','walk','teacherChat'].includes(kind)&&window.HospitalCareers?.roleFor(state.job)==='rehab-therapist')
    return rehabActivity(ctx,p,name,q,back,()=>execute(ctx,kind,ids,token));
   if(window.HospitalCareers?.roleFor(state.job)==='doctor'&&['chat','meal','walk'].includes(kind))
@@ -713,12 +713,12 @@
  }
  function receiptView(r){
   const pane=panel(r.outcomes.length===1?r.outcomes[0].scene:'做客记录',contacts);
-  if(['房产经纪人助理','持牌房产经纪人'].includes(state.job)&&r.kind==='visit')return agentPostcard(pane,person(r.people[0]),null,null,null,r);
-  if(['房产经纪人助理','持牌房产经纪人'].includes(state.job)&&['walk','meal'].includes(r.kind)&&r.outcomes.length===1){
+  if(['房产经纪人助理','持牌房产经纪人','资深房产经纪人','经纪团队负责人','房地产经纪公司负责人'].includes(state.job)&&r.kind==='visit')return agentPostcard(pane,person(r.people[0]),null,null,null,r);
+  if(['房产经纪人助理','持牌房产经纪人','资深房产经纪人','经纪团队负责人','房地产经纪公司负责人'].includes(state.job)&&['walk','meal'].includes(r.kind)&&r.outcomes.length===1){
    const p=person(r.outcomes[0].person);
    if(p)return agentPostcard(pane,p,null,null,null,r);
   }
-  if(['房产经纪人助理','持牌房产经纪人'].includes(state.job)&&r.kind==='chat'&&r.outcomes.length===1){
+  if(['房产经纪人助理','持牌房产经纪人','资深房产经纪人','经纪团队负责人','房地产经纪公司负责人'].includes(state.job)&&r.kind==='chat'&&r.outcomes.length===1){
    const p=person(r.outcomes[0].person);
    if(p)return agentChat(pane,p,null,null,null,r);
   }
@@ -903,7 +903,7 @@
   paper.append(record,choose,choices,button('返回关系网',contacts,'album-back'));
  }
  function detail(id){if(needsProfile(person(id)||{}))save();const p=person(id);if(!p)return contacts();const ctx=panel(p.name,contacts);
-  if(['房产经纪人助理','持牌房产经纪人'].includes(state.job))return agentBook(ctx,p);
+  if(['房产经纪人助理','持牌房产经纪人','资深房产经纪人','经纪团队负责人','房地产经纪公司负责人'].includes(state.job))return agentBook(ctx,p);
   const career=window.HospitalCareers?.roleFor(state.job);
   if(career==='rehab-therapist')return rehabDetail(ctx,p,id);
   const journal=career==='nurse',garden=career==='doctor';
@@ -1065,7 +1065,7 @@
    list.append(labelRow);
   }
   const q=R.quote(state,'visit',selected,{free:currentCareerTime().free,recovery:recovery()}),token=R.token(state,'visit',selected);
-  if(['房产经纪人助理','持牌房产经纪人'].includes(state.job)){
+  if(['房产经纪人助理','持牌房产经纪人','资深房产经纪人','经纪团队负责人','房地产经纪公司负责人'].includes(state.job)){
    const back=origin!=null?()=>detail(origin):contacts;
    const guests=list.childElementCount>1||!selected.length?{list,open:!!previous,scrollTop}:null;
    return agentPostcard(ctx,person(selected[0]),q,back,()=>execute(ctx,'visit',selected,token),null,guests);

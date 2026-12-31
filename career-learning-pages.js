@@ -1341,7 +1341,7 @@ function careerLeaveNotice(parent,regularPay=state.salary){
   back.focus({preventScroll:true});
  }
  function careerDetails(){
-  if(['房产经纪人助理','持牌房产经纪人'].includes(state.job)&&!state.retired&&!state.unemployedMonths&&window.createAgentOffice){
+  if(['房产经纪人助理','持牌房产经纪人','资深房产经纪人','经纪团队负责人','房地产经纪公司负责人'].includes(state.job)&&!state.retired&&!state.unemployedMonths&&window.createAgentOffice){
    close();clearModals();
    const owner=state,chosen=slot,cycle=state.month,role=state.job;
    const office=window.createAgentOffice({

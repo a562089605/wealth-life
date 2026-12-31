@@ -103,12 +103,29 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
  .desk .clientFile b{display:block;color:#895121;margin:0 4cqw;font-size:max(13px,3.7cqw)}
  #sheet.desk .clientFile p:last-child{color:#534533}
  #sheet.desk .compactClient{display:grid;grid-template-columns:36% 1fr;align-items:center;padding:3cqw;gap:1.5cqw 3cqw}
- .desk .compactClient .clientPic{grid-row:1/3;border-radius:7px}
+ .desk .compactClient .listingArt{grid-row:1/3;border-radius:7px}
  #sheet.desk .compactClient h3,#sheet.desk .compactClient b,#sheet.desk .compactClient p{margin:0}
  #sheet.desk .compactClient p{grid-column:1/-1}
  .desk .reply{padding:3cqw 4cqw;border-radius:10px;background:#e7efd9;color:#1f4834;margin:3cqw 0;font-size:max(14px,4cqw)}
  .desk .reply p{margin:1cqw 0}
  #sheet.desk .listingTabs button{white-space:nowrap;padding-inline:2px}
+ #sheet.desk .visitBanner{aspect-ratio:3;object-fit:cover;border-radius:9px;box-sizing:border-box;border:1px solid #cbac6b}
+ #sheet.desk .visitInfo{background:#fff5db;padding:3cqw 4cqw}
+ .desk .dealQuote{display:grid;grid-template-columns:repeat(3,1fr);grid-column:1/-1;text-align:center;background:#f5e7c3;border-radius:7px;padding:2.5cqw 0;font-size:max(12px,3.4cqw)}
+ .desk .dealQuote span+span{border-left:1px solid #cfb889}
+ #sheet.desk .dealQuote span b{margin-top:1cqw;font-size:4cqw}
+ #sheet.desk .probability b{display:flex;justify-content:space-between}
+ .probability b span{color:#995015}
+ .probability progress{display:block;width:100%;height:2.4cqw;margin:2cqw 0;accent-color:#287056}
+ #sheet.desk .visitInfo b{font-size:4.65cqw}
+ #sheet.desk .visitInfo p{margin:1cqw 0;font-size:max(13px,3.65cqw)}
+ #sheet.desk .visitInfo strong{display:block;color:#865021;border-top:1px dashed #c4ac7d;margin-top:2cqw;padding-top:2cqw}
+ .visitSlots{display:grid;grid-template-columns:1fr 1fr;gap:2cqw}
+ #sheet.desk .visitSlots button{border:1px solid #d9bf82;border-radius:8px;color:#254335;background:#fff5db;font:650 max(12px,3.65cqw) system-ui;min-height:44px;padding:2cqw 0}
+ #sheet.desk .visitSlots [aria-pressed=true]{background:#f4cd77;box-shadow:inset 0 0 0 2px #a07226}
+ #sheet.desk .visitSlots span{display:block;font-size:12px}
+ #sheet.desk .visitRow span span{font-size:max(13px,3.6cqw)}
+ #sheet.desk .visitRow .clientPic{width:35%}
  </style><dialog id="scene" aria-label="房产中介门店"><article><img alt="房产经纪人助理在门店录入房源"><aside></aside></article></dialog>
  <dialog id="sheet" aria-labelledby="heading"><h2 id="heading"></h2><section></section><footer><button id="back">返回门店</button></footer></dialog>`;
  const find=s=>root.querySelector(s),scene=find('#scene'),sheet=find('#sheet'),body=find('section');
@@ -117,13 +134,15 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
  const children=[];
  host._careerCleanup=()=>children.forEach(el=>el.remove());
  const cycle=state.month,dir='assets/career/real-estate/';
- const broker=state.job==='持牌房产经纪人';
+ const promotion=EstatePromotion,rank=promotion.rank(state),broker=rank>=0,rate=promotion.rate(state);
+ const applying=()=>state.pendingJobChange?.estatePromotion&&state.pendingJobChange.from===state.job;
  const queued=()=>state.pendingJobChange?.estateTransfer&&state.pendingJobChange.from===state.job;
  const saved=state.agentCareer||{};
  const shift=saved.month===cycle?{hours:saved.hours||0,confirmed:saved.confirmed}:{hours:0};
  const blocked=()=>isMonthOnLeave(state)||isRecoveryMonth(state);
  const extra=()=>blocked()?0:shift.hours;
  const available=()=>Math.max(0,currentCareerTime().free+extra()-(typeof necessaryPetCareHours==="function"?necessaryPetCareHours():0));
+ const closings=()=>state.agentCareer?.closings||[];
  const dollars=n=>n.toLocaleString('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:2});
  const monthlyBonus=Math.round(state.annualSalary/52/40*1.5*4*100)/100;
  function commit(change){
@@ -135,6 +154,24 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
   render();return true;
  }
  const {estateProgress,estateMaxXP}=window.RelationshipLifeCards;
+ function businessSkills(){
+  const level=key=>1+estateProgress(state.agentCareer?.skills?.[key]).tier;
+  const client=level('clientXP'),professional=level('dealXP'),market=level('marketXP'),negotiation=level('negotiationXP');
+  return {client,professional,market,negotiation,
+   verify:professional===5?2:Number(professional>=2),
+   sign:Number(professional>=3),handover:Number(professional>=4),
+   develop:rent=>Number(market>=3)+Number(rent&&market===5),
+   concession:rent=>rent?15+5*negotiation:1500+500*negotiation};
+ }
+ function businessDescription(key){
+  const b=businessSkills();
+  switch(key){
+   case 'clientXP':return '每升一级，回访后客户出价概率提高 3 个百分点，最高 95%。';
+   case 'dealXP':return '2 级实地核验省 1 小时，3 级核验再省 1 点能量，签约省 1 小时，4 级交割省 1 小时，5 级核验再省 1 小时。';
+   case 'marketXP':return '2 级标出匹配房源，3 级开发省 1 小时，走访另省 1 点能量，4 级可预估匹配人数，5 级走访再省 1 小时。';
+   case 'negotiationXP':return '每升一级，业主让价概率提高 5 个百分点。当前可争取月租少 '+dollars(b.concession(true))+'，售价少 '+dollars(b.concession(false))+'。';
+  }
+ }
  const ranks=['入门','熟悉','熟练','精通','专家'];
  const skills=[
   ['客户沟通','clientXP','了解客户的预算和看房需求，协调带看时间。','听上司分享带看心得、协助接待客户都能获得经验。'],
@@ -310,6 +347,7 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
     title.append(node('b',name),node('small',tip+'解锁'));
    }
    row.append(title,node('p',desc+(baseKey&&!licensed?tip:'')));body.append(row);
+   if(broker&&key&&businessDescription(key))row.append(node('p',businessDescription(key)));
    if(baseKey){
     const entry=node('button',(key?'提升':'预览')+name+' ›');entry.className='entry';
     entry.onclick=()=>startPractice(baseKey,name);row.append(entry);
@@ -318,37 +356,33 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
   if(!sheet.open)sheet.showModal();sheet.scrollTop=0;
  }
  function workDesk(){
+  const perks=businessSkills();
+  function showSavings(name,level,hours,energy=0){
+   const savings=[];
+   if(hours)savings.push(hours+' 小时工时');
+   if(energy)savings.push(energy+' 点能量');
+   if(savings.length)visitNote(name+' '+level+' 级 · 节省 '+savings.join('、'));
+  }
   // Referral cards store a count. Materialize one record only when the agent calls.
-  const properties=[
-   ['河畔公寓','一室一厅','周六下午','步行到地铁站约十分钟，客厅朝河，卧室临街。',1450],
-   ['枫林小筑','两室一厅','工作日傍晚','联排住宅，带独立车位。业主希望两个月内交割。',285000],
-   ['晴川公寓','两室一厅','周日上午','楼下有咖啡厅，无电梯。业主同意租客养猫。',1980],
-   ['白橡庭院','三室两厅','周六上午','独栋住宅，后院有围栏，屋顶去年刚翻修。',425000]
-  ];
+  EstateListings.refresh(state);
+  const {active,term}=EstateListings;
   const records=()=>state.agentCareer?.listings||[];
   const referrals=()=>state.agentCareer?.potentialListings||0;
   const leads=()=>referrals()+records().filter(r=>r.stage<3).length;
   const used=()=>state.agentCareer?.fieldwork?.month===cycle?state.agentCareer.fieldwork.hours:0;
   const availableWork=()=>blocked()?0:Math.max(0,currentCareerTime().monthlyWork-used());
   const steps=[['联系业主',1,1],['实地核验',3,4],['签订委托',2,2]];
-  function nextRecord(source){
-   const id=records().length+1;
-   const repeat=records().filter(r=>r.source===source).length%2;
-   const index=source==='房东介绍'?0:source==='社区走访'?2:1+2*repeat;
-   const [name,layout,slot,note,price]=properties[index];
-   const rent=index%2===0;
-   return {id,index,source,name,layout,slot,note,rent,price:price+records().filter(r=>r.index===index).length*(rent?25:1000),stage:0};
-  }
+  const nextRecord=source=>EstateListings.next(state,source);
   function listingPic(r){
    const el=node('span','');el.className='listingArt';
    el.style.backgroundPosition=(r.index%2?100:0)+'% '+(r.index>1?100:0)+'%';return el;
   }
-  function listingTitle(r){return r.name+' · '+r.layout}
+  function listingTitle(r){return r.name+(r.address?' '+r.address:'')+' · '+r.layout}
   function priceText(r){return dollars(r.price)+(r.rent?' / 月':'')}
   function listingHeader(name,go,label){
    heading(name);back.textContent=label;back.onclick=go;
    const info=node('div','');info.className='summary';
-   for(const [text,value] of [['剩余工时',availableWork()+' 小时'],['能量',state.energy],['已获委托',records().filter(r=>r.stage===3).length+' 套']]){
+   for(const [text,value] of [['剩余工时',availableWork()+' 小时'],['能量',state.energy],['已获委托',records().filter(active).length+' 套']]){
     const item=node('span',text);item.append(node('b',value));info.append(item);
    }
    body.append(info);
@@ -361,65 +395,82 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
    const line=node('span','');line.append(node('b',listingTitle(r)),node('span',sub),node('em',status));
    button.append(listingPic(r),line);button.onclick=action;body.append(button);
   }
-  function listings(signed=false){
+  function expiryLabel(r){
+   if(r.reserved)return '仅限原交易';
+   if(r.expired)return '委托已到期';
+   return r.until===cycle+1?'本月到期 · 可续约':'含本月剩 '+(r.until-cycle)+' 个月';
+  }
+  function listings(tab=0){
+   tab=Number(tab);
    listingHeader('房源管理',home,'返回工作安排');
    const tabs=node('div','');tabs.className='listingTabs';
-   for(const [i,text] of ['待跟进 '+leads(),'已委托 '+records().filter(r=>r.stage===3).length].entries()){
-    const b=node('button',text);b.setAttribute('aria-pressed',String(Boolean(i)===signed));b.onclick=()=>listings(Boolean(i));tabs.append(b);
-   }
+   const sets=[records().filter(r=>r.stage<3),records().filter(active),records().filter(r=>r.expired&&!r.closed)];
+   ['待跟进','已委托','已到期'].forEach((text,i)=>{
+    const b=node('button',text+' '+(sets[i].length+(i?0:referrals())));b.setAttribute('aria-pressed',String(i===tab));b.onclick=()=>listings(i);tabs.append(b);
+   });
    body.append(tabs);
-   const rows=records().filter(r=>(r.stage===3)===signed);
-   if(!signed&&referrals()){
+   if(!tab&&referrals()){
     const r=nextRecord('房东介绍');
     listingRow(r,'联系业主',()=>listingDetail(r),'房东介绍 · 出租'+(referrals()>1?'（共 '+referrals()+' 条）':''));
    }
-   for(const r of rows.slice().reverse()){
-    listingRow(r,signed?'查看委托':steps[r.stage][0],()=>listingDetail(r),(r.rent?'出租':'出售')+' · '+(r.stage?priceText(r):r.source)+' · #'+r.id);
+   const rows=sets[tab].slice().reverse();
+   if(tab===1)rows.sort((a,b)=>a.until-b.until);
+   for(const r of rows){
+    listingRow(r,tab===2?'联系业主续约':tab?expiryLabel(r):steps[r.stage][0],()=>listingDetail(r),(r.rent?'出租':'出售')+' · '+(r.stage?priceText(r):r.source)+' · #'+r.id);
    }
-   if(!rows.length&&(signed||!referrals())){
-    const empty=node('div','');empty.className='detail listingEmpty';
-    empty.append(listingPic({index:signed?3:0}),node('h3',signed?'还没有签下委托':'还没有待跟进的房源'),node('p',signed?'完成业主联系和实地核验后，就可以和业主签订委托。':'可以走访社区寻找出租房，也可以跟进门店收到的出售咨询。'));
-    body.append(empty);
-   }
-   if(!signed)listingButton('＋ 开发房源',develop);
+   if(!rows.length&&(tab||!referrals()))visitNote(['还没有线索，可以走访社区或整理门店咨询。','完成业主联系和实地核验后，可以签订委托。','暂无到期委托。'][tab]);
+   if(!tab)listingButton('＋ 开发房源',develop);
+   if(tab===2)visitNote('到期后暂停推荐。续约后可重新推荐，已出价的交易可继续办理。');
   }
   function develop(){
    listingHeader('开发房源',()=>listings(),'返回房源管理');
-   const note=node('p','选择一条线索，查看开发所需的工时和能量。');note.className='fieldNote';body.append(note);
-   for(const source of ['社区走访','门店咨询']){
+   const note=node('p','本月市场 · '+ECONOMIES[state.economy||0].name+'。新房源按本月行情估价。');note.className='fieldNote';body.append(note);
+   const sources=['社区走访','门店咨询'];
+   if(guests.some(g=>g.type==='lin'))sources.push('地铁站周边走访');
+   for(const source of sources){
     const r=nextRecord(source);
-    listingRow(r,source,()=>listingDetail(r,true),r.rent?'出租 · 公寓':'出售 · 住宅');
+    const demand=perks.market>=4?' · 匹配 '+guests.filter(g=>client(g)?.briefed&&!willing(g)&&fitsNeeds(g,r)&&propertyFeatures[r.index]===g.need).length+' 位客户':'';
+    listingRow(r,source+demand,()=>listingDetail(r,true),(r.rent?'出租':'出售')+' · 参考价 '+priceText(r));
    }
   }
   function listingDetail(r,discover=false,completed=false,returnToClient){
-   const signed=r.stage===3,stage=r.stage;
-   listingHeader(discover?'开发房源':signed?'委托档案':'房源跟进',discover?develop:()=>listings(signed),discover?'返回开发房源':'返回房源管理');
+   const signed=r.stage===3,stage=r.stage,renew=signed&&!r.reserved&&r.until<=cycle+1;
+   listingHeader(discover?'开发房源':signed?'委托档案':'房源跟进',discover?develop:()=>listings(r.expired?2:signed),discover?'返回开发房源':'返回房源管理');
    if(returnToClient){back.textContent='返回客户档案';back.onclick=returnToClient}
    const card=node('div','');card.className='detail listingFile';
    card.append(listingPic(r),node('h3',listingTitle(r)),node('p',r.source+' · '+(r.rent?'出租':'出售')+' · 房源 #'+r.id));
    if(stage)card.append(node('p',(r.rent?'月租 ':'报价 ')+dollars(r.price)+'　可带看 · '+r.slot));
    if(stage>=2)card.append(node('p',r.note));
+   if(stage>=2)card.append(node('p',signed?expiryLabel(r):'委托期 '+term(r)+' 个月，签约当月起算。'));
    const prompt=discover?(r.rent?'拜访社区物业，了解近期有意出租的业主，请物业代为转达联系请求。':'整理业主主动留下的出售咨询，确认联系方式和房屋位置。'):
     ['致电业主，确认'+(r.rent?'租金':'售价')+'和方便看房的时间。','上门核实户型和房屋状况，核对业主身份和产权资料。','与业主确认挂牌价格、带看安排和服务条款，签订'+(r.rent?'出租':'出售')+'委托书。','委托已签订，可以向客户推荐。签订委托不产生佣金。'][stage];
-   card.append(node('p',prompt));body.append(card);
-   if(signed){
-    if(!returnToClient)listingButton('前往客户管理',()=>detail(1));
+   card.append(node('p',renew?'与业主确认原价续约 '+term(r)+' 个月。未到期的剩余时间保留。':r.reserved?'原委托已到期，仅办理已出价的交易。':prompt));body.append(card);
+   if(signed&&!renew){
+    if(!returnToClient&&!r.reserved)listingButton('前往客户管理',()=>detail(1));
     return;
    }
-   const [label,hours,energy]=discover?(r.rent?['走访社区',4,5]:['整理咨询',2,2]):steps[stage];
+   const [label,baseHours,baseEnergy]=renew?['联系业主续约',1,1]:discover?(r.rent?['走访社区',4,5]:['整理咨询',2,2]):steps[stage];
+   const discount=discover?perks.develop(r.rent):stage===1?perks.verify:0;
+   const hours=baseHours-discount;
+   const energy=discover&&r.rent?EstateEnergy.walk(perks.market):stage===1?EstateEnergy.verify(perks.professional):baseEnergy;
+   showSavings(discover?'市场洞察':'专业素养',discover?perks.market:perks.professional,discount,baseEnergy-energy);
    const reason=()=>blocked()?'本月暂停工作':availableWork()<hours?'本月剩余工时不足':state.energy<energy?'能量不足':'';
    const cost=node('p',hours+' 小时工作时间　·　能量 −'+energy+'　·　免费');cost.className='fieldNote';body.append(cost);
    const button=listingButton(reason()||label,()=>{
     if(!valid()||!button.isConnected||button.disabled||reason())return;
     const existing=records().find(x=>x.id===r.id);
-    if(existing?existing.stage!==stage:r.id!==records().length+1||(!discover&&!referrals()))return listings();
+    if(existing?existing.stage!==stage||existing.closed||existing.reserved||renew&&existing.until>cycle+1:r.id!==records().length+1||(!discover&&!referrals()))return listings();
     button.disabled=true;
     const result=CareerLearningRules.atomic(state,()=>{
      const career=state.agentCareer??={};
      career.fieldwork={month:cycle,hours:used()+hours};
      state.energy-=energy;
-     const updated={...r,stage:discover?0:stage+1};
-     if(updated.stage===3)updated.signedMonth=cycle;
+     const updated={...r,stage:renew?3:discover?0:stage+1};
+     if(updated.stage===3){
+      updated.signedMonth=cycle;
+      updated.until=(renew?Math.max(cycle,existing.until):cycle)+term(r);
+      updated.expired=false;
+     }
      if(existing)Object.assign(existing,updated);
      else{
       (career.listings??=[]).push(updated);
@@ -439,19 +490,47 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
   }
   const propertyFeatures=['地铁','车位','养猫','围栏'];
   // Stable IDs keep the same customer and feedback across months and role changes.
-  const guests=[
+  const profiles=[
    {id:'lin',index:0,name:'林悦',rent:true,budget:1600,rooms:1,need:'地铁',intro:'我刚换了工作，想在地铁站附近租套房，一个人住。',brief:'早班得赶首班车，走到地铁站最好别超过十分钟。周六下午方便看房。',yes:'走到地铁站只要十分钟，挺合适的。周六下午能去听听临街的噪声吗？',no:'我还是想先看看能步行到地铁站的房子。'},
    {id:'zhou',index:1,name:'周远',rent:false,budget:310000,rooms:2,need:'车位',intro:'我和爱人准备买套两居室，有一间可以当书房。',brief:'我每天开车上班，得有固定车位。工作日傍晚能过去。',yes:'有独立车位就方便了。下班后我想和爱人一起去看。',no:'我们需要固定车位，麻烦先帮我确认一下。'},
    {id:'su',index:2,name:'苏晴',rent:true,budget:2200,rooms:2,need:'养猫',intro:'我和妹妹想合租两居室，还要带上家里的猫。',brief:'需要业主明确同意养猫。没有电梯也可以，周日上午有空。',yes:'业主同意养猫就好！我和妹妹周日上午都能去。',no:'得先确认房东同意养猫，我才放心去看。'},
    {id:'xu',index:3,name:'许磊',rent:false,budget:460000,rooms:2,need:'围栏',intro:'我们一家想买套有院子的房子，至少要有两间卧室。',brief:'家里有小狗，希望后院有围栏。周六上午比较方便。',yes:'院子有围栏正合适，周六上午我们想去看看。',no:'这套房的后院有围栏吗？没有的话我们就再等等。'}
   ];
+  const queue=EstateLeads.refresh(state);
+  const expand=l=>{
+   const base=profiles[l.index];
+   const intro=['我一个人住，早上坐地铁上班，想租个小一点的房子。','我们想买套两居室，留一间做书房。小区好停车吗？','我跟妹妹一起租房，想找个能养猫的两居室。','家里养了狗，想买套带院子的房子，最好有围栏。'];
+   return {...base,...l,type:base.id,intro:l.name?intro[l.index]:base.intro,budget:base.budget+(l.name?(Number(l.id.slice(4))%3)*(base.rent?50:5000):0)};
+  };
+  const guests=queue.active.map(expand);
+  const origin=g=>g.referrer?g.referrer+'介绍':g.source;
+  function leadStatus(g){
+   const c=client(g);
+   if(c?.tour?.deal||c?.tour?.feedback?.status==='ready')return origin(g);
+   const age=queue.round-(c?.lastContact??g.arrival);
+   return origin(g)+(age===2?' · 本月需联系':g.arrival===queue.round?' · 本月新增':'');
+  }
+  function sourcesPage(){
+   heading('客户来源');back.textContent='返回客户管理';back.onclick=()=>detail(1);
+   const list=guests.filter(g=>g.arrival===queue.round&&dealOf(g)?.stage!=='closed');
+   const panel=node('div','');panel.className='reply visitInfo';
+   const balance=closings().length-2*queue.referrals;
+   panel.append(node('b','本月新增 '+list.length+' 位 · 流失 '+queue.lost.length+' 位'),
+    node('p','每月接待 1 位到店客户和 1 位线上客户。每成交 2 单，次月起由老客户介绍 1 人，每月最多 1 人。'),
+    node('strong',balance>=2?'待转介绍　'+Math.floor(balance/2)+' 位 · 下月到访 1 位':'转介绍进度　'+balance+' / 2 单'));
+   body.append(panel);
+   for(const g of list)clientRow(g,origin(g),()=>customerFile(g));
+   if(queue.lost.length)visitNote('本月停止跟进 · '+queue.lost.map(l=>expand(l).name).join('、'));
+   visitNote('连续 3 个月未联系的客户会流失。准备报价后保留订单，成交后可在业绩统计查看。');
+  }
   const clients=()=>state.agentCareer?.clients||{};
   const client=g=>clients()[g.id];
   const willing=g=>client(g)?.interest!=null;
   const roomNames=['','一室','两室','三室'];
   const profileLine=g=>(g.rent?'求租':'求购')+' · '+roomNames[g.rooms]+'起 · '+dollars(g.budget)+(g.rent?'/月':'');
-  const matches=(g,r)=>r.stage===3&&r.rent===g.rent&&r.price<=g.budget&&roomNames.indexOf(r.layout.slice(0,2))>=g.rooms;
-  const candidates=g=>records().filter(r=>matches(g,r)&&!client(g)?.history.some(item=>item.house===r.id));
+  const matches=(g,r)=>active(r)&&!r.reserved&&fitsNeeds(g,r);
+  const fitsNeeds=(g,r)=>r.rent===g.rent&&r.price<=g.budget&&roomNames.indexOf(r.layout.slice(0,2))>=g.rooms;
+  const candidates=g=>records().filter(r=>matches(g,r)&&!guests.some(other=>other.id!==g.id&&client(other)?.interest===r.id)&&!client(g)?.history.some(item=>item.house===r.id&&!item.expired));
   function clientPic(g){
    const portrait=listingPic(g);portrait.classList.add('clientPic');return portrait;
   }
@@ -461,26 +540,29 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
    info.append(node('b',g.name+' · '+(g.rent?'租客':'买家')),node('span',client(g)?.briefed?profileLine(g):g.intro),node('em',status));
    row.append(clientPic(g),info);row.onclick=open;body.append(row);
   }
-  const groups=[g=>!client(g),g=>client(g)&&!willing(g),willing];
+  const groups=[g=>!client(g),g=>client(g)&&!willing(g),g=>willing(g)&&dealOf(g)?.stage!=='closed'];
   function customers(tab=0){
    listingHeader('客户管理',home,'返回工作安排');
    const tabs=node('div','');tabs.className='listingTabs';
-   ['待接待','跟进中','想看房'].forEach((label,i)=>{
+   ['待接待','跟进中','有意向'].forEach((label,i)=>{
     const b=node('button',label+' '+guests.filter(groups[i]).length);b.setAttribute('aria-pressed',String(tab===i));b.onclick=()=>customers(i);tabs.append(b);
    });
    body.append(tabs);
-   const list=guests.filter(groups[tab]);
+   const arrivals=guests.filter(g=>g.arrival===queue.round&&dealOf(g)?.stage!=='closed').length;
+   const sourceButton=listingButton('客户来源　新增 '+arrivals+' · 流失 '+queue.lost.length+'　›',sourcesPage);
+   sourceButton.id='leadSources';
+   const list=guests.filter(groups[tab]).reverse();
    if(!list.length){
     const empty=node('div','');empty.className='detail listingEmpty';
     empty.append(art(1),node('h3',['本批客户已接待完毕','没有正在跟进的客户','暂无看房意向'][tab]),node('p',['可在其他分组查看需求和推荐记录。','接待客户后，在这里了解需求、推荐房源。','客户对推荐的房源感兴趣后，会出现在这里。'][tab]));
     body.append(empty);
    }
    for(const g of list){
-    const status=['接待客户',client(g)?.briefed?'可推荐 '+candidates(g).length+' 套':'了解需求','查看意向'][tab];
-    clientRow(g,status,()=>customerFile(g));
+    const status=['接待客户',client(g)?.briefed?'可推荐 '+candidates(g).length+' 套':'了解需求',client(g)?.tour?(dealNames[dealOf(g)?.stage]||feedbackLabels[client(g).tour.feedback?.status]||'待回访'):'查看意向'][tab];
+    clientRow(g,leadStatus(g)+' · '+status,()=>customerFile(g));
    }
   }
-  function customerAction(label,hours,energy,check,change,done){
+  function customerAction(g,label,hours,energy,check,change,done){
    const cost=node('p',hours+' 小时工作时间　·　能量 −'+energy+'　·　免费');cost.className='fieldNote';body.append(cost);
    const reason=()=>blocked()?'本月暂停工作':availableWork()<hours?'本月剩余工时不足':state.energy<energy?'能量不足':'';
    const button=listingButton(reason()||label,()=>{
@@ -493,6 +575,7 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
      career.fieldwork={month:cycle,hours:used()+hours};
      state.energy-=energy;
      change(career.clients??={});
+     career.clients[g.id].lastContact=queue.round;
     },save);
     if(!result.ok){cost.textContent=result.reason;button.disabled=false;return}
     done();
@@ -504,50 +587,314 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
    listingHeader(c?'客户档案':'接待客户',()=>customers(tab),'返回客户管理');
    const panel=node('div','');panel.className='detail listingFile clientFile';
    panel.append(clientPic(g),node('h3',g.name+' · '+(g.rent?'租客':'买家')));
-   if(c?.history.length)panel.classList.add('compactClient');
-   if(c?.briefed)panel.append(node('b',profileLine(g)));
+   panel.classList.add('compactClient');
+   panel.append(node('b',leadStatus(g)));
+   if(c?.briefed)panel.append(node('p',profileLine(g)));
    panel.append(node('p','“'+(c?.briefed?g.brief:g.intro)+'”'));
    body.append(panel);
    if(!c){
-    panel.append(node('p','接待来访客户，登记联系方式和租购意向。'));
-    return customerAction('接待并建档',1,1,()=>!client(g),db=>{db[g.id]={id:g.id,month:cycle,briefed:false,history:[]}},()=>customers(1));
+    panel.append(node('p','登记客户的联系方式和租购意向。'));
+    return customerAction(g,'接待并建档',1,1,()=>!client(g),db=>{db[g.id]={id:g.id,month:cycle,briefed:false,history:[]}},()=>customers(1));
    }
    if(!c.briefed){
     panel.append(node('p','确认预算、户型和看房时间，问清客户最在意的条件。'));
-    return customerAction('了解需求',1,1,()=>client(g)&&!client(g).briefed,db=>{db[g.id].briefed=true},()=>customerFile(g));
+    return customerAction(g,'了解需求',1,1,()=>client(g)&&!client(g).briefed,db=>{db[g.id].briefed=true},()=>customerFile(g));
    }
    for(const h of [...c.history].reverse()){
     const reply=node('div','');reply.className='reply';
-    reply.append(node('b',h.name+' #'+h.house+' · '+(h.yes?'想看房':'暂不考虑')),node('p','“'+h.reply+'”'));body.append(reply);
+    reply.append(node('b',h.name+' #'+h.house+' · '+(h.expired?'委托到期':h.tour?'已看过 · 继续找房':h.yes?'想看房':'暂不考虑')),node('p',h.expired?'可推荐其他房源，或续约后再联系客户。':'“'+(h.reason||h.tour?.feedback?.reply||h.reply)+'”'));body.append(reply);
    }
    if(willing(g)){
     const r=records().find(r=>r.id===c.interest);
     if(r)listingRow(r,'查看委托',()=>listingDetail(r,false,false,()=>customerFile(g)),priceText(r)+' · '+r.slot);
-    const message=node('p','已记录看房意向，尚未预约。');message.className='fieldNote';body.append(message);
+    if(c.tour)return listingButton('查看带看记录',()=>tour(g));
+    if(targetOf(g))listingButton(appointment(g)?'已约 · '+appointment(g).text:'预约带看',()=>visitFile(g,'show',()=>customerFile(g)));
+    else visitNote('委托已失效，暂时无法预约。');
     return;
    }
    const options=candidates(g);
+   if(c.lastContact!==queue.round)customerAction(g,'回访并确认仍在找房',1,1,()=>!willing(g),db=>{db[g.id].reconfirmed=cycle},()=>customerFile(g));
    const message=node('p',options.length?'符合预算和户型的已委托房源 · '+options.length+' 套':'暂无符合预算和户型的新委托。');message.className='fieldNote';body.append(message);
-   for(const r of options)listingRow(r,'查看并推荐',()=>recommend(g,r),priceText(r)+' · #'+r.id);
+   if(perks.market>=2&&options.length){
+    visitNote('市场洞察 '+perks.market+' 级 · 优先显示符合关键需求的房源');
+    options.sort((a,b)=>Number(propertyFeatures[b.index]===g.need)-Number(propertyFeatures[a.index]===g.need));
+   }
+   for(const r of options)listingRow(r,perks.market<2?'查看并推荐':propertyFeatures[r.index]===g.need?'符合需求 · '+g.need:'未确认 · '+g.need,()=>recommend(g,r),priceText(r)+' · #'+r.id);
    if(!options.length)listingButton('前往房源管理',()=>listings());
   }
   function recommend(g,r){
    listingHeader('推荐房源',()=>customerFile(g),'返回客户档案');
    const card=node('div','');card.className='detail listingFile clientFile';
    card.append(listingPic(r),node('h3',listingTitle(r)),node('b',priceText(r)+' · '+r.slot),node('p',r.note),node('p',g.name+'：“'+g.brief+'”'));body.append(card);
-   customerAction('向'+g.name+'推荐',1,1,()=>client(g)?.briefed&&!willing(g)&&candidates(g).includes(r),db=>{
+   customerAction(g,'向'+g.name+'推荐',1,1,()=>client(g)?.briefed&&!willing(g)&&candidates(g).includes(r),db=>{
     const yes=propertyFeatures[r.index]===g.need;
     db[g.id].history.push({house:r.id,name:r.name,month:cycle,yes,reply:yes?g.yes:g.no});
     if(yes)db[g.id].interest=r.id;
    },()=>customerFile(g));
   }
+  // The game advances by month. A booking belongs to one cycle and one signed listing.
+  const availability={lin:'周六下午',zhou:'工作日傍晚',su:'周日上午',xu:'周六上午'};
+  const windowsBySlot={
+   '周六下午':['周六',6,'14:00'],'周六上午':['周六',6,'10:00'],
+   '周日上午':['周日',7,'10:00'],'工作日傍晚':['周三',3,'18:00']
+  };
+  const targetOf=g=>records().find(r=>active(r)&&r.id===client(g)?.interest);
+  const appointment=g=>{
+   const a=client(g)?.viewing;
+   return a?.month===cycle&&a.house===targetOf(g)?.id?a:null;
+  };
+  function timesFor(g){
+   const r=targetOf(g);
+   if(!r||availability[g.type]!==r.slot||!windowsBySlot[r.slot])return [];
+   const [day,order,time]=windowsBySlot[r.slot];
+   return [1,2,3,4].map(week=>({key:week*10000+order*100+Number(time.slice(0,2)),text:'第 '+week+' 周 · '+day+' '+time}));
+  }
+  const taken=(g,key)=>guests.some(other=>other!==g&&appointment(other)?.key===key);
+  function visitHeader(name,go,label){
+   heading(name);back.textContent=label;back.onclick=go;
+   const banner=node('img','');banner.src=dir+'viewings.webp';banner.alt='经纪人致电客户，核对看房日程';banner.className='visitBanner';
+   body.append(banner);
+  }
+  function visitNote(text){
+   const p=node('p',text);p.className='fieldNote';body.append(p);return p;
+  }
+  const visits={
+   lin:['我睡得浅，这间卧室临街，关上窗能听见车声吗？',
+    ['一起听听开窗和关窗的区别','关上窗是轻了不少。早高峰的时候，会比现在吵很多吗？'],
+    ['先问她平时几点休息','我晚上九点就要睡了。能帮我问问这个点路上车多不多吗？']],
+   zhou:['我开的是辆大车，能带我去看看车位吗？',
+    ['到车位旁量一下宽度','宽度够了。我还想开自己的车试试倒库。'],
+    ['一起走一遍从入口到车位的路线','拐弯的地方有点窄，下次我想开车来试试。']],
+   su:['两间卧室我们都看好了。养猫的事，能写进合同吗？',
+    ['记下要求，和房东确认条款','好，麻烦你把房东同意养猫这条写清楚。'],
+    ['问清养猫数量和防护需求','就一只猫。我们想装免打孔的防护网，也帮忙问问吧。']],
+   xu:['我家狗个头小，想看看它会不会从院子里钻出去。',
+    ['沿围栏走一圈，检查缝隙','围栏这边看着还行，院门底下的空隙能量一下吗？'],
+    ['量一下院门底下的空隙','我回去比一下尺寸。要是太宽，得给院门加块挡板。']]
+  };
+  function tour(g,choice=0){
+   const a=appointment(g),r=targetOf(g),past=client(g)?.tour;
+   if(!past&&(!a||!r))return viewings();
+   const [question,...options]=visits[g.type];
+   heading(past?'带看记录':'实地带看');
+   back.textContent=past?'返回已带看':'返回带看安排';
+   back.onclick=()=>past?viewings(2):visitFile(g);
+   if(g.id==='lin'){
+    const img=node('img','');img.className='visitBanner';img.src=dir+'tour.webp';img.alt='林悦和经纪人在窗边听街上的车声';body.append(img);
+   }
+   const panel=node('div','');panel.className='reply visitInfo';
+   panel.append(node('b',g.name+' · '+(past?past.name:r.name)),node('p',past?past.date+' · '+past.text:a.text+'　'+priceText(r)));
+   if(g.id!=='lin')panel.prepend(clientPic(g));
+   panel.append(node('strong','“'+question+'”'));body.append(panel);
+   if(past){
+    const reply=node('div','');reply.className='reply';
+    reply.append(node('b',past.action),node('p','“'+past.reply+'”'));body.append(reply);
+    listingButton(past.feedback?'看房反馈 · '+feedbackLabels[past.feedback.status]:'回访客户',()=>feedback(g)).id='feedback';
+    listingButton('查看客户档案',()=>customerFile(g));return;
+   }
+   if(!choice){
+    visitNote('你打算怎么做？');
+    options.forEach(([label],i)=>listingButton(label,()=>tour(g,i+1)));
+    visitNote('确认完成时消耗 2 小时工时和 '+EstateEnergy.viewing(r.rent)+' 点能量。');return;
+   }
+   const [action,reply]=options[choice-1];
+   panel.append(node('p',action));
+   back.textContent='重新选择';back.onclick=()=>tour(g);
+   customerAction(g,'完成带看',2,EstateEnergy.viewing(r.rent),()=>!client(g).tour&&appointment(g)?.key===a.key&&targetOf(g)?.id===r.id,db=>{
+    db[g.id].tour={...a,rolls:EstateChances.draw(),date:profile().date,name:r.name,action,reply};
+    delete db[g.id].viewing;
+   },()=>tour(g));
+  }
+  const followups={
+   lin:[
+    ['早高峰去听临街车声','早高峰路上车多，关窗后只能听见轻微的车声。','早上我已经出门了，关窗能安静些就行。帮我问问租金能不能少一点？'],
+    ['晚上九点去听临街车声','晚上九点，路口偶尔有车经过，关窗后声音很轻。','这个点安静就好。我想租，能帮我谈谈月租吗？'],
+    '我还是有点担心车声，让我再想想吧。','我想了想，临街还是不放心。再帮我看看地铁附近的其他房子吧。'],
+   zhou:[
+    ['安排客户试着倒车入库','周远试了两次，车能停进去，两边也能开门。','车停得下，我和爱人都挺喜欢这套。我们想出个价。'],
+    ['安排客户试开车库弯道','周远开自己的车绕了一圈，转弯时不用倒车。','这个弯比我想的好过。我们想谈谈价格。'],
+    '还没开自己的车试过，我和爱人再商量一下。','车库进出让我有点犹豫。再帮我们找找别的两居室吧。'],
+   su:[
+    ['请房东书面确认养猫条款','房东发来合同草稿，写明允许在屋内养猫。','条款我看过了，这样就放心了。能再帮我们谈谈租金吗？'],
+    ['向房东确认防护网的安装要求','房东同意养一只猫，也同意安装免打孔的防护网。','我和妹妹都觉得合适。麻烦你帮我们谈谈租金吧。'],
+    '养猫的事我还没完全放心，想再跟妹妹商量一下。','我们想再看看别的，最好能提前把养猫的条件写清楚。'],
+   xu:[
+    ['量好院门缝隙，发给客户','许磊对照了你发来的尺寸，确认小狗钻不出去。','这个宽度没问题。我们想跟业主谈谈价格。'],
+    ['向业主确认能否加装挡板','业主愿意在交房前把院门下的挡板装好。','能装挡板就好。我们打算出价了。'],
+    '我得再想想院门怎么处理，先不急着定。','院门这事我还是不太放心。帮我们再看看有围栏的房子吧。']
+  };
+  const feedbackLabels={ready:'准备报价',wait:'再考虑',search:'继续找房'};
+  function probability(label,percent,odds,detail,effect){
+   const card=node('div','');card.className='reply visitInfo probability';
+   const line=node('b',label);line.append(node('span',percent+'%'));
+   const bar=node('progress','');bar.max=100;bar.value=percent;bar.setAttribute('aria-label',label);
+   const market=odds.pressure>0?'竞争激烈':odds.pressure<0?'竞争较少':'竞争平稳';
+   const budget=odds.fit<0?'接近预算上限':odds.fit>0?'预算有余':'预算适中';
+   card.append(line,bar,node('p',[detail||budget,market,odds.trust&&!detail?'老客介绍':''].filter(Boolean).join(' · ')));
+   if(effect)card.append(node('strong',effect));
+   body.append(card);
+  }
+  function lostDeal(g,r,reason){
+   heading('未能谈妥');back.textContent='返回商务洽谈';back.onclick=()=>detail(3);
+   const card=node('div','');card.className='detail listingFile clientFile compactClient';
+   card.append(clientPic(g),node('h3',g.name+' · '+r.name),node('b','继续找房'),node('p','“'+reason+'”'));body.append(card);
+   visitNote('客户已回到「跟进中」。'+(r.expired?'原委托已到期。':'房源仍可推荐给其他客户。'));
+   listingButton('查看其他房源',()=>customerFile(g));
+  }
+  function feedback(g,choice){
+   const t=client(g).tour,r=targetOf(g);
+   if(!t||!r||t.house!==r.id)return customerFile(g);
+   const last=t.feedback;
+   const data=followups[g.type];
+   const [task,finding,yes]=data[t.action===visits[g.type][2][0]?1:0];
+   heading('看房反馈');back.textContent='返回带看记录';back.onclick=()=>tour(g);
+   const card=node('div','');card.className='detail listingFile clientFile compactClient';
+   card.append(clientPic(g),node('h3',g.name+' · '+r.name),node('b',priceText(r)+' · '+(last?feedbackLabels[last.status]:'待回访')),node('p','“'+(last?.reply||t.reply)+'”'));
+   body.append(card);
+   if(last?.finding)visitNote(last.finding);
+   if(last?.status==='ready'){
+    visitNote('洽谈进度 · '+dealStatus(g));
+    listingButton(dealOf(g)?'查看'+dealStatus(g)+'记录':'前往商务洽谈',()=>dealOf(g)?negotiate(g):detail(3));return;
+   }
+   if(last?.month===cycle){visitNote('给客户一些考虑时间，下月再联系。');return}
+   const odds=EstateChances.estimate(g,r,t,state.economy,perks.negotiation,perks.client);
+   const verified=!!(last?.verified||last?.finding);
+   if(!choice){
+    visitNote(last?'客户还在考虑，准备怎么跟进？':'带看结束了，准备怎么回访？');
+    if(!verified)listingButton(task+' · '+odds.check+'%',()=>feedback(g,'check')).id='checkConcern';
+    listingButton('致电询问看房意向 · '+odds.call+'%',()=>feedback(g,'call')).id='askIntent';
+    visitNote('百分比表示本次回访后客户愿意出价的概率。');
+    return;
+   }
+   const check=choice==='check',chance=check?odds.check:odds.call;
+   const gain=check?odds.checkGain:odds.callGain;
+   probability('客户出价概率',chance,odds,'',gain?'客户沟通 '+perks.client+' 级 · 提高 '+gain+' 个百分点':'');
+   visitNote(check?task:'致电询问看房意向');
+   back.textContent='重新选择';back.onclick=()=>feedback(g);
+   const status=EstateChances.respond(chance, EstateChances.rolls(g,t)[last?1:0],!!last);
+   const resolved=check||verified;
+   const positive=resolved?yes:g.rent?'我想先谈谈租金，其他条件签约前再确认。':'我们想先出个价，其他细节还得再核实。';
+   const wait=resolved?'谢谢你帮忙确认。我还想比较一下另外那套房子，下个月再联系吧。':data[2];
+   const no=resolved?'谢谢你帮忙跑这一趟。综合考虑下来，我还是想看看其他房子。':data[3];
+   const answer={status,month:cycle,reply:status==='ready'?positive:status==='wait'?wait:no,finding:check?finding:last?.finding||'',verified:resolved,chance};
+   customerAction(g,check?'核实后回访':'确认致电',check?2:1,check?2:1,
+    ()=>targetOf(g)?.id===t.house&&client(g).tour?.house===t.house&&client(g).tour.feedback?.status===last?.status,
+    db=>{
+     const c=db[g.id];
+     c.tour.feedback=answer;
+     if(status==='search')EstateChances.release(c,targetOf(g),answer.reply);
+    },()=>{
+     if(status!=='search')return feedback(g);
+     heading('看房反馈');back.textContent='返回客户档案';back.onclick=()=>customerFile(g);
+     const reply=node('div','');reply.className='reply';
+     reply.append(node('b',g.name+' · 继续找房'),node('p','“'+answer.reply+'”'));body.append(reply);
+     visitNote('客户已回到「跟进中」，这套房不会重复推荐。');
+     listingButton('查看可推荐房源',()=>customerFile(g));
+    });
+  }
+  const visitStage=g=>client(g)?.tour?2:appointment(g)?1:0;
+  function viewings(tab){
+   const all=guests.filter(groups[2]);
+   if(tab==null)tab=all.length?Math.min(...all.map(visitStage)):0;
+   tab=Number(tab);
+   const booked=tab===1;
+   visitHeader('预约带看',home,'返回工作安排');
+   const tabs=node('div','');tabs.className='listingTabs';
+   ['待预约','已预约','已带看'].forEach((label,i)=>{
+    const total=all.filter(g=>visitStage(g)===i).length;
+    const button=node('button',label+' '+total);button.setAttribute('aria-pressed',String(i===tab));
+    button.onclick=()=>viewings(i);tabs.append(button);
+   });
+   body.append(tabs);
+   const list=all.filter(g=>visitStage(g)===tab);
+   if(booked)list.sort((a,b)=>appointment(a).key-appointment(b).key);
+   for(const g of list){
+    if(tab===2){clientRow(g,client(g).tour.name+' · '+(dealNames[dealOf(g)?.stage]||feedbackLabels[client(g).tour.feedback?.status]||'待回访'),()=>tour(g));continue}
+    const r=targetOf(g),a=appointment(g);
+    const row=node('button','');row.className='listingRow guest visitRow';row.dataset.visit=g.id;
+    const line=node('span','');
+    line.append(node('b',g.name+' · '+(r?r.name:'委托已失效')),node('span',a?a.text:'可看房 · '+availability[g.type]),node('em',a?'查看安排':r?'选择时间':'查看档案'));
+    row.append(clientPic(g),line);row.onclick=()=>r?visitFile(g):customerFile(g);body.append(row);
+   }
+   if(tab===2)return visitNote(list.length?'选择客户，回看现场交流。':'暂无带看记录。');
+   if(!list.length){
+    visitNote(booked?'本月还没有约好的带看。':'暂无待预约客户。客户看中推荐的房源后，会出现在这里。');
+    if(!booked)listingButton('前往客户管理',()=>detail(1));
+   }else visitNote(booked?'本月未完成的带看，下月需重新预约。':'选择客户，核对业主和客户的空闲时间。');
+  }
+  function visitFile(g,mode='show',previous=null){
+   const r=targetOf(g),a=appointment(g);
+   if(!r)return viewings(false);
+   const go=previous||(()=>viewings(!!a));
+   const editing=mode==='edit',cancel=mode==='cancel';
+   const title=cancel?'取消预约':editing?'更改时间':a?'带看安排':'选择时间';
+   visitHeader(title,mode==='show'?go:()=>visitFile(g,'show',previous),mode!=='show'?'返回带看安排':previous?'返回客户档案':'返回预约带看');
+   const panel=node('div','');panel.className='reply visitInfo';
+   panel.append(node('b',g.name+' · '+r.name+' #'+r.id),node('p',r.layout+'　'+priceText(r)));
+   if(a)panel.append(node('strong',a.text));
+   body.append(panel);
+   const error=visitNote('');
+   error.hidden=true;error.setAttribute('role','alert');
+   const paid=client(g).coordinationMonth===cycle;
+   function reason(){
+    return blocked()?'本月暂停工作':!paid&&availableWork()<1?'剩余工时不足':!paid&&state.energy<1?'能量不足':'';
+   }
+   function change(slot,button){
+    if(!valid()||!broker||!button.isConnected||button.disabled)return;
+    if(appointment(g)?.key!==a?.key||targetOf(g)?.id!==r.id)return viewings();
+    if(slot&&(reason()||taken(g,slot.key)||!timesFor(g).some(t=>t.key===slot.key)))return visitFile(g,mode,previous);
+    button.disabled=true;
+    const result=CareerLearningRules.atomic(state,()=>{
+     const c=client(g);
+     if(!slot){delete c.viewing;return}
+     if(c.coordinationMonth!==cycle){
+      state.agentCareer.fieldwork={month:cycle,hours:used()+1};
+      state.energy--;c.coordinationMonth=cycle;
+     }
+     c.lastContact=queue.round;
+     c.viewing={...slot,house:r.id,month:cycle};
+    },save);
+    if(!result.ok){button.disabled=false;error.hidden=false;error.textContent=result.reason;return}
+    if(slot)visitFile(g);else viewings(false);
+   }
+   if(cancel){
+    visitNote('取消后保留客户意向。已用工时和能量不退还，本月重新预约不再扣除。');
+    const remove=listingButton('确认取消预约',()=>change(null,remove));remove.id='removeVisit';return;
+   }
+   if(a&&!editing){
+    listingButton('实地带看',()=>tour(g)).id='startTour';
+    for(const [label,next] of [['改约时间','edit'],['取消预约','cancel']]){
+     const button=listingButton(label,()=>visitFile(g,next,previous));button.dataset.visitAction=next;
+    }
+    return;
+   }
+   panel.append(node('p','客户 · '+availability[g.type]+'　业主 · '+r.slot));
+   const slots=timesFor(g);
+   if(!slots.length){visitNote('双方时间暂时不一致，无法预约。');return}
+   const grid=node('div','');grid.className='visitSlots';body.append(grid);
+   let selected;
+   const confirm=listingButton(reason()||'请选择时段',()=>change(selected,confirm));confirm.disabled=true;confirm.id='bookVisit';
+   for(const slot of slots){
+    const current=a?.key===slot.key,busy=taken(g,slot.key);
+    const opt=node('button',slot.text);opt.disabled=current||busy;opt.setAttribute('aria-pressed','false');
+    if(opt.disabled)opt.append(node('span',current?'原预约':'已有安排'));
+    opt.onclick=()=>{
+     for(const b of grid.children)b.setAttribute('aria-pressed',String(b===opt));
+     selected=slot;confirm.disabled=!!reason();confirm.textContent=reason()||(a?'确认改约':'确认预约');
+    };
+    grid.append(opt);
+   }
+   visitNote('剩余工时 '+availableWork()+' 小时　·　能量 '+state.energy);
+   visitNote(paid?'本月已协调过，改约不再扣除工时和能量。':'协调时间需 1 小时工时、1 点能量，本月改约免费。');
+   body.append(confirm);
+  }
   const sections=[
    ['房源管理'],
    ['客户管理'],
-   ['预约带看','暂无预约','与客户和业主确认看房时间，安排路线，带看后记录客户的反馈。','预约功能暂未开放。'],
-   ['商务洽谈','暂无洽谈','客户看中房子后，向业主转达报价，协商租金、押金和起租日期。','报价功能暂未开放。'],
-   ['签约交割','暂无待签合同','双方达成一致后，核对合同条款，安排签字和钥匙交接。','签约功能暂未开放。'],
-   ['业绩统计','本月成交 0 单 · 佣金 $0','持牌经纪人无底薪。每笔交易交割后，个人可分得所在交易方实收佣金的 50%。','独立接单暂未开放。']
+   ['预约带看'],
+   ['商务洽谈'],
+   ['签约交割'],
+   ['业绩统计']
   ];
   const back=find('#back'),title=find('#heading');
   function art(i){
@@ -559,27 +906,154 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
    title.className='';title.replaceChildren(node('span',text),node('small',state.job+'　·　'+profile().date));
    body.replaceChildren();sheet.scrollTop=0;
   }
+  const dealOf=g=>client(g)?.tour?.deal;
+  const dealNames={counter:'业主还价',revised:'再次议价',agreed:'待签约',signed:'待交割',closed:'已成交'};
+  const dealStatus=g=>dealNames[dealOf(g)?.stage]||'准备报价';
+  function canNegotiate(g){
+   const t=client(g)?.tour;
+   return !targetOf(g)?.closed&&t?.feedback?.status==='ready'&&targetOf(g)?.id===t.house;
+  }
+  function negotiations(signing){
+   heading(signing?'签约交割':'商务洽谈');back.textContent='返回工作安排';back.onclick=home;
+   const list=guests.filter(g=>canNegotiate(g)&&['agreed','signed'].includes(dealOf(g)?.stage)===signing);
+   const panel=node('div','');panel.className='detail';
+   panel.append(art(signing?4:3),node('h3',(signing?'签约交割':'洽谈中')+' · '+list.length+' 单'));
+   if(!list.length)panel.append(node('p',signing?'双方谈妥价格和条件后，在这里查看约定。':'先回访看过房的客户，确认对方是否愿意出价。'));
+   body.append(panel);
+   for(const g of list)clientRow(g,targetOf(g).name+' · '+dealStatus(g),()=>negotiate(g));
+   if(signing&&closings().length)listingButton('查看交割记录',performance);
+   if(!signing&&guests.some(g=>canNegotiate(g)&&['agreed','signed'].includes(dealOf(g)?.stage)))
+    listingButton('查看签约交割',()=>detail(4));
+   if(!list.length)listingButton(signing?'前往商务洽谈':'前往预约带看',()=>detail(signing?3:2));
+  }
+  function contract(g){
+   const d=dealOf(g),r=targetOf(g);
+   if(!r||!d)return detail(4);
+   if(d.stage==='closed')return receipt(closings().find(x=>x.house===r.id));
+   const stage=d.stage,signed=stage==='signed',rent=r.rent;
+   const months=rent||d.level?1:2;
+   const due=signed?d.dueMonth:cycle+months;
+   const when='第 '+(Math.floor(due/12)+1)+' 年 '+(due%12+1)+' 月';
+   const fee=roundCash(rent?d.price:d.price*.02),share=roundCash(fee*rate/100);
+   heading(signed?'交房安排':'核对合同');back.textContent='返回签约交割';back.onclick=()=>detail(4);
+   const card=node('div','');card.className='detail listingFile clientFile compactClient';
+   card.append(listingPic(r),node('h3',r.name+' · '+(rent?'租赁':'买卖')),node('b',g.name+' · '+dollars(d.price)+(rent?' / 月':'')),node('p',d.terms));
+   if(g.type==='su')card.append(node('p','补充条款 · 房东同意养猫。'));
+   if(g.type==='xu'&&client(g).tour.feedback.finding?.includes('挡板'))card.append(node('p','补充条款 · 交房前装好院门挡板。'));
+   body.append(card);
+   const info=node('div','');info.className='reply visitInfo';
+   info.append(node('b','约定交房 · '+when),node('p',(rent?'门店收取一个月租金':'门店收取成交价的 2%')+'，共 '+dollars(fee)),node('strong','预计个人佣金　'+dollars(share)+'（'+rate+'%）'));body.append(info);
+   if(signed&&cycle<due){visitNote('双方已签字。请在约定月份回来办理交接。');return}
+   if(signed&&cycle>due)visitNote('已过约定月份，先与双方重新确认交接时间。');
+   visitNote(!signed?'核对双方身份和合同条款，安排双方签字。':rent?'核对押金和首月租金收据，抄录水电表，验房后交钥匙。':'核实过户和房款到账凭证，陪同双方验房并交接钥匙。');
+   const discount=signed?perks.handover:perks.sign;
+   showSavings('专业素养',perks.professional,discount);
+   customerAction(g,!signed?'安排双方签约':cycle>due?'协调补办交接':'验房并交接钥匙',(signed?3:2)-discount,signed?EstateEnergy.handover(rent):2,
+    ()=>targetOf(g)?.id===r.id&&!targetOf(g).closed&&dealOf(g)?.stage===stage&&!closings().some(x=>x.house===r.id),
+    db=>{
+     const deal=db[g.id].tour.deal;
+     if(!signed){Object.assign(deal,{stage:'signed',signedMonth:cycle,dueMonth:due});return}
+     deal.stage='closed';
+     targetOf(g).closed=true;
+     (state.agentCareer.closings??=[]).push({house:r.id,name:r.name,customer:g.name,rent,price:d.price,fee,share,rate,date:profile().date,month:cycle});
+    },()=>contract(g));
+  }
+  function receipt(x){
+   if(!x)return performance();
+   heading('交割凭证');back.textContent='返回业绩统计';back.onclick=performance;
+   const card=node('div','');card.className='detail';
+   card.append(art(4),node('h3',x.customer+' · '+x.name),node('p',x.date+' 已交割 · 房源 #'+x.house));body.append(card);
+   const bill=node('div','');bill.className='reply visitInfo';
+   bill.append(node('b',(x.rent?'月租':'成交价')+'　'+dollars(x.price)),node('p','门店实收佣金　'+dollars(x.fee)),node('strong','个人分成 '+(x.rate??50)+'%　'+dollars(x.share)));body.append(bill);
+   visitNote(x.month===cycle?'已计入本月税前收入，月底随工资发放。':'已计入交割当月工资。');
+   listingButton('返回签约交割',()=>detail(4));
+  }
+  function performance(){
+   heading('业绩统计');back.textContent='返回工作安排';back.onclick=home;
+   const card=node('div','');card.className='detail';
+   card.append(art(5),node('h3','本月成交 '+closings().filter(x=>x.month===cycle).length+' 单 · '+dollars(estateCommission(state))),node('p','累计成交 '+closings().length+' 单　个人佣金 '+dollars(closings().reduce((sum,x)=>sum+x.share,0))));body.append(card);
+   for(const x of [...closings()].reverse())listingButton(x.date+' · '+x.name+' · '+dollars(x.share),()=>receipt(x));
+   if(!closings().length)visitNote('交割完成后，可在这里查看每笔佣金。');
+  }
+  function negotiate(g,plan){
+   if(['signed','closed'].includes(dealOf(g)?.stage))return contract(g);
+   if(!canNegotiate(g))return detail(3);
+   const r=targetOf(g),d=dealOf(g),rent=r.rent;
+   const agreed=d?.stage==='agreed';
+   const owner=rent?'房东':'卖家',money=n=>dollars(n)+(rent?' / 月':'');
+   const t=client(g).tour,level=perks.negotiation;
+   const odds=EstateChances.estimate(g,r,t,state.economy,level);
+   const b=EstateBargain.terms(g,r,t);
+   const o=EstateBargain.options(b,odds,perks.concession(rent));
+   const base=rent?'押金一个月租金，签约次月起租，租期一年。':'签约后 60 天内交割，交割当天交钥匙。';
+   const flexible=rent?'签约次月起租，租期两年，押金一个月租金。':'签约后 30 天内交割，交割当天交钥匙。';
+   const trade=rent?'租期延长到两年':'交割期缩至 30 天';
+   heading(agreed?'洽谈结果':plan?'确认方案':d?'第 '+b.round+' 轮议价':'客户出价');
+   back.textContent=plan?'重新选择':agreed?'返回签约交割':'返回商务洽谈';
+   back.onclick=()=>plan?negotiate(g):detail(agreed?4:3);
+   const card=node('div','');card.className='detail listingFile clientFile compactClient';
+   card.append(clientPic(g),node('h3',g.name+' · '+r.name),node('b',(rent?'租赁':'买卖')+' · '+r.layout+' #'+r.id));
+   const quote=node('div','');quote.className='dealQuote';
+   for(const [label,value] of [['挂牌价',b.asking],['客户出价',b.offer],[owner+'还价',d&&b.price]]){
+    const col=node('span',label);col.append(node('b',value?dollars(value):'待回复'));quote.append(col);
+   }
+   card.append(quote,node('p',plan==='revise'?flexible:b.terms||base));body.append(card);
+   const reply=node('div','');reply.className='reply visitInfo';body.append(reply);
+   if(agreed){
+    reply.append(node('b','双方意向价　'+money(d.price)),node('p',d.date+' · 双方已确认，尚未签约。'));
+    visitNote('交割后才结算佣金。');listingButton('核对合同',()=>contract(g)).id='contract';return;
+   }
+   const last=b.history.at(-1),prev=b.history.at(-2);
+   const gap=b.price-b.limit;
+   if(!d){
+    reply.append(node('b',g.name+' · 最高授权价 '+money(b.limit)),node('p','“先帮我报 '+money(b.offer)+'，再高的话请先跟我确认。”'));
+   }else{
+    const raised=last?.action==='raise';
+    const message=b.price===b.offer?'这个价格可以，按说好的条件办吧。':
+     raised&&prev?.price===b.price?'谢谢你们加价，我这边确实不能再降了。':
+     !raised&&b.declined?'条件可以商量，价格还是 '+money(b.price)+'。':
+     b.level&&!raised?'要是能把'+trade+'，我可以降到 '+money(b.price)+'。':
+     raised?'既然你们愿意加一点，那我也让一步，'+money(b.price)+' 怎么样？':
+     '这个价有点低，'+money(b.price)+' 怎么样？';
+    reply.append(node('b',owner+' · '+(b.round===3?'最后一轮':'第 '+b.round+' 轮 / 共 3 轮')),node('p','“'+message+'”'),
+     node('strong','客户上限 '+money(b.limit)+(gap>0?' · 还差 '+dollars(gap):' · 在授权内')));
+    if(!plan){
+     if(gap<=0)listingButton('确认还价 · 接受概率 '+o.acceptance+'%',()=>negotiate(g,'accept')).id='relay';
+     if(o.canRaise)listingButton('请客户加价至 '+money(o.raise),()=>negotiate(g,'raise')).id='raise';
+     if(o.canTrade)listingButton(trade+' · 让价概率 '+odds.revise+'%',()=>negotiate(g,'revise')).id='revise';
+     if(gap>0)listingButton('结束洽谈，继续找房',()=>negotiate(g,'stop')).id='stopDeal';
+     return;
+    }
+   }
+   const action=plan||'open';
+   if(action==='revise')probability(owner+'让价概率',odds.revise,odds,'商务谈判 '+level+' 级','最多争取少付 '+money(o.cut)+'，实际以业主答复为准。');
+   if(action==='raise')visitNote('先向'+g.name+'确认，再将新报价 '+money(o.raise)+' 转达给'+owner+'。');
+   if(action==='accept')probability('客户接受概率',o.acceptance,odds);
+   if(action==='stop')visitNote('告知双方价格未谈拢，保留客户档案。这套房不会再推荐给该客户。');
+   const cost=action==='raise'||action==='revise'?2:1;
+   const label={open:'向'+owner+'转达出价',raise:'联系双方调整报价',revise:'联系双方重新议价',accept:'向客户确认价格和条件',stop:'确认结束洽谈'}[action];
+   const reason=gap>0?'这个价格超过了我给这套房定的上限，帮我再看看吧。':rent?'这个租金我还是觉得偏高，麻烦再帮我看看别的。':'我们比较了附近的房子，这个价格就不考虑了。';
+   const result=action==='stop'?null:EstateBargain.advance(b,action,o,{odds,rolls:EstateChances.rolls(g,t),level,base,flexible,month:cycle,date:profile().date});
+   customerAction(g,label,cost,cost,()=>canNegotiate(g)&&targetOf(g).id===r.id&&dealOf(g)?.stage===d?.stage&&dealOf(g)?.round===d?.round,db=>{
+    const house=targetOf(g);
+    house.floor=b.floor;
+    if(result)db[g.id].tour.deal=result;
+    else EstateChances.release(db[g.id],house,reason);
+   },()=>result?negotiate(g):lostDeal(g,records().find(x=>x.id===r.id),reason));
+  }
   function detail(i){
    if(i===0)return listings();
    if(i===1)return customers(guests.some(groups[0])?0:guests.some(groups[1])?1:2);
-   if(i===2&&guests.some(willing)){
-    listingHeader('预约带看',home,'返回工作安排');
-    const msg=node('p','以下客户有看房意向，暂未开放预约。');msg.className='fieldNote';body.append(msg);
-    for(const g of guests.filter(willing))clientRow(g,'查看意向',()=>customerFile(g));
-    return;
-   }
-   const [name,status,desc,note]=sections[i];
-   heading(name);
-   const panel=node('div','');panel.className='detail';
-   panel.append(art(i),node('h3',status),node('p',desc),node('p',note));body.append(panel);
-   back.textContent='返回工作安排';back.onclick=()=>{home();findAllTiles()[i].focus()};
+   if(i===2)return viewings();
+   if(i===3||i===4)return negotiations(i===4);
+   if(i===5)return performance();
   }
-  const findAllTiles=()=>body.querySelectorAll('.tile');
+
   function home(){
    heading('工作安排');
    const stats=node('div',''),grid=node('div',''),links=node('div','');
    stats.className='summary';grid.className='tiles';links.className='shortcuts';
-   for(const [label,value] of [['本月工时',currentCareerTime().monthlyWork+' 小时'],['潜在房源',leads()+' 套'],['本月佣金','$0']]){
+   for(const [label,value] of [['本月工时',currentCareerTime().monthlyWork+' 小时'],['潜在房源',leads()+' 套'],['本月佣金',dollars(estateCommission(state))]]){
     const item=node('span',label);item.append(node('b',value));stats.append(item);
    }
    sections.forEach(([name],i)=>{
@@ -600,7 +1074,7 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
   const art=node('img','');art.src=dir+'pay.webp';art.alt='';
   art.style.cssText='aspect-ratio:auto;border-radius:14px';
   const button=node('button','查看收入试算与晋升路线');button.style.marginBottom='8px';button.onclick=()=>{sheet.close();openPath()};
-  body.replaceChildren(art,node('h3','本月佣金　$0'),node('p','无固定底薪。每笔交易交割后，你可分得所在交易方实收佣金的 50%。'),node('p','独立接单暂未开放，当前没有成交佣金。'),button);
+  body.replaceChildren(art,node('h3','本月佣金　'+dollars(estateCommission(state))),node('p','无固定底薪。每笔交易交割后，你可分得所在交易方实收佣金的 '+(broker?rate:50)+'%。'),node('p',rank===2?'本月团队分成 '+dollars(promotion.teamShare(state))+'，按直属成员实收佣金的 5% 计，不含本人订单。':'交割当月计入工资，月底发放。每笔明细见工作安排中的业绩统计。'),button);
   find('#back').textContent='返回门店';find('#back').onclick=()=>sheet.close();sheet.showModal();sheet.scrollTop=0;
  }
  function show(key){
@@ -625,10 +1099,10 @@ window.createAgentOffice=function({src,profile,valid,exit,market,resign}){
  }
  find('img').src=src;
  function refreshOffice(){
-  find('aside').textContent=state.job+'　·　'+(queued()?'下月转岗':profile().date);
+  find('aside').textContent=state.job+'　·　'+(applying()?'下月晋升':queued()?'下月转岗':profile().date);
   find('[data-action=exam]').textContent=queued()?'转岗安排':broker?'执照与岗位':state.agentCareer?.stage===3?'岗位选择':'考取执照';
  }
- if(broker){find('[data-action=pay]').textContent='佣金明细';find('img').alt='持牌房产经纪人在门店工作'}
+ if(broker){find('[data-action=pay]').textContent='佣金明细';find('img').alt=state.job+'在门店工作'}
  refreshOffice();
 function createAssistantSchedule(art,onChange){
  const host=document.createElement('div'),root=host.attachShadow({mode:'open'});
@@ -872,8 +1346,8 @@ function createLicense(art){
  function transferView(){
   const conflict=queued()?'':estateTransferBlock(state);
   const assistant='税前月薪 '+assistantSalary()+'，可另计加班费。';
-  const commission='无底薪，分得所在交易方实收佣金的 50%。';
-  const warning='<p class="warning">独立接单尚未开放。持牌岗位当前月收入为 <b>$0</b>，生活开支照常扣除。</p>';
+  const commission='无底薪，分得所在交易方实收佣金的 '+(broker?rate:50)+'%。';
+  const warning='<p class="warning">持牌岗位无底薪，交割后才有佣金。建议预留 2 至 3 个月生活费。</p>';
   if(queued()||reviewing){
    return '<div class="paper"><h1>'+(queued()?'转岗安排':'岗位变更确认书')+'</h1>'+
     '<div class="step">本月<strong>'+state.job+'</strong><small>'+(broker?'本月仍按佣金制结算。':'税前月薪 '+assistantSalary()+'，加班费另计。')+'</small></div>'+
@@ -1117,18 +1591,14 @@ function createPath(art,status,license){
   q('#badge').textContent='当前岗位　·　'+['尚未持牌',testing?'考试中':'已完成课程','待申请执照','已持牌'][stage];
   q('#getLicense').textContent=['前往考证 ›',testing?'继续考试 ›':'报名考试 ›','申请执照 ›','查看职业选择 ›'][stage];
   if(broker){
-   q('.line h2').textContent='职业晋升路线';q('.start h1').textContent=state.job;q('.start p').textContent='无底薪 · 个人分成 50%';
-   q('.start small').textContent='独立接单暂未开放';q('.fork').style.display='none';
-   q('.start .face').style.backgroundPositionX='26.7%';
+   q('.line h2').textContent='职业晋升路线';q('.start h1').textContent=state.job;q('.start p').textContent=jobs[rank][1];
+   q('.start small').textContent='交割后按月结算佣金';q('.fork').style.display='none';
+   q('.start .face').style.backgroundPositionX=positions[rank+1]+'%';
   }
-  q('#progress').textContent=queued()?'已确认 · 下月转为'+state.pendingJobChange.offer.name:broker?'已转岗 · 可练习市场洞察和商务谈判':stage<3?'考证进度 '+stage+' / 3　·　拿证后可自行决定是否转岗':decision==='switch'?'此前已登记意向 · 需重新确认转岗':decision==='stay'?'已选择留任助理 · 以后仍可转岗':'已取得执照 · 尚未选择转岗';
+  q('#progress').textContent=queued()?'已确认 · 下月转为'+state.pendingJobChange.offer.name:applying()?'已申请 · 下月晋升为'+state.pendingJobChange.offer.name:broker?'累计执业 '+promotion.service(state).total+' 个月 · 交割 '+closings().length+' 单':stage<3?'考证进度 '+stage+' / 3　·　拿证后可自行决定是否转岗':decision==='switch'?'此前已登记意向 · 需重新确认转岗':decision==='stay'?'已选择留任助理 · 以后仍可转岗':'已取得执照 · 尚未选择转岗';
  }
  q('#getLicense').onclick=()=>license(sync);
- const targets=[
- [['累计执业（月）',12],['个人累计成交（单）',8],['客户沟通',3],['专业素养',3],['市场洞察',2],['商务谈判',2]],
- [['累计执业（月）',24],['资深岗任职（月）',6],['个人累计成交（单）',24],['客户沟通',4],['专业素养',4],['市场洞察',3],['商务谈判',3],['团队管理',2]],
- [['累计执业（月）',48],['带队任职（月）',12],['近 12 个月成员成交（单）',36],['专业素养',5],['市场洞察',4],['团队管理',4]]
- ];
+ const targets=promotion.targets;
  const examples=[[12,7,3,3,2,1],[24,8,23,4,4,2,3,2],[48,12,34,5,3,4]];
  const townImage='assets/career/real-estate/header.webp';
  const css=document.createElement('style');
@@ -1190,7 +1660,7 @@ function createPath(art,status,license){
  const labels=['资深经纪人','团队负责人','公司负责人'];
  const shortNames={'个人累计成交（单）':'个人成交','近 12 个月成员成交（单）':'成员成交¹'};
  const metrics=targets.map(group=>group.map(([name])=>shortNames[name]||name.split('（')[0]));
- let last=1;
+ let last=Math.max(0,Math.min(2,rank));
  function view(title,subtitle,content){
   calc.setAttribute('aria-label',title);
   calc.innerHTML='<div class="banner"><h3>'+title+'</h3><span>'+subtitle+'</span></div><div class="pad">'+content+'</div>';
@@ -1198,23 +1668,44 @@ function createPath(art,status,license){
   if(!calc.open)calc.showModal();calc.scrollTop=0;
   if(q('#doneCalc'))q('#doneCalc').onclick=()=>calc.close();
  }
- function assess(k){
+ function assess(k,preview=false){
+  const values=preview?examples[k]:promotion.values(state,k);
+  const pending=applying()&&rank===k;
+  const reason=promotion.block(state,k)||jobChangeBlock(state);
+  const action=preview?'返回真实进度':pending?'撤回申请':!reason?'申请晋升':'收入试算 ›';
   last=k;
   const gaps=[],rows=targets[k].map(([name,min],i)=>{
-   const skill=!name.includes('（'),unit=skill?'级':name.endsWith('（月）')?'个月':'单',v=examples[k][i],gap=min-v;
+   const skill=!name.includes('（'),unit=skill?'级':name.endsWith('（月）')?'个月':'单',v=values[i],gap=min-v;
    if(gap>0)gaps.push(metrics[k][i].replace('¹','')+'还差 '+gap+' '+unit);
    return (skill&&targets[k][i-1][0].includes('（')?'<div class="seam"></div>':'')+'<div class="metric '+(gap>0?'short':'')+'"><span>'+metrics[k][i]+'</span><i><u style="width:'+Math.min(100,v/min*100)+'%"></u></i><b>'+v+' / '+min+'</b><span>'+(gap>0?'!':'✓')+'</span></div>';
   }).join('');
-  view('晋升条件','职业档案 · 示例进度','<nav>'+labels.map((n,i)=>'<button aria-pressed="'+(i===k)+'">'+n+'</button>').join('')+'</nav>'+
+  view('晋升条件',preview?'试算结果 · 不计入晋升':'职业档案 · '+profile().date,'<nav>'+labels.map((n,i)=>'<button aria-pressed="'+(i===k)+'">'+n+'</button>').join('')+'</nav>'+
    '<div class="target">'+face(k+2)+'<div><strong>'+jobs[k+1][0]+'</strong><small>'+jobs[k+1][1]+'</small></div></div>'+
-   '<div class="panel"><div class="flex"><b class="cap">晋升进度 · '+(targets[k].length-gaps.length)+' / '+targets[k].length+'</b><button class="link" id="edit">调整数据 ›</button></div>'+
+   '<div class="panel"><div class="flex"><b class="cap">晋升进度 · '+(targets[k].length-gaps.length)+' / '+targets[k].length+'</b><button class="link" id="edit">条件试算 ›</button></div>'+
    '<div class="sub"><span>任职与技能</span><span>当前 / 目标</span></div>'+rows+
-   '<output class="'+(gaps.length?'':'full')+'">'+(gaps.join('，')||'全部达标 · 月末可申请晋升')+'</output></div>'+
+   '<output class="'+(gaps.length?'':'full')+'">'+(gaps.join('，')||(preview?'试算达标':pending?'已申请 · 下月生效':reason||'全部达标 · 可申请晋升'))+'</output></div>'+
    '<details><summary>技能如何提升？</summary><p>各项技能从 1 级起，累计经验达到 50、150、300、500 点时，依次升至 2、3、4、5 级。可在「职业技能」里选择练习。</p><p>转岗为持牌房产经纪人后，可练习市场洞察和商务谈判。资深房产经纪人可将团队管理练到 2 级，晋升团队负责人后可继续提升。</p></details>'+
-   '<p>任职按月计算，成交按已交割单数计算。'+(k===2?'¹ 仅计近 12 个月带队期间直属成员的成交。':'')+'需持有效执照并任'+jobs[k][0]+'。月末达标可留任或晋升，下月生效。</p>'+
-   '<div class="bar"><button id="doneCalc">返回路线</button><button class="gold" id="payTest">收入试算 ›</button></div>');
+   '<p>仅统计已结算的在岗月份，整月请假和康复不计。成交以交割为准。'+(k===2?'¹ 仅计近 12 个月带队期间直属成员的成交。':'')+'需持有效执照并任'+jobs[k][0]+'。月末达标可留任或晋升，下月生效。</p>'+
+   '<div class="bar"><button id="doneCalc">返回路线</button><button class="gold" id="payTest">'+action+'</button></div>');
   calc.querySelectorAll('nav button').forEach((b,i)=>b.onclick=()=>assess(i));
-  q('#edit').onclick=()=>edit(k);q('#payTest').onclick=income;
+  q('#edit').onclick=()=>edit(k);
+  q('#payTest').onclick=()=>{
+   if(preview)return assess(k);
+   if(!pending&&reason)return income();
+   view(pending?'撤回晋升申请':'确认晋升',profile().date,
+    '<div class="target">'+face(k+2)+'<div><strong>'+jobs[k+1][0]+'</strong><small>'+jobs[k+1][1]+'</small></div></div>'+
+    '<div class="panel"><p>'+(pending?'撤回后保留当前岗位，可以再次申请。':'本月按原岗位结算，下月生效。客户、房源、技能和在办订单全部保留，个人佣金按交割时岗位计算。')+'</p></div>'+
+    '<div class="bar"><button id="cancelRank">返回</button><button class="gold" id="confirmRank">'+(pending?'确认撤回':'确认申请')+'</button></div>');
+   q('#cancelRank').onclick=()=>assess(k);
+   q('#confirmRank').onclick=()=>{
+    if(!valid()||!calc.open||(pending?!applying():promotion.block(state,k)||jobChangeBlock(state)))return;
+    if(!commit(()=>{
+     if(pending)delete state.pendingJobChange;
+     else state.pendingJobChange={estatePromotion:true,from:state.job,offer:{name:jobs[k+1][0]},effectiveMonth:cycle+1};
+    }))return;
+    refreshOffice();sync();assess(k);
+   };
+  };
  }
  function edit(k){
   const isPay=k===-1,model=isPay?cash:examples[k];
@@ -1228,7 +1719,7 @@ function createPath(art,status,license){
   q('#preset').onclick=()=>inputs.forEach((el,i)=>el.value=isPay?[6000,24000,30000][i]:targets[k][i][1]);
   q('#calc form').onsubmit=e=>{e.preventDefault();const nums=inputs.map(el=>el.valueAsNumber);
    if(k>0&&nums[1]>nums[0]){q('#calc p').textContent='本岗位任职月数不能超过累计执业月数。';return}
-   nums.forEach((v,i)=>model[i]=v);back()};
+   nums.forEach((v,i)=>model[i]=v);if(isPay)income();else assess(k,true)};
  }
  function income(){
   const [self,team,profit]=cash,pct=(n,r)=>Math.round(Math.round(n*100)*r/100)/100;

@@ -74,7 +74,7 @@
    el('game').append(box);
   }
   const apartment=state.housing==='rent1',studio=state.housing==='studio',shared=state.housing==='shared',family=state.housing==='family';
-  const agentRoom=['房产经纪人助理','持牌房产经纪人'].includes(state.job)&&Object.hasOwn(agentAnchors,state.housing);
+  const agentRoom=['房产经纪人助理','持牌房产经纪人','资深房产经纪人','经纪团队负责人','房地产经纪公司负责人'].includes(state.job)&&Object.hasOwn(agentAnchors,state.housing);
   const serverRoom=serverJobs.has(state.job)&&Object.hasOwn(serverAnchors,state.housing);
   const chefRoom=chefJobs.has(state.job)&&Object.hasOwn(chefRoomAnchors,state.housing);
   const anchors=serverRoom?serverAnchors[state.housing]:agentRoom?agentAnchors[state.housing]:chefRoom?chefRoomAnchors[state.housing]:null;
