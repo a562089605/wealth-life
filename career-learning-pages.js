@@ -112,6 +112,25 @@ function careerLeaveNotice(parent,regularPay=state.salary){
   p.button('返回学习',learning).classList.add('career-back');
   EducationPainted.routes(p.section,elRoomArtwork(),chefStage()!==-1);
  }
+ function nailEntry(p,list){
+  const paper=p.content.parentElement;
+  const id='nailArt',a=H.practice(state,id),xp=H.xp(state,id);
+  const label='Lv.'+H.level(xp,id)+(xp>=H.maxXP(id)?' · 已满级':'');
+  const b=p.choice(list||paper,a.name,label,a.practiceArt,()=>{close();HobbyPages.detail(id);});
+  b.classList.add('nail-entry');
+  const arrow=node('span','›','career-skills-arrow');
+  arrow.setAttribute('aria-hidden','true');
+  b.append(arrow);
+  const img=b.querySelector('img');
+  const fallback=()=>img.replaceWith(node('span','💅','hobby-fallback'));
+  if(img.complete&&!img.naturalWidth)fallback();
+  else img.addEventListener('error',fallback,{once:true});
+  if(!list){
+   b.classList.remove('career-choice');
+   img.parentElement.className='nail-thumbnail';
+   paper.prepend(b);
+  }
+ }
  function yogaEntry(p){
   const button=p.button('🧘 瑜伽 · Lv.'+H.level(H.xp(state,'yoga'))+' →',()=>{close();HobbyPages.detail('yoga');},{parent:p.content.parentElement});
   button.className='yoga-entry';
@@ -139,6 +158,7 @@ function careerLeaveNotice(parent,regularPay=state.salary){
    b.setAttribute('aria-label',H.activities[id].name+' Lv.'+lv+(['fitness','yoga'].includes(id)?' 推荐':''));
    if(lv)b.append(node('span','Lv.'+lv));
   }
+  nailEntry(p);
   back.focus({preventScroll:true});
  }
  function nurseHobbies(){
@@ -153,13 +173,14 @@ function careerLeaveNotice(parent,regularPay=state.salary){
   back.className='rn-hobby-back';
   p.content.append(node('span',date(state.month),'rn-hobby-date'));
   const rows=[23.4,31.8,40.2,48.3,56.3,64,72,80,88];
-  [...H.hobbies,'cooking'].forEach((id,i)=>{
+  [...H.hobbies.filter(id=>id!=='nailArt'),'cooking'].forEach((id,i)=>{
    const lv=id==='cooking'?H.cookingLevel(state):H.level(H.xp(state,id));
    const b=p.button('',()=>{close();HobbyPages.detail(id);});
    b.style.top=rows[i]+'%';
    b.setAttribute('aria-label',H.activities[id].name+' Lv.'+lv+(['fitness','yoga'].includes(id)?' 推荐':''));
    if(lv)b.append(node('span','Lv.'+lv));
   });
+  nailEntry(p);
   back.focus({preventScroll:true});
  }
  function chefHobbies(){
@@ -190,9 +211,10 @@ function careerLeaveNotice(parent,regularPay=state.salary){
    row.setAttribute('aria-label',name+' · Lv.'+level+(id==='cooking'?' · 主厨推荐':''));
    row.append(node('span','Lv.'+level,'chef-hobby-level'));
   });
+  nailEntry(p);
   back.focus({preventScroll:true});
  }
- function hobbies(){const hospitalRole=window.HospitalCareers?.roleFor(state.job);if(hospitalRole==='rehab-therapist')return rehabHobbies();if(hospitalRole==='nurse')return nurseHobbies();if(chefStage()!==-1)return chefHobbies();const floatOverRoom=R.role(state.job)==='barista';const p=panel('个人爱好','hobbies',learning,state.month,floatOverRoom),list=node('div',null,'career-list career-hobby-grid');p.section.classList.add('career-hobby-menu');const paper=p.section.querySelector('.career-paper'),heading=node('div',null,'career-skills-heading');heading.append(p.content.querySelector('header'),p.content.querySelector('h1'));paper.prepend(heading);paper.querySelector('.career-scene img').src='assets/learning-redraw/hobbies.webp';p.content.append(list);for(const id of H.hobbies){if(id==='yoga')continue;const a=H.activities[id],xp=H.xp(state,id);p.choice(list,a.name,'Lv.'+H.level(xp)+(xp>=800?' · 已满级':''),(id==='fitness'?'assets/hobby-review/':'assets/learning-redraw/')+id+'.webp',()=>{close();HobbyPages.detail(id);});const arrow=node('span','›','career-skills-arrow');arrow.setAttribute('aria-hidden','true');list.lastElementChild.append(arrow);}p.button('返回学习',learning).classList.add('career-back');
+ function hobbies(){const hospitalRole=window.HospitalCareers?.roleFor(state.job);if(hospitalRole==='rehab-therapist')return rehabHobbies();if(hospitalRole==='nurse')return nurseHobbies();if(chefStage()!==-1)return chefHobbies();const floatOverRoom=R.role(state.job)==='barista';const p=panel('个人爱好','hobbies',learning,state.month,floatOverRoom),list=node('div',null,'career-list career-hobby-grid');p.section.classList.add('career-hobby-menu');const paper=p.section.querySelector('.career-paper'),heading=node('div',null,'career-skills-heading');heading.append(p.content.querySelector('header'),p.content.querySelector('h1'));paper.prepend(heading);paper.querySelector('.career-scene img').src='assets/learning-redraw/hobbies.webp';p.content.append(list);for(const id of H.hobbies){if(id==='yoga'||id==='nailArt')continue;const a=H.activities[id],xp=H.xp(state,id);p.choice(list,a.name,'Lv.'+H.level(xp)+(xp>=800?' · 已满级':''),(id==='fitness'?'assets/hobby-review/':'assets/learning-redraw/')+id+'.webp',()=>{close();HobbyPages.detail(id);});const arrow=node('span','›','career-skills-arrow');arrow.setAttribute('aria-hidden','true');list.lastElementChild.append(arrow);}p.button('返回学习',learning).classList.add('career-back');
   const cafeRole=R.role(state.job);
   const role=cafeRole?'barista':window.SchoolCareer?.working(state)?'teacher':hospitalRole==='doctor'?'doctor':null;
   const cookingLevel=H.cookingLevel(state);
@@ -203,6 +225,20 @@ function careerLeaveNotice(parent,regularPay=state.salary){
    SkillCardArt.hobbyOverview(p,role,heading,list,cooking,cookingLevel,roleLabel);
   }
   yogaEntry(p);
+  if(role)nailEntry(p);
+  else{
+   const icons=['☕','🧁','📷','🎨','📖','🌱','🏋️'];
+   list.querySelectorAll('.career-thumb img').forEach((img,i)=>{
+    const fallback=()=>img.replaceWith(node('span',icons[i],'hobby-fallback'));
+    if(img.complete&&!img.naturalWidth)fallback();
+    else img.addEventListener('error',fallback,{once:true});
+   });
+   nailEntry(p,list);
+   const banner=paper.querySelector('.career-scene img');
+   const hideBanner=()=>banner.parentElement.hidden=true;
+   if(banner.complete&&!banner.naturalWidth)hideBanner();
+   else banner.addEventListener('error',hideBanner,{once:true});
+  }
   if(floatOverRoom){
    p.section.classList.add('career-hobbies-over-home');
    window.showRoomBehindPanel?.();

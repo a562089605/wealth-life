@@ -1101,6 +1101,25 @@
    o('当大众评委，试吃投票',{hours:1,happiness:3}),
    o('留下看一轮比赛',{hours:1,stress:-2})]}
  ].map(card=>({...card,hobby:'cooking',art:'assets/hobbies/cooking/map/'+card.id+'.webp'}));
+ // Each design appears once per save, paired with a contact who shares the hobby.
+ const nailArtFiles={pink:'salon',veil:'ring',light:'cherry',blue:'flower',tide:'seaside'};
+ data.nailCards=[
+  {id:'pink',minXP:50,title:'一起去做美甲',
+   scene:'{person}发来消息：“我常去的美甲店最近有两人同行优惠，要不要一起去？”',
+   options:[o('好呀，一起去',{cash:-35,hours:2,happiness:5,stress:-4,intimacy:4}),o('这次先不去了',{})]},
+  {id:'veil',minXP:100,title:'缺个手模',
+   scene:'{person}发来消息：“我刚做了套小花穿戴甲，想拍几张上手照。今天有空来当我的手模吗？”',
+   options:[o('好呀，我来试戴！',{hours:1,happiness:3,intimacy:3}),o('今天没空，但这套小花真好看！',{intimacy:1})]},
+  {id:'light',minXP:200,title:'和你做同款',
+   scene:'你刚做好一款樱桃美甲，{person}看了看你的手，笑着说：“好可爱！我也想要一个，咱俩做同款吧！”',
+   options:[o('“好呀，把手伸过来！”',{hours:2,energy:-2,xp:10,intimacy:4}),o('“下次吧，今天有点累了。”',{})]},
+  {id:'blue',minXP:300,title:'花市里的那抹蓝',
+   scene:'逛花市时，{person}指着一簇蓝紫色的绣球花说：“你画花瓣，我来配色，咱们一起设计一套怎么样？”',
+   options:[o('找张长椅，一起画甲样',{hours:1,xp:5,intimacy:3}),o('买一枝送给对方，留着配色',{cash:-6,happiness:2,intimacy:2}),o('“先拍下来，下次再画吧。”',{})]},
+  {id:'tide',minXP:400,title:'海边的第一笔订单',
+   scene:'海边市集的摊主想花 $90 订一套贝壳雕花穿戴甲，材料由摊主提供。{person}问你：“我做底色，你做雕花，报酬咱俩平分？”',
+   options:[o('一起接单，每人分 $45',{hours:4,energy:-3,cash:45,xp:10,intimacy:4}),o('“我今天没空，给你看看我的雕花步骤吧。”',{intimacy:1})]}
+ ].map(card=>({...card,id:'nail-'+card.id,hobby:'nailArt',oncePerSave:true,reviewed:true,art:'assets/hobbies/events/nails/'+nailArtFiles[card.id]+'.webp'}));
  root.SharedInterestCardData=data;
  if(typeof module!=="undefined")module.exports=data;
 })(typeof window==="undefined"?globalThis:window);
