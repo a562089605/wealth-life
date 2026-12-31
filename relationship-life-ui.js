@@ -589,11 +589,19 @@
    Object.assign(scene.style,{position:'absolute',inset:'0',width:'100%',height:'100%',clipPath:'inset(0 0 '+(100-outcomeArt.bottom)+'% 0)',pointerEvents:'none'});
    canvas.append(scene);
   }
-  if(!redraw&&!f&&def.payMode&&(!useManagerArt||options[0].cash!==def.options[0].cash)){
+  if(!redraw&&!f&&useManagerArt&&r.kind==='manager-pickup'){
+   const q=options[0],grid=el('div',null,'pickup-effects');
+   grid.setAttribute('aria-hidden','true');
+   grid.style.setProperty('--pickup-art','url("'+img.src+'")');
+   for(const label of ['自由时间−'+q.hours+'小时','能量−'+Math.abs(q.energy),
+     '额外工资+'+priceText(q.cash),'经理亲密度+'+q.intimacy]){
+    grid.append(el('strong',label));
+   }
+   canvas.append(grid);
+  }else if(!redraw&&!f&&def.payMode&&(!useManagerArt||options[0].cash!==def.options[0].cash)){
    const live=el('div',null,'relationship-live-pay '+def.payMode),q=options[0];
    if(!useManagerArt)live.append(el('span',def.payMode==='pickup'?'额外工资':'工资＋小费'));
-   const caption=useManagerArt&&def.payMode==='pickup'?'额外工资':'';
-   live.append(el('strong',caption+'+'+priceText(q.cash)));
+   live.append(el('strong','+'+priceText(q.cash)));
    canvas.append(live);
   }
   if(!['房东','同事','经理','宠友','同学','熟客','教师'].includes(def.role))wrap.append(el('p',(r.role||def.role)+'：'+r.personName,'relationship-life-person'));

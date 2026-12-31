@@ -1616,9 +1616,25 @@
  padding-top:max(12px, calc(env(safe-area-inset-top, 0px) + 8px));
  padding-bottom:max(25px, env(safe-area-inset-bottom, 0px));
 }
-.relationship-manager-original .relationship-live-pay.pickup {
- left:12%; top:77.5%; width:34%; height:3.6%;
+/* Reuse the four icons from the archived card, with one shared text baseline per row. */
+.pickup-effects {
+ position:absolute; inset:60.5% 6% 16.6%; pointer-events:none;
+ display:grid; grid-template-columns:repeat(2,1fr); grid-template-rows:repeat(2,1fr);
+ background:linear-gradient(#ffdb55,#ffdb55) center/1px 94% no-repeat,
+            linear-gradient(#ffdb55,#ffdb55) center/100% 1px no-repeat,#fff7e8;
 }
+.pickup-effects strong {
+ display:flex; flex-direction:column; align-items:center; justify-content:center;
+ gap:.6cqw; white-space:nowrap; color:#062813;
+ font:700 4.35cqw/1.2 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif;
+}
+.pickup-effects strong::before {
+ content:""; width:24cqw; height:9.6cqw;
+ background:var(--pickup-art) no-repeat -16.5cqw -90.8cqw/100cqw auto;
+}
+.pickup-effects strong:nth-child(2)::before {background-position:-61.2cqw -90.8cqw}
+.pickup-effects strong:nth-child(3)::before {background-position:-17cqw -106.9cqw}
+.pickup-effects strong:nth-child(4)::before {background-size:93cqw auto; background-position:-55.9cqw -100.35cqw; height:10.4cqw; margin-top:-.8cqw}
 .relationship-manager-original .relationship-live-pay.shifts {
  left:14%; top:84%; width:32%; height:3.5%;
 }
